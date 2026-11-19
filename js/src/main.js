@@ -18,6 +18,7 @@ import './renderers.js';
 import './draw.js';
 import './hangar.js';
 import './overlay.js';
+import { stato3D } from './render3d.js';
 import { H, Q, resize } from './core.js';
 import { AU, THEMES, playStep, setMusic, songFor } from './audio.js';
 import { THM, chunks, job, newPJ, newSeed, pjob, set_THM, set_job, set_pjob, stepPJ } from './terrain.js';
@@ -41,7 +42,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 initSprites();reset();G.inv=0;
-if(window.__test){window.__test.G=()=>G;window.__test.audio={AU,playStep,setMusic,songFor,THEMES,get AUs(){return AU}};window.__test.MS=MS;window.__test.coins=(x,y,n)=>spawnCoins(x,y,n);window.__test.spawn=()=>{spawnTrain(G.scroll+H-60);for(let i=0;i<12;i++)spawnGround()};window.__test.pj=k=>{const t=performance.now();const j=newPJ(k);while(!stepPJ(j,Infinity));return performance.now()-t};window.__test.SPR=()=>SPR;window.__test.boss=n=>{G.level=n;G.lvlStart=G.scroll-G.lvlLen+20};window.__test.stage=n=>{const st=STAGES[n-1];newSeed(n);G.level=n;if(SPR&&SPR.rebake)SPR.rebake(PALFAM[st.pal]||'fixed');set_THM([{from:-1e9,th:st.th,pal:st.pal}]);chunks.clear();set_job(null);set_pjob(null)}}
+if(window.__test){window.__test.r3=stato3D;window.__test.G=()=>G;window.__test.audio={AU,playStep,setMusic,songFor,THEMES,get AUs(){return AU}};window.__test.MS=MS;window.__test.coins=(x,y,n)=>spawnCoins(x,y,n);window.__test.spawn=()=>{spawnTrain(G.scroll+H-60);for(let i=0;i<12;i++)spawnGround()};window.__test.pj=k=>{const t=performance.now();const j=newPJ(k);while(!stepPJ(j,Infinity));return performance.now()-t};window.__test.SPR=()=>SPR;window.__test.boss=n=>{G.level=n;G.lvlStart=G.scroll-G.lvlLen+20};window.__test.stage=n=>{const st=STAGES[n-1];newSeed(n);G.level=n;if(SPR&&SPR.rebake)SPR.rebake(PALFAM[st.pal]||'fixed');set_THM([{from:-1e9,th:st.th,pal:st.pal}]);chunks.clear();set_job(null);set_pjob(null)}}
 showOverlay('menu');
 requestAnimationFrame(t=>{set_last(t);loop(t)});
 

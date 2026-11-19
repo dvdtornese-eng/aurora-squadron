@@ -27,6 +27,9 @@ body{background:radial-gradient(ellipse at 50% 30%,#1b2a30 0%,var(--night) 70%);
   box-shadow:0 0 0 1px var(--line),0 0 0 6px #0a1013,0 0 0 7px var(--line),0 30px 80px rgba(0,0,0,.7)}
 canvas{display:block}
 canvas.playing{cursor:none}
+/* scena 3D: sotto il canvas di gioco (trasparente), stessa misura */
+#c3{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#c{position:relative}
 .toonwrap{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:flex-start;padding-left:4%;box-sizing:border-box;pointer-events:none}
 #toon{height:min(270px,100%);width:auto;aspect-ratio:64/90;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 #hangar{position:absolute;inset:0;width:100%;height:100%;display:block}

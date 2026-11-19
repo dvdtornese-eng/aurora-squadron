@@ -1,4 +1,5 @@
 // Aurora Squadron — Scelta del pilota: hangar, ritratti animati e aereo da ruotare.
+import { THREE, rendererClassico, luce } from './tre.js';
 import { clamp, ov } from './core.js';
 import { h2 } from './terrain.js';
 import { PILOTS, PILOT_KEYS } from './campaign.js';
@@ -13,11 +14,11 @@ function msInit(){
   const cv=document.createElement('canvas');cv.id='msel';try{document.getElementById('stage').insertBefore(cv,ov)}catch(e){}MS.cv=cv;
   msResize();
   if(typeof HAS3D!=='undefined'&&HAS3D){try{
-    const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setClearColor(0x000000,0);MS.r=r;
-    const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff4e0,0x584870,.55));
-    const k=new THREE.DirectionalLight(0xffffff,1.0);k.position.set(-50,-70,110);sc.add(k);const rim=new THREE.DirectionalLight(0xffc890,.6);rim.position.set(80,60,20);sc.add(rim);
+    const r=rendererClassico({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setClearColor(0x000000,0);MS.r=r;
+    const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff4e0,0x584870,luce(.55)));
+    const k=new THREE.DirectionalLight(0xffffff,luce(1.0));k.position.set(-50,-70,110);sc.add(k);const rim=new THREE.DirectionalLight(0xffc890,luce(.6));rim.position.set(80,60,20);sc.add(rim);
     MS.scene=sc;MS.cam=new THREE.PerspectiveCamera(30,MPW/MPH,1,600);MS.cam.up.set(0,0,1);MS.cam.position.set(0,-96,52);MS.cam.lookAt(0,0,2);
-    const d=new Uint8Array([90,170,255]);const gt=new THREE.DataTexture(d,3,1,THREE.LuminanceFormat);gt.minFilter=gt.magFilter=THREE.NearestFilter;gt.needsUpdate=true;MS.grad=gt;
+    const d=new Uint8Array([90,170,255]);const gt=new THREE.DataTexture(d,3,1,THREE.RedFormat);gt.minFilter=gt.magFilter=THREE.NearestFilter;gt.needsUpdate=true;MS.grad=gt;
     r.setSize(Math.round(MPW*MS.k),Math.round(MPH*MS.k),false);
   }catch(e){MS.r=null}}
 }

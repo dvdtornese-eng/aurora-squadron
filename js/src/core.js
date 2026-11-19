@@ -1,6 +1,8 @@
 // Aurora Squadron — Costanti di base, canvas principale, qualità adattiva, schermo intero e ridimensionamento.
 const W=360,H=640,CH=240,CELL=2,COLS=W/CELL,ROWS=CH/CELL,CS=2;
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
+const cv=document.getElementById('c'),ov=document.getElementById('ov');
+// il contesto 2D in uso: di solito quello del canvas principale; con la scena 3D il terreno si disegna su un canvas a parte
+const ctx0=cv.getContext('2d');let ctx=ctx0;
 const PATTERNS=[
   [[0,0]],
   [[-6,0],[6,0]],
@@ -41,10 +43,11 @@ function resize(){
   let h=r.height-28,w=h*W/H;const maxW=r.width-32;if(w>maxW){w=maxW;h=w*H/W}
   const st=document.getElementById('stage');st.style.width=w+'px';st.style.height=h+'px';
   cv.style.width=w+'px';cv.style.height=h+'px';
-  const d=Math.min(window.devicePixelRatio||1,Q.dprCap);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);
+  const d=Math.min(window.devicePixelRatio||1,Q.dprCap);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx0.setTransform(d,0,0,d,0,0);
 }
 addEventListener('resize',resize);resize();
 // setters for state written by other modules
 function set_localBest(v){return localBest=v}
+function set_ctx(v){return ctx=v}
 
-export { BOOST_TIME, BOSS_NAMES, CELL, CH, COLS, CS, FPAL, FS, H, PATTERNS, PUBLIC, Q, ROWS, SHIELD_TIME, W, angDiff, clamp, ctx, cv, fmtInt, fmtKm, lerp, lerpAng, localBest, ov, resize, set_localBest };
+export { ctx0, set_ctx, BOOST_TIME, BOSS_NAMES, CELL, CH, COLS, CS, FPAL, FS, H, PATTERNS, PUBLIC, Q, ROWS, SHIELD_TIME, W, angDiff, clamp, ctx, cv, fmtInt, fmtKm, lerp, lerpAng, localBest, ov, resize, set_localBest };

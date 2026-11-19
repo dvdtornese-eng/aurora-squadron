@@ -1,5 +1,6 @@
 // Aurora Squadron — Disegno della scena e dell'interfaccia di gioco (HUD).
-import { CH, H, PATTERNS, W, clamp, ctx, fmtInt, fmtKm } from './core.js';
+import { CH, H, PATTERNS, W, clamp, ctx, ctx0, cv, fmtInt, fmtKm, set_ctx } from './core.js';
+import { attivo3D, avvia3D, contestoTerreno, disegna3D } from './render3d.js';
 import { AU } from './audio.js';
 import { chunks, cvs, h2 } from './terrain.js';
 import { CLOUDS, JET, pathFrom, rr } from './sprites2d.js';
@@ -11,7 +12,7 @@ import { BTN, lastInput } from './flow.js';
 import { rosterSprite } from './spawn.js';
 import { drawBoss } from './bosses.js';
 import { COMBO_TIME, drawCoins } from './combat.js';
-import { boltSprites, drawBomber, drawDart, drawFighter, drawGround, drawHeli, drawJet, drawProp, ebSprites, glowSpr } from './renderers.js';
+import { boltSprites, drawBomber, drawDart, drawFighter, drawGround, drawHeli, drawJet, drawProp, ebSprites, glowSpr, hpBar } from './renderers.js';
 
 const ITEM={pow:['P','#ffb53d'],shield:['S','#5ac8ff'],med:['+','#ff5a6a'],bomb:['B','#ff6b5a'],msl:['M','#6aa8ff']};
 function drawItem(it){
@@ -32,9 +33,8 @@ function drawPops(){
     ctx.fillStyle=fl?'#ffffff':q.col;ctx.fillText(q.text,q.x,q.y)}
   ctx.restore();
 }
-function draw(){
-  ctx.save();
-  if(G.shake>0){const k=Math.min(1,G.shake/.4)*10;ctx.translate((Math.random()-.5)*k,(Math.random()-.5)*k)}
+// terreno: pezzi dipinti, crateri, foschia, mezzi a terra e ombre delle nuvole (in 2D o sulla texture della scena 3D)
+function drawTerrain(){
   const k0=Math.floor(G.scroll/CH),k1=Math.floor((G.scroll+H)/CH);
   ctx.fillStyle='#0c1218';ctx.fillRect(0,0,W,H);
   for(let k=k0;k<=k1;k++){const ch=chunks.get(k);if(!ch)continue;const y=H-((k+1)*CH-G.scroll);ctx.drawImage(ch.cv,0,y-.5,W,CH+1)}
@@ -43,13 +43,41 @@ function draw(){
   for(const e of G.gr)drawGround(e);
   for(const c of G.clouds){ctx.globalAlpha=.42;ctx.drawImage(CLOUDS[c.i].sh,c.x+50,c.y+80,220*c.s,130*c.s)}
   ctx.globalAlpha=1;
+}
+// con la scena 3D gli aerei sono modelli veri: sul canvas 2D restano solo i dettagli (rotori, mirini, vita, lampi dei colpi)
+function drawAirOverlay(e){
+  if(e.flash>0&&SPR){const s=e.k==='prop'?SPR.drone[0]:e.k==='heli'?(e.heavy?SPR.heliH:SPR.heli):SPR[e.k];
+    if(s){const r=e.k==='prop'?e.ang+Math.PI/2:e.k==='heli'?Math.PI:(e.hd??Math.PI/2)+Math.PI/2,sc=e.k==='prop'?1.3:e.k==='heli'?(e.heavy?1.25:1.1):e.k==='bomber'||e.k==='fighter'?1:1.12;
+      ctx.save();ctx.translate(e.x,e.y);ctx.rotate(r);ctx.scale(sc,sc);ctx.globalAlpha=Math.min(1,e.flash*14)*.8;ctx.drawImage(s.white,-s.w/2,-s.w/2,s.w,s.w);ctx.restore()}}
+  if(e.k==='dart'&&e.st==='lock'&&Math.floor(e.t*14)%2){ctx.strokeStyle='rgba(255,60,60,.6)';ctx.lineWidth=1.4;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(e.x,e.y+16);ctx.lineTo(e.x,H);ctx.stroke();ctx.setLineDash([])}
+  if(e.k==='heli'){const sc=e.heavy?1.25:1.1;ctx.save();ctx.translate(e.x,e.y+2*sc);ctx.fillStyle='rgba(20,24,28,.18)';ctx.beginPath();ctx.arc(0,0,23*sc,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(18,20,24,.85)';ctx.lineWidth=2.2;ctx.lineCap='round';for(let i=0;i<(e.heavy?3:2);i++){const a=e.rot+i*Math.PI/(e.heavy?1.5:1);ctx.beginPath();ctx.moveTo(-Math.cos(a)*24*sc,-Math.sin(a)*24*sc);ctx.lineTo(Math.cos(a)*24*sc,Math.sin(a)*24*sc);ctx.stroke()}
+    ctx.restore();if(e.mhp>8)hpBar(e.x,e.y-34,30,e.hp/e.mhp)}
+  if(e.k==='bomber')hpBar(e.x,e.y-34,44,e.hp/e.mhp);
+}
+function draw(){
+  const R3=attivo3D()||(SPR&&avvia3D());
+  let scossa=null;
+  if(G.shake>0){const k=Math.min(1,G.shake/.4)*10;scossa=[(Math.random()-.5)*k,(Math.random()-.5)*k]}
+  if(R3){
+    // il terreno va sulla texture della scena 3D, poi la scena si disegna sotto il canvas 2D (trasparente)
+    set_ctx(contestoTerreno());ctx.save();drawTerrain();ctx.restore();set_ctx(ctx0);
+    disegna3D(G,state,scossa);
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
+  }
+  ctx.save();
+  if(scossa)ctx.translate(scossa[0],scossa[1]);
+  if(!R3)drawTerrain();
   for(const it of G.items)drawItem(it);
   drawCoins();
+  if(!R3){
   for(const c of G.clouds)if(!c.hi){ctx.globalAlpha=c.a*.5;ctx.drawImage(CLOUDS[c.i].c,c.x,c.y,220*c.s,130*c.s)}ctx.globalAlpha=1;
   // every aircraft (enemies, bosses, the player) flies above the clouds; only the ground is hidden by them
   for(const c of G.clouds)if(c.hi){ctx.globalAlpha=c.a*.85;ctx.drawImage(CLOUDS[c.i].c,c.x,c.y,220*c.s,130*c.s)}ctx.globalAlpha=1;
+  }
   if(G.boss)drawBoss(G.boss);
   for(const e of G.air){if(e.x<-100)continue;
+    if(R3){drawAirOverlay(e);continue}
     if(e.k==='prop')drawProp(e);else if(e.k==='jet')drawJet(e);else if(e.k==='dart')drawDart(e);else if(e.k==='heli')drawHeli(e);
     else if(e.k==='fighter')drawFighter(e);else drawBomber(e)}
   ctx.save();ctx.globalCompositeOperation='lighter';
@@ -58,9 +86,9 @@ function draw(){
   for(const b of G.eb){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,7);ctx.fill()}
   for(const q of G.parts)if(q.t==='p'){const a=q.life/q.max;ctx.fillStyle=`rgba(200,220,255,${a*.35})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1.8-a),0,7);ctx.fill()}
   const p=G.p,pl=PILOTS[G.pilotKey];
-  if(state==='menu')drawFlyby();
+  if(state==='menu'){if(!R3)drawFlyby()}
   else if(!p.dead&&!(G.inv>0&&state==='play'&&Math.floor(G.inv*12)%2)){
-    drawHero(p,G.t);
+    if(!R3)drawHero(p,G.t);
     if(G.shield>0){ctx.save();ctx.globalCompositeOperation='lighter';const a=G.shield<2?(Math.floor(G.shield*8)%2?.2:.6):.55;
       ctx.strokeStyle=`rgba(110,210,255,${a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,28+Math.sin(G.t*8),0,7);ctx.stroke();
       ctx.fillStyle=`rgba(110,210,255,${a*.16})`;ctx.fill();ctx.restore()}
@@ -79,6 +107,7 @@ function draw(){
     if(Math.abs(a)>.01){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);ctx.drawImage(spr,-7,-12,14,34);ctx.restore()}else ctx.drawImage(spr,b.x-7,b.y-12,14,34)}
   ctx.restore()}
   for(const q of G.parts){const a=Math.max(0,q.life/q.max);
+    if(R3&&(q.t==='f'||q.t==='s'||q.t==='r'))continue; // fuoco, fumo e onde d'urto sono particelle 3D
     if(q.t==='f'){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,${120+Math.floor(a*120)},${Math.floor(a*80)},${a})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(.5+a*.6),0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
     else if(q.t==='s'){ctx.fillStyle=`rgba(40,40,44,${a*.45})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1.6-a*.6),0,7);ctx.fill()}
     else if(q.t==='d'){ctx.fillStyle=`rgba(20,18,16,${a})`;ctx.fillRect(q.x,q.y,q.s,q.s)}

@@ -1,4 +1,5 @@
 // Aurora Squadron — Modelli 3D (three.js) di aerei, nemici e boss, cotti in sprite all'avvio; disegno degli sprite.
+import { THREE, rendererClassico, luce } from './tre.js';
 import { clamp, ctx } from './core.js';
 import { PILOTS, PILOT_KEYS } from './campaign.js';
 
@@ -433,11 +434,11 @@ function mkBossModel(kind){
 function initSprites(){
   if(!HAS3D)return;
   try{
-    const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setClearColor(0x000000,0);
+    const r=rendererClassico({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setClearColor(0x000000,0);
     const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,1000);cam.position.set(0,0,300);cam.lookAt(0,0,0);
-    sc.add(new THREE.HemisphereLight(0xdfeaff,0x101418,.34));
-    const key=new THREE.DirectionalLight(0xfff2e0,1.35);key.position.set(-90,115,150);sc.add(key);
-    const rim=new THREE.DirectionalLight(0x9fc4ff,.55);rim.position.set(120,-100,35);sc.add(rim);
+    sc.add(new THREE.HemisphereLight(0xdfeaff,0x101418,luce(.34)));
+    const key=new THREE.DirectionalLight(0xfff2e0,luce(1.35));key.position.set(-90,115,150);sc.add(key);
+    const rim=new THREE.DirectionalLight(0x9fc4ff,luce(.55));rim.position.set(120,-100,35);sc.add(rim);
     // a simple studio environment (sky dome, warm horizon, dark ground, two soft boxes) for metallic reflections
     try{const pm=new THREE.PMREMGenerator(r),es=new THREE.Scene(),geo=new THREE.SphereGeometry(50,32,16),col=[],P=geo.attributes.position;
       for(let i=0;i<P.count;i++){const z=P.getZ(i)/50,sky=[.62,.74,.95],hor=[1,.9,.76],gnd=[.16,.15,.14],t=z>0?Math.pow(z,.55):0;
