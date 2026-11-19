@@ -34,12 +34,13 @@ function drawPops(){
   ctx.restore();
 }
 // terreno: pezzi dipinti, crateri, foschia, mezzi a terra e ombre delle nuvole (in 2D o sulla texture della scena 3D)
-function drawTerrain(){
-  const k0=Math.floor(G.scroll/CH),k1=Math.floor((G.scroll+H)/CH);
+// velo=true: scena 3D, il suolo è vero rilievo e qui restano solo crateri, mezzi a terra e ombre (su fondo trasparente)
+function drawTerrain(velo){
+  if(!velo){const k0=Math.floor(G.scroll/CH),k1=Math.floor((G.scroll+H)/CH);
   ctx.fillStyle='#0c1218';ctx.fillRect(0,0,W,H);
-  for(let k=k0;k<=k1;k++){const ch=chunks.get(k);if(!ch)continue;const y=H-((k+1)*CH-G.scroll);ctx.drawImage(ch.cv,0,y-.5,W,CH+1)}
+  for(let k=k0;k<=k1;k++){const ch=chunks.get(k);if(!ch)continue;const y=H-((k+1)*CH-G.scroll);ctx.drawImage(ch.cv,0,y-.5,W,CH+1)}}
   {const ds=decalSpr();for(const d of G.decals){const y=H-(d.wy-G.scroll);if(y<-30||y>H+30)continue;ctx.drawImage(ds,d.x-d.r,y-d.r,d.r*2,d.r*2)}}
-  drawHaze();
+  if(!velo)drawHaze();
   for(const e of G.gr)drawGround(e);
   for(const c of G.clouds){ctx.globalAlpha=.42;ctx.drawImage(CLOUDS[c.i].sh,c.x+50,c.y+80,220*c.s,130*c.s)}
   ctx.globalAlpha=1;
@@ -61,7 +62,7 @@ function draw(){
   if(G.shake>0){const k=Math.min(1,G.shake/.4)*10;scossa=[(Math.random()-.5)*k,(Math.random()-.5)*k]}
   if(R3){
     // il terreno va sulla texture della scena 3D, poi la scena si disegna sotto il canvas 2D (trasparente)
-    set_ctx(contestoTerreno());ctx.save();drawTerrain();ctx.restore();set_ctx(ctx0);
+    set_ctx(contestoTerreno());ctx.save();drawTerrain(true);ctx.restore();set_ctx(ctx0);
     disegna3D(G,state,scossa);
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
   }

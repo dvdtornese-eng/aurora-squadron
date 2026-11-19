@@ -1,10 +1,11 @@
-// Aurora Squadron — Scena 3D vera (three.js): terreno sotto una camera inclinata, luce del sole con ombre, nebbia,
-// nuvole a strati, aerei 3D, esplosioni a particelle e bagliore (bloom).
+// Aurora Squadron — Scena 3D vera (three.js): paesaggio con rilievi sotto una camera inclinata, luce del sole con ombre,
+// nebbia, nuvole a strati, aerei 3D, esplosioni a particelle e bagliore (bloom).
 //
 // Il gioco resta sul piano 2D di sempre (360×640 "pixel di gioco"): collisioni, copioni e comandi non cambiano.
-// La scena 3D è costruita in modo che ogni punto del gioco, a qualunque quota, cada esattamente nel suo pixel:
-// per metterlo nel mondo si lancia un raggio dalla camera attraverso quel pixel e lo si ferma alla quota voluta.
-// Così il canvas 2D sopra (proiettili, boss, scritte, HUD) resta allineato al millimetro con il 3D sotto.
+// La camera è ortografica e inclinata di 45°: ogni punto del gioco, a qualunque quota, cade esattamente nel suo pixel
+// (vedi aMondo). Così il canvas 2D sopra (proiettili, boss, scritte, HUD) resta allineato con il 3D sotto.
+// I mezzi a terra, i crateri e le ombre delle nuvole si disegnano su un velo trasparente steso sopra il terreno
+// e sotto gli aerei.
 import { THREE, luce } from './tre.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -16,6 +17,7 @@ import { PILOTS } from './campaign.js';
 import { HAS3D, SPR, mkEnemy, mkHeroModel } from './models.js';
 import { MIST } from './actors2d.js';
 import { decorEntry } from './terrain.js';
+import { avviaPaesaggio, aggiornaPaesaggio } from './paesaggio3d.js';
 
 // ---------- qualità: alta (PC), media (telefoni e tablet), bassa (quando i fotogrammi non bastano) ----------
 const PRESET = {
@@ -28,8 +30,9 @@ const touchFirst = matchMedia('(pointer: coarse)').matches;
 
 // quote (in pixel di gioco sopra il terreno)
 const QUOTA = { aria: 70, nuvoleBasse: 34, nuvoleAlte: 150, particelle: 48, eroe: 74 };
-const INCLINAZIONE = 24 * Math.PI / 180; // la camera guarda in avanti (verso l'alto dello schermo), come un inseguitore
-const DIST = 820;
+const INCLINAZIONE = 45 * Math.PI / 180; // la camera guarda in avanti (verso l'alto dello schermo), alle spalle degli aerei
+const SIN = Math.sin(INCLINAZIONE), COS = Math.cos(INCLINAZIONE), KY = 1 / COS;
+const DIST = 1500;
 
 const R = {
   ok: false, livello: 'alta', p: null, renderer: null, scena: null, cam: null, composer: null, bloom: null,
@@ -39,19 +42,18 @@ const R = {
 };
 
 // ---------- proiezione: pixel di gioco + quota → punto nel mondo ----------
-const _v = new THREE.Vector3(), _d = new THREE.Vector3();
+// con la camera ortografica inclinata, lo spostamento verticale sullo schermo (dal centro) di un punto (Y, quota)
+// vale (Y - Yc)·cos + quota·sin: si risolve per Y. R.yc è la Y del mondo al centro dello schermo.
 function aMondo(x, y, quota, out = new THREE.Vector3()) {
-  _v.set(x / W * 2 - 1, 1 - y / H * 2, .5).unproject(R.cam);
-  _d.copy(_v).sub(R.cam.position).normalize();
-  const t = (quota - R.cam.position.z) / _d.z;
-  return out.copy(R.cam.position).addScaledVector(_d, t);
+  return out.set(x - W / 2, R.yc + ((H / 2 - y) - quota * SIN) / COS, quota);
 }
-// fattore di scala apparente a una quota: con la prospettiva ciò che vola più in alto sembra più grande;
-// lo si riporta un po' verso la misura degli sprite di prima, lasciando un filo di profondità
-function scalaQuota(x, y, quota) {
-  const a = aMondo(x, y, quota, new THREE.Vector3()), b = aMondo(x, y, 0, new THREE.Vector3());
-  const da = a.distanceTo(R.cam.position), db = b.distanceTo(R.cam.position);
-  return Math.pow(da / db, .7);
+// la camera segue lo scorrimento del quadro
+function seguiScorrimento(scroll) {
+  R.yc = (scroll + H / 2) * KY;
+  R.cam.position.set(0, R.yc - DIST * SIN, DIST * COS);
+  R.cam.lookAt(0, R.yc, 0);
+  R.cam.updateMatrixWorld();
+  R.sole.position.set(-640, R.yc - 180, 600); R.sole.target.position.set(0, R.yc, 0); R.sole.target.updateMatrixWorld();
 }
 
 // ambiente per i riflessi: cupola con cielo, orizzonte e terra, più due pannelli luminosi tenui
@@ -92,13 +94,14 @@ function avvia3D() {
 
     const scena = new THREE.Scene();
     R.scena = scena;
-    const cam = new THREE.PerspectiveCamera(34, W / H, 50, 5000);
+    const cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 4000);
     cam.up.set(0, 1, 0);
-    cam.position.set(0, -DIST * Math.sin(INCLINAZIONE), DIST * Math.cos(INCLINAZIONE));
-    cam.lookAt(0, 0, 0);
-    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    cam.updateProjectionMatrix();
+    scena.add(cam); // la camera porta con sé il velo dei mezzi a terra
     R.cam = cam;
-    scena.fog = new THREE.Fog(0xdde6ea, DIST * 1.05, DIST * 3.2);
+    R.yc = H / 2 * KY;
+    // foschia verso l'orizzonte: la parte alta dello schermo è più lontana dalla camera
+    scena.fog = new THREE.Fog(0xdde6ea, DIST - 120, DIST + 1100);
 
     // luce: cielo/terra + sole in alto a sinistra (come le ombre dipinte del terreno), con ombre vere
     // intensità tarate perché un terreno piatto illuminato resti del colore dipinto (cielo + sole ≈ 1)
@@ -110,10 +113,11 @@ function avvia3D() {
     if (R.p.ombre) {
       sole.castShadow = true;
       sole.shadow.mapSize.set(R.p.ombre, R.p.ombre);
-      const sc = sole.shadow.camera; sc.left = -520; sc.right = 520; sc.top = 720; sc.bottom = -720; sc.near = 200; sc.far = 2400; sc.updateProjectionMatrix();
+      const sc = sole.shadow.camera; sc.left = -380; sc.right = 380; sc.top = 720; sc.bottom = -720; sc.near = 200; sc.far = 2600; sc.updateProjectionMatrix();
       sole.shadow.bias = -.0006; sole.shadow.normalBias = .6; sole.shadow.radius = 3;
     }
     R.sole = sole;
+    seguiScorrimento(0);
     // riflessi dei metalli
     // (lo stesso "studio" morbido usato per cuocere gli sprite: cielo, orizzonte caldo, terra scura, due pannelli)
     const pm = new THREE.PMREMGenerator(renderer);
@@ -121,7 +125,8 @@ function avvia3D() {
     R.ambiente = pm.fromScene(studio(), .02).texture;
     pm.dispose();
 
-    creaTerreno();
+    creaVelo();
+    avviaPaesaggio(scena, R.livello, KY);
     creaParticelle();
 
     const composer = new EffectComposer(renderer);
@@ -164,28 +169,20 @@ function adatta() {
   R.composer.setSize(w, h);
 }
 
-// ---------- terreno: una superficie piana i cui vertici cadono esattamente sotto i pixel del gioco ----------
-function creaTerreno() {
-  const [nx, ny] = R.p.griglia;
-  const geo = new THREE.PlaneGeometry(1, 1, nx, ny);
-  const pos = geo.attributes.position, uv = geo.attributes.uv, p = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    const u = uv.getX(i), v = uv.getY(i);
-    // il bordo esterno sborda un poco, per coprire anche lo scossone della camera
-    const x = (u - .5) * 1.06 * W + W / 2, y = (1 - v - .5) * 1.06 * H + H / 2;
-    aMondo(x, y, 0, p); pos.setXYZ(i, p.x, p.y, 0);
-    uv.setXY(i, x / W, 1 - y / H);
-  }
-  geo.computeVertexNormals();
+// ---------- velo dei mezzi a terra: un canvas 2D trasparente grande quanto lo schermo, steso sopra il paesaggio ----------
+// sta "attaccato" alla camera; si disegna dopo terreno e acqua e prima degli aerei (vedi l'ordine dei gruppi)
+function creaVelo() {
   R.tcv = document.createElement('canvas');
   R.tctx = R.tcv.getContext('2d');
   R.ttex = new THREE.CanvasTexture(R.tcv);
   R.ttex.wrapS = R.ttex.wrapT = THREE.ClampToEdgeWrapping;
-  R.ttex.anisotropy = 4;
-  const mat = new THREE.MeshLambertMaterial({ map: R.ttex });
-  R.terreno = new THREE.Mesh(geo, mat);
-  R.terreno.receiveShadow = true;
-  R.scena.add(R.terreno);
+  const mat = new THREE.MeshBasicMaterial({ map: R.ttex, depthTest: false, depthWrite: false, fog: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+  const velo = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat);
+  velo.position.set(0, 0, -2); velo.frustumCulled = false;
+  const g = new THREE.Group(); g.renderOrder = 2; g.add(velo);
+  R.cam.add(g);
+  R.terreno = velo;
   dimensionaTerreno();
 }
 function dimensionaTerreno() {
@@ -194,9 +191,10 @@ function dimensionaTerreno() {
   R.tctx.setTransform(k, 0, 0, k, 0, 0);
   R.dimTerreno = k;
 }
-// il disegno del terreno (pezzi dipinti, crateri, mezzi a terra) avviene su questo canvas, poi diventa la texture
+// mezzi a terra, crateri e ombre delle nuvole si disegnano su questo canvas (trasparente), poi diventa il velo
 function contestoTerreno() {
   if (R.dimTerreno !== R.p.terreno) { dimensionaTerreno(); R.ttex.dispose(); }
+  R.tctx.save(); R.tctx.setTransform(1, 0, 0, 1, 0, 0); R.tctx.clearRect(0, 0, R.tcv.width, R.tcv.height); R.tctx.restore();
   return R.tctx;
 }
 
@@ -236,6 +234,7 @@ function nuovoVolatile(modello, scala) {
   corpo.scale.setScalar(scala);
   guscio.add(corpo);
   guscio.userData.corpo = corpo;
+  guscio.renderOrder = 3; // gli aerei si disegnano dopo il velo dei mezzi a terra
   R.scena.add(guscio);
   return guscio;
 }
@@ -243,7 +242,7 @@ function colloca(o, x, y, quota, rot, rollio) {
   aMondo(x, y, quota, o.position);
   o.rotation.set(0, 0, -rot);
   o.userData.corpo.rotation.y = rollio;
-  o.scale.setScalar(scalaQuota(x, y, quota));
+  o.scale.setScalar(1);
 }
 
 // fiamme dei motori: un piccolo sprite luminoso (il bloom lo fa brillare)
@@ -300,7 +299,7 @@ function sistemaParticelle(additivo) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { scala: { value: 1 } },
     vertexShader: `attribute vec4 colore;attribute float dim;uniform float scala;varying vec4 vC;
-      void main(){vC=colore;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=dim*scala/-mv.z;}`,
+      void main(){vC=colore;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=dim*scala;}`,
     fragmentShader: `varying vec4 vC;void main(){vec2 d=gl_PointCoord-.5;float r=length(d)*2.;if(r>1.)discard;
       float a=vC.a*smoothstep(1.,.15,r);gl_FragColor=vec4(vC.rgb*${additivo ? 'a' : '1.'},${additivo ? '1.' : 'a'});}`,
     transparent: true, depthWrite: false,
@@ -315,15 +314,33 @@ function sistemaParticelle(additivo) {
 function creaParticelle() { R.fumo = sistemaParticelle(false); R.fuoco = sistemaParticelle(true); }
 
 // ---------- aggiornamento della scena a ogni fotogramma ----------
+// luce di ogni mondo: colore del sole e sua forza, cielo e riflesso dal suolo, forza del cielo.
+// Su un terreno piano cielo + sole ≈ 1, così i colori del generatore restano quelli pensati; i mondi bui stanno sotto.
+const LUCI = {
+  base: { sole: 0xfff1dc, ks: .55, cielo: 0xe8f0ff, suolo: 0x4a4436, kc: .62 },
+  desert: { sole: 0xffe6c0, ks: .62, cielo: 0xfff2e0, suolo: 0x6a5030, kc: .55 },
+  mountain: { sole: 0xf6f8ff, ks: .58, cielo: 0xe0ecff, suolo: 0x40464e, kc: .6 },
+  islands: { sole: 0xfff6e4, ks: .6, cielo: 0xe0f4ff, suolo: 0x406060, kc: .58 },
+  ocean: { sole: 0xfff6e4, ks: .6, cielo: 0xe0f4ff, suolo: 0x305060, kc: .58 },
+  jungle: { sole: 0xfff0c8, ks: .55, cielo: 0xe0f0d8, suolo: 0x304020, kc: .62 },
+  medieval: { sole: 0xffe8c4, ks: .58, cielo: 0xf0eadc, suolo: 0x504430, kc: .6 },
+  alien: { sole: 0xf4d0ff, ks: .55, cielo: 0xc8a8ff, suolo: 0x402060, kc: .55 },
+  moon: { sole: 0xffffff, ks: .85, cielo: 0x50586a, suolo: 0x101014, kc: .3 },
+  volcano: { sole: 0xffa070, ks: .55, cielo: 0x906058, suolo: 0x401810, kc: .5 },
+  citadel: { sole: 0xe0c8ff, ks: .62, cielo: 0x7a60a0, suolo: 0x201030, kc: .5 },
+  dusk: { sole: 0xffc0a0, ks: .7, cielo: 0xd8b8c4, suolo: 0x504050, kc: .62 },
+  abyss: { sole: 0xc0a0ff, ks: .45, cielo: 0x6a5890, suolo: 0x201830, kc: .5 },
+  storm: { sole: 0xd8e0ea, ks: .4, cielo: 0xb8c4d0, suolo: 0x303840, kc: .62 },
+};
 const _col = new THREE.Color();
 function aggiornaLuci(G) {
   const e = decorEntry(G.scroll + H / 2) || {};
   const nebbia = MIST[e.th] || MIST[e.pal] || [214, 226, 232];
   _col.setRGB(nebbia[0] / 255, nebbia[1] / 255, nebbia[2] / 255);
   R.scena.fog.color.lerp(_col, .04);
-  // mondi bui (cittadella, luna, abisso): meno luce del cielo, così i modelli non sembrano incollati sopra
-  const buio = ['citadel', 'moon', 'volcano', 'alien'].includes(e.th) || ['abyss', 'dusk', 'storm'].includes(e.pal);
-  R.emi.intensity += (luce(buio ? .45 : .62) - R.emi.intensity) * .05;
+  const L = LUCI[e.pal] && ['dusk', 'abyss', 'storm'].includes(e.pal) ? LUCI[e.pal] : LUCI[e.th] || LUCI.base, k = .05;
+  R.sole.color.lerp(_col.set(L.sole), k); R.sole.intensity += (luce(L.ks * 1.35) - R.sole.intensity) * k;
+  R.emi.color.lerp(_col.set(L.cielo), k); R.emi.groundColor.lerp(_col.set(L.suolo), k); R.emi.intensity += (luce(L.kc * .72) - R.emi.intensity) * k;
 }
 
 function sincronizzaAerei(G, state) {
@@ -391,7 +408,7 @@ function sincronizzaNuvole(G) {
     for (const piano of g.children) {
       const k = piano.userData.k, q = quota + k * 14;
       aMondo(cx + k * 6, cy - k * 4, q, piano.position);
-      const s = scalaQuota(cx, cy, q);
+      const s = 1;
       piano.scale.set(220 * c.s * s * (1 - k * .08), 130 * c.s * s * (1 - k * .08), 1);
       piano.quaternion.copy(R.cam.quaternion); // rivolto alla camera
       piano.material.opacity = alfa / (1 + k * .6);
@@ -426,7 +443,7 @@ function sincronizzaParticelle(G) {
     for (const k of ['position', 'colore', 'dim']) g.attributes[k].needsUpdate = true;
   }
   // gl_PointSize è in pixel del canvas: si converte dai pixel di gioco
-  const k = R.renderer.domElement.height / H * DIST;
+  const k = R.renderer.domElement.height / H;
   R.fuoco.material.uniforms.scala.value = k; R.fumo.material.uniforms.scala.value = k;
 }
 
@@ -435,6 +452,8 @@ function disegna3D(G, state, scossa) {
   if (!R.ok) return;
   forseAbbassa();
   adatta();
+  seguiScorrimento(G.scroll);
+  aggiornaPaesaggio(G, G.t);
   R.ttex.needsUpdate = true;
   aggiornaLuci(G);
   sincronizzaAerei(G, state);

@@ -1,7 +1,7 @@
 # Aurora Squadron (app del portale)
 
-Sparatutto aereo arcade a scorrimento verticale. Il campo di gioco è una scena 3D vera (three.js): terreno, aerei,
-nuvole, ombre, luci e scintille; sopra resta un canvas 2D trasparente per colpi, scritte e comandi. I boss e i mezzi
+Sparatutto aereo arcade a scorrimento verticale. Il campo di gioco è una scena 3D vera (three.js): paesaggio in rilievo
+(colline, montagne, rive, acqua, alberi, case, palazzi), aerei, nuvole, ombre, luci e scintille; sopra resta un canvas 2D trasparente per colpi, scritte e comandi. I boss e i mezzi
 a terra sono ancora sprite (modelli 3D cotti in immagini all'avvio). Si apre da "Le tue app" solo dopo l'accesso, da `/apps/aurora-squadron/`.
 
 ## Compilazione
@@ -17,7 +17,8 @@ Solo il gioco: `npm run build:aurora`. Per provarlo in locale basta servire quel
 | `src/audio.js` | Colonna sonora procedurale ed effetti sonori |
 | `src/terrain.js` | Mondo: temi, terreno illustrato, oggetti, strade e ferrovie |
 | `src/tre.js` | three.js da npm, con colori e luci tarati come la vecchia versione r128 |
-| `src/render3d.js` | Scena 3D: camera inclinata, luci e ombre, terreno, aerei, nuvole, particelle, bagliore; livelli di qualità |
+| `src/render3d.js` | Scena 3D: camera inclinata, luci e ombre per mondo, aerei, nuvole, particelle, bagliore; livelli di qualità |
+| `src/paesaggio3d.js` | Paesaggio 3D: rilievo, acqua, strade e oggetti costruiti a pezzi mentre il quadro avanza |
 | `src/models.js` | Modelli 3D di aerei, nemici e boss, cotti in sprite |
 | `src/campaign.js` | Quadri, difficoltà, piloti |
 | `src/state.js`, `src/flow.js` | Stato della partita, comandi, menu e passaggi tra quadri |
@@ -33,8 +34,11 @@ in un altro passa da piccole funzioni `set_<nome>()` esportate dal modulo che lo
 ## Note
 
 - three.js arriva dal pacchetto npm `three` (licenza MIT, `LICENZA-three.txt`) ed entra nel file compilato.
-- Ogni punto del gioco viene posato nella scena 3D proprio sotto il suo pixel sullo schermo: il disegno 2D sopra
+- La camera è ortografica e inclinata di 45°: ogni punto del gioco viene posato nella scena 3D proprio sotto il suo pixel sullo schermo: il disegno 2D sopra
   resta allineato e la logica di gioco (coordinate, colpi, collisioni) non è cambiata.
+- Il paesaggio nasce dalle stesse funzioni del terreno 2D (`terrain.js`: tipo di suolo, colore, altezza) e si costruisce
+  a pezzi alti `CH` poco alla volta mentre si vola; le montagne restano sotto la quota degli aerei, strade, rive e
+  città stanno in piano, così i mezzi a terra (ancora disegnati sul velo 2D sopra il suolo) restano appoggiati.
 - Qualità: `alta`, `media` (predefinita su telefono), `bassa`; si sceglie con `?q=alta|media|bassa` e scende da sola
   se il gioco rallenta. `?2d=1` forza il vecchio disegno piatto, che è anche il ripiego se WebGL non parte.
 - `src/font/`: Saira Stencil One e Chakra Petch, licenza OFL (`public/font/LICENZA-*.txt`). Nessuna risorsa esterna.
