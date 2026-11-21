@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Aurora Squadron 3D · Flight test</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1418">
+</head>
+<body>
+<!-- Pagina di prova della Fase 1 del nuovo Aurora Squadron 3D: solo volo libero e bersagli fermi.
+     Il gioco 2D resta in ../ e non usa nulla di questa cartella. -->
+<canvas id="mondo"></canvas>
+<div id="superficie"></div>
+
+<div id="hud" hidden>
+  <div class="angolo sx">
+    <div class="riga"><b id="h-bersagli">0/12</b><span>TARGETS</span></div>
+    <div class="riga"><b id="h-tempo">0:00.0</b><span>TIME</span></div>
+  </div>
+  <div class="angolo dx">
+    <div class="riga"><b id="h-vel">0</b><span>KM/H</span></div>
+    <div class="riga"><b id="h-quota">0</b><span>ALT M</span></div>
+    <button id="pausa" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="mirino"></div>
+  <div id="freccia" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg><span id="freccia-d"></span></div>
+  <div id="avviso" hidden></div>
+  <div id="debug" hidden></div>
+</div>
+
+<div id="stick" hidden><div id="pomello"></div></div>
+<div id="pulsanti" hidden>
+  <button type="button" class="tasto fuoco" id="t-fuoco" aria-label="Fire">FIRE</button>
+  <button type="button" class="tasto turbo" id="t-turbo" aria-label="Boost">BOOST</button>
+  <button type="button" class="tasto freno" id="t-freno" aria-label="Brake">BRAKE</button>
+</div>
+
+<div id="schermo" class="pannello">
+  <div class="scheda">
+    <div class="logo">AURORA SQUADRON <i>3D</i></div>
+    <div class="sotto">FLIGHT TEST · PROTOTYPE</div>
+    <p id="intro">Fly around the valley and pop the 12 red balloons as fast as you can.</p>
+    <ul id="aiuto"></ul>
+    <div class="opzioni">
+      <label><input type="checkbox" id="o-facile" checked> <span>Easy flight <small>levels out by itself, keeps you off the ground</small></span></label>
+      <label><input type="checkbox" id="o-autofuoco" checked> <span>Auto fire <small>shoots when a target is in the sight</small></span></label>
+      <label><input type="checkbox" id="o-inverti"> <span>Invert up/down</span></label>
+      <label class="qualita"><span>Quality</span>
+        <select id="o-qualita"><option value="alta">High</option><option value="media">Medium</option><option value="bassa">Low</option></select></label>
+    </div>
+    <div class="azioni">
+      <button type="button" id="vai" class="primario">FLY</button>
+      <button type="button" id="riprendi" hidden>RESUME</button>
+      <button type="button" id="rivedi" hidden>REPLAY LAST FLIGHT</button>
+    </div>
+    <p id="esito" hidden></p>
+    <a class="esci" href="../">← Back to Aurora Squadron</a>
+  </div>
+</div>
+<div id="ruota" hidden>Turn your phone sideways for a wider view</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

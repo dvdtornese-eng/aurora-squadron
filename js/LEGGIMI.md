@@ -48,3 +48,27 @@ in un altro passa da piccole funzioni `set_<nome>()` esportate dal modulo che lo
   intero al primo tocco e pulsante per uscire. Da lì la classifica si legge soltanto: per entrarci serve un account.
   "Rigenera" cambia l'indirizzo (il vecchio smette di funzionare), "Revoca" lo spegne. I percorsi del build sono
   relativi (`base: './'`), quindi funzionano sia sotto `/apps/aurora-squadron/` sia sotto `/p/<token>/`.
+
+## Aurora Squadron 3D — prova di volo (Fase 1)
+
+Il nuovo gioco a volo libero (piano del 21/11/2026) nasce **a parte** in `volo/`, con una build sua
+(`volo/vite.config.js`, eseguita da `npm run build` e `npm run build:aurora` subito dopo quella del gioco 2D).
+Si apre da `/apps/aurora-squadron/volo/` (e dal link pubblico, `/p/<token>/volo/`). Il gioco 2D non usa niente di questa cartella.
+
+| File | Cosa fa |
+|---|---|
+| `volo/src/sim/numeri.js` | Matematica deterministica: seno, coseno, atan2, generatore casuale con seme, impronta dello stato |
+| `volo/src/sim/terreno.js` | Griglia delle altezze (40 m per cella, 6,4 km di lato): la stessa per urti e grafica |
+| `volo/src/sim/volo.js` | La simulazione: volo arcade, volo facile, confine, colpi, bersagli. Passo fisso 1/60 s |
+| `volo/src/registro.js` | Registrazione dei comandi (un comando per passo, ripetizioni compresse) e replay |
+| `volo/src/comandi.js` | Telefono (stick dove appoggi il pollice + pulsanti), mouse, tastiera, gamepad → comando intero |
+| `volo/src/scena.js` | three.js: terreno a facce piatte, acqua, alberi, nuvole, aereo a forme base, palloni, camera dietro |
+| `volo/src/main.js` | Ciclo a passo fisso con interpolazione, HUD, menu, qualità che scende da sola |
+
+**Determinismo (serve alla classifica rigiocata dal server, Fase 6).** Dentro `volo/src/sim/` niente three.js, niente
+tempo del browser, niente `Math.random`, `Math.sin`/`cos`/`atan2`/`pow`/`exp` (ogni motore li calcola a modo suo):
+solo + − × ÷, `Math.sqrt`, `abs`, `min`, `max`, `floor`, `imul` e le funzioni di `numeri.js`. La simulazione riceve
+solo comandi interi (`sx`, `sy` da −100 a 100 e i tasti a bit, opzioni comprese). "Replay last flight" rigioca il volo
+registrato e confronta l'impronta finale; lo stesso registro, rigiocato in Node, dà la stessa impronta.
+
+Prove: `?debug=1` mostra fotogrammi, chiamate di disegno, triangoli, impronta e comando; `?q=alta|media|bassa` forza la qualità.

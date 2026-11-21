@@ -1,0 +1,76 @@
+/* Aurora Squadron 3D — pagina di prova del volo (Fase 1) */
+@font-face{font-family:"Saira Stencil One";font-style:normal;font-weight:400;font-display:swap;src:url(../../src/font/saira-stencil-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url(../../src/font/chakra-petch-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url(../../src/font/chakra-petch-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  --notte:#0d1418; --pannello:rgba(10,18,22,.9); --linea:#2c3d44;
+  --hud:#f2e6c8; --ambra:#ffb53d; --rosso:#ff5a3d; --cielo:#8fd3e8; --spento:#8da2a8;
+  --titolo:"Saira Stencil One","Impact","Arial Black",sans-serif;
+  --testo:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--notte);color:var(--hud);font-family:var(--testo);
+  user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#mondo{position:fixed;inset:0;width:100%;height:100%;display:block}
+#superficie{position:fixed;inset:0}
+body.in-volo #superficie{cursor:crosshair}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.angolo{position:absolute;top:max(10px,env(safe-area-inset-top));display:flex;gap:16px;align-items:flex-start}
+.angolo.sx{left:max(14px,env(safe-area-inset-left))}
+.angolo.dx{right:max(14px,env(safe-area-inset-right))}
+.riga{display:flex;flex-direction:column;line-height:1}
+.riga b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hud)}
+.riga span{font-size:10px;letter-spacing:.14em;color:var(--spento);margin-top:3px}
+#pausa{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(242,230,200,.45);background:rgba(10,18,22,.45);display:grid;place-items:center;padding:0}
+#pausa svg{width:18px;height:18px;stroke:var(--hud);stroke-width:2.6;fill:none;stroke-linecap:round}
+#mirino{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(242,230,200,.85);border-radius:50%;left:50%;top:50%}
+#mirino::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--hud)}
+#mirino.preso{border-color:var(--rosso);box-shadow:0 0 0 3px rgba(255,90,61,.3)}
+#freccia{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center}
+#freccia svg{width:34px;height:34px;stroke:var(--rosso);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#freccia span{position:absolute;top:44px;font-size:11px;font-weight:700;white-space:nowrap}
+#avviso{position:absolute;left:50%;top:30%;transform:translateX(-50%);padding:6px 16px;border-radius:6px;font:700 18px/1 var(--testo);letter-spacing:.12em;
+  background:rgba(255,90,61,.85);color:#fff;animation:lampo .5s steps(2) infinite}
+@keyframes lampo{50%{opacity:.55}}
+#debug{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));font:600 11px/1.4 ui-monospace,monospace;color:#d6f3ff;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:4px;white-space:pre}
+
+/* stick che compare sotto il pollice */
+#stick{position:fixed;left:0;top:0;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;
+  border:2px solid rgba(242,230,200,.35);background:rgba(10,18,22,.22);pointer-events:none}
+#pomello{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(242,230,200,.55);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+
+/* pulsanti a destra (solo telefono e tablet) */
+#pulsanti{pointer-events:none;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:210px;height:190px}
+.tasto{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(242,230,200,.5);background:rgba(10,18,22,.38);color:var(--hud);
+  font:700 12px/1 var(--testo);letter-spacing:.1em;padding:0;touch-action:none}
+.tasto.premuto{background:rgba(255,181,61,.55);border-color:var(--ambra)}
+.tasto.fuoco{right:0;bottom:0;width:96px;height:96px;font-size:15px;border-color:rgba(255,90,61,.7)}
+.tasto.turbo{right:104px;bottom:44px;width:68px;height:68px}
+.tasto.freno{right:20px;bottom:110px;width:62px;height:62px}
+
+/* menu e pausa */
+.pannello{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,11,14,.55);overflow:auto;touch-action:pan-y}
+.scheda{width:min(460px,100%);background:var(--pannello);border:1px solid var(--linea);border-radius:12px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.logo{font:400 30px/1 var(--titolo);letter-spacing:.02em;color:var(--hud)}
+.logo i{font-style:normal;color:var(--ambra)}
+.sotto{font-size:11px;letter-spacing:.22em;color:var(--cielo);margin-top:6px}
+.scheda p{font-size:14px;line-height:1.45;margin:14px 0 8px}
+#aiuto{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.5;color:#d9d1bb}
+.opzioni{display:grid;gap:8px;margin:12px 0 16px;padding:12px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.opzioni label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.opzioni small{display:block;color:var(--spento);font-size:12px}
+.opzioni input{accent-color:var(--ambra);width:18px;height:18px;margin:1px 0 0}
+.opzioni .qualita{align-items:center;justify-content:space-between}
+.opzioni select{background:#13222a;color:var(--hud);border:1px solid var(--linea);border-radius:6px;padding:6px 8px;font:600 13px var(--testo)}
+.azioni{display:flex;flex-wrap:wrap;gap:10px}
+.azioni button{flex:1 1 auto;min-height:46px;border-radius:8px;border:1px solid var(--linea);background:#13222a;color:var(--hud);font:700 14px var(--testo);letter-spacing:.12em;padding:0 16px;cursor:pointer}
+.azioni .primario{background:var(--ambra);border-color:var(--ambra);color:#1b1206}
+#esito{color:var(--cielo)}
+.esci{display:inline-block;margin-top:14px;color:var(--spento);font-size:13px;text-decoration:none}
+#ruota{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--linea);
+  border-radius:20px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}
