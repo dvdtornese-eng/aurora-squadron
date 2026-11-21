@@ -85,7 +85,10 @@ dalla prova di volo: le due cartelle non condividono file, così ognuna può cam
 |---|---|
 | `pacifico/src/sim/mondo.js` | L'atollo come funzione di quota: coste delle isole (poligoni), dune, piste spianate, laguna, barriera. La usano urti e grafica |
 | `pacifico/src/sim/volo.js` | La simulazione del prototipo con i numeri di un caccia del 1942 e l'area di volo intorno all'atollo |
-| `pacifico/src/scena.js` | three.js: cielo con foschia, mare a shader (onde, fondale cotto in una texture, schiuma), isole, piste, edifici, piante, cumuli a ciuffi, Wildcat fatto in codice con la cabina |
+| `pacifico/src/scena.js` | three.js: cielo con foschia, mare a shader (onde, fondale cotto in una texture, schiuma), isole, piste, edifici, piante, cumuli a ciuffi, Wildcat provvisorio fatto in codice (si vede finché arriva quello vero) |
+| `pacifico/src/grafica/wildcat.js` | `caricaWildcat()`: carica una volta `src/modelli/wildcat.glb` (il Wildcat di Kohl 3D, CC BY 4.0) e restituisce un clone in metri, muso verso −z, con elica, alettoni, tettuccio e occhi del pilota in `userData` |
+| `pacifico/src/grafica/ambiente.js` | Mappa dei riflessi (cielo, foschia, mare, sole) cotta una volta, usata dalla vernice dell'aereo |
+| `pacifico/strumenti/alleggerisci-wildcat.mjs` | Da usare a mano: dal GLB di Sketchfab (22 MB) al file del gioco (1,5 MB). Le istruzioni sono in testa al file |
 | `pacifico/src/main.js` | Ciclo, HUD, menu, visuale (pulsante con l'occhio, tasto V, tasto Y del gamepad) |
 | `pacifico/prova.mjs` | `node app-sorgenti/aurora-squadron/pacifico/prova.mjs`: due voli uguali devono dare la stessa impronta; niente funzioni di Math vietate in `sim/` |
 | `pacifico/CREDITS.md` | Da dove viene ogni risorsa (regola della bibbia visiva) |
