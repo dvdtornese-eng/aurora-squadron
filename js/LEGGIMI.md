@@ -72,3 +72,25 @@ solo comandi interi (`sx`, `sy` da −100 a 100 e i tasti a bit, opzioni compres
 registrato e confronta l'impronta finale; lo stesso registro, rigiocato in Node, dà la stessa impronta.
 
 Prove: `?debug=1` mostra fotogrammi, chiamate di disegno, triangoli, impronta e comando; `?q=alta|media|bassa` forza la qualità.
+
+## Aurora Squadron: Pacific 1942 — prova di Midway (Fase 3)
+
+La nuova edizione (piano approvato il 21/11/2026: guerra aerea nel Pacifico, Midway, 1942) ha la sua prova in
+`pacifico/`, con build a parte (`pacifico/vite.config.js`, eseguita da `npm run build` e `npm run build:aurora` dopo
+quella di `volo/`). Si apre da `/apps/aurora-squadron/pacifico/`. È un test interno: il gioco non è pubblico.
+Il motore (passo fisso, comandi interi, replay con impronta, comandi da telefono, mouse, tastiera e gamepad) è copiato
+dalla prova di volo: le due cartelle non condividono file, così ognuna può cambiare per conto suo.
+
+| File | Cosa fa |
+|---|---|
+| `pacifico/src/sim/mondo.js` | L'atollo come funzione di quota: coste delle isole (poligoni), dune, piste spianate, laguna, barriera. La usano urti e grafica |
+| `pacifico/src/sim/volo.js` | La simulazione del prototipo con i numeri di un caccia del 1942 e l'area di volo intorno all'atollo |
+| `pacifico/src/scena.js` | three.js: cielo con foschia, mare a shader (onde, fondale cotto in una texture, schiuma), isole, piste, edifici, piante, cumuli a ciuffi, Wildcat fatto in codice con la cabina |
+| `pacifico/src/main.js` | Ciclo, HUD, menu, visuale (pulsante con l'occhio, tasto V, tasto Y del gamepad) |
+| `pacifico/prova.mjs` | `node app-sorgenti/aurora-squadron/pacifico/prova.mjs`: due voli uguali devono dare la stessa impronta; niente funzioni di Math vietate in `sim/` |
+| `pacifico/CREDITS.md` | Da dove viene ogni risorsa (regola della bibbia visiva) |
+
+Regole del determinismo: le stesse di `volo/` (vedi sopra). La visuale è solo grafica: non entra nella simulazione né
+nel registro. Il fuoco automatico è acceso di base su ogni dispositivo (decisione del 21/11/2026) e si spegne dal menu.
+Forme, misure e posizioni di isole, piste ed edifici sono approssimate [DA VERIFICARE]: vanno ridisegnate da una carta
+vera prima del mondo aperto (Fase 4).
