@@ -85,12 +85,12 @@ dalla prova di volo: le due cartelle non condividono file, così ognuna può cam
 |---|---|
 | `pacifico/src/sim/mondo.js` | L'atollo come funzione di quota: coste delle isole (poligoni), dune, piste spianate, laguna, barriera. La usano urti e grafica |
 | `pacifico/src/sim/volo.js` | La simulazione del prototipo con i numeri di un caccia del 1942 e l'area di volo intorno all'atollo |
-| `pacifico/src/scena.js` | three.js: cielo con foschia, cumuli a ciuffi, Wildcat provvisorio fatto in codice (si vede finché arriva quello vero) |
-| `pacifico/src/grafica/wildcat.js` | `caricaWildcat()`: carica una volta `src/modelli/wildcat.glb` (il Wildcat di Kohl 3D, CC BY 4.0) e restituisce un clone in metri, muso verso −z, con elica, alettoni, tettuccio e occhi del pilota in `userData` |
+| `pacifico/src/scena.js` | three.js: cielo con foschia, cumuli a ciuffi, il P-51D del giocatore (un Wildcat fatto in codice solo se il modello non si carica), le visuali e la vetrina del menu (`vetrina(x, y)`: la camera gira piano attorno all'aereo nello spazio libero accanto al fascicolo) |
+| `pacifico/src/grafica/mustang.js` | `caricaMustang()`: carica una volta `src/modelli/p51d.glb` (il «Lil Abner» di Davide fatto con Meshy) e restituisce un clone in metri, muso verso −z, con l'elica a quattro pale fatta in codice, il tettuccio separato, la cabina (cruscotto da `grafica/cruscotto.js`) e in `userData` occhi del pilota, bocche delle armi e attacchi delle visuali |
 | `pacifico/src/grafica/terra.js` | Isole (colori per vertice più un dettaglio calcolato all'avvio: sabbia, erba secca, macchia, roccia; sotto quota zero il suolo non si disegna), piste di corallo pressato, edifici con pareti a doghe e tetti in lamiera (tre materiali), cespugli e alberi a ciuffi |
 | `pacifico/src/grafica/mare.js` | Il mare: onde da uno spettro d'oceano calcolato all'avvio (trasformata di Fourier) letto a tre scale, colore dall'assorbimento della luce secondo la profondità (turchese in laguna, blu al largo), caustiche sul fondo basso, riflesso del cielo con Fresnel, schiuma su barriera, spiagge e creste |
 | `pacifico/src/grafica/ambiente.js` | Mappa dei riflessi (cielo, foschia, mare, sole) cotta una volta, usata dalla vernice dell'aereo |
-| `pacifico/strumenti/alleggerisci-wildcat.mjs` | Da usare a mano: dal GLB di Sketchfab (22 MB) al file del gioco (2 MB). Le istruzioni sono in testa al file |
+| `pacifico/strumenti/prepara-p51.mjs` | Da usare a mano quando Davide rifà il P-51D: dal file di Meshy (1,1 milioni di triangoli, texture 8K) al file del gioco (20.000 triangoli, circa 1 MB). Le istruzioni sono in testa al file |
 | `pacifico/src/main.js` | Ciclo, HUD, menu, visuale (pulsante con l'occhio, tasto V, tasto Y del gamepad) |
 | `pacifico/prova.mjs` | `node app-sorgenti/aurora-squadron/pacifico/prova.mjs`: due voli uguali devono dare la stessa impronta; niente funzioni di Math vietate in `sim/` |
 | `pacifico/CREDITS.md` | Da dove viene ogni risorsa (regola della bibbia visiva) |
