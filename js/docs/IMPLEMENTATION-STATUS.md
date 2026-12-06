@@ -11,9 +11,9 @@ Questa tranche interviene direttamente sul combattimento in tempo reale, non sol
 - **Esplosioni navali:** la distruzione delle imbarcazioni genera spruzzi e onde concentriche azzurre invece di lasciare un cratere sul terreno.
 - **Budget prestazionale:** emissioni e particelle sono limitate; si riutilizza il sistema particellare esistente e non viene introdotto un nuovo motore.
 
-I nuovi effetti sono implementati in `src/update.js`, `src/draw.js`, `src/director.js` e `src/combat.js`. Non sono ancora implementati in questa tranche hit-stop, danni persistenti tra missioni, modelli di rottura per singoli componenti o splash differenziati per ogni tipo di superficie.
+I nuovi effetti sono implementati in `src/update.js`, `src/draw.js`, `src/director.js` e `src/combat.js`. Non sono inclusi in questa tranche: danni persistenti tra missioni, modelli di rottura per singoli componenti o splash differenziati per ogni tipo di superficie.
 
-## Modifiche già presenti nel branch
+## Modifiche già presenti nel gioco
 
 ### Combat VFX
 - Aggiornata la funzione `boom()` in `src/director.js`.
@@ -30,20 +30,23 @@ I nuovi effetti sono implementati in `src/update.js`, `src/draw.js`, `src/direct
 - Nuovo pannello Flight Career nel menu: missioni registrate, record punti, miglior teatro raggiunto, distanza massima, combo e commendations derivate dai record persistenti.
 - Le commendations descrivono traguardi di progressione raggiunti (non vittorie di stage): non vengono attribuite medaglie per boss sconfitti se il database non lo certifica.
 
-## Verifiche e funzioni aggiunte nel branch
+## Verifiche automatizzate e funzioni
 - Aggiunta schermata `THEATER SELECT` con gli 11 teatri, obiettivi e briefing; gli utenti autenticati possono riprendere dal teatro massimo raggiunto nel record Tornil. Gli ospiti possono avviare il primo teatro. I teatri non raggiunti sono disabilitati.
 - La selezione avvia il teatro scelto attraverso il flusso `start({stage})` già esistente; non introduce una progressione parallela né dichiara completamenti non certificati.
-- Il workflow GitHub Actions `Verifica Control Center` ha superato una build completa `npm run build` sul commit 6c848027; tale build include il Vite build di Aurora Squadron e anche le altre app previste dal progetto. È stata estesa la CI per eseguire `php -l` anche su `traguardi.php` e `classifica.php`; il nuovo run deve confermare l'ultimo commit.
+- La CI `Verifica Control Center` è passata sulla PR #105: installazione dipendenze, lint PHP, build completa del sito e preparazione PhotoCraft Web. Il deploy successivo ha ripetuto build, test MailVault e lint PHP con esito positivo.
 
-## Da completare prima del rilascio
-1. Attendere esito del nuovo workflow CI sull'ultimo commit (lint PHP aggiuntivo + build completa).
-2. Testare il menu con sessione Tornil attiva, sessione assente e link pubblico.
-3. Verificare su desktop e telefono la schermata teatri e gli effetti con qualità alta/media/bassa e schermata affollata.
-4. Verificare il salvataggio dei record e dei trofei con account di prova; i dati partita sono ancora client-reported e non sono anti-cheat robusto.
-5. Confermare la pubblicazione Aruba e lo smoke test specifico della rotta Aurora Squadron (aggiunto a `.github/workflows/pubblica.yml`: la rotta deve reindirizzare gli ospiti al gate Tornil).
+## Verifiche successive al rilascio
+1. Eseguire il test visivo manuale su desktop e telefono, con qualità alta/media/bassa e scene affollate: la CI non sostituisce questa verifica.
+2. Verificare in sessione Tornil autenticata il menu, la carriera, la selezione teatri e la persistenza dei trofei.
+3. Rafforzare l'anti-cheat: punteggio, distanza, stage e combo sono ancora dati client-reported.
+4. Proseguire con danni ai singoli componenti, hit-stop configurabile, splash per superfici e rifiniture audio/accessibilità.
 
-## Limiti di questa consegna
-Le modifiche sono nel branch `docs/aurora-squadron-vfx-sso` e nella PR #104. La build completa è stata eseguita da GitHub Actions con esito positivo sul commit indicato sopra; il test visuale manuale e la verifica su dispositivi reali restano da fare. Nessuna pubblicazione è avvenuta finché la PR non viene unita a `main`.
+## Stato del rilascio
+- PR #105 integrata in `main` con commit `30f2e42853437815019ea5c1cea00b202ebdd5df`.
+- CI PR #105: run 180, esito `success`.
+- Pubblicazione Aruba: run 706, esito `success`; upload FTP e smoke test HTTP completati.
+- Smoke test: homepage HTTP 200; dashboard e rotta protetta Aurora Squadron HTTP 302 per ospiti, come previsto.
+- Il test visivo manuale su desktop e dispositivi reali non è stato eseguito: non va considerato sostituito dalla build o dallo smoke test.
 
 ## Perimetro
 Questa implementazione riguarda esclusivamente Aurora Squadron principale. Non modificare `pacifico/` o `volo/` senza una richiesta esplicita separata.
