@@ -69,6 +69,8 @@ if ($metodo === 'POST') {
         ]);
     }
     if ($migliore) assegna_xp((int) $u['id'], 'aurora', oggi_locale()); // traguardi: XP per il record (una volta al giorno)
+    // I trofei Aurora vengono valutati sul record persistente lato server a ogni volo registrato.
+    controlla_trofei((int) $u['id']);
 }
 
 $righe = db_tutti('SELECT p.*, u.nome, u.username FROM aurora_punteggi p JOIN utenti u ON u.id = p.utente_id WHERE u.attivo = 1 ORDER BY p.best DESC, p.max_dist DESC LIMIT 10');
@@ -83,5 +85,6 @@ rispondi_json([
     'pubblica' => $pubblica,
     'migliore' => $metodo === 'POST' ? $migliore : null,
     'mio' => $mio ? $riga($mio) : null,
+    'trofei' => $u ? elenco_trofei((int) $u['id'], true) : [],
     'righe' => array_map($riga, $righe),
 ]);

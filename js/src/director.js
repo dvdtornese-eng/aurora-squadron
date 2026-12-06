@@ -41,11 +41,30 @@ function drop(x,y,chance,cargo,ls){
   G.items.push({k,x,y,t:0});
 }
 function boom(x,y,size=1,ground=false){
-  const pk=G.parts.length>260||Q.low?.45:1;
-  for(let i=0;i<14*size*pk;i++){const a=Math.random()*6.28,s=(40+Math.random()*140)*size;G.parts.push({t:'f',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.45,max:.75,s:2+Math.random()*4*size})}
-  for(let i=0;i<6*size*pk;i++){const a=Math.random()*6.28,s=Math.random()*40;G.parts.push({t:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-10,life:.7+Math.random()*.8,max:1.5,s:5+Math.random()*7*size})}
-  for(let i=0;i<5;i++){const a=Math.random()*6.28,s=60+Math.random()*120;G.parts.push({t:'d',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,max:.9,s:1.5+Math.random()*2})}
-  G.parts.push({t:'r',x,y,life:.35,max:.35,s:16*size});
+  // Esplosione a strati: flash iniziale, nucleo caldo, schegge, fumo e doppia onda d'urto.
+  // Il budget è limitato per non saturare il frame su telefoni e scene già affollate.
+  const budget=G.parts.length>220?.35:G.parts.length>150?.6:1;
+  const pk=(Q.low?.45:1)*budget;
+  const count=Math.max(4,Math.round(18*size*pk));
+  for(let i=0;i<count;i++){
+    const a=Math.random()*6.2832,s=(48+Math.random()*168)*size;
+    G.parts.push({t:'f',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.38,max:.66,s:2+Math.random()*5*size});
+  }
+  // Flash bianco molto breve, reso come scintille quadrate dal renderer già presente.
+  for(let i=0;i<Math.max(3,Math.round(7*size*pk));i++){
+    const a=Math.random()*6.2832,s=18+Math.random()*105;
+    G.parts.push({t:'k',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.055+Math.random()*.045,max:.1,s:2+Math.random()*3*size});
+  }
+  for(let i=0;i<Math.max(3,Math.round(8*size*pk));i++){
+    const a=Math.random()*6.2832,s=Math.random()*48;
+    G.parts.push({t:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-12,life:.75+Math.random()*.85,max:1.6,s:6+Math.random()*9*size});
+  }
+  for(let i=0;i<Math.max(3,Math.round(7*size*pk));i++){
+    const a=Math.random()*6.2832,s=65+Math.random()*145;
+    G.parts.push({t:'d',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.42+Math.random()*.48,max:.9,s:1.5+Math.random()*2.8*size});
+  }
+  G.parts.push({t:'r',x,y,life:.42,max:.42,s:18*size});
+  G.parts.push({t:'r',x,y,life:.24,max:.24,s:9*size});
   if(ground){G.decals.push({x,wy:G.scroll+(H-y),r:9+size*5});if(G.decals.length>40)G.decals.shift()}
   SFX.boom(size);
 }
