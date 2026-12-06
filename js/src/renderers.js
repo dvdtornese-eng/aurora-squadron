@@ -11,12 +11,13 @@ function drawDart(e){if(!SPR)return drawDart2D(e);
   const r=(e.hd??Math.PI/2)+Math.PI/2,s=rollOf(SPR.dart,ebank(e));dShadow(s,e.x,e.y,r,1,1.12);dSpr(s,e.x,e.y,r,1,e.flash,1.12);engineGlow(e.x-Math.cos(r-Math.PI/2)*13,e.y-Math.sin(r-Math.PI/2)*13,'#ffa040',1.2)}
 function drawFighter(e){if(!SPR)return drawFighter2D(e);const r=(e.hd??Math.PI/2)+Math.PI/2,s=rollOf(SPR.fighter,ebank(e));dShadow(s,e.x,e.y,r);dSpr(s,e.x,e.y,r,1,e.flash);engineGlow(e.x-Math.cos(r-Math.PI/2)*14,e.y-Math.sin(r-Math.PI/2)*14,'#b070ff',.9)}
 function drawBomber(e){if(!SPR)return drawBomber2D(e);const r=(e.hd??Math.PI/2)+Math.PI/2,s=rollOf(SPR.bomber,ebank(e));dShadow(s,e.x,e.y,r,1.1);dSpr(s,e.x,e.y,r,1,e.flash);hpBar(e.x,e.y-34,44,e.hp/e.mhp)}
-function drawHeli(e){if(!SPR)return drawHeli2D(e);const s=rollOf(e.heavy?SPR.heliH:SPR.heli,-clamp((e.vx||0)/55,-1,1)),sc=e.heavy?1.25:1.1;
-  dShadow(s,e.x,e.y,Math.PI,.9,sc);dSpr(s,e.x,e.y,Math.PI,1,e.flash,sc);
-  ctx.save();ctx.translate(e.x,e.y+2*sc);ctx.fillStyle='rgba(20,24,28,.22)';ctx.beginPath();ctx.arc(0,0,23*sc,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(18,20,24,.85)';ctx.lineWidth=2.2;ctx.lineCap='round';for(let i=0;i<(e.heavy?3:2);i++){const a=e.rot+i*Math.PI/(e.heavy?1.5:1);ctx.beginPath();ctx.moveTo(-Math.cos(a)*24*sc,-Math.sin(a)*24*sc);ctx.lineTo(Math.cos(a)*24*sc,Math.sin(a)*24*sc);ctx.stroke()}
-  ctx.fillStyle='#16181c';ctx.beginPath();ctx.arc(0,0,2.6,0,7);ctx.fill();ctx.restore();
-  if(e.mhp>8)hpBar(e.x,e.y-34,30,e.hp/e.mhp)}
+function drawHeli(e){
+  // La vecchia unità elicottero è ora un ricognitore/idrovolante giapponese del 1942.
+  if(!SPR)return drawHeli2D(e);
+  const sc=e.heavy?1.18:1.04,s=rollOf(SPR.heli,-clamp((e.vx||0)/55,-1,1));
+  dShadow(s,e.x,e.y,Math.PI,.16,sc);dSpr(s,e.x,e.y,Math.PI,1,e.flash,sc);
+  if(e.mhp>8)hpBar(e.x,e.y-34,30,e.hp/e.mhp);
+}
 const HALO=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];
 function dSprG(s,x,y,rot,flash,sc,light,noHalo){if(!s)return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.scale(sc,sc);const w=s.w;
   if(!noHalo){const img=light?s.softW:s.soft;if(img){ctx.globalAlpha=light?.55:.7;ctx.drawImage(img,-w/2,-w/2,w,w);ctx.globalAlpha=1}}

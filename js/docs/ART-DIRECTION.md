@@ -1,51 +1,53 @@
-# Art Direction — Aurora Squadron
+# Art Direction — Aurora Squadron: Pacific 1942
 
-## Direzione approvata
+## Direzione visiva vincolante
 
-- **Stile principale:** Cinematic 2D.
-- **Stile secondario:** Semi-realistic 2D.
-- **Scenari:** realistici, dettagliati, dipinti digitalmente.
-- **Aerei:** semi-realistici, proporzioni e silhouette riconoscibili.
-- **Effetti:** cinematografici, stratificati, ma leggibili durante l'azione.
+- **Genere e periodo:** combattimento aereo arcade-cinematografico nel teatro del Pacifico, Seconda guerra mondiale, 1942.
+- **Stile:** Cinematic 2D + Semi-realistic 2D. Il gameplay rimane 2D; la profondità del paesaggio può essere resa con livelli 2D e la scena 3D ausiliaria già presente, senza trasformare il gioco in un simulatore 3D.
+- **Obiettivo:** un videogioco di guerra riconoscibile, non una dashboard/app con un canvas sullo sfondo. Le schermate di selezione e briefing devono sembrare ambienti fisici del mondo di gioco.
+- **Gerarchia:** aereo del giocatore e minacce hanno contrasto e leggibilità massimi; il paesaggio dà contesto e profondità, senza rubare la scena.
 
-## Regola non negoziabile
+## Palette e contrasto
 
-Il gioco resta un'esperienza 2D. Non sostituire il gameplay con un simulatore 3D, non cambiare la prospettiva o la fisica per ottenere un effetto estetico. La specifica non autorizza una riscrittura del motore.
+- Oceano profondo: blu Pacifico #105784 / #183B59.
+- Acqua bassa e lagune: turchese #5BC3BE / #367C9B.
+- Cielo: azzurro chiaro e luminoso, con foschia atmosferica fredda.
+- Giungla: verdi tropicali distinti, dal verde medio al verde scuro.
+- Spiagge: sabbia chiara neutra, non arancione/rossa.
+- Installazioni: cemento grigio caldo, metallo grigio-blu, tetti verde-grigio, lamiera chiara.
+- Fuoco/esplosioni: arancio caldo, unico accento caldo intenso durante il combattimento.
 
-## Principi visivi
+**Regola di contrasto:** vietati fondali e tetti rosso-marroni dominanti che si confondono con livree, fusoliere o esplosioni. Gli edifici devono usare grigi, blu desaturati, verde-grigi e sabbia chiara. Gli aerei devono staccarsi chiaramente da acqua, vegetazione e terreno.
 
-1. Leggibilità prima dello spettacolo: proiettili, nemici, mirini, pickup e HUD devono restare distinguibili.
-2. Gerarchia: il giocatore e la minaccia immediata devono avere il contrasto più alto.
-3. Coerenza: stessa illuminazione, grana, palette e livello di dettaglio tra aerei, sfondi, effetti e schermate.
-4. Effetti brevi e chiari: non lasciare fumo o particelle persistenti che coprano il bersaglio.
-5. Prestazioni: asset riutilizzabili, sprite sheet/atlas, pooling e qualità adattiva.
+## Linguaggio degli scenari
 
-## Palette di riferimento
+Ogni teatro deve essere un paesaggio leggibile, con una base visiva semplice ma credibile:
+- Oceano aperto con variazioni di blu, riflessi, onde, scie e schiuma.
+- Atolli e isole con barriera corallina, acqua bassa turchese, spiagge chiare, palme e vegetazione.
+- Giungla della Nuova Guinea e delle Salomone, fiumi, radure, creste montuose.
+- Basi aeree, piste, hangar, depositi carburante, postazioni contraeree e villaggi costieri.
+- Porti, moli, convogli, portaerei, corazzate, cacciatorpediniere, sommergibili e navi da trasporto.
+- Strade e ferrovie dove coerenti con il teatro; carri armati, camion, treni e artiglieria devono avere un piano fisico nel paesaggio e non apparire come icone isolate.
 
-- Pacific Blue: `#183B59`
-- Ocean: `#367C9B`
-- Jungle: `#47734C`
-- Sand: `#B6A078`
-- Fire: `#D77B35`
+Gli elementi ambientali devono avere silhouette semplici e palette separate dall'aereo. Il dettaglio fine appartiene alle texture e alle superfici; la massa e la forma restano leggibili anche sullo schermo di un telefono.
 
-Questi colori sono una base, non un vincolo per ogni pixel. Conservare i colori storici delle livree e delle fazioni quando pertinenti.
+## Aerei e mezzi
 
-## Aerei e ambientazioni
+- Aerei con proporzioni, ali, fusoliera, coda, carrello, elica e livree storicamente credibili per il 1942.
+- Niente jet futuristici, astronavi, droni sci-fi, armi energetiche o design alieni nella campagna Pacifico 1942.
+- Stati visivi: integro, danneggiato, fumante, in fiamme; i danni devono essere leggibili senza coprire il modello.
+- Navi, carri armati, camion, treni e contraerea devono avere dimensioni e ombre coerenti con la prospettiva del mondo.
 
-- Aerei semi-realistici, riconoscibili per silhouette e ruolo; evitare proporzioni cartoon.
-- Texture e dettagli devono rimanere leggibili alla dimensione effettiva dello sprite.
-- Fondali con livelli 2D, parallasse e profondità atmosferica.
-- Acqua, nuvole, isole e installazioni possono essere animate con tecniche 2D.
-- Menu e schermate di briefing devono condividere l'identità grafica militare del gioco.
+## Presentazione del giocatore
 
-## Non fare
+L'aereo deve essere il protagonista delle schermate di hangar e selezione: grande, illuminato, ruotabile/ispezionabile, con livrea, insegne, dettagli e scheda tecnica. Il pilota è presentato accanto al proprio velivolo come parte di una squadriglia, non come una semplice tessera di un'app. Il briefing deve mostrare il teatro, l'obiettivo, la rotta e le forze nemiche.
 
-- Non trasformare tutto in pixel art, anime, flat design o cartoon.
-- Non aggiungere bloom/shader costosi ovunque.
-- Non aumentare indiscriminatamente il numero di particelle.
-- Non usare effetti che nascondono il bersaglio o causano motion sickness.
+## Regole di implementazione
 
-
-## Flight Deck redesign — obiettivo prodotto
-
-La schermata iniziale deve funzionare come un vero centro operativo, non come una pagina promozionale lunga. La direzione visiva è una base aerea cinematografica: hangar 3D vivo già presente, pilota e velivolo selezionati in primo piano, gerarchia di missione chiara, pulsanti Sortie / Campaign / Hangar, selezione rapida dell'equipaggio, carriera e account Tornil integrati. Il menu non deve nascondere l'aereo con una colonna di testo. La scelta pilota riusa i modelli 3D e i ritratti esistenti, senza inventare asset o introdurre un secondo motore.
+1. Mantenere gameplay 2D e compatibilità mobile.
+2. Non riscrivere il motore per ottenere un effetto estetico.
+3. Il terreno deve essere semplice e leggibile, con parallasse e profondità atmosferica.
+4. Ogni scenario deve avere una palette distinta ma appartenere allo stesso teatro storico.
+5. Le unità amiche e nemiche devono essere distinguibili immediatamente.
+6. Non usare il rosso-marrone come colore dominante di case e sfondo.
+7. Ogni aggiunta deve essere visibile nel gioco effettivo: non basta aggiornare documentazione o menu.

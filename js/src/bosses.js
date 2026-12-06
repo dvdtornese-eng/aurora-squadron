@@ -37,15 +37,22 @@ function spinBlades(x,y,r,t,n,col='rgba(16,18,22,.8)',w=3){ctx.save();ctx.transl
   ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';for(let i=0;i<n;i++){const a=t+i/n*6.283;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke()}ctx.restore()}
 
 // 1 — River Dreadnought: armored hovercraft with four turrets and a reactor bridge
-BOSSES.dread={hp:1,ty:150,hint:'HIT THE REACTOR!',
-  init(b,n){b.cy=46;b.cr=22;b.hw=58;b.hh=76;const hp=34+n*10;for(const[ox,oy]of[[-32,-40],[32,-40],[-32,12],[32,12]])b.parts.push({ox,oy,r:15,hp})},
-  move(b){b.x=W/2+70*Math.sin(b.t*.4);b.y=b.ty+12*Math.sin(b.t*.7)},
-  attack(b){const s=bSpd(b);for(const p of b.parts){if(!p.alive)continue;p.ang=bAim(p.wx,p.wy);if(cdx(p,'f',b.rage?1.3:1.9))bFan(p.wx+Math.cos(p.ang)*18,p.wy+Math.sin(p.ang)*18,p.ang,2,.12,s)}
-    if(cdx(b,'ring',b.rage?2.6:4.2))bRing(b.x,b.y+b.cy,12+b.n,s*.7,b.t)},
-  hull:(b,x,y)=>ellHit(b,x,y,58,76),
-  draw(b){const S=SPR.bs;dShadow(S.dreadHull,b.x,b.y,0,1.6);dSpr(S.dreadHull,b.x,b.y,0,1,b.flash);
-    for(const s of[-1,1])spinBlades(b.x+s*30,b.y+70,13,b.t*12*s,5,'rgba(70,80,90,.9)',2.4);
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,110,60,${.3+.25*Math.sin(b.t*5)})`;ctx.beginPath();ctx.arc(b.x,b.y+b.cy-8,13,0,7);ctx.fill();ctx.restore();
+BOSSES.dread={hp:1,ty:150,hint:'DISABLE THE MAIN BATTERIES!',
+  init(b,n){b.cy=0;b.cr=18;b.hw=32;b.hh=90;const hp=34+n*10;for(const[ox,oy]of[[-20,-46],[20,-46],[-20,6],[20,6],[-20,54],[20,54]])b.parts.push({ox,oy,r:11,hp})},
+  move(b){b.x=W/2+34*Math.sin(b.t*.22);b.y=b.ty+7*Math.sin(b.t*.4)},
+  attack(b){const s=bSpd(b);for(const p of b.parts){if(!p.alive)continue;p.ang=bAim(p.wx,p.wy);if(cdx(p,'f',b.rage?1.35:2.0))bFan(p.wx+Math.cos(p.ang)*12,p.wy+Math.sin(p.ang)*12,p.ang,3,.1,s*.85)}
+    if(cdx(b,'salvo',b.rage?2.4:3.6))bFan(b.x,b.y+80,bAim(b.x,b.y+80),7,.11,s*.72)},
+  hull:(b,x,y)=>ellHit(b,x,y,32,90),
+  draw(b){const S=SPR.bs;dShadow(S.dreadHull,b.x,b.y,0,1.1);dSpr(S.dreadHull,b.x,b.y,0,1,b.flash);
+    for(const p of b.parts)partDraw(b,p,S.dTur,p.ang+Math.PI/2)}};
+
+BOSSES.carrier={hp:1.08,ty:145,hint:'DISABLE THE FLIGHT DECK!',
+  init(b,n){b.cy=0;b.cr=20;b.hw=28;b.hh=116;const hp=30+n*9;for(const[ox,oy]of[[-20,-70],[20,-70],[-20,12],[20,12],[-20,70],[20,70]])b.parts.push({ox,oy,r:9,hp})},
+  move(b){b.x=W/2+24*Math.sin(b.t*.22);b.y=b.ty+8*Math.sin(b.t*.42)},
+  attack(b){const s=bSpd(b);for(const p of b.parts){if(!p.alive)continue;p.ang=bAim(p.wx,p.wy);if(cdx(p,'aa',b.rage?1.15:1.7))bFan(p.wx,p.wy,p.ang,3,.12,s*.8)}
+    if(cdx(b,'launch',b.rage?4.8:6.5)&&G.air.filter(e=>e.carrier).length<4){b.carrierN=(b.carrierN||0)+1;const side=b.carrierN%2?-1:1;G.air.push({k:'jet',carrier:1,x:b.x+side*22,y:b.y-85,v0:72+b.n*3,amp:26,ph:b.carrierN*1.9,hp:2,r:12,pts:70})}},
+  hull:(b,x,y)=>ellHit(b,x,y,28,116),
+  draw(b){const S=SPR.bs;dShadow(S.carrierHull,b.x,b.y,0,1.25);dSpr(S.carrierHull,b.x,b.y,0,1,b.flash);
     for(const p of b.parts)partDraw(b,p,S.dTur,p.ang+Math.PI/2)}};
 
 // 2 — Sand Scorpion: walking mech with two claws and a laser stinger
@@ -108,7 +115,7 @@ BOSSES.nightwing={hp:1.05,ty:130,hint:'HIT THE ENGINES!',
     for(const p of b.parts){if(!p.alive)continue;if(cdx(p,'f',2.6))bossBullet(p.wx,p.wy+14,bAim(p.wx,p.wy),s*.9)}},
   hull:(b,x,y)=>Math.abs(y-b.y-(Math.abs(x-b.x)*.36-20))<30&&Math.abs(x-b.x)<138,
   draw(b){const S=SPR.bs,nb=rollOf(S.nwBody,Math.cos(b.t*.3)*.9);dShadow(nb,b.x,b.y,0,1.8);dSpr(nb,b.x,b.y,0,1,b.flash);
-    for(const p of b.parts){partDraw(b,p,S.nwEng,0);if(p.alive)engineGlow(p.wx,p.wy+18,'#ff8a3a',1.2)}}};
+    for(const p of b.parts){partDraw(b,p,S.nwEng,0);if(p.alive)spinBlades(p.wx,p.wy+14,7,b.t*17,2,'rgba(24,30,26,.8)',2)}}};
 
 // 6 — Rust Serpent: segmented war-drone snake
 BOSSES.serpent={hp:.95,ty:170,hint:'GO FOR THE HEAD!',
@@ -169,9 +176,9 @@ BOSSES.reapers={hp:1,ty:150,sum:1,hint:'TWO TARGETS!',
     b.x=W/2;b.y=b.ty},
   attack(b){const s=bSpd(b),alone=b.parts.filter(p=>p.alive).length===1;
     for(const p of b.parts){if(!p.alive)continue;if(cdx(p,'f',alone?1.5:2.4))bFan(p.wx,p.wy+20,bAim(p.wx,p.wy),5,.13,s);
-      if(cdx(p,'beam',alone?3:5.2))bBeam(b,p.wx,p.wy+24,Math.PI/2,.85,.6,12)}},
+      if(cdx(p,'burst',alone?1.7:2.7))bFan(p.wx,p.wy+18,bAim(p.wx,p.wy),7,.09,s*.9)}},
   hull:()=>false,
-  draw(b){const S=SPR.bs;for(const p of b.parts){if(p.alive){const rb=rollOf(S.rpBody,clamp((p.tilt||0)/.22,-1,1));dShadow(rb,p.wx,p.wy,p.tilt,1.3);dSpr(rb,p.wx,p.wy,p.tilt,1,p.flash);engineGlow(p.wx-10,p.wy-20,'#ff4a6a',1.1);engineGlow(p.wx+10,p.wy-20,'#ff4a6a',1.1);hpBar(p.wx,p.wy-52,60,p.hp/p.mhp)}else wreck(S.rpBody,p.wx,p.wy,0,b.t)}}};
+  draw(b){const S=SPR.bs;for(const p of b.parts){if(p.alive){const rb=rollOf(S.rpBody,clamp((p.tilt||0)/.22,-1,1));dShadow(rb,p.wx,p.wy,p.tilt,1.3);dSpr(rb,p.wx,p.wy,p.tilt,1,p.flash);spinBlades(p.wx,p.wy+23,8,b.t*18,2,'rgba(24,30,26,.85)',2.2);hpBar(p.wx,p.wy-52,60,p.hp/p.mhp)}else wreck(S.rpBody,p.wx,p.wy,0,b.t)}}};
 
 // 11 — Baron Abyss: the citadel itself
 BOSSES.citadel={hp:1.25,ty:150,hint:'END THIS!',

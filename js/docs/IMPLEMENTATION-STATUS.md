@@ -61,11 +61,19 @@ Questa implementazione riguarda esclusivamente Aurora Squadron principale. Non m
 - Nota di sicurezza: i record sono persistiti e valutati lato server, ma i valori di punteggio/distanza/stage/combo arrivano dal client di gioco e i limiti attuali non costituiscono un sistema anti-cheat. Non presentare questi risultati come prove anti-manomissione.
 
 
-## Flight Deck redesign — in lavorazione
+## Ricostruzione visiva Pacifico 1942 — in lavorazione
 
-È stata avviata una revisione strutturale della schermata iniziale: il menu precedente era una lunga colonna di testo e pannelli. La nuova schermata usa il canvas hangar già esistente per mostrare in tempo reale il pilota e il suo aereo 3D anche prima della selezione, introduce gerarchia visiva da centro operativo e organizza le azioni principali (sortie, campagna, hangar), equipaggio, carriera, account Tornil e intelligence. Questa fase interviene sull'esperienza iniziale e sulla navigazione, non soltanto sugli effetti di combattimento. Da verificare con build e prova visiva su viewport desktop e mobile.
+La revisione non si limita al menu: la vecchia ambientazione fantascientifica è stata sostituita nella campagna principale da undici operazioni del Pacifico nel 1942 (Coral Sea, Port Moresby, Midway, Aleutine, Guadalcanal, Solomons, Santa Cruz, Cape Esperance, Buna–Gona e Ironbottom Sound).
 
+- Il menu iniziale è ora impostato come plancia/ponte di volo di una portaerei: il modello 3D dell'aereo resta protagonista sullo sfondo, con briefing e ordini di missione sovrapposti; non mostra più la griglia da dashboard, carriera e dossier nemici.
+- Le mappe usano palette dedicate per oceano, laguna, atollo, giungla, basi e mare in tempesta. Acqua profonda blu, bassi fondali turchesi, spiagge chiare, vegetazione verde e strutture grigio-blu/verde-grigio. I tetti rosso-marroni non sono più la palette dominante.
+- Strade e ferrovie sono abilitate nei teatri insulari e di giungla dove gli script di missione le richiedono; i mezzi a terra e le unità navali restano integrati nel sistema di terreno esistente.
+- I sei aerei del giocatore sono ora modelli procedurali ad elica, con ali, fusoliera, tettuccio, elica, dettagli e coccarde: F4F Wildcat, P-40 Warhawk, SBD Dauntless, P-38 Lightning, P-39 Airacobra e TBD Devastator.
+- Le formazioni nemiche sono state convertite in velivoli giapponesi del periodo (Zero, Oscar, Kate, Betty e ricognitori/idrovolanti); il fallback 2D usa anch'esso sagome ad elica e insegne Hinomaru.
+- Gli incontri principali usano caccia giapponesi, bombardieri, una portaerei con ponte di volo/isola di comando e una corazzata convenzionale; non più boss fantascientifici con laser o reattori.
 
-## Nuovi piloti e velivoli — Flight Deck
+La direzione vincolante è Cinematic 2D + Semi-realistic 2D: gameplay 2D, profondità e luce atmosferica, modelli leggibili, paesaggio semplice e contrasto forte tra aerei e fondali. Non è un passaggio a un simulatore 3D né una riscrittura del motore.
 
-Il roster è stato ampliato da quattro a sei piloti. Aiko Kato / Kitsune e Rafael Costa / Manta sono nuovi personaggi selezionabili con ritratti dedicati, statistiche e modelli 3D procedurali distinti. La build dei modelli viene eseguita nel ciclo di inizializzazione già esistente; non sono stati aggiunti download o dipendenze esterne. Da verificare in prova visiva: proporzioni, leggibilità dei dettagli e resa su dispositivi mobili.
+**Ancora da completare:** maggiore varietà di strutture (piste, depositi carburante, porti e batterie costiere), rifinitura delle sagome navali e terrestri, revisione dell'armamento secondario per eliminare ogni residuo anacronistico, asset artistici ad alta fedeltà per aerei e ambienti, e prova visiva manuale. Le forme attuali sono procedurali e non vanno descritte come modelli Meshy/GLB fotorealistici.
+
+La schermata di hangar, i modelli, le palette e la campagna devono ancora essere controllati visivamente su desktop e telefono: la CI verifica build e sintassi, non la qualità artistica sul dispositivo reale.

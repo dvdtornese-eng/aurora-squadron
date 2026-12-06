@@ -101,6 +101,16 @@ function geometrie() {
   GEO.scatola = new THREE.BoxGeometry(1, 1, 1); GEO.scatola.translate(0, 0, .5);
   GEO.tetto = geoZ(new THREE.ConeGeometry(.78, .7, 4), 1.35); GEO.tetto.rotateZ(Math.PI / 4);
   GEO.coperchio = new THREE.BoxGeometry(1.04, 1.04, .08); GEO.coperchio.translate(0, 0, 1.02);
+  // hangar da campo: corpo chiaro, tetto metallico e portone scuro visibile dall'alto
+  GEO.hangarBody = new THREE.BoxGeometry(1, 1, 1); GEO.hangarBody.translate(0, 0, .5);
+  GEO.hangarRoof = new THREE.BoxGeometry(1.12, 1.08, .12); GEO.hangarRoof.translate(0, 0, 1.04);
+  GEO.hangarDoor = new THREE.BoxGeometry(.72, .08, .58); GEO.hangarDoor.translate(0, .47, .55);
+  GEO.hangarBand = new THREE.BoxGeometry(.84, .035, .035); GEO.hangarBand.translate(0, .52, .9);
+  // piccolo pontile di legno/metallo che collega la spiaggia all'acqua
+  GEO.pierDeck = new THREE.BoxGeometry(1, 1, .12); GEO.pierDeck.translate(0, 0, .72);
+  GEO.pierPlank = new THREE.BoxGeometry(.055, .96, .07); GEO.pierPlank.translate(0, 0, .83);
+  GEO.pierPile = geoZ(new THREE.CylinderGeometry(.045, .06, .7, 6), .35);
+  GEO.pierPile.translate(0, 0, .3);
   GEO.striscia = new THREE.BoxGeometry(1.03, .12, .1); GEO.striscia.translate(0, 0, .78);
   GEO.roccia = new THREE.DodecahedronGeometry(1, 0); GEO.roccia.scale(1, .8, .62); GEO.roccia.translate(0, 0, .3);
   GEO.cactus = geoZ(new THREE.CylinderGeometry(.28, .34, 2, 6), 1);
@@ -119,7 +129,7 @@ function geometrie() {
 
 // tipi di oggetto: le parti (geometria + colore), ognuna diventa un InstancedMesh per pezzo di terreno
 const TIPI = {
-  albero: ['chioma', 'tronco'], pino: ['cono', 'tronchino'], palma: ['fronde', 'stipite'], casa: ['scatola', 'tetto'],
+  albero: ['chioma', 'tronco'], pino: ['cono', 'tronchino'], palma: ['fronde', 'stipite'], casa: ['scatola', 'tetto'], hangar: ['hangarBody', 'hangarRoof', 'hangarDoor', 'hangarBand'], pier: ['pierDeck', 'pierPlank', 'pierPile'],
   palazzo: ['scatola', 'coperchio'], blocco: ['scatola', 'striscia'], roccia: ['roccia'], cactus: ['cactus'],
   cristallo: ['cristallo'], fungo: ['cappello', 'gambo'], cupola: ['cupola'], tempio: ['gradino1', 'gradino2', 'gradino3'],
   torre: ['torre', 'cuspide'],
@@ -146,7 +156,7 @@ const rgb = (a, k = 1) => [a[0] / 255 * k, a[1] / 255 * k, a[2] / 255 * k];
 const hex = s => { _c.set(s); return [_c.r, _c.g, _c.b]; };
 function oggettoPer(th, pal, t, r, r2, col) {
   const PPx = PALS[pal] || {};
-  const tetto = () => hex(PPx.roofs ? PPx.roofs[Math.floor(r2 * PPx.roofs.length)] : '#a0503a');
+  const tetto = () => hex(PPx.roofs ? PPx.roofs[Math.floor(r2 * PPx.roofs.length)] : '#8799a2');
   const chiaro = (k) => [col[0] * k, col[1] * k, col[2] * k];
   if (t === 9) {
     if (r > .86) return null;
@@ -161,13 +171,15 @@ function oggettoPer(th, pal, t, r, r2, col) {
     if (th === 'city') return r > .72 ? null : { tipo: 'palazzo', s: [9 + r2 * 6, 9 + h2(r2 * 1e4, 3) * 6, 10 + Math.pow(r, 1.6) * 44],
       colori: [pal === 'day' ? [.88, .86, .82].map(v => v * (.8 + r2 * .25)) : [[.92, .78, .74], [.78, .74, .86], [.86, .82, .7]][Math.floor(r2 * 3)].map(v => v * (.8 + r * .25)), [.74, .72, .7]] };
     if (th === 'citadel') return r > .7 ? null : { tipo: 'blocco', s: [10 + r2 * 10, 10 + r * 8, 8 + r2 * 18], colori: [[.52, .46, .62], [1.6, .4, 1.2]] };
-    if (th === 'jungle') return r > .12 ? null : { tipo: 'tempio', s: 14 + r2 * 6, colori: [[.62, .6, .5], [.56, .58, .44], [.66, .62, .5]] };
+    if (th === 'jungle') return r > .2 ? null : { tipo: 'hangar', s: [9 + r2 * 6, 11 + r * 5, 4 + r2 * 2.5], colori: [[.62, .66, .56], tetto(), [.22, .29, .3], [.82, .84, .76]] };
+    if (th === 'islands' || th === 'ocean') return r > .78 ? null : { tipo: 'hangar', s: [10 + r2 * 8, 12 + r * 8, 4.5 + r2 * 3], colori: [[.76, .77, .7], tetto(), [.22, .3, .34], [.86, .86, .78]] };
     if (th === 'moon' || th === 'alien') return r > .45 ? null : { tipo: 'cupola', s: 5 + r2 * 5, colori: [th === 'moon' ? [.92, .93, .94] : [.5, .85, .8]] };
     if (th === 'volcano') return r > .5 ? null : { tipo: 'blocco', s: [8 + r2 * 6, 8 + r * 6, 5 + r2 * 6], colori: [[.24, .22, .22], [2.4, .9, .3]] };
     if (th === 'medieval' && r < .05) return { tipo: 'torre', s: [5, 5, 12 + r2 * 6], colori: [[.72, .68, .6], hex('#7a4a32')] };
     if (th === 'desert') return r > .75 ? null : { tipo: 'palazzo', s: [7 + r2 * 4, 7 + r * 4, 4 + r2 * 3], colori: [[.92, .82, .66], [.86, .76, .6]] };
     return r > .8 ? null : { tipo: 'casa', s: [6 + r2 * 4, 6 + h2(r2 * 1e4, 7) * 3, 4 + r * 2], colori: [[.9, .86, .76].map(v => v * (.85 + r2 * .15)), tetto()] };
   }
+  if (t === 2 && (th === 'islands' || th === 'ocean') && r < .035) return { tipo: 'pier', s: [15 + r2 * 8, 2.8 + r * 2, 1], colori: [[.42, .45, .43], [.58, .6, .55], [.28, .32, .32]] };
   if (t === 6) return r < .28 ? { tipo: 'roccia', s: 3 + r2 * 5, colori: [chiaro(.95)] } : null;
   if (t === 3) {
     if (th === 'desert') return r < .025 ? { tipo: 'cactus', s: 2.4 + r2 * 1.4, colori: [[.3, .48, .23]] } : r < .045 ? { tipo: 'roccia', s: 2 + r2 * 3, colori: [chiaro(.9)] } : null;

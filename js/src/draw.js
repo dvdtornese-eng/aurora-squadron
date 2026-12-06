@@ -65,9 +65,7 @@ function drawAirOverlay(e){
     if(s){const r=e.k==='prop'?e.ang+Math.PI/2:e.k==='heli'?Math.PI:(e.hd??Math.PI/2)+Math.PI/2,sc=e.k==='prop'?1.3:e.k==='heli'?(e.heavy?1.25:1.1):e.k==='bomber'||e.k==='fighter'?1:1.12;
       ctx.save();ctx.translate(e.x,e.y);ctx.rotate(r);ctx.scale(sc,sc);ctx.globalAlpha=Math.min(1,e.flash*14)*.8;ctx.drawImage(s.white,-s.w/2,-s.w/2,s.w,s.w);ctx.restore()}}
   if(e.k==='dart'&&e.st==='lock'&&Math.floor(e.t*14)%2){ctx.strokeStyle='rgba(255,60,60,.6)';ctx.lineWidth=1.4;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(e.x,e.y+16);ctx.lineTo(e.x,H);ctx.stroke();ctx.setLineDash([])}
-  if(e.k==='heli'){const sc=e.heavy?1.25:1.1;ctx.save();ctx.translate(e.x,e.y+2*sc);ctx.fillStyle='rgba(20,24,28,.18)';ctx.beginPath();ctx.arc(0,0,23*sc,0,7);ctx.fill();
-    ctx.strokeStyle='rgba(18,20,24,.85)';ctx.lineWidth=2.2;ctx.lineCap='round';for(let i=0;i<(e.heavy?3:2);i++){const a=e.rot+i*Math.PI/(e.heavy?1.5:1);ctx.beginPath();ctx.moveTo(-Math.cos(a)*24*sc,-Math.sin(a)*24*sc);ctx.lineTo(Math.cos(a)*24*sc,Math.sin(a)*24*sc);ctx.stroke()}
-    ctx.restore();if(e.mhp>8)hpBar(e.x,e.y-34,30,e.hp/e.mhp)}
+  if(e.k==='heli'&&e.mhp>8)hpBar(e.x,e.y-34,30,e.hp/e.mhp);
   if(e.k==='bomber')hpBar(e.x,e.y-34,44,e.hp/e.mhp);
 }
 function draw(){

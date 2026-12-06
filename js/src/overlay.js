@@ -29,61 +29,37 @@ function showOverlay(kind){
     msStart();
     const pilot=PILOTS[CHOICE.pilot];
     ov.innerHTML=`${PUBLIC?'':'<a class="home-link" href="/dashboard">TORNIL ↗</a>'}
-      <main class="flight-deck">
-        <header class="fd-top"><div class="fd-brand"><span class="fd-mark">✦</span><div><b>AURORA SQUADRON</b><small>ALLIED AIR COMMAND · 2047</small></div></div><span class="fd-live"><i></i> READY FOR LAUNCH</span></header>
-        <section class="fd-hero">
-          <div class="fd-kicker">GLOBAL DEFENCE INITIATIVE <span>MISSION CONTROL</span></div>
-          <h1>THE SKY IS<br><em>OUR FRONTLINE.</em></h1>
-          <p>Baron Abyss commands eleven war fortresses. Your squadron is the last line between Earth and total occupation.</p>
-          <div class="fd-pilot"><span class="fd-pilot-label">ACTIVE FLIGHT CREW</span><b id="home-pilot-name">${pilot.name}</b><span id="home-pilot-plane">${pilot.plane} · ${pilot.role}</span></div>
+      <main class="carrier-menu">
+        <header class="carrier-top">
+          <div class="carrier-brand"><span class="carrier-insignia">✦</span><div><b>AURORA SQUADRON</b><small>UNITED STATES NAVY · PACIFIC 1942</small></div></div>
+          <div class="carrier-session" id="tornil-account" aria-live="polite"><b id="tornil-account-title">TORNIL FLIGHT ID</b><span id="tornil-account-copy">Checking pilot credentials…</span><a id="tornil-account-link" href="/dashboard">ACCOUNT ↗</a></div>
+        </header>
+        <section class="carrier-brief">
+          <div class="carrier-kicker">PACIFIC THEATER <span>OPERATIONAL AREA · MAY 1942</span></div>
+          <h1>THE PACIFIC<br><em>NEEDS YOU.</em></h1>
+          <p>From the Coral Sea to Guadalcanal. Scramble from the carrier deck, defend the fleet and break the Imperial Japanese advance.</p>
+          <div class="carrier-pilot"><small>PILOT CURRENTLY ON DECK</small><b id="home-pilot-name">${pilot.name}</b><span id="home-pilot-plane">${pilot.plane} · ${pilot.role}</span></div>
         </section>
-        <section class="fd-launch">
-          <button id="btn" class="fd-primary"><span>01</span><b>QUICK SORTIE</b><small>Launch the next available mission</small><i>↗</i></button>
-          <button id="campaign" class="fd-secondary"><span>02</span><b>CAMPAIGN MAP</b><small>Choose your operational theater</small><i>⌖</i></button>
-          <button id="hangar-open" class="fd-secondary"><span>03</span><b>HANGAR & CREW</b><small>Inspect pilots and aircraft</small><i>✧</i></button>
-        </section>
-        <section class="fd-crew">
-          <div class="fd-section-head"><span>FLIGHT CREW</span><small>SELECT ACTIVE PILOT</small></div>
-          <div class="crew fd-crew-list">${PILOT_KEYS.map((k,i)=>`<button data-k="${k}" class="${k===CHOICE.pilot?'active':''}" style="--c:${PILOTS[k].accent}" aria-label="Select ${PILOTS[k].name}"><canvas width="128" height="136"></canvas><b>${PILOTS[k].name.split(' ')[0].replace('“','')}</b><small>${PILOTS[k].plane}</small></button>`).join('')}</div>
-        </section>
-        <section id="career-panel" class="fd-career" aria-live="polite">
-          <div class="fd-section-head"><span>FLIGHT RECORD</span><span id="career-rank">ROOKIE</span></div>
-          <p id="career-summary">Your flight history will appear here after your first mission.</p>
-          <div class="fd-metrics">
-            <div><small>MISSIONS</small><b id="career-runs">—</b></div>
-            <div><small>BEST SCORE</small><b id="career-score">—</b></div>
-            <div><small>THEATER</small><b id="career-stage">—</b></div>
-          </div>
-          <p id="career-honors" class="fd-honors">Commendations unlock as you fly.</p>
-        </section>
-        <section id="tornil-account" class="fd-account" aria-live="polite">
-          <div><b id="tornil-account-title">TORNIL ACCOUNT</b><span id="tornil-account-copy">Checking your Tornil session…</span></div>
-          <a id="tornil-account-link" href="/dashboard">OPEN ACCOUNT ↗</a>
-        </section>
-        ${/[?&]test=1/.test(location.search)?`<section class="test"><h3>TEST · STAGE SELECT <i>(removed before release)</i></h3><div class="tgrid">${STAGES.map((st,i)=>`<button data-n="${i+1}">${i+1} · ${st.name.split(' ')[0]}<small>${st.name.split(' ').slice(1).join(' ')||'&nbsp;'}</small></button>`).join('')}</div><label><input type="checkbox" id="tboss"> start at the boss</label></section>`:''}
-        <details class="fd-intel"><summary>THREAT INTELLIGENCE · ENEMY ROSTER</summary><div class="dlist">${ROSTER.map(r=>`<div class="dcard"><canvas width="92" height="92" data-id="${r.id}"></canvas><b>${r.name}</b><i>STAGE ${r.st}</i></div>`).join('')}</div></details>
-        ${BOARD}
-        <footer class="fd-footer">AURORA SQUADRON <span>FLIGHT DECK SYSTEMS · TORNIL</span></footer>
+        <nav class="carrier-orders" aria-label="Flight operations">
+          <button id="btn" class="carrier-launch"><span class="order-number">01</span><b>SCRAMBLE</b><small>Launch next sortie</small><i>↗</i></button>
+          <button id="campaign" class="carrier-order"><span class="order-number">02</span><b>CAMPAIGN</b><small>Choose the next theater</small><i>⌖</i></button>
+          <button id="hangar-open" class="carrier-order"><span class="order-number">03</span><b>HANGAR</b><small>Inspect aircraft and pilots</small><i>✧</i></button>
+        </nav>
+        <footer class="carrier-status">
+          <div><small>ACTIVE OPERATION</small><b>CORAL SEA · MAY 1942</b></div>
+          <div><small>UNIT</small><b>ALLIED CARRIER AIR GROUP</b></div>
+          <div><small>FLIGHT STATUS</small><b><i></i> READY FOR TAKEOFF</b></div>
+        </footer>
       </main>`;
     ov.querySelector('#btn').onclick=()=>{set_TEST(null);showOverlay('pilot')};
     ov.querySelector('#campaign').onclick=()=>showOverlay('campaign');
     ov.querySelector('#hangar-open').onclick=()=>showOverlay('pilot');
     ov.querySelectorAll('.tgrid button').forEach(b=>b.onclick=()=>{set_TEST({stage:+b.dataset.n,boss:ov.querySelector('#tboss').checked});showOverlay('pilot')});
-    ov.querySelectorAll('.fd-crew-list button').forEach(b=>{
-      const k=b.dataset.k,cv=b.querySelector('canvas'),g=cv.getContext('2d');
-      g.scale(.8,.8);try{drawPortrait(g,k,1.2,0)}catch(e){}
-      b.onclick=()=>{
-        setSel(PILOT_KEYS.indexOf(k));
-        ov.querySelectorAll('.fd-crew-list button').forEach(x=>x.classList.toggle('active',x===b));
-        const p=PILOTS[k];ov.querySelector('#home-pilot-name').textContent=p.name;
-        ov.querySelector('#home-pilot-plane').textContent=p.plane+' · '+p.role;
-      };
-    });
-    ov.querySelectorAll('.dcard canvas').forEach(cv=>{const sp=rosterSprite(cv.dataset.id);if(!sp)return;const g=cv.getContext('2d');g.drawImage(sp.c,4,4,84,84)});
+
   }else if(kind==='campaign'){
     ov.classList.add('campaign');
     const bestStage=LB.uid&&LB.my?clamp(Number(LB.my.lvl)||1,1,NSTAGES):1;
-    ov.innerHTML=`<p class="eyebrow">Operational map · Campaign 2047</p><h1>THEATER SELECT</h1>
+    ov.innerHTML=`<p class="eyebrow">Pacific Theater · Campaign 1942</p><h1>THEATER SELECT</h1>
       <p class="story">Choose an operational theater. Your account record unlocks the highest theater you have reached; locked theaters remain unavailable until your campaign advances.</p>
       <div style="max-width:620px;margin:18px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;text-align:left">
         ${STAGES.map((st,i)=>{const n=i+1,open=n<=bestStage;return `<button type="button" data-stage="${n}" ${open?'':'disabled'} style="position:relative;text-align:left;padding:13px;border:1px solid ${open?'rgba(255,210,122,.42)':'rgba(150,170,190,.16)'};border-radius:9px;background:${open?'rgba(25,38,56,.92)':'rgba(12,18,28,.68)'};color:${open?'#edf4fb':'#738093'};opacity:${open?1:.72};cursor:${open?'pointer':'not-allowed'}">
@@ -101,7 +77,7 @@ function showOverlay(kind){
     MS.menu=false;
     msStart();
     ov.classList.add('sel');
-    ov.innerHTML=`<div class="seltop"><p class="eyebrow">Select your pilot</p><h2 class="pname" id="pname"></h2><p class="ptag" id="ptag"></p><p class="drag">⟲ drag the jet to rotate</p></div>
+    ov.innerHTML=`<div class="seltop"><p class="eyebrow">Select your pilot</p><h2 class="pname" id="pname"></h2><p class="ptag" id="ptag"></p><p class="drag">⟲ drag the aircraft to inspect</p></div>
       <button class="arrow l" id="prev" aria-label="Previous pilot">‹</button><button class="arrow r" id="next" aria-label="Next pilot">›</button>
       <div class="selbot"><div class="dots">${PILOT_KEYS.map(()=>'<i></i>').join('')}</div>
         <p class="pbio" id="pbio"></p><p class="pperk" id="pperk"></p>
@@ -117,13 +93,13 @@ function showOverlay(kind){
     MS.sel=Math.max(0,PILOT_KEYS.indexOf(CHOICE.pilot));setSel(MS.sel);
   }else if(kind==='over'||kind==='victory'){
     const r=LB.lastRun,win=kind==='victory';
-    ov.innerHTML=`<p class="eyebrow">${win?'Baron Abyss has fallen':'Shot down in stage '+r.lvl+' of '+NSTAGES}</p><h1>${win?'MISSION COMPLETE':'MISSION FAILED'}</h1>
+    ov.innerHTML=`<p class="eyebrow">${win?'Enemy fleet neutralized':'Shot down in stage '+r.lvl+' of '+NSTAGES}</p><h1>${win?'MISSION COMPLETE':'MISSION FAILED'}</h1>
       <div class="stats"><div class="stat"><span>Score</span><b>${fmtInt(r.score)}</b></div><div class="stat"><span>Distance</span><b>${fmtKm(r.dist).replace(' km','')}<small style="font-size:12px"> km</small></b></div><div class="stat"><span>Best combo</span><b>${r.combo||0}</b></div></div>
       <p class="status" id="status"></p><div class="row">${win||r.lvl<=1?'<button id="chg" class="ghost">CHANGE PILOT</button><button id="btn">FLY AGAIN</button>':'<button id="chg" class="ghost">PILOT</button><button id="s1" class="ghost">STAGE 1</button><button id="btn">RETRY STAGE '+r.lvl+'</button>'}</div>${BOARD}`;
     ov.querySelector('#btn').onclick=win||r.lvl<=1?start:retryStage;{const s1=ov.querySelector('#s1');if(s1)s1.onclick=start}ov.querySelector('#chg').onclick=()=>showOverlay('pilot');ov.querySelector('#status').textContent=LB.lastStatus;
   }else{
     ov.innerHTML=`<p class="eyebrow">Paused · Stage ${G.level} of ${NSTAGES}</p><h1>PAUSED</h1>
-      <ul class="ctrl"><li><b>Move</b>: mouse, finger or arrow keys</li><li><b>Bomb</b>: Space, right-click or the red button bottom-left</li><li><b>Missiles</b>: X, left-click or the blue button bottom-right</li><li><b>M</b> music · <b>P</b> pause</li></ul>
+      <ul class="ctrl"><li><b>Move</b>: mouse, finger or arrow keys</li><li><b>Bomb</b>: Space, right-click or the red button bottom-left</li><li><b>Secondary fire</b>: X, left-click or the blue button bottom-right</li><li><b>M</b> music · <b>P</b> pause</li></ul>
       <div class="row"><button id="home" class="ghost">MAIN MENU</button><button id="btn">RESUME</button></div>`;
     ov.querySelector('#btn').onclick=togglePause;ov.querySelector('#home').onclick=toMenu;
   }

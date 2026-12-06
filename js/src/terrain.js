@@ -24,8 +24,8 @@ const lavaX=wy=>W/2+115*Math.sin((wy+S.y)/640+S.a)+45*Math.sin((wy+S.y)/240+S.b)
 const railX=wy=>W/2-(roadX(wy)-W/2)*.85+30*Math.sin((wy+S.y)/650);
 // Each world has its own identity: only some have roads or railways, each has its own sky, weather and color grade.
 const WORLD={ocean:{clouds:.5,wx:'glint'},river:{road:1,rail:1,clouds:1,haze:1},desert:{wx:'dust'},mountain:{clouds:.4,haze:1,wx:'snow'},medieval:{road:1,clouds:1,haze:1},
-  islands:{clouds:.5},alien:{wx:'spores'},moon:{},volcano:{wx:'embers'},jungle:{road:1,clouds:1,haze:1},city:{road:1,roadAlways:1,rail:1,clouds:1,haze:1},citadel:{road:1,roadAlways:1,rail:1,wx:'embers'}};
-const GRADE={spring:{warm:.22,desat:.3,mist:.14},gold:{warm:.3,desat:0,mist:.02},ice:{cool:.3,desat:.05,mist:.06},medieval:{warm:.24,desat:.08,mist:.05},
+  islands:{road:1,rail:1,clouds:.5,haze:1},alien:{wx:'spores'},moon:{},volcano:{wx:'embers'},jungle:{road:1,rail:1,clouds:1,haze:1},city:{road:1,roadAlways:1,rail:1,clouds:1,haze:1},citadel:{road:1,roadAlways:1,rail:1,wx:'embers'}};
+const GRADE={pacificClear:{warm:.04,desat:.02,mist:0},pacificAtoll:{warm:.06,desat:0,mist:0},pacificStorm:{cool:.12,desat:.12,dark:.06,mist:.04},pacificJungle:{warm:.04,desat:.06,mist:.05},pacificBase:{warm:.05,desat:.08,mist:.04},spring:{warm:.22,desat:.3,mist:.14},gold:{warm:.3,desat:0,mist:.02},ice:{cool:.3,desat:.05,mist:.06},medieval:{warm:.24,desat:.08,mist:.05},
   tropic:{warm:.1,desat:0,mist:0},storm:{cool:.2,desat:.25,dark:.12,mist:.04},alien:{tint:'rgba(255,60,200,.18)',desat:0,mist:0},moon:{desat:1,mist:0,dark:.06},volcano:{tint:'rgba(255,60,0,.2)',desat:.25,mist:0},
   jungle:{warm:.18,desat:.2,mist:.1},citadel:{desat:.2,mist:.05},dusk:{warm:.2,desat:.25,mist:.1},day:{warm:.2,desat:.25,mist:.1},abyss:{desat:.25,mist:.08}};
 const worldOf=wy=>WORLD[decorEntry(wy).th]||{};
@@ -43,6 +43,11 @@ const roadOn=wy=>{const w=worldOf(wy);if(!w.road)return false;if(w.roadAlways)re
 const railOn=wy=>{const w=worldOf(wy);if(!w.rail)return false;return inSegs(stageSegs().rail,wy)};
 
 const PALS={
+  pacificClear:{deep:[16,83,132],mid:[24,137,174],shallow:[78,195,190],foam:[238,246,238],beach:[226,211,164],jungle:[76,139,70],rock:[126,132,119],town:[204,199,177],roofs:['#aebdc0','#788f9d','#c4c0aa','#657d8a'],road:[103,105,98],treeCols:[[52,111,58],[67,132,65],[91,145,73],[117,151,82]]},
+  pacificAtoll:{deep:[10,76,126],mid:[20,132,169],shallow:[91,211,195],foam:[244,249,238],beach:[242,222,171],jungle:[68,145,68],rock:[142,135,116],town:[218,210,187],roofs:['#d0d4cb','#8da6ad','#b5c2bd','#6d8995'],road:[119,111,91],treeCols:[[47,111,55],[64,137,63],[92,155,72],[123,160,84]]},
+  pacificStorm:{deep:[17,48,76],mid:[34,83,112],shallow:[69,135,151],foam:[210,228,228],beach:[176,178,157],jungle:[65,111,72],rock:[117,126,126],town:[181,190,187],roofs:['#9baeb7','#647f91','#b4c0bd','#718b99'],road:[84,91,92]},
+  pacificJungle:{water1:[47,133,155],water2:[24,91,120],bank:[174,168,123],stone:[143,153,132],moss:[91,125,75],clear1:[132,157,91],clear2:[104,139,76],canopy1:[34,94,55],canopy2:[55,123,66],town:[190,190,164],roofs:['#aab7b2','#718d91','#c2c2ad','#7b9996'],road:[113,105,84],foamC:[208,231,220],treeCols:[[34,99,51],[47,119,57],[68,137,66],[91,151,74]]},
+  pacificBase:{water1:[51,139,159],water2:[27,94,123],bank:[193,181,140],grass1:[145,164,103],grass2:[120,151,91],forest:[63,111,65],town:[198,196,175],field:[[163,171,119],[144,162,105],[177,168,118]],roofs:['#b8c0bb','#8199a0','#d1c9ad','#788d96'],road:[111,106,94],treeCols:[[59,111,61],[76,133,68],[103,147,75]]},
   spring:{water1:[92,164,172],water2:[48,112,138],bank:[218,186,118],grass1:[106,150,60],grass2:[86,130,50],forest:[58,92,40],town:[140,140,84],field:[[172,152,72],[138,154,60],[156,122,62],[118,138,54]],roofs:['#b4502a','#8e3a22','#cc7a3a','#5a6a7c'],road:[98,88,76],treeCols:[[66,102,44],[92,124,48],[122,142,54],[164,120,48],[84,116,58]],flowers:1},
   autumn:{water1:[80,144,152],water2:[46,100,120],bank:[208,172,108],grass1:[162,142,62],grass2:[142,122,52],forest:[178,96,38],town:[170,150,110],field:[[204,152,68],[178,110,54],[162,142,68]],roofs:['#9c3e22','#7a2e1e','#ba703a','#4e5a66'],road:[92,82,72],treeCols:[[192,100,34],[214,152,48],[162,62,32],[122,126,48]]},
   gold:{sand1:[234,196,124],sand2:[218,168,96],sand3:[192,138,76],rock:[170,98,60],rockTop:[204,132,80],water1:[66,162,160],water2:[36,116,134],oasis:[106,142,54],town:[222,192,144],roofs:['#e2c89e','#c89e6c','#eed8ae','#b0784c'],road:[132,110,88]},

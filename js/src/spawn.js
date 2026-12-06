@@ -54,13 +54,13 @@ function spawnFormation(path,nFix){
 }
 // ================= enemy roster: fixed identities, a new threat every stage or two =================
 const ROSTER=[
-  {id:'hornet',name:'HORNET',kind:'Light drone',st:1},{id:'raptor',name:'RAPTOR',kind:'Strike jet',st:1},{id:'tank',name:'BADGER',kind:'Light tank',st:1},
-  {id:'truck',name:'MULE',kind:'Supply truck',st:1},{id:'gunboat',name:'PIKE',kind:'Gunboat',st:5},{id:'fac',name:'STINGRAY',kind:'Fast attack craft',st:5},{id:'destroyer',name:'TRIDENT',kind:'Destroyer',st:5},{id:'sub',name:'BARRACUDA',kind:'Submarine',st:5},
-  {id:'gunship',name:'WASP',kind:'Gunship',st:2},{id:'flak',name:'BASTION',kind:'Flak turret',st:2},{id:'train',name:'IRONCLAD',kind:'Armored train',st:2},
-  {id:'wasp',name:'YELLOWJACKET',kind:'Armored drone',st:3},{id:'viper',name:'VIPER',kind:'Fighter',st:3},
-  {id:'lancer',name:'LANCER',kind:'Interceptor',st:4},{id:'titan',name:'TITAN',kind:'Heavy bomber',st:5},
-  {id:'ghost',name:'GHOST',kind:'Stealth drone',st:6},{id:'hammer',name:'HAMMER',kind:'Heavy gunship',st:6},{id:'goliath',name:'GOLIATH',kind:'Heavy tank',st:6},
-  {id:'reaper',name:'REAPER',kind:'Elite drone',st:8}];
+  {id:'hornet',name:'E7K ALF',kind:'Recon floatplane',st:1},{id:'raptor',name:'A6M2 ZERO',kind:'Carrier fighter',st:1},{id:'tank',name:'TYPE 95 HA-GO',kind:'Light tank',st:1},
+  {id:'truck',name:'TYPE 94 TRUCK',kind:'Supply truck',st:1},{id:'gunboat',name:'IJN GUNBOAT',kind:'Patrol craft',st:5},{id:'fac',name:'TORPEDO BOAT',kind:'Fast attack craft',st:5},{id:'destroyer',name:'FUBUKI CLASS',kind:'Destroyer',st:5},{id:'sub',name:'I-CLASS SUBMARINE',kind:'Submarine',st:5},
+  {id:'gunship',name:'F1M PETE',kind:'Recon floatplane',st:2},{id:'flak',name:'TYPE 96 AA',kind:'Anti-aircraft battery',st:2},{id:'train',name:'ARMOURED TRAIN',kind:'Rail convoy',st:2},
+  {id:'wasp',name:'A6M3 ZERO',kind:'Carrier fighter',st:3},{id:'viper',name:'KI-43 HAYABUSA',kind:'Army fighter',st:3},
+  {id:'lancer',name:'B5N KATE',kind:'Torpedo bomber',st:4},{id:'titan',name:'G4M BETTY',kind:'Medium bomber',st:5},
+  {id:'ghost',name:'H6K MAVIS',kind:'Flying boat',st:6},{id:'hammer',name:'E13A JAKE',kind:'Recon floatplane',st:6},{id:'goliath',name:'TYPE 97 CHI-HA',kind:'Medium tank',st:6},
+  {id:'reaper',name:'A6M5 ZERO',kind:'Late-war fighter',st:8}];
 const RNAME={};for(const r of ROSTER)RNAME[r.id]=r;
 function announce(id){G.seen=G.seen||{};if(G.seen[id])return;G.seen[id]=1;const r=RNAME[id];if(!r||(G.level===1&&r.st===1))return;
   G.newT=(G.newT||[]);G.newT.push(r)}

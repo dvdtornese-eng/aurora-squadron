@@ -241,3 +241,62 @@ canvas.playing{cursor:none}
 #ov.campaign [data-stage]:not(:disabled):hover{transform:translateY(-2px);border-color:#ffd27a!important}
 #ov.campaign .row{margin-top:auto}
 #ov.campaign .row button{font-size:14px}
+
+
+/* Pacific carrier-menu: the title screen is a playable world space, not an app dashboard. */
+#ov.home{background:linear-gradient(90deg,rgba(3,12,22,.9) 0%,rgba(4,14,25,.68) 34%,rgba(4,14,25,.22) 68%,rgba(4,14,25,.04) 100%);backdrop-filter:none}
+#ov.home .carrier-menu{position:relative;z-index:2;box-sizing:border-box;width:100%;min-height:100%;padding:18px 22px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-align:left}
+#ov.home .carrier-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid rgba(208,224,230,.22);padding-bottom:10px}
+#ov.home .carrier-brand{display:flex;align-items:center;gap:10px}
+#ov.home .carrier-insignia{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(228,211,162,.65);border-radius:50%;color:#e5d4a7;font-size:20px;background:rgba(15,35,48,.58)}
+#ov.home .carrier-brand b{display:block;color:#f2f4ed;font:600 16px/1 var(--display);letter-spacing:.13em;text-shadow:0 2px 10px #000}
+#ov.home .carrier-brand small{display:block;margin-top:5px;color:#b9c9cc;font:700 8px/1 var(--ui);letter-spacing:.18em}
+#ov.home .carrier-session{display:grid;justify-items:end;gap:3px;max-width:180px;color:#d5e0dc;font:500 8px/1.3 var(--ui);text-align:right}
+#ov.home #tornil-account-title{color:#d9c99d;font-size:8px;letter-spacing:.16em}
+#ov.home #tornil-account-copy{color:#c3d0d0;font-size:8px}
+#ov.home #tornil-account-link{color:#e8d7a9;font-size:8px;font-weight:700;text-decoration:none}
+#ov.home .carrier-brief{width:min(440px,65%);margin:auto auto 0 0;padding-top:clamp(20px,7vh,76px);text-shadow:0 2px 14px rgba(0,0,0,.9)}
+#ov.home .carrier-kicker{display:flex;flex-wrap:wrap;gap:9px;align-items:center;color:#e3c88b;font:700 9px/1.2 var(--ui);letter-spacing:.2em}
+#ov.home .carrier-kicker span{color:#a8c0c6;font-size:8px}
+#ov.home .carrier-brief h1{margin:10px 0 9px;color:#f4f3e9;font:500 clamp(38px,8vw,72px)/.9 var(--display);letter-spacing:.025em}
+#ov.home .carrier-brief h1 em{font-style:normal;color:#e4c47d}
+#ov.home .carrier-brief>p{max-width:370px;margin:0;color:#d4dfdc;font:500 12px/1.55 var(--ui)}
+#ov.home .carrier-pilot{display:grid;gap:4px;width:max-content;max-width:100%;margin-top:16px;padding:8px 13px;border-left:2px solid #e5c57d;background:linear-gradient(90deg,rgba(9,24,34,.86),rgba(9,24,34,.16))}
+#ov.home .carrier-pilot small{color:#9bb8bf;font:700 8px/1 var(--ui);letter-spacing:.16em}
+#ov.home .carrier-pilot b{color:#fff;font:500 18px/1.1 var(--display);letter-spacing:.08em}
+#ov.home .carrier-pilot span{color:#e5c57d;font:600 9px/1.2 var(--ui);letter-spacing:.08em}
+#ov.home .carrier-orders{display:flex;flex-direction:column;gap:6px;width:min(280px,100%);margin:18px 0 8px}
+#ov.home .carrier-orders button{position:relative;display:grid;grid-template-columns:28px 1fr 18px;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-height:50px;padding:7px 12px;border:1px solid rgba(196,214,214,.27);border-radius:3px;background:linear-gradient(100deg,rgba(12,30,43,.9),rgba(9,21,32,.65));color:#f2f4ed;text-align:left;box-shadow:0 5px 16px rgba(0,0,0,.22)}
+#ov.home .carrier-orders .order-number{grid-row:1/3;color:#b9c9c4;font:700 10px/1 var(--ui);letter-spacing:.1em}
+#ov.home .carrier-orders b{font:700 12px/1.1 var(--ui);letter-spacing:.16em}
+#ov.home .carrier-orders small{grid-column:2;color:#aabdc0;font:500 9px/1.25 var(--ui)}
+#ov.home .carrier-orders i{grid-column:3;grid-row:1/3;color:#e4c47d;font:400 18px/1 var(--ui);font-style:normal}
+#ov.home .carrier-orders button.carrier-launch{border-color:rgba(231,202,137,.78);background:linear-gradient(100deg,rgba(100,75,37,.92),rgba(20,36,47,.88));min-height:58px}
+#ov.home .carrier-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid rgba(208,224,230,.2);padding-top:9px}
+#ov.home .carrier-status>div{display:grid;gap:4px}
+#ov.home .carrier-status small{color:#9cb1b6;font:700 7px/1 var(--ui);letter-spacing:.17em}
+#ov.home .carrier-status b{color:#e5e9df;font:700 8px/1.2 var(--ui);letter-spacing:.08em}
+#ov.home .carrier-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a7d7a7;box-shadow:0 0 8px #a7d7a7}
+@media(max-width:520px){
+ #ov.home .carrier-menu{padding:14px 14px 12px;gap:9px}
+ #ov.home .carrier-brand b{font-size:13px}
+ #ov.home .carrier-brand small{font-size:7px}
+ #ov.home .carrier-session{max-width:125px}
+ #ov.home .carrier-brief{width:min(300px,78%);padding-top:clamp(10px,4vh,36px)}
+ #ov.home .carrier-brief h1{font-size:clamp(34px,10vw,50px)}
+ #ov.home .carrier-brief>p{font-size:10px;max-width:275px}
+ #ov.home .carrier-pilot{margin-top:10px}
+ #ov.home .carrier-pilot b{font-size:15px}
+ #ov.home .carrier-orders{width:min(238px,100%);margin-top:10px}
+ #ov.home .carrier-orders button{min-height:44px}
+ #ov.home .carrier-status{gap:7px}
+ #ov.home .carrier-status>div{min-width:30%}
+ #ov.home .carrier-status small{font-size:6px}
+ #ov.home .carrier-status b{font-size:7px}
+}
+@media(min-width:800px){
+ #ov.home .carrier-menu{padding:24px 34px 18px}
+ #ov.home .carrier-brief{padding-top:4vh}
+ #ov.home .carrier-orders{width:320px}
+ #ov.home .carrier-orders button{min-height:58px}
+}
