@@ -1,5 +1,18 @@
 # Stato implementazione — 6 dicembre 2026
 
+## Aggiornamento gameplay visibile — 6 dicembre 2026
+
+Questa tranche interviene direttamente sul combattimento in tempo reale, non soltanto su menu o persistenza:
+
+- **Traccianti nemici:** ogni proiettile ostile mostra una scia direzionale luminosa; i colpi dei boss hanno una tinta distinta.
+- **Danni progressivi agli obiettivi:** superata la soglia del 68% di danno compaiono fumo persistente e, sotto il 30% di integrità, fiammate intermittenti. L'effetto segue aerei, elicotteri e unità terrestri che espongono i valori HP.
+- **Feedback d'impatto:** i colpi a segno producono scintille, schegge e un anello breve; l'impatto sul giocatore produce un feedback dedicato prima della gestione del danno.
+- **Hit-stop:** micro-rallentamento temporaneo (28–85 ms) sui colpi e sulle distruzioni più importanti, senza bloccare il loop audio o gli input del browser.
+- **Esplosioni navali:** la distruzione delle imbarcazioni genera spruzzi e onde concentriche azzurre invece di lasciare un cratere sul terreno.
+- **Budget prestazionale:** emissioni e particelle sono limitate; si riutilizza il sistema particellare esistente e non viene introdotto un nuovo motore.
+
+I nuovi effetti sono implementati in `src/update.js`, `src/draw.js`, `src/director.js` e `src/combat.js`. Non sono ancora implementati in questa tranche hit-stop, danni persistenti tra missioni, modelli di rottura per singoli componenti o splash differenziati per ogni tipo di superficie.
+
 ## Modifiche già presenti nel branch
 
 ### Combat VFX

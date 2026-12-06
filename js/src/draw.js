@@ -41,11 +41,25 @@ function drawTerrain(velo){
   for(let k=k0;k<=k1;k++){const ch=chunks.get(k);if(!ch)continue;const y=H-((k+1)*CH-G.scroll);ctx.drawImage(ch.cv,0,y-.5,W,CH+1)}}
   {const ds=decalSpr();for(const d of G.decals){const y=H-(d.wy-G.scroll);if(y<-30||y>H+30)continue;ctx.drawImage(ds,d.x-d.r,y-d.r,d.r*2,d.r*2)}}
   if(!velo)drawHaze();
-  for(const e of G.gr)drawGround(e);
+  for(const e of G.gr){drawGround(e);drawDamageFX(e)}
   for(const c of G.clouds){ctx.globalAlpha=.42;ctx.drawImage(CLOUDS[c.i].sh,c.x+50,c.y+80,220*c.s,130*c.s)}
   ctx.globalAlpha=1;
 }
 // con la scena 3D gli aerei sono modelli veri: sul canvas 2D restano solo i dettagli (rotori, mirini, vita, lampi dei colpi)
+function drawDamageFX(e){
+  if(e.dead||e.hp==null||!e.mhp)return;
+  const ratio=clamp(e.hp/e.mhp);if(ratio>.68)return;
+  const severe=ratio<.3,ang=e.hd??e.dir??-Math.PI/2;
+  const bx=e.x-Math.cos(ang)*(e.r||12)*.55,by=e.y-Math.sin(ang)*(e.r||12)*.55;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const pulse=.72+.28*Math.sin(G.t*(severe?24:11)+(e.x||0));
+  const g=ctx.createRadialGradient(bx,by,1,bx,by,severe?13:9);
+  g.addColorStop(0,severe?'rgba(255,205,105,.72)':'rgba(80,86,92,.42)');
+  g.addColorStop(1,'rgba(30,34,40,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,severe?13:9,0,Math.PI*2);ctx.fill();
+  if(severe){ctx.fillStyle='rgba(255,95,35,.45)';ctx.beginPath();ctx.arc(bx,by,3+Math.random()*2,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+}
 function drawAirOverlay(e){
   if(e.flash>0&&SPR){const s=e.k==='prop'?SPR.drone[0]:e.k==='heli'?(e.heavy?SPR.heliH:SPR.heli):SPR[e.k];
     if(s){const r=e.k==='prop'?e.ang+Math.PI/2:e.k==='heli'?Math.PI:(e.hd??Math.PI/2)+Math.PI/2,sc=e.k==='prop'?1.3:e.k==='heli'?(e.heavy?1.25:1.1):e.k==='bomber'||e.k==='fighter'?1:1.12;
@@ -78,11 +92,19 @@ function draw(){
   }
   if(G.boss)drawBoss(G.boss);
   for(const e of G.air){if(e.x<-100)continue;
-    if(R3){drawAirOverlay(e);continue}
+    if(R3){drawAirOverlay(e);drawDamageFX(e);continue}
     if(e.k==='prop')drawProp(e);else if(e.k==='jet')drawJet(e);else if(e.k==='dart')drawDart(e);else if(e.k==='heli')drawHeli(e);
-    else if(e.k==='fighter')drawFighter(e);else drawBomber(e)}
+    else if(e.k==='fighter')drawFighter(e);else drawBomber(e);
+    drawDamageFX(e)}
   ctx.save();ctx.globalCompositeOperation='lighter';
-  const EBS=ebSprites();for(const b of G.eb){const r=b.r*2.3;ctx.drawImage(b.boss?EBS[1]:EBS[0],b.x-r,b.y-r,r*2,r*2)}
+  const EBS=ebSprites();for(const b of G.eb){
+    const r=b.r*2.3,ang=Math.atan2(b.vy,b.vx),len=clamp(9+Math.hypot(b.vx,b.vy)*.035,10,23);
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ang);
+    ctx.strokeStyle=b.boss?'rgba(255,80,205,.9)':'rgba(255,104,62,.9)';ctx.lineWidth=Math.max(1.6,b.r*.65);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(-2,0);ctx.stroke();
+    ctx.strokeStyle='rgba(255,240,210,.9)';ctx.lineWidth=Math.max(.7,b.r*.22);ctx.beginPath();ctx.moveTo(-len*.62,0);ctx.lineTo(-3,0);ctx.stroke();
+    ctx.restore();ctx.drawImage(b.boss?EBS[1]:EBS[0],b.x-r,b.y-r,r*2,r*2);
+  }
   ctx.restore();
   for(const b of G.eb){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,7);ctx.fill()}
   for(const q of G.parts)if(q.t==='p'){const a=q.life/q.max;ctx.fillStyle=`rgba(200,220,255,${a*.35})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1.8-a),0,7);ctx.fill()}
@@ -112,8 +134,8 @@ function draw(){
     if(q.t==='f'){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,${120+Math.floor(a*120)},${Math.floor(a*80)},${a})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(.5+a*.6),0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
     else if(q.t==='s'){ctx.fillStyle=`rgba(40,40,44,${a*.45})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1.6-a*.6),0,7);ctx.fill()}
     else if(q.t==='d'){ctx.fillStyle=`rgba(20,18,16,${a})`;ctx.fillRect(q.x,q.y,q.s,q.s)}
-    else if(q.t==='k'){ctx.fillStyle=`rgba(255,255,220,${a})`;ctx.fillRect(q.x,q.y,q.s,q.s)}
-    else if(q.t==='r'){ctx.strokeStyle=`rgba(255,240,200,${a})`;ctx.lineWidth=3*a;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1.8-a),0,7);ctx.stroke()}}
+    else if(q.t==='k'){ctx.fillStyle=q.water?`rgba(155,225,255,${a})`:`rgba(255,255,220,${a})`;ctx.fillRect(q.x,q.y,q.s,q.s)}
+    else if(q.t==='r'){ctx.strokeStyle=q.water?`rgba(125,215,255,${a})`:`rgba(255,240,200,${a})`;ctx.lineWidth=3*a;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1.8-a),0,7);ctx.stroke()}}
   ctx.globalCompositeOperation='source-over';
   drawWeather();
   drawPops();drawNewThreat();

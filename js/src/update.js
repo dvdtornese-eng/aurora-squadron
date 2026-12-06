@@ -18,7 +18,31 @@ function musicMode(){
   if(state==='pause')return AU.mode;
   return G.phase==='boss'?'boss':G.phase==='warn'?'warn':G.phase==='clear'?'victory':'run';
 }
+// Impatti leggibili e danni progressivi, con budget adattivo per dispositivi mobili.
+function hitFX(x,y,power=1){
+  const n=Q.low?2:4;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,v=(35+Math.random()*105)*power;
+    G.parts.push({t:i%2?'d':'k',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.12+Math.random()*.16,max:.28,s:1.5+Math.random()*2.5*power});
+  }
+  G.parts.push({t:'r',x,y,life:.16,max:.16,s:5+power*4});
+  if(G.parts.length>300)G.parts.splice(0,G.parts.length-300);
+}
+function damageFX(e,dt,speed){
+  if(e.dead||e.gone||e.hp==null||!e.mhp||e.hp/e.mhp>.68)return;
+  const ratio=clamp(e.hp/e.mhp),severe=ratio<.3;
+  e.dmgFxT=(e.dmgFxT||0)-dt;
+  if(e.dmgFxT>0)return;
+  e.dmgFxT=severe?.055:.13;
+  const spread=(Math.random()-.5)*(e.r||12);
+  G.parts.push({t:'s',x:e.x+spread,y:e.y+(e.k==='heli'?8:4),vx:(Math.random()-.5)*15,vy:18+speed*.16,life:severe?.95:.65,max:severe?.95:.65,s:(e.r||12)*(.45+Math.random()*.35)});
+  if(severe&&Math.random()<.78)G.parts.push({t:'f',x:e.x+spread,y:e.y+5,vx:(Math.random()-.5)*20,vy:10+speed*.12,life:.22+Math.random()*.18,max:.4,s:3+Math.random()*4});
+  if(G.parts.length>300)G.parts.splice(0,G.parts.length-300);
+}
 function update(dt){
+  // Hit-stop breve sui colpi importanti: rallenta il mondo per pochi millisecondi,
+  // senza sospendere il loop audio o l'input del browser.
+  if(G.hitstop>0){G.hitstop=Math.max(0,G.hitstop-dt);dt*=.12}
   G.t+=dt;if(state==='over')G.overT+=dt;
   if(state==='play'){
     if(G.phase==='run'){
@@ -131,13 +155,16 @@ function update(dt){
     else{e.cd-=dt;if(e.cd<=0&&inRange){e.cd=(1.8+1.3*(((e.ls||.5)*7.1+(e.vol=(e.vol||0)+1)*.618)%1))*fireMul;
       const n=e.k==='boat'||e.heavy?2:1;for(let i=0;i<n;i++)aim(e.x+Math.cos(e.ang)*14,e.y+Math.sin(e.ang)*14,es,4,n>1?(i-.5)*.16:0)}}
   }
+  // Fumo e fiammate persistenti seguono gli obiettivi danneggiati.
+  for(const e of G.air)damageFX(e,dt,speed);
+  for(const e of G.gr)damageFX(e,dt,speed);
   // player bullets vs enemies and boss
   const hitList=G.air.concat(G.gr);
   const armorK=1;
   for(const b of G.pb){
     for(const e of hitList){if(e.dead||e.gone||b.hit||e.y<8||e.under)continue;
       if(Math.abs(b.x-e.x)<e.r&&Math.abs(b.y-e.y)<e.r+5){b.hit=1;e.hp-=(b.dmg||1)*armorK;e.flash=.06;
-        G.parts.push({t:'f',x:b.x,y:b.y,vx:0,vy:0,life:.08,max:.08,s:5});
+        hitFX(b.x,b.y,.72);
         if(e.hp<=0)killEnemy(e)}}
     if(!b.hit&&hitBoss(b.x,b.y,b.dmg||1)){b.hit=1;G.parts.push({t:'f',x:b.x,y:b.y,vx:0,vy:0,life:.08,max:.08,s:5})}
   }
@@ -149,7 +176,7 @@ function update(dt){
   G.pb=G.pb.filter(b=>!b.hit);
   G.air=G.air.filter(e=>!e.dead&&!e.gone&&e.y<H+60);
   G.gr=G.gr.filter(e=>!e.dead&&!e.gone&&e.y<H+50&&e.y>-260);
-  if(alive)for(const b of G.eb)if(Math.hypot(b.x-p.x,b.y-p.y)<b.r+G.PL.hit){b.y=H+99;hurt()}
+  if(alive)for(const b of G.eb)if(Math.hypot(b.x-p.x,b.y-p.y)<b.r+G.PL.hit){hitFX(b.x,b.y,1.1);b.y=H+99;hurt()}
   for(const it of G.items){it.t+=dt;if(it.ph==null){it.ph=Math.random()*6;it.vx=0;it.vy=0}
     const dx=p.x-it.x,dy=p.y-it.y,d=Math.hypot(dx,dy)||1;
     if(it.sup){it.y+=38*dt;it.x+=Math.sin(it.t*1.3+it.ph)*10*dt}

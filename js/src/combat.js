@@ -14,8 +14,8 @@ function score(pts,x,y){
   const v=Math.round(pts*m);G.kills+=v;pop(x,y,'+'+fmtInt(v),m>1?'#ffd36b':'#ffffff',m>1?14:12);
 }
 function killEnemy(e){
-  if(e.dead)return;if(G.dm&&e.born!=null)G.dm.life+=(G.t-e.born-G.dm.life)*.15;e.dead=1;score(e.pts,e.x,e.y);const gnd=e.wy!==undefined;
-  boom(e.x,e.y,e.k==='bomber'?2.4:e.k==='prop'?.9:e.k==='heli'?1.6:1.3,gnd);if(gnd||e.k==='bomber'||e.k==='heli')G.shake=Math.max(G.shake,.15);
+  if(e.dead)return;G.hitstop=Math.max(G.hitstop||0,e.k==='bomber'?.085:e.heavy?.06:e.k==='heli'?.05:.028);if(G.dm&&e.born!=null)G.dm.life+=(G.t-e.born-G.dm.life)*.15;e.dead=1;score(e.pts,e.x,e.y);const gnd=e.wy!==undefined;
+  boom(e.x,e.y,e.k==='bomber'?2.4:e.k==='prop'?.9:e.k==='heli'?1.6:1.3,gnd,e.k==='boat');if(gnd||e.k==='bomber'||e.k==='heli')G.shake=Math.max(G.shake,.15);
   if(e.form){const f=G.forms[e.form];f.killed++;if(f.killed===f.n){const bonus=150*f.n;G.kills+=bonus;pop(e.x,e.y-20,'SQUADRON +'+fmtInt(bonus),'#7fdcff',15,1);SFX.squad();drop(e.x,e.y,.75,0,e.ls)}}
   else if(e.k==='rail')drop(e.x,e.y,{loco:.4,wagon:.5,flak:.2}[e.car],e.car==='wagon',e.ls);
   else drop(e.x,e.y,{jet:.07,dart:.12,fighter:.32,bomber:1,heli:e.heavy?.9:.35,boat:e.cls==='dd'?1:e.cls==='sub'?.6:.22,tank:e.heavy?.5:.14,truck:.2,turret:.18}[e.k]||0,e.k==='truck'||e.k==='boat',e.ls);

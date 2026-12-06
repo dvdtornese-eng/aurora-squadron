@@ -40,7 +40,7 @@ function drop(x,y,chance,cargo,ls){
   const k=lootKind(cargo,RN);
   G.items.push({k,x,y,t:0});
 }
-function boom(x,y,size=1,ground=false){
+function boom(x,y,size=1,ground=false,water=false){
   // Esplosione a strati: flash iniziale, nucleo caldo, schegge, fumo e doppia onda d'urto.
   // Il budget è limitato per non saturare il frame su telefoni e scene già affollate.
   const budget=G.parts.length>220?.35:G.parts.length>150?.6:1;
@@ -65,14 +65,23 @@ function boom(x,y,size=1,ground=false){
   }
   G.parts.push({t:'r',x,y,life:.42,max:.42,s:18*size});
   G.parts.push({t:'r',x,y,life:.24,max:.24,s:9*size});
-  if(ground){G.decals.push({x,wy:G.scroll+(H-y),r:9+size*5});if(G.decals.length>40)G.decals.shift()}
+  if(ground&&!water){G.decals.push({x,wy:G.scroll+(H-y),r:9+size*5});if(G.decals.length>40)G.decals.shift()}
+  if(water){
+    // Spruzzi freddi e cerchi concentrici per le esplosioni navali.
+    for(let i=0;i<Math.max(6,Math.round(10*size*pk));i++){
+      const a=Math.random()*Math.PI*2,v=35+Math.random()*115;
+      G.parts.push({t:'k',water:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,life:.2+Math.random()*.22,max:.45,s:2+Math.random()*3});
+    }
+    G.parts.push({t:'r',water:1,x,y,life:.65,max:.65,s:20*size});
+    G.parts.push({t:'r',water:1,x,y,life:.42,max:.42,s:11*size});
+  }
   SFX.boom(size);
 }
 function hurt(){
   if(G.inv>0)return;
   if(G.shield>0){G.shield=0;G.inv=1;boom(G.p.x,G.p.y,.6);return}
   if(G.combo>=5)pop(G.p.x,G.p.y-30,'COMBO LOST','#ff6b6b',13,.8);G.combo=0;G.comboT=0;G.mult=1;
-  if(G.dm)G.dm.stress+=1;G.lives--;G.inv=2.2;G.shake=.4;G.hurtT=.5;boom(G.p.x,G.p.y,1.5);SFX.hurt();
+  if(G.dm)G.dm.stress+=1;G.lives--;G.inv=2.2;G.shake=.4;G.hitstop=Math.max(G.hitstop||0,.085);G.hurtT=.5;boom(G.p.x,G.p.y,1.5);SFX.hurt();
   
   if(G.lives<=0)gameOver();
 }

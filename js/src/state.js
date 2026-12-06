@@ -15,7 +15,7 @@ function reset(noWarm){
     p:{x:W/2,y:H-120,tx:null,ty:null,bank:0,look:0,blink:0,blinkT:3},
     pb:[],eb:[],air:[],gr:[],items:[],parts:[],decals:[],clouds:[],forms:{},formId:0,
     fire:0,muzzle:0,puff:0,sForm:2,sJet:5,sDart:8,sHeli:8,sF:10,sB:20,sG:2.5,sC:0,
-    banner:'',bannerSub:'',bannerT:0,msg:'',msgT:0,shake:0,hurtT:0};
+    banner:'',bannerSub:'',bannerT:0,msg:'',msgT:0,shake:0,hitstop:0,hurtT:0};
   if((WORLD[STAGES[0].th]||{}).clouds)for(let i=0;i<3;i++)G.clouds.push(newCloud(Math.random()*H));
   if(!noWarm)warmChunks();
 }
