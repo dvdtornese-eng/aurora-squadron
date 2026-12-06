@@ -99,3 +99,8 @@ Regole del determinismo: le stesse di `volo/` (vedi sopra). La visuale è solo g
 nel registro. Il fuoco automatico è acceso di base su ogni dispositivo (decisione del 21/11/2026) e si spegne dal menu.
 Forme, misure e posizioni di isole, piste ed edifici sono approssimate [DA VERIFICARE]: vanno ridisegnate da una carta
 vera prima del mondo aperto (Fase 4).
+
+
+### Equipaggio ampliato — dicembre 2026
+
+Il roster giocabile comprende sei piloti: Vega Moretti / Valkyrie, Marco Ferri / Diavolo, Kofi Mensah / Bastion, Zyx / Nebula, Aiko Kato / Kitsune e Rafael Costa / Manta. Aiko e Rafael hanno modelli 3D procedurali dedicati in `src/models.js`, ritratti illustrati dedicati in `src/hangar.js`, statistiche e schede in `src/campaign.js`. I modelli sono distinti: Kitsune è un intercettore stealth compatto bimotore; Manta è un velivolo da attacco navale ad ala larga con carichi esterni.

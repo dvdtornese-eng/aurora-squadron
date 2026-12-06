@@ -59,3 +59,13 @@ Questa implementazione riguarda esclusivamente Aurora Squadron principale. Non m
 - Il catalogo centrale controlla prima l'esistenza della tabella Aurora: gli altri traguardi Tornil continuano a funzionare anche per utenti che non hanno mai aperto il gioco.
 - `classifica.php` restituisce l'elenco dei trofei personali e lo aggiorna dopo ogni volo registrato; il menu mostra i trofei effettivamente sbloccati, non commendations dedotte solo dal browser.
 - Nota di sicurezza: i record sono persistiti e valutati lato server, ma i valori di punteggio/distanza/stage/combo arrivano dal client di gioco e i limiti attuali non costituiscono un sistema anti-cheat. Non presentare questi risultati come prove anti-manomissione.
+
+
+## Flight Deck redesign — in lavorazione
+
+È stata avviata una revisione strutturale della schermata iniziale: il menu precedente era una lunga colonna di testo e pannelli. La nuova schermata usa il canvas hangar già esistente per mostrare in tempo reale il pilota e il suo aereo 3D anche prima della selezione, introduce gerarchia visiva da centro operativo e organizza le azioni principali (sortie, campagna, hangar), equipaggio, carriera, account Tornil e intelligence. Questa fase interviene sull'esperienza iniziale e sulla navigazione, non soltanto sugli effetti di combattimento. Da verificare con build e prova visiva su viewport desktop e mobile.
+
+
+## Nuovi piloti e velivoli — Flight Deck
+
+Il roster è stato ampliato da quattro a sei piloti. Aiko Kato / Kitsune e Rafael Costa / Manta sono nuovi personaggi selezionabili con ritratti dedicati, statistiche e modelli 3D procedurali distinti. La build dei modelli viene eseguita nel ciclo di inizializzazione già esistente; non sono stati aggiunti download o dipendenze esterne. Da verificare in prova visiva: proporzioni, leggibilità dei dettagli e resa su dispositivi mobili.

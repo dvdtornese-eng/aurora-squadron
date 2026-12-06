@@ -44,3 +44,8 @@ Questi colori sono una base, non un vincolo per ogni pixel. Conservare i colori 
 - Non aggiungere bloom/shader costosi ovunque.
 - Non aumentare indiscriminatamente il numero di particelle.
 - Non usare effetti che nascondono il bersaglio o causano motion sickness.
+
+
+## Flight Deck redesign — obiettivo prodotto
+
+La schermata iniziale deve funzionare come un vero centro operativo, non come una pagina promozionale lunga. La direzione visiva è una base aerea cinematografica: hangar 3D vivo già presente, pilota e velivolo selezionati in primo piano, gerarchia di missione chiara, pulsanti Sortie / Campaign / Hangar, selezione rapida dell'equipaggio, carriera e account Tornil integrati. Il menu non deve nascondere l'aereo con una colonna di testo. La scelta pilota riusa i modelli 3D e i ritratti esistenti, senza inventare asset o introdurre un secondo motore.

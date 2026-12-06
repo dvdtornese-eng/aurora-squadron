@@ -81,6 +81,47 @@ function mkHeroModel(key){
     g.add(cyl(1.4,1,mStd(0x23272c,{metalness:.8}),0,18.4,0,10));
     lines(g,pl,1.55,[[5,-4.3,22,-3.8,.18],[-5,-4.3,-22,-3.8,.18],[0,-12,0,14,.15]]);
     canopy(g,0,8,3.8,3,5,2.2,0x1a6a5a,dark);navLights(g,22.6,-.5,1.3);g.add(cyl(.12,5,dark,1.6,-6,5.2,5));
+  }else if(key==='aiko'){
+    // KITSUNE — compact twin-engine stealth interceptor with swept cranked wings.
+    const steel=mStd(0x26394d,{metalness:.72,roughness:.28}),edge=mStd(0xa8c6d8,{metalness:.8,roughness:.24});
+    g.add(lathe([[0,-19],[1.8,-17],[2.8,-9],[3.1,2],[2.6,12],[1.5,20],[.4,25],[0,26]],main,14));
+    g.add(slab(mirror([[2.2,13],[5.8,5],[6.8,-1],[22,-10],[21,-13],[7,-8],[4,-4]]),1.6,main,.4));
+    g.add(slab(mirror([[3,-3],[9,-11],[10,-15],[3,-12]]),1.1,sec,.3));
+    g.add(slab(mirror([[2.2,-12],[7,-17],[7,-19],[2.2,-17.5]]),1,steel,.35));
+    for(const s of[-1,1]){
+      g.add(fin([[0,-7],[6,-13],[6.5,-17],[0,-15]],1.2,steel,s*4.2,1.8,s*.38));
+      g.add(box(2.4,7,2.4,steel,s*5.2,5.2,.1));
+      nozzle(g,s*2.8,-17.2,1.15,2.8,glow,0x35485a);
+      missile(g,s*18,-9,.2,9,.42,0xdce7ed,0x26394d);
+      missile(g,s*11,-3,-1.2,7,.38,0xcbd8e2,0x26394d);
+      g.add(disc(1.3,mEmi(0x73dfff,1.7),s*21,-11.2,1.1));
+      g.add(disc(1.1,mStd(0x172b3b),s*5,7,1.3));
+    }
+    canopy(g,0,11,3.2,1.55,4.6,1.5,0x2a607c,steel);
+    lines(g,edge,1.5,[[3,-8,19,-11,.16],[-3,-8,-19,-11,.16],[0,-15,0,17,.14]]);
+    g.add(box(.55,10,.5,glow,0,-1,4.2));
+    navLights(g,21.5,-11,1.1);
+  }else if(key==='rafael'){
+    // MANTA — broad naval strike wing, twin turbofans and visible external stores.
+    const hull=mStd(0x174c55,{metalness:.68,roughness:.32}),trim=mStd(0xd0e4dc,{metalness:.55});
+    g.add(lathe([[0,-18],[2.8,-16],[4.4,-8],[4.8,3],[4,12],[2.3,19],[.6,23],[0,24]],main,14));
+    g.add(slab(mirror([[3.2,8],[8,4],[25,-1],[29,-5],[27,-9],[9,-5],[4,-4]]),2.2,main,.7));
+    g.add(slab(mirror([[4,-4],[12,-9],[14,-14],[4,-12]]),1.3,sec,.35));
+    g.add(slab(mirror([[2.8,-12],[9,-16],[9,-18],[3,-16.5]]),1.1,hull,.35));
+    for(const s of[-1,1]){
+      g.add(box(4.6,8,3.2,hull,s*8,-2,1.2));
+      g.add(disc(2.6,mStd(0x11191e,{metalness:.85}),s*8,-7,1.4));
+      nozzle(g,s*8,-9,2,2.2,glow,0x35464a);
+      g.add(fin([[0,-9],[6,-14],[6.5,-18],[0,-16]],1.2,hull,s*9,1.3,0));
+      pylonStore(g,s*19,-3,-1.4,'bomb');
+      bomb(g,s*24,-4,-1.5,4.8,.85);
+      missile(g,s*13,-7,-1.6,7.8,.52,0xd8e2df,0x214c54);
+      lines(g,trim,1.9,[[s*6,2,s*25,-4,.18],[s*7,-7,s*12,-12,.14]]);
+      g.add(disc(1.4,mEmi(s<0?0xff5548:0x55ff9a,2),s*27,-6,1.1));
+    }
+    canopy(g,0,11,4,2.1,5.2,2.2,0x1b6870,hull);
+    lines(g,trim,2.2,[[0,-15,0,18,.16],[4,-4,25,-6,.12],[-4,-4,-25,-6,.12]]);
+    g.add(box(.8,8,.5,glow,0,-2,5.2));
   }else{
     const s1=new THREE.Shape();s1.moveTo(0,18);s1.quadraticCurveTo(15,11,22,-9);s1.quadraticCurveTo(13,-3,6,-7);s1.quadraticCurveTo(0,-3,-6,-7);s1.quadraticCurveTo(-13,-3,-22,-9);s1.quadraticCurveTo(-15,11,0,18);
     g.add(slab(s1,2.6,main,1));

@@ -123,7 +123,9 @@ const PORT={
   vega:{bg:['#8fd0ff','#2a4a9a'],skin:'#f6caa6',skin2:'#e0a07e',hair:'#c8462a',hair2:'#8e2c18',hairHi:'#ec7a4a',iris:'#2f8ab0',label:'CAPT. MORETTI'},
   marco:{bg:['#ffd060','#c0701a'],skin:'#eab48a',skin2:'#c88a62',hair:'#2a1c16',hair2:'#120a06',hairHi:'#5a4030',iris:'#5a3418',label:'"DIAVOLO"'},
   kofi:{bg:['#6af0d0','#14706a'],skin:'#86523a',skin2:'#643826',hair:'#1a110c',hair2:'#0a0604',hairHi:'#3a2a20',iris:'#3a2010',label:'ENG. MENSAH'},
-  zyx:{bg:['#b48aff','#3a1c8a'],skin:'#8ad8a0',skin2:'#5aac76',hair:null,iris:'#06060c',label:'ZYX'}
+  zyx:{bg:['#b48aff','#3a1c8a'],skin:'#8ad8a0',skin2:'#5aac76',hair:null,iris:'#06060c',label:'ZYX'},
+  aiko:{bg:['#b4e8ff','#244a72'],skin:'#e8bd9f',skin2:'#c99078',hair:'#17202c',hair2:'#090f18',hairHi:'#526c84',iris:'#3c9fcb',label:'LT. KATO'},
+  rafael:{bg:['#78d8c8','#174b54'],skin:'#c98761',skin2:'#9d6044',hair:'#241a16',hair2:'#0e0908',hairHi:'#5b4032',iris:'#3a765c',label:'LT. COSTA'}
 };
 function drawPortrait(g,key,t,greet){
   const Q=PORT[key],cx=80,br=Math.sin(t*1.8)*1.2,gr=Math.max(0,Math.min(1,greet)),smile=gr>0?1:0;
@@ -154,6 +156,18 @@ function drawPortrait(g,key,t,greet){
     pF(g,'#3a4a66',()=>{g.moveTo(cx+16,140);g.lineTo(cx+46,140);g.lineTo(cx+30,178);g.lineTo(cx+14,156);g.closePath()});
     pF(g,'#ffb53d',()=>{g.moveTo(cx-56,168);g.lineTo(cx-38,162);g.lineTo(cx-36,180);g.lineTo(cx-54,186);g.closePath()},1.6);
     g.fillStyle='#c0301a';g.beginPath();g.moveTo(cx-47,166);g.lineTo(cx-43,178);g.lineTo(cx-51,176);g.fill();
+  }else if(key==='aiko'){
+    pBody(g,cx,140,'#26384d','#172330');
+    pNeck(g,cx,hy+30,146,Q.skin,Q.skin2,11);
+    pF(g,'#526c84',()=>{g.moveTo(cx-18,140);g.lineTo(cx-46,142);g.lineTo(cx-30,180);g.lineTo(cx-10,158);g.closePath()});
+    pF(g,'#526c84',()=>{g.moveTo(cx+18,140);g.lineTo(cx+46,142);g.lineTo(cx+30,180);g.lineTo(cx+10,158);g.closePath()});
+    pF(g,'#73dfff',()=>{g.moveTo(cx-3,148);g.lineTo(cx+3,148);g.lineTo(cx+2,188);g.lineTo(cx-2,188);g.closePath()},1.4);
+  }else if(key==='rafael'){
+    pBody(g,cx,140,'#23616a','#153e46');
+    pNeck(g,cx,hy+30,146,Q.skin,Q.skin2,13);
+    pF(g,'#e1e6dc',()=>{g.moveTo(cx-16,140);g.quadraticCurveTo(cx,150,cx+16,140);g.lineTo(cx+10,164);g.lineTo(cx-10,164);g.closePath()});
+    pF(g,'#247f88',()=>{g.moveTo(cx-18,145);g.lineTo(cx-48,150);g.lineTo(cx-28,180);g.lineTo(cx-8,160);g.closePath()});
+    pF(g,'#247f88',()=>{g.moveTo(cx+18,145);g.lineTo(cx+48,150);g.lineTo(cx+28,180);g.lineTo(cx+8,160);g.closePath()});
   }else if(key==='kofi'){
     pBody(g,cx,140,'#2f7058','#1f4a3a');
     pNeck(g,cx,hy+30,146,Q.skin,Q.skin2,13);
@@ -170,9 +184,9 @@ function drawPortrait(g,key,t,greet){
   g.restore();
   // ---- head (tilts around the neck) ----
   g.save();g.translate(cx,hy+36);g.rotate(tilt);g.translate(-cx,-(hy+36));
-  const isZ=key==='zyx',hw=isZ?33:30,hh=isZ?40:36,top=isZ?1.35:1;
+  const isZ=key==='zyx',isA=key==='aiko',isR=key==='rafael',hw=isZ?33:30,hh=isZ?40:36,top=isZ?1.35:1;
   const head=()=>pHead(g,cx,hy,hw,hh,top);
-  if(key==='marco'||key==='kofi'){for(const s of[-1,1]){pF(g,Q.skin,()=>g.ellipse(cx+s*30,hy+6,6,8.5,0,0,7));g.fillStyle=Q.skin2;g.beginPath();g.ellipse(cx+s*30.5,hy+6,2.6,4.5,0,0,7);g.fill()}}
+  if(key==='marco'||key==='kofi'||isR){for(const s of[-1,1]){pF(g,Q.skin,()=>g.ellipse(cx+s*30,hy+6,6,8.5,0,0,7));g.fillStyle=Q.skin2;g.beginPath();g.ellipse(cx+s*30.5,hy+6,2.6,4.5,0,0,7);g.fill()}}
   if(isZ){ // antennae behind the head
     for(const s of[-1,1]){const sw=Math.sin(t*2.2+s)*4,tx=cx+s*30+sw,ty=hy-66;g.strokeStyle=POL;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(cx+s*12,hy-34);g.quadraticCurveTo(cx+s*16,hy-58,tx,ty);g.stroke();
       g.strokeStyle=Q.skin;g.lineWidth=2.6;g.stroke();g.save();g.shadowColor='#3ef0e0';g.shadowBlur=12;pF(g,'#7ffff0',()=>g.arc(tx,ty,5.5,0,7),2);g.restore();g.fillStyle='#fff';g.beginPath();g.arc(tx-1.6,ty-1.6,1.6,0,7);g.fill()}}
@@ -213,6 +227,25 @@ function drawPortrait(g,key,t,greet){
     // pompadour
     pF(g,Q.hair,()=>{g.moveTo(cx-31,hy-2);g.bezierCurveTo(cx-38,hy-30,cx-30,hy-56,cx-2,hy-58);g.bezierCurveTo(cx+24,hy-62,cx+46,hy-50,cx+40,hy-34);g.bezierCurveTo(cx+36,hy-24,cx+32,hy-14,cx+31,hy-2);g.bezierCurveTo(cx+26,hy-20,cx+10,hy-26,cx-6,hy-28);g.bezierCurveTo(cx-20,hy-26,cx-28,hy-14,cx-31,hy-2);g.closePath()});
     g.strokeStyle=Q.hairHi;g.lineWidth=2.2;g.beginPath();g.moveTo(cx-22,hy-36);g.bezierCurveTo(cx-14,hy-52,cx+14,hy-56,cx+30,hy-44);g.moveTo(cx-14,hy-30);g.bezierCurveTo(cx-4,hy-44,cx+18,hy-46,cx+30,hy-36);g.stroke();
+  }else if(isA){
+    // swept dark hair, flight cap and blue-tinted visor.
+    pF(g,Q.hair,()=>{g.moveTo(cx-32,hy-8);g.bezierCurveTo(cx-38,hy-40,cx-18,hy-54,cx+8,hy-48);g.bezierCurveTo(cx+36,hy-44,cx+40,hy-18,cx+31,hy+5);g.bezierCurveTo(cx+19,hy-14,cx+8,hy-18,cx-3,hy-22);g.bezierCurveTo(cx-15,hy-12,cx-23,hy-10,cx-32,hy-8);g.closePath()});
+    pEye(g,cx-13,ey,1,Q.iris,blink,look,1,true);pEye(g,cx+13,ey,1,Q.iris,blink,look,1,false);
+    pBrow(g,cx-13,ey-13,8,smile*2,Q.hair,3,true);pBrow(g,cx+13,ey-13,8,smile*2,Q.hair,3);
+    pF(g,'#26384d',()=>{g.moveTo(cx-34,hy-24);g.quadraticCurveTo(cx,hy-36,cx+34,hy-24);g.lineTo(cx+34,hy-17);g.quadraticCurveTo(cx,hy-29,cx-34,hy-17);g.closePath()},1.8);
+    for(const s of[-1,1]){const lens=g.createLinearGradient(0,hy-34,0,hy-19);lens.addColorStop(0,'#e5fbff');lens.addColorStop(1,'#3985a8');pF(g,lens,()=>{if(g.roundRect)g.roundRect(cx+s*12-9,hy-31,18,10,4);else g.rect(cx+s*12-9,hy-31,18,10)},1.5)}
+    g.strokeStyle=Q.skin2;g.lineWidth=2;g.beginPath();g.moveTo(cx,hy+10);g.lineTo(cx-1,hy+17);g.stroke();
+    g.strokeStyle=POL;g.lineWidth=2.2;g.beginPath();g.moveTo(cx-8,hy+25);g.quadraticCurveTo(cx,hy+28,cx+9,hy+23);g.stroke();
+  }else if(isR){
+    // short curls, open flight helmet and a confident pilot's expression.
+    pF(g,Q.hair,()=>{g.moveTo(cx-30,hy-7);g.bezierCurveTo(cx-34,hy-34,cx-18,hy-42,cx,hy-40);g.bezierCurveTo(cx+20,hy-42,cx+34,hy-30,cx+30,hy-7);g.lineTo(cx+24,hy-17);g.quadraticCurveTo(cx,hy-25,cx-24,hy-16);g.closePath()});
+    pEye(g,cx-13,ey,1,Q.iris,blink,look,0);pEye(g,cx+13,ey,1,Q.iris,blink,look,0);
+    pBrow(g,cx-13,ey-12,8,smile*2,Q.hair,3.6,true);pBrow(g,cx+13,ey-12,8,smile*2,Q.hair,3.6);
+    pF(g,'#174b54',()=>{g.moveTo(cx-32,hy-28);g.quadraticCurveTo(cx,hy-40,cx+32,hy-28);g.lineTo(cx+29,hy-18);g.quadraticCurveTo(cx,hy-28,cx-29,hy-18);g.closePath()},1.8);
+    g.strokeStyle='#d9e7df';g.lineWidth=2;g.beginPath();g.moveTo(cx-30,hy-20);g.lineTo(cx+30,hy-20);g.stroke();
+    g.strokeStyle=Q.skin2;g.lineWidth=2;g.beginPath();g.moveTo(cx+1,hy+10);g.quadraticCurveTo(cx+5,hy+16,cx,hy+17);g.stroke();
+    pF(g,Q.hair,()=>{g.moveTo(cx-26,hy+10);g.quadraticCurveTo(cx-24,hy+34,cx,hy+35);g.quadraticCurveTo(cx+24,hy+34,cx+26,hy+10);g.quadraticCurveTo(cx+15,hy+25,cx,hy+24);g.quadraticCurveTo(cx-15,hy+25,cx-26,hy+10);g.closePath()},1.2);
+    g.strokeStyle=POL;g.lineWidth=2.2;g.beginPath();g.moveTo(cx-9,hy+25);g.quadraticCurveTo(cx,hy+29,cx+10,hy+24);g.stroke();
   }else if(key==='kofi'){
     // short hair cap and headset band
     pF(g,Q.hair,()=>{g.moveTo(cx-30,hy-8);g.bezierCurveTo(cx-34,hy-34,cx-18,hy-42,cx,hy-42);g.bezierCurveTo(cx+18,hy-42,cx+34,hy-34,cx+30,hy-8);g.bezierCurveTo(cx+26,hy-22,cx+16,hy-26,cx,hy-26);g.bezierCurveTo(cx-16,hy-26,cx-26,hy-22,cx-30,hy-8);g.closePath()});
@@ -263,8 +296,9 @@ function msFrame(now){
   const key=PILOT_KEYS[MS.sel],g=MS.cv.getContext('2d'),k=MS.k;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;
   g.drawImage(msBg(key),0,0);g.setTransform(k,0,0,k,0,0);
   if(!MS.drag){MS.yaw+=MS.spin*dt;MS.spin*=Math.pow(.04,dt);MS.hold-=dt;if(MS.hold<=0)MS.yaw+=dt*.55;MS.pitch*=Math.pow(.3,dt)}
-  // the pilot's photo, pinned on the left, slides in on change
-  const sl=MS.slide*MS.slide;g.save();g.globalAlpha=1-sl;g.translate(22-sl*120,160);g.rotate(-.06+Math.sin(MS.t*.8)*.006);g.scale(.84,.84);drawCard(g,key,MS.t,MS.greet);g.restore();
+  // In the Flight Deck the pilot is represented by the crew portraits in the UI;
+  // keep the large character card for the dedicated aircraft inspection screen.
+  if(!MS.menu){const sl=MS.slide*MS.slide;g.save();g.globalAlpha=1-sl;g.translate(22-sl*120,160);g.rotate(-.06+Math.sin(MS.t*.8)*.006);g.scale(.84,.84);drawCard(g,key,MS.t,MS.greet);g.restore()}
   const bob=Math.sin(MS.t*1.6)*2;
   g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(MPX,PADY,54-bob,11,0,0,7);g.fill();
   if(MS.r){

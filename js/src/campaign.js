@@ -29,7 +29,13 @@ const PILOTS={
     col:{main:0x1a9884,second:0x2a3a40,dark:0x182024,glow:0x5effd6},accent:'#3fe0c0',bolt:['#d8fff4','#2ee0b4'],nozzles:[[-12,10],[12,10]]},
   zyx:{name:'ZYX',tag:'Exile · Vela Nebula',bio:'The Kraken burned his homeworld. Now it is personal.',perk:'RESONANCE — power-ups last 40% longer',
     plane:'NEBULA',role:'Xeno-craft',spd:1.12,fire:.95,dmg:1.2,armor:2,hit:5.5,stats:[4,3,4,2],
-    col:{main:0x6a3fd8,second:0x1c1530,dark:0x120e20,glow:0x3ef0e0},accent:'#3ef0e0',bolt:['#d8fffc','#3ef0e0'],nozzles:[[-5,8],[5,8]]}
+    col:{main:0x6a3fd8,second:0x1c1530,dark:0x120e20,glow:0x3ef0e0},accent:'#3ef0e0',bolt:['#d8fffc','#3ef0e0'],nozzles:[[-5,8],[5,8]]},
+  aiko:{name:'AIKO KATO',tag:'Carrier Recon Ace · Japan',bio:'A silent hunter with perfect situational awareness. She sees the ambush before it exists.',perk:'GHOST VECTOR — high agility and precision fire',
+    plane:'KITSUNE',role:'Stealth interceptor',spd:1.18,fire:1.08,dmg:1.02,armor:2,hit:5.2,stats:[5,4,3,2],
+    col:{main:0x526a84,second:0xd9e4ed,dark:0x182634,glow:0x73dfff},accent:'#73dfff',bolt:['#e8fbff','#73dfff'],nozzles:[[-2.8,-15],[2.8,-15]]},
+  rafael:{name:'RAFAEL COSTA',tag:'Naval Strike Lead · Brazil',bio:'He learned to fly over open water. Every carrier in the Pacific knows his callsign.',perk:'TIDEBREAKER — heavy payload and reinforced airframe',
+    plane:'MANTA',role:'Naval strike aircraft',spd:.94,fire:1.12,dmg:1.35,armor:3.6,hit:6.4,stats:[3,3,5,4],
+    col:{main:0x247f88,second:0xb9d8d5,dark:0x17343b,glow:0x55e6d0},accent:'#55e6d0',bolt:['#e2fff9','#55e6d0'],nozzles:[[-8,-10],[8,-10]]}
 };
 const PILOT_KEYS=Object.keys(PILOTS);
 let CHOICE={pilot:'vega'};

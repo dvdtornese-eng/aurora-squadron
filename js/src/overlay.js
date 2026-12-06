@@ -20,41 +20,68 @@ function setSel(i){
   if(AU.ctx)SFX.pick();
 }
 function showOverlay(kind){
-  ov.hidden=false;ov.scrollTop=0;ov.classList.remove('sel');ov.classList.remove('home');
+  ov.hidden=false;ov.scrollTop=0;ov.classList.remove('sel');ov.classList.remove('home');ov.classList.remove('campaign');
   if(kind!=='pilot'){msStop();ov.onpointerdown=ov.onpointermove=ov.onpointerup=ov.onpointercancel=null}
   if(kind==='menu'){
     ov.classList.add('home');
-    ov.innerHTML=`${PUBLIC?'':'<a class="home-link" href="/dashboard">← tornil</a>'}<svg class="emblem" viewBox="0 0 120 72" aria-hidden="true"><defs><linearGradient id="emg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#e08a1e"/></linearGradient></defs> <path d="M60 10 L72 34 L60 30 L48 34 Z" fill="url(#emg)"/><path d="M8 26 C30 26 44 30 54 40 L50 46 C38 38 24 34 8 34 Z M112 26 C90 26 76 30 66 40 L70 46 C82 38 96 34 112 34 Z" fill="url(#emg)"/> <path d="M16 38 C32 38 42 42 50 50 L48 54 C38 48 28 45 16 45 Z M104 38 C88 38 78 42 70 50 L72 54 C82 48 92 45 104 45 Z" fill="#c8741a"/> <circle cx="60" cy="48" r="13" fill="#1b2433" stroke="url(#emg)" stroke-width="3"/><path d="M60 39 L62.6 45.4 L69.5 45.6 L64.1 49.8 L66 56.4 L60 52.6 L54 56.4 L55.9 49.8 L50.5 45.6 L57.4 45.4 Z" fill="#ffd27a"/></svg><p class="eyebrow">Year 2047 · Earth’s last line</p><h1>AURORA SQUADRON</h1>
-      <p class="story"><b>Baron Abyss</b> has unleashed his war machines: eleven monstrous fortresses, one over every region on Earth. Only Aurora Squadron is left.</p>
-      <div class="chips"><span>11 STAGES</span><span>11 BOSSES</span><span>4 PILOTS</span><span>16 ENEMY TYPES</span></div>
-      <section id="tornil-account" aria-live="polite" style="max-width:520px;margin:14px auto;padding:12px 16px;border:1px solid rgba(255,211,122,.24);border-radius:10px;background:rgba(8,15,24,.72);text-align:left">
-        <b id="tornil-account-title" style="display:block;color:#ffd27a;font:600 11px 'Chakra Petch',sans-serif;letter-spacing:.12em">TORNIL ACCOUNT</b>
-        <span id="tornil-account-copy" style="display:block;margin-top:5px;color:#d7e0e8;font-size:12px">Checking your Tornil session…</span>
-        <a id="tornil-account-link" href="/dashboard" style="display:inline-block;margin-top:8px;color:#ffd27a;font-size:11px;font-weight:700;text-decoration:none">OPEN TORNIL ACCOUNT ↗</a>
-      </section>
-      <section id="career-panel" aria-live="polite" style="max-width:520px;margin:12px auto;padding:14px 16px;border:1px solid rgba(126,190,224,.22);border-radius:10px;background:rgba(8,15,24,.66);text-align:left">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="color:#9edbff;font:600 11px 'Chakra Petch',sans-serif;letter-spacing:.12em">FLIGHT CAREER</b><span id="career-rank" style="color:#ffd27a;font-size:10px;letter-spacing:.1em">ROOKIE</span></div>
-        <p id="career-summary" style="margin:8px 0 10px;color:#d7e0e8;font-size:12px">Your flight history will appear here after your first mission.</p>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">
-          <div style="padding:8px;background:rgba(255,255,255,.045);border-radius:7px"><small style="display:block;color:#91a4b7;font-size:9px">MISSIONS</small><b id="career-runs" style="color:#fff;font-size:17px">—</b></div>
-          <div style="padding:8px;background:rgba(255,255,255,.045);border-radius:7px"><small style="display:block;color:#91a4b7;font-size:9px">BEST SCORE</small><b id="career-score" style="color:#fff;font-size:17px">—</b></div>
-          <div style="padding:8px;background:rgba(255,255,255,.045);border-radius:7px"><small style="display:block;color:#91a4b7;font-size:9px">BEST STAGE</small><b id="career-stage" style="color:#fff;font-size:17px">—</b></div>
-        </div>
-        <p id="career-honors" style="margin:10px 0 0;color:#a9c5d8;font-size:10px;line-height:1.6">Commendations unlock as you fly.</p>
-      </section>
-      <div class="crew">${PILOT_KEYS.map(k=>`<button data-k="${k}" style="--c:${PILOTS[k].accent}" aria-label="${PILOTS[k].name}"><canvas width="128" height="136"></canvas><b>${PILOTS[k].name.split(' ')[0].replace('“','')}</b></button>`).join('')}</div>
-      <button id="btn">CHOOSE YOUR PILOT</button>
-      <button id="campaign" class="ghost" style="display:block;margin:10px auto 0;max-width:320px">CAMPAIGN · SELECT THEATER</button>
-      ${/[?&]test=1/.test(location.search)?`<section class="test"><h3>TEST · STAGE SELECT <i>(removed before release)</i></h3><div class="tgrid">${STAGES.map((st,i)=>`<button data-n="${i+1}">${i+1} · ${st.name.split(' ')[0]}<small>${st.name.split(' ').slice(1).join(' ')||'&nbsp;'}</small></button>`).join('')}</div>
-        <label><input type="checkbox" id="tboss"> start at the boss</label></section>`:''}
-      <section class="dossier"><h3>Threat dossier<span>swipe →</span></h3><div class="dlist">${ROSTER.map(r=>`<div class="dcard"><canvas width="92" height="92" data-id="${r.id}"></canvas><b>${r.name}</b><i>STAGE ${r.st}</i></div>`).join('')}</div></section>${BOARD}`;
+    MS.sel=Math.max(0,PILOT_KEYS.indexOf(CHOICE.pilot));
+    MS.menu=true;
+    msStart();
+    const pilot=PILOTS[CHOICE.pilot];
+    ov.innerHTML=`${PUBLIC?'':'<a class="home-link" href="/dashboard">TORNIL ↗</a>'}
+      <main class="flight-deck">
+        <header class="fd-top"><div class="fd-brand"><span class="fd-mark">✦</span><div><b>AURORA SQUADRON</b><small>ALLIED AIR COMMAND · 2047</small></div></div><span class="fd-live"><i></i> READY FOR LAUNCH</span></header>
+        <section class="fd-hero">
+          <div class="fd-kicker">GLOBAL DEFENCE INITIATIVE <span>MISSION CONTROL</span></div>
+          <h1>THE SKY IS<br><em>OUR FRONTLINE.</em></h1>
+          <p>Baron Abyss commands eleven war fortresses. Your squadron is the last line between Earth and total occupation.</p>
+          <div class="fd-pilot"><span class="fd-pilot-label">ACTIVE FLIGHT CREW</span><b id="home-pilot-name">${pilot.name}</b><span id="home-pilot-plane">${pilot.plane} · ${pilot.role}</span></div>
+        </section>
+        <section class="fd-launch">
+          <button id="btn" class="fd-primary"><span>01</span><b>QUICK SORTIE</b><small>Launch the next available mission</small><i>↗</i></button>
+          <button id="campaign" class="fd-secondary"><span>02</span><b>CAMPAIGN MAP</b><small>Choose your operational theater</small><i>⌖</i></button>
+          <button id="hangar-open" class="fd-secondary"><span>03</span><b>HANGAR & CREW</b><small>Inspect pilots and aircraft</small><i>✧</i></button>
+        </section>
+        <section class="fd-crew">
+          <div class="fd-section-head"><span>FLIGHT CREW</span><small>SELECT ACTIVE PILOT</small></div>
+          <div class="crew fd-crew-list">${PILOT_KEYS.map((k,i)=>`<button data-k="${k}" class="${k===CHOICE.pilot?'active':''}" style="--c:${PILOTS[k].accent}" aria-label="Select ${PILOTS[k].name}"><canvas width="128" height="136"></canvas><b>${PILOTS[k].name.split(' ')[0].replace('“','')}</b><small>${PILOTS[k].plane}</small></button>`).join('')}</div>
+        </section>
+        <section id="career-panel" class="fd-career" aria-live="polite">
+          <div class="fd-section-head"><span>FLIGHT RECORD</span><span id="career-rank">ROOKIE</span></div>
+          <p id="career-summary">Your flight history will appear here after your first mission.</p>
+          <div class="fd-metrics">
+            <div><small>MISSIONS</small><b id="career-runs">—</b></div>
+            <div><small>BEST SCORE</small><b id="career-score">—</b></div>
+            <div><small>THEATER</small><b id="career-stage">—</b></div>
+          </div>
+          <p id="career-honors" class="fd-honors">Commendations unlock as you fly.</p>
+        </section>
+        <section id="tornil-account" class="fd-account" aria-live="polite">
+          <div><b id="tornil-account-title">TORNIL ACCOUNT</b><span id="tornil-account-copy">Checking your Tornil session…</span></div>
+          <a id="tornil-account-link" href="/dashboard">OPEN ACCOUNT ↗</a>
+        </section>
+        ${/[?&]test=1/.test(location.search)?`<section class="test"><h3>TEST · STAGE SELECT <i>(removed before release)</i></h3><div class="tgrid">${STAGES.map((st,i)=>`<button data-n="${i+1}">${i+1} · ${st.name.split(' ')[0]}<small>${st.name.split(' ').slice(1).join(' ')||'&nbsp;'}</small></button>`).join('')}</div><label><input type="checkbox" id="tboss"> start at the boss</label></section>`:''}
+        <details class="fd-intel"><summary>THREAT INTELLIGENCE · ENEMY ROSTER</summary><div class="dlist">${ROSTER.map(r=>`<div class="dcard"><canvas width="92" height="92" data-id="${r.id}"></canvas><b>${r.name}</b><i>STAGE ${r.st}</i></div>`).join('')}</div></details>
+        ${BOARD}
+        <footer class="fd-footer">AURORA SQUADRON <span>FLIGHT DECK SYSTEMS · TORNIL</span></footer>
+      </main>`;
     ov.querySelector('#btn').onclick=()=>{set_TEST(null);showOverlay('pilot')};
     ov.querySelector('#campaign').onclick=()=>showOverlay('campaign');
+    ov.querySelector('#hangar-open').onclick=()=>showOverlay('pilot');
     ov.querySelectorAll('.tgrid button').forEach(b=>b.onclick=()=>{set_TEST({stage:+b.dataset.n,boss:ov.querySelector('#tboss').checked});showOverlay('pilot')});
-    ov.querySelectorAll('.crew button').forEach(b=>{const k=b.dataset.k,cv=b.querySelector('canvas'),g=cv.getContext('2d');g.scale(.8,.8);try{drawPortrait(g,k,1.2,0)}catch(e){}
-      b.onclick=()=>{CHOICE.pilot=k;set_TEST(null);showOverlay('pilot')}});
+    ov.querySelectorAll('.fd-crew-list button').forEach(b=>{
+      const k=b.dataset.k,cv=b.querySelector('canvas'),g=cv.getContext('2d');
+      g.scale(.8,.8);try{drawPortrait(g,k,1.2,0)}catch(e){}
+      b.onclick=()=>{
+        setSel(PILOT_KEYS.indexOf(k));
+        ov.querySelectorAll('.fd-crew-list button').forEach(x=>x.classList.toggle('active',x===b));
+        const p=PILOTS[k];ov.querySelector('#home-pilot-name').textContent=p.name;
+        ov.querySelector('#home-pilot-plane').textContent=p.plane+' · '+p.role;
+      };
+    });
     ov.querySelectorAll('.dcard canvas').forEach(cv=>{const sp=rosterSprite(cv.dataset.id);if(!sp)return;const g=cv.getContext('2d');g.drawImage(sp.c,4,4,84,84)});
   }else if(kind==='campaign'){
+    ov.classList.add('campaign');
     const bestStage=LB.uid&&LB.my?clamp(Number(LB.my.lvl)||1,1,NSTAGES):1;
     ov.innerHTML=`<p class="eyebrow">Operational map · Campaign 2047</p><h1>THEATER SELECT</h1>
       <p class="story">Choose an operational theater. Your account record unlocks the highest theater you have reached; locked theaters remain unavailable until your campaign advances.</p>
@@ -71,6 +98,7 @@ function showOverlay(kind){
     ov.querySelector('#back').onclick=()=>showOverlay('menu');
     ov.querySelectorAll('[data-stage]:not(:disabled)').forEach(b=>b.onclick=()=>{set_TEST({stage:Number(b.dataset.stage)});showOverlay('pilot')});
   }else if(kind==='pilot'){
+    MS.menu=false;
     msStart();
     ov.classList.add('sel');
     ov.innerHTML=`<div class="seltop"><p class="eyebrow">Select your pilot</p><h2 class="pname" id="pname"></h2><p class="ptag" id="ptag"></p><p class="drag">⟲ drag the jet to rotate</p></div>
