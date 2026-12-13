@@ -94,12 +94,12 @@ Dal codice server:
 
 Il frontend mostra lo stato ospite/autenticato e, se non può caricare la classifica, presenta un fallback locale. La verifica del codice non dimostra però che routing `gate.php`, sessione, cookie, CSRF, permessi e persistenza funzionino sull'hosting attuale: questi punti restano da provare con sessioni reali, senza esporre credenziali.
 
-## 7. Decisione
+## 8. Decisione
 
 **G0 resta IN CORSO e NON SUPERATO.** La build isolata è ora verificata, ma non sostituisce le prove runtime e visive. Non si dichiara superato il gate e non si avvia G1.
 
 La limitazione operativa è esplicita: in questa sessione è possibile intervenire sul repository remoto e verificare CI; non è disponibile il controllo diretto del browser/GUI del Mac né un dispositivo mobile collegato. Non si attribuiscono esiti a test che non sono stati eseguiti.
 
-## 8. Prossimo lavoro
+## 9. Prossimo lavoro
 
 Continuare l'audit statico remoto, consolidare la matrice di differenze tra branch e controllare i flussi di account/classifica dal codice. Le prove visive, browser e benchmark restano marcate come non eseguite finché non è disponibile un runtime reale.
