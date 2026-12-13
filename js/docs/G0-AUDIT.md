@@ -62,7 +62,7 @@ La richiesta attuale del proprietario è che Aurora Squadron 2D mantenga la prop
 
 La simulazione usa coordinate arcade 2D, ma **la modalità predefinita attuale avvia una scena Three.js** per terreno e modelli. Il canvas 2D disegna elementi sovrapposti; `?2d=1` seleziona il fallback 2D piatto.
 
-Quindi non è corretto descrivere la build attuale come esclusivamente 2D. La richiesta di mantenere Aurora Squadron 2D deve essere tradotta in G1 in un criterio tecnico verificabile: modalità Canvas 2D come presentazione effettiva del gioco, senza dipendenza obbligatoria dal renderer 3D. Prima di pianificare un intervento, va misurato e confrontato il fallback esistente e verificato quali asset e comportamenti perde.
+Quindi non è corretto descrivere la build attuale come esclusivamente 2D. La modalità `?2d=1` disattiva la scena 3D durante il gameplay, ma non elimina la dipendenza da Three.js: `models.js` importa `tre.js` e, quando WebGL è disponibile, `initSprites()` usa Three.js per cuocere i modelli in sprite 2D. Se WebGL non è disponibile, gli sprite non vengono cotti e il gioco usa disegni di riserva. La richiesta finale va tradotta in G1/G2 come pipeline 2D nativa, avviabile e giocabile senza Three.js/WebGL, con asset 2D dedicati e qualità verificabile. Prima di pianificare l'intervento, va misurata la perdita visiva e funzionale del fallback esistente.
 
 Non rimuovere Three.js o i suoi moduli durante G0.
 
@@ -133,7 +133,7 @@ Il branch storico **non è una versione pronta da ripristinare** e non contiene 
 
 La lettura di `src/draw.js` conferma che il frame loop chiama `attivo3D()||(SPR&&avvia3D())`. Se il renderer 3D si avvia, il terreno viene renderizzato su texture/scena Three.js e la scena viene composta sotto il canvas 2D; gli aerei sono modelli 3D e il canvas 2D mantiene HUD, proiettili e vari overlay.
 
-La modalità `?2d=1` impedisce l'avvio di Three.js e usa il terreno dipinto e i renderer 2D di riserva. Questi ultimi sono presenti in `src/actors2d.js` e `src/renderers.js`, ma alcuni renderer 2D disegnano sagome semplificate, non necessariamente gli stessi modelli e dettagli della modalità predefinita.
+La modalità `?2d=1` impedisce l'avvio della scena Three.js durante il gameplay e usa terreno dipinto e renderer 2D di riserva. Non rende però il progetto indipendente da Three.js: `initSprites()` in `src/models.js` può usare WebGL/Three.js per generare gli sprite impiegati poi nel disegno 2D. Se WebGL non è disponibile, questi sprite non vengono creati e vengono usate le alternative di riserva. Alcuni renderer 2D disegnano sagome semplificate, non necessariamente gli stessi modelli e dettagli della modalità predefinita.
 
 **Conclusione:** oggi il progetto è un arcade con simulazione/collisioni 2D e presentazione visiva ibrida 3D+2D predefinita, non un gioco rigorosamente 2D. La modalità 2D esiste già, ma la sua parità qualitativa non è dimostrata. G1 deve fissare l'obiettivo 2D e G2 dovrà progettare una pipeline 2D nativa senza dipendenza runtime da Three.js, solo dopo aver verificato gli asset riutilizzabili.
 
@@ -169,3 +169,14 @@ Il comando root `npm run build` include la build dedicata di Aurora Squadron pri
 5. Evitare la riscrittura del gameplay finché l'audit non mostra problemi funzionali; la priorità è la direzione e la pipeline di presentazione.
 6. Nessun merge di questo branch di audit su main e nessun deploy automatico.
 
+
+
+### 10.7 Precisazione sulla dipendenza 3D della modalità 2D
+
+La distinzione è ora verificata direttamente nel percorso di bootstrap:
+- `src/main.js` importa `models.js` e avvia `initSprites()`;
+- `src/models.js` importa `tre.js`; `initSprites()` ritorna subito se `HAS3D` è falso, altrimenti crea un renderer WebGL e cuoce modelli Three.js in canvas/sprite;
+- `src/draw.js` usa `?2d=1` per non avviare la scena 3D di gameplay, ma mantiene i moduli e gli sprite generati;
+- `src/render3d.js` e `src/paesaggio3d.js` restano parte del grafo dei moduli.
+
+Perciò la modalità esistente è un **percorso di gameplay 2D con asset derivati anche da modelli 3D**, non una build 2D autonoma priva di Three.js/WebGL. La pipeline autonoma è un requisito da progettare in G1/G2. Non si interviene sul codice di rendering in G0.
