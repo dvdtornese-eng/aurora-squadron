@@ -48,3 +48,11 @@ Il file `tests/e2e/g0.spec.js` ora contiene un quarto scenario che percorre:
 ## Evidenza browser CI — aggiornamento
 
 Le run push #39 e pull request #40 hanno entrambe eseguito 4/4 scenari Playwright con esito positivo. La quarta prova copre Campaign/Hangar/pausa; la terza copre touch e layout mobile simulato. La copertura resta smoke-level: non simula l'intera campagna, i finali missione, la persistenza account o dispositivi fisici. Per i dettagli e gli identificativi degli artefatti vedere `G0-VERIFICA-REMOTA.md`.
+
+## Copertura boss e varietà effettiva della campagna — ricognizione estesa
+
+Il modulo `bosses.js` contiene 11 archetipi implementati: `dread`, `carrier`, `scorpion`, `thunder`, `kraken`, `nightwing`, `serpent`, `hive`, `glacier`, `leviathan`, `reapers`, `citadel` (11 definizioni contando gli archetipi effettivamente dichiarati nel modulo).
+
+La campagna attiva `campaign.js`, però, assegna agli 11 stage soltanto quattro valori `bossType`: `carrier`, `reapers`, `nightwing` e `dread`. I sette archetipi rimanenti sono definiti nel codice ma non risultano assegnati alla progressione standard. Di conseguenza il catalogo tecnico di boss è più ampio della varietà effettivamente incontrata nella campagna.
+
+Questa discrepanza va riportata in G1 Game Design: ogni stage dovrà avere un'identità leggibile e un boss coerente con teatro, periodo, fazione e meccaniche, evitando riuso non motivato e archetipi inutilizzati. Non modificata durante G0.
