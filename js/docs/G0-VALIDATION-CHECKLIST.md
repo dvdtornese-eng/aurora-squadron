@@ -89,3 +89,15 @@ La build dedicata è stata eseguita da GitHub Actions sul branch di audit e risu
 - artefatto della run PR #4: `aurora-squadron-g0-build`, ID `16674659901`.
 
 Questa evidenza soddisfa la voce “build dedicata” per la compilazione CI. Non soddisfa le voci di avvio browser, console runtime, acquisizione visiva, parità 2D o benchmark: restano da eseguire su un runtime reale.
+
+
+## Estensione QA browser
+
+- [x] Chromium CI: menu, selezione pilota e avvio partita modalità predefinita.
+- [x] Chromium CI: menu, selezione pilota e avvio partita con `?2d=1`.
+- [x] Nessun errore JavaScript non gestito nei due percorsi desktop emulati.
+- [x] Screenshot menu e gameplay acquisiti per entrambe le modalità.
+- [ ] Chromium touch 390×844: test aggiunto, attendere run CI conclusa.
+- [ ] Misurazione FPS/frame-time/memoria su dispositivi reali.
+- [ ] Prove account ospite/autenticato e classifica sull'hosting.
+- [ ] Copertura delle 11 missioni, boss, pausa, game-over e progressione.
