@@ -82,3 +82,36 @@ test('mobile touch layout and gameplay load', async ({ browser }) => {
     await context.close();
   }
 });
+
+test('campaign, hangar and pause/resume navigation', async ({ page }) => {
+  test.setTimeout(60000);
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await expect(page.locator('#ov.home')).toBeVisible({ timeout: 20000 });
+
+  await page.locator('#campaign').click();
+  await expect(page.locator('#ov.campaign')).toBeVisible();
+  await expect(page.locator('#ov [data-stage]')).toHaveCount(11);
+  await expect(page.locator('#ov [data-stage="1"]')).toBeEnabled();
+  await expect(page.locator('#ov [data-stage="2"]')).toBeDisabled();
+
+  await page.locator('#ov [data-stage="1"]').click();
+  await expect(page.locator('#ov.sel')).toBeVisible();
+  await page.locator('#ov #back').click();
+  await expect(page.locator('#ov.home')).toBeVisible();
+
+  await page.locator('#hangar-open').click();
+  await expect(page.locator('#ov.sel')).toBeVisible();
+  await expect(page.locator('#ov #plane')).toBeVisible();
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov')).toBeHidden();
+
+  await page.keyboard.press('p');
+  await expect(page.locator('#ov')).toBeVisible();
+  await expect(page.locator('#ov')).toContainText('PAUSED');
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov')).toBeHidden();
+  expect(pageErrors, 'no uncaught browser JavaScript errors').toEqual([]);
+});
