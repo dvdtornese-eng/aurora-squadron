@@ -115,3 +115,42 @@ test('campaign, hangar and pause/resume navigation', async ({ page }) => {
   await expect(page.locator('#ov')).toBeHidden();
   expect(pageErrors, 'no uncaught browser JavaScript errors').toEqual([]);
 });
+
+test('mission defeat, retry checkpoint, stage advance and victory flow', async ({ page }) => {
+  test.setTimeout(60000);
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  // Enable the existing opt-in QA seam before the application modules execute.
+  await page.addInitScript(() => { window.__test = {}; });
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await expect(page.locator('#ov.home')).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => page.evaluate(() => typeof window.__test?.gameOver)).toBe('function');
+
+  // Start directly at stage 2, then exercise the same defeat handler used by combat.
+  await page.evaluate(() => window.__test.start(2));
+  await expect(page.locator('#ov')).toBeHidden();
+  expect(await page.evaluate(() => window.__test.G().level)).toBe(2);
+  await page.evaluate(() => window.__test.gameOver());
+  await expect(page.locator('#ov')).toContainText('MISSION FAILED', { timeout: 5000 });
+  await expect(page.locator('#ov #btn')).toContainText('RETRY STAGE 2');
+
+  // Retry must restore the stage-start checkpoint and return to active gameplay.
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.__test.G().level)).toBe(2);
+  expect(await page.evaluate(() => window.__test.state())).toBe('play');
+
+  // Exercise the stage transition function deterministically, without waiting for a full arcade run.
+  await page.evaluate(() => window.__test.nextStage());
+  expect(await page.evaluate(() => window.__test.G().level)).toBe(3);
+
+  // Exercise the victory handler and the actual post-victory "Fly Again" action.
+  await page.evaluate(() => window.__test.victory());
+  await expect(page.locator('#ov')).toContainText('MISSION COMPLETE', { timeout: 5000 });
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov')).toBeHidden();
+  expect(await page.evaluate(() => window.__test.G().level)).toBe(1);
+  expect(await page.evaluate(() => window.__test.state())).toBe('play');
+  expect(pageErrors, 'no uncaught browser JavaScript errors in mission end/retry flow').toEqual([]);
+});
