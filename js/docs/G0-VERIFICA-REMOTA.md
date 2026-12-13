@@ -43,7 +43,21 @@ L'albero Git ricorsivo esaminato nell'audit iniziale conteneva, per l'app princi
 | push | #3 — ID `49111687234` | SUCCESS | installazione, build Vite dedicata, verifica HTML, upload artefatto |
 | pull_request | #4 — ID `49111691093` | SUCCESS | installazione, build Vite dedicata, verifica HTML, upload artefatto |
 
-Per la run PR #4 è stato verificato l'artefatto:
+Una seconda coppia di esecuzioni, dopo gli aggiornamenti della documentazione G0, ha ripetuto con successo gli stessi passaggi sul commit `8c8f8c664c1a5668c397f686177942f801e65f35`:
+
+| Evento | Run | Esito |
+|---|---:|---|
+| push | #8 — ID `49173539314` | SUCCESS |
+| pull_request | #9 — ID `49173541670` | SUCCESS |
+
+Per la run PR #9 è stato verificato un secondo artefatto:
+- nome: `aurora-squadron-g0-build`;
+- ID: `16700966561`;
+- dimensione: 445.392 byte;
+- SHA-256: `8a721e67ae160504a0b13dea5c4266fbc78aa970044eded62649a7a8f0db241f`;
+- scadenza prevista: 20 dicembre 2026.
+
+Per la run PR #4 era stato verificato l'artefatto:
 - nome: `aurora-squadron-g0-build`;
 - ID: `16674659901`;
 - dimensione: 445.392 byte;
@@ -70,8 +84,8 @@ Quindi `?2d=1` significa “nessuna scena 3D durante il gameplay”, non “buil
 | Struttura e architettura sorgente | VERIFICATA DA CODICE | Moduli principali ispezionati |
 | Stato branch e isolamento | VERIFICATA DA GITHUB | Branch audit e PR dedicata; nessun merge |
 | Inventario binari versionati | VERIFICATO DA GITHUB | 6 file, 143.106 byte nell'inventario iniziale |
-| Build dedicata | **PASSATA CI** | Due run riuscite, push e pull_request |
-| Artefatto build | **VERIFICATO** | Artefatto PR #4 presente, 445.392 byte |
+| Build dedicata | **PASSATA CI** | Quattro run riuscite, due push e due pull_request |
+| Artefatto build | **VERIFICATO** | Artefatti PR #4 e #9 presenti, entrambi 445.392 byte |
 | Test browser e console | NON ESEGUITI | Richiedono esecuzione reale |
 | Screenshot/video delle 10 scene | NON ESEGUITI | Richiedono browser e acquisizione visiva |
 | Confronto visivo default vs `?2d=1` | NON ESEGUITO | Differenze architetturali note, qualità non misurata |
