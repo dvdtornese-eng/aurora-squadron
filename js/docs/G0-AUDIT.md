@@ -116,3 +116,56 @@ G0 può essere dichiarato SUPERATO soltanto quando le attività aperte che deter
 - il punto di partenza riproducibile per G1.
 
 **Prossimo gate:** G1 — Game Design e Art Bible. Non iniziare G2–G6 prima dell'approvazione della direzione in G1.
+
+
+## 10. Integrazione audit — verifica approfondita (13 dicembre 2026)
+
+### 10.1 Confronto Git corretto
+
+Il confronto GitHub tra `main` e `redesign/aurora-squadron-flight-deck` restituisce:
+- stato `diverged`;
+- branch storico avanti di 16 commit e indietro di 96 rispetto a main;
+- merge-base `c39ea6657a59ce020dd8e3f08cd37e08da2ed51e`.
+
+Il branch storico **non è una versione pronta da ripristinare** e non contiene una campagna storica multi-teatro: la sua `campaign.js` descrive un universo arcade/fantasy/sci-fi (River Valley, Salt Desert, Frozen Peaks, Kingdom of Stone, Coral Sea, Xeno Frontier, Moonfall, Magma Fields, Storm Sea, Sunset City, Abyssal Citadel), con personaggi e velivoli immaginari. È utile come riferimento per la varietà di biomi e palette, ma non deve essere reintrodotto in blocco né confuso con una campagna storica.
+
+### 10.2 Renderer: conferma dal percorso effettivo
+
+La lettura di `src/draw.js` conferma che il frame loop chiama `attivo3D()||(SPR&&avvia3D())`. Se il renderer 3D si avvia, il terreno viene renderizzato su texture/scena Three.js e la scena viene composta sotto il canvas 2D; gli aerei sono modelli 3D e il canvas 2D mantiene HUD, proiettili e vari overlay.
+
+La modalità `?2d=1` impedisce l'avvio di Three.js e usa il terreno dipinto e i renderer 2D di riserva. Questi ultimi sono presenti in `src/actors2d.js` e `src/renderers.js`, ma alcuni renderer 2D disegnano sagome semplificate, non necessariamente gli stessi modelli e dettagli della modalità predefinita.
+
+**Conclusione:** oggi il progetto è un arcade con simulazione/collisioni 2D e presentazione visiva ibrida 3D+2D predefinita, non un gioco rigorosamente 2D. La modalità 2D esiste già, ma la sua parità qualitativa non è dimostrata. G1 deve fissare l'obiettivo 2D e G2 dovrà progettare una pipeline 2D nativa senza dipendenza runtime da Three.js, solo dopo aver verificato gli asset riutilizzabili.
+
+### 10.3 Direzione artistica e documentazione in conflitto
+
+`docs/ART-DIRECTION.md` dichiara Pacific 1942 come direzione vincolante, pur ammettendo una scena 3D ausiliaria. `docs/IMPLEMENTATION-STATUS.md` documenta la ricostruzione della campagna principale in Pacifico e i sei aerei a elica. Questi documenti descrivono l'intento della tranche precedente, non il brief attuale del proprietario. Devono essere revisionati in G1 dopo una decisione esplicita, non assunti come requisiti permanenti.
+
+### 10.4 Asset e rendering — inventario preliminare verificato dal codice
+
+- `src/models.js`: generazione/gestione di sprite e modelli procedurali per aerei, nemici e mezzi; i modelli sono usati sia dal renderer 3D sia da disegni/sprite derivati.
+- `src/sprites2d.js`: nuvole e sagome 2D semplici di riserva.
+- `src/actors2d.js`: meteo, foschia, passaggi in formazione e disegno 2D di riserva di attori.
+- `src/terrain.js`: generatore procedurale di terreno e chunk 2D; include palette e mondi non-Pacifico ancora definiti nel codice.
+- `src/paesaggio3d.js`: paesaggio 3D procedurale, geometrie, superfici e oggetti.
+- `src/render3d.js`: scena Three.js, luci/ombre, modelli, particelle e bloom.
+- `src/audio.js`: musica e SFX generati via Web Audio, con temi composti nel codice.
+- `public/`: inventario binario non ancora enumerato; da verificare su checkout locale o tramite elenco ricorsivo dei contenuti.
+
+L'inventario è preliminare: non sono stati ancora misurati peso, risoluzione, dimensioni texture, numero di triangoli, costo GPU, licenze o qualità percettiva degli asset.
+
+### 10.5 CI / build — prova disponibile
+
+Per il commit `ef3390dc5fb5b970e7ef32574df7da16dc7e1ac3` è presente la run GitHub Actions `Pubblica su Aruba` n. 798 (run ID `49096720153`), conclusa con esito `success`. I job riportano installazione dipendenze, compilazione del sito, controlli PHP, upload FTP e verifica disponibilità completati.
+
+Il comando root `npm run build` include la build dedicata di Aurora Squadron principale, ma include anche altre applicazioni, tra cui `volo/` e `pacifico/`. Questa run dimostra che la pipeline complessiva è riuscita su quel commit; **non dimostra** un test visivo, una misura FPS, una parità 2D o la correttezza di ogni scena di Aurora Squadron.
+
+### 10.6 Decisioni tecniche provvisorie per G1 (da approvare)
+
+1. Mantenere intatta l'identità di Aurora Squadron 2D e non convertirlo in Aurora Pacifico.
+2. Non ripristinare automaticamente il branch fantasy storico: usarlo solo come riferimento per la varietà visiva e verificare la campagna desiderata con il proprietario.
+3. Definire 2D nativo come requisito: nessun renderer Three.js necessario per avviare o giocare la versione 2D finale.
+4. Riutilizzare simulazione, script missione, collisioni, sistemi di spawn, stato e audio ove compatibili; valutare separatamente gli asset che oggi esistono solo come modelli 3D.
+5. Evitare la riscrittura del gameplay finché l'audit non mostra problemi funzionali; la priorità è la direzione e la pipeline di presentazione.
+6. Nessun merge di questo branch di audit su main e nessun deploy automatico.
+
