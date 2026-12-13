@@ -1,23 +1,19 @@
 # G0 — Verifica remota supplementare
 
-**Data:** 13 dicembre 2026  
+**Data aggiornamento:** 13 dicembre 2026  
 **Ambito:** esclusivamente `app-sorgenti/aurora-squadron/` principale; esclusi `pacifico/` e `volo/`.  
-**Branch:** `audit/aurora-squadron-g0`.
+**Branch:** `audit/aurora-squadron-g0`  
+**PR:** [#148 — G0 audit and isolated build verification](https://github.com/dvdtornese-eng/tornil/pull/148) — aperta, in bozza, non integrata.
 
-## 1. Stato del branch e baseline
+## 1. Stato del branch e isolamento
 
-- Branch audit: `1ee5368bcf8ef3742dfd3ff60d17f3b2afdb2a6a`.
-- Baseline `main` registrata nell'audit iniziale: `2fa2384f63ee4a1d1c47984efa30f0ac47d19823`.
-- Head `main) rilevato durante la verifica: `d5db7147f3ac859fc0bdc2ae3d35ff945691c5f0`.
-- Il confronto Git tra branch audit e `main` risulta `diverged` (main avanti di 6 commit, branch audit avanti di 3 commit).
-- I file elencati dal confronto sono tutti sotto `app-sorgenti/aurora-squadron/pacifico/`; nessun file del gioco principale 2D risulta modificato nei commit successivi alla baseline.
-- Non sincronizzare il branch audit con `main` solo per eliminare il divario: i commit successivi riguardano il progetto Pacifico separato e non sono necessari a questo audit.
+Il branch audit è separato da `main`. Il confronto Git documentato nell'audit iniziale aveva rilevato divergenza; i commit successivi di `main` esaminati in quella ricognizione interessavano soltanto `pacifico/`. Non si sincronizza il branch alla cieca e non si integra la PR finché il gate non è verificato.
+
+La PR #148 contiene documentazione G0 e il workflow di build dedicato. Non modifica il gameplay e non esegue deploy. Restano esclusi dal perimetro `pacifico/`, `volo/` e tutte le altre app Tornil.
 
 ## 2. Inventario remoto dei file
 
-L'albero Git ricorsivo del commit head di `main` è stato letto senza troncamento. Escludendo `pacifico/` e `volo/`, il perimetro Aurora Squadron principale contiene **53 file**.
-
-File binari rilevati nel perimetro (6; totale 143.106 byte):
+L'albero Git ricorsivo esaminato nell'audit iniziale conteneva, per l'app principale e al netto di `pacifico/` e `volo/`, **53 file**. I binari versionati rilevati erano 6, per un totale di 143.106 byte:
 
 | File | Dimensione |
 |---|---:|
@@ -28,48 +24,68 @@ File binari rilevati nel perimetro (6; totale 143.106 byte):
 | `src/font/ibm-plex-mono-latin-500-normal.woff2` | 14.888 B |
 | `src/font/saira-stencil-one-latin-400-normal.woff2` | 20.896 B |
 
-Questo conteggio descrive i file binari versionati nel perimetro Git esaminato; non misura memoria GPU, asset generati a runtime, costo delle geometrie procedurali o qualità visiva. È coerente con l'uso significativo di rendering e asset procedurali già descritto nell'audit iniziale.
+È un inventario dei binari versionati, non una misura degli asset generati a runtime, delle geometrie, della memoria GPU o della qualità visiva.
 
-## 3. Pull request e isolamento
+## 3. Build isolata — eseguita con successo
 
-Le PR storiche #104, #105, #106 e #107 risultano chiuse. Non è presente una PR aperta dedicata al branch `audit/aurora-squadron-g0`. La PR aperta individuata durante la verifica riguarda Riordino Backup e non è pertinente ad Aurora Squadron.
+È stato aggiunto `.github/workflows/aurora-squadron-g0.yml` sul branch audit. Il workflow:
+- usa Node.js 22;
+- installa le dipendenze con `npm ci` dalla lockfile root;
+- esegue esclusivamente `npx vite build --config app-sorgenti/aurora-squadron/vite.config.js`;
+- verifica che `dist/_privato/apps/aurora-squadron/index.html` esista e non sia vuoto;
+- conserva l'output come artefatto per 7 giorni;
+- non pubblica su Aruba e non compila `pacifico/` o `volo/`.
 
-Nessuna modifica è stata apportata a `main`, a `pacifico/`, a `volo/` o al deploy. Questo documento è l'unica aggiunta prevista da questa verifica remota.
+**Evidenze GitHub Actions sul commit `e87c04b22275972e20cfeb0f937db89343481403`:**
 
-## 4. CI: interpretazione corretta
+| Evento | Run | Esito | Passaggi |
+|---|---:|---|---|
+| push | #3 — ID `49111687234` | SUCCESS | installazione, build Vite dedicata, verifica HTML, upload artefatto |
+| pull_request | #4 — ID `49111691093` | SUCCESS | installazione, build Vite dedicata, verifica HTML, upload artefatto |
 
-La run `Pubblica su Aruba` n. 798 (ID `49096720153`) ha conclusione `success` sul commit `ef3390dc5fb5b970e7ef32574df7da16dc7e1ac3`. I job disponibili riportano esito positivo per compilazione sito, controlli PHP, caricamento FTP e verifica disponibilità.
+Per la run PR #4 è stato verificato l'artefatto:
+- nome: `aurora-squadron-g0-build`;
+- ID: `16674659901`;
+- dimensione: 445.392 byte;
+- SHA-256: `fa31bdee6e49a15832b73d73e56f3114bc821c8d094c4400caff6bd6a7f95745`;
+- scadenza prevista: 20 dicembre 2026.
 
-La run è precedente all'head `main` rilevato in questa verifica e riguarda la pipeline complessiva del portale. Non costituisce prova di build isolata della baseline 2D corrente, né di test browser, parità 2D, qualità visiva o prestazioni. Non va usata per chiudere questi punti.
+**Conclusione:** la compilazione isolata dell'app principale è verificata da CI. Questo risultato non certifica avvio in browser, assenza di errori runtime, qualità visiva, parità tra renderer, FPS, input touch o funzionamento degli account.
+
+## 4. Chiarimento architetturale 2D / 3D
+
+La lettura di `src/main.js`, `src/draw.js`, `src/models.js`, `src/render3d.js` e `src/tre.js` consente di precisare il comportamento:
+
+1. Il loop di disegno tenta di avviare la scena Three.js quando non è già attiva e gli sprite sono disponibili.
+2. La scena predefinita usa Three.js per terreno, paesaggio e modelli; il canvas 2D resta responsabile di HUD, proiettili, overlay e altri effetti.
+3. Il parametro `?2d=1` impedisce l'avvio della scena di gioco Three.js e seleziona il terreno dipinto e i renderer 2D di riserva.
+4. **La modalità 2D non è però indipendente da Three.js:** `main.js` importa `models.js` e `render3d.js`; `models.js` importa `tre.js`; quando WebGL è disponibile, `initSprites()` usa un renderer Three.js per cuocere i modelli in sprite 2D. Se WebGL non è disponibile, `initSprites()` non produce quegli sprite e il gioco ricade sui disegni di riserva, la cui parità visiva non è verificata.
+
+Quindi `?2d=1` significa “nessuna scena 3D durante il gameplay”, non “build 2D autonoma senza dipendenza Three.js”. Il requisito finale dovrà essere una pipeline 2D nativa, con asset e rendering utilizzabili senza WebGL/Three.js a runtime. La progettazione di questa trasformazione appartiene a G1/G2, non va anticipata modificando il renderer durante l'audit.
 
 ## 5. Stato delle verifiche G0
 
-| Verifica | Stato | Evidenza / motivo |
+| Verifica | Stato | Evidenza / limite |
 |---|---|---|
-| Struttura e architettura sorgente | VERIFICATA DA CODICE | Audit statico iniziale |
-| Stato branch e confronto con main | VERIFICATA DA GITHUB | Nessun cambiamento nel perimetro 2D dopo la baseline |
-| Inventario binari versionati | VERIFICATO DA GITHUB | 6 file, 143.106 byte |
-| PR storiche e isolamento Pacifico | VERIFICATO DA GITHUB | PR storiche chiuse; differenze recenti solo in `pacifico/` |
-| Build dedicata locale | NON ESEGUITA | Richiede ambiente Node locale e dipendenze |
+| Struttura e architettura sorgente | VERIFICATA DA CODICE | Moduli principali ispezionati |
+| Stato branch e isolamento | VERIFICATA DA GITHUB | Branch audit e PR dedicata; nessun merge |
+| Inventario binari versionati | VERIFICATO DA GITHUB | 6 file, 143.106 byte nell'inventario iniziale |
+| Build dedicata | **PASSATA CI** | Due run riuscite, push e pull_request |
+| Artefatto build | **VERIFICATO** | Artefatto PR #4 presente, 445.392 byte |
 | Test browser e console | NON ESEGUITI | Richiedono esecuzione reale |
 | Screenshot/video delle 10 scene | NON ESEGUITI | Richiedono browser e acquisizione visiva |
-| Confronto visivo default vs `?2d=1` | NON ESEGUITO | Non deducibile dal solo codice |
+| Confronto visivo default vs `?2d=1` | NON ESEGUITO | Differenze architetturali note, qualità non misurata |
 | Benchmark desktop e mobile | NON ESEGUITI | Richiedono dispositivi reali |
-| Flussi ospite/autenticato e classifica | NON ESEGUITI | Richiedono sessioni e verifica runtime |
+| Flussi ospite/autenticato e classifica | NON ESEGUITI | Richiedono sessioni runtime |
+| Parità dei renderer 2D di riserva | NON ESEGUITA | Nessuna verifica percettiva |
+| Matrice completa main vs branch storico | PARZIALE | Audit statico e confronto campagna documentati; manca la revisione funzionale completa |
 
 ## 6. Decisione
 
-**G0 resta IN CORSO e NON SUPERATO.** La parte di ricognizione remota è completata; non è corretto dichiarare chiuso il gate senza le verifiche runtime indicate sopra.
+**G0 resta IN CORSO e NON SUPERATO.** La build isolata è ora verificata, ma non sostituisce le prove runtime e visive. Non si dichiara superato il gate e non si avvia G1.
 
-**Prossimo passaggio necessario:** eseguire sul Mac la checklist `G0-VALIDATION-CHECKLIST.md`, acquisire le evidenze e riportarle nel repository. G1 non parte finché G0 non viene verificato e approvato.
+La limitazione operativa è esplicita: in questa sessione è possibile intervenire sul repository remoto e verificare CI; non è disponibile il controllo diretto del browser/GUI del Mac né un dispositivo mobile collegato. Non si attribuiscono esiti a test che non sono stati eseguiti.
 
+## 7. Prossimo lavoro
 
-## 7. Automazione build isolata aggiunta
-
-È stato aggiunto il workflow `.github/workflows/aurora-squadron-g0.yml` sul branch audit (commit `0be3e00c7d99b1fa0d08ec3dd804551ab7eb540a`). Il workflow, quando eseguito, installa le dipendenze dalla lockfile, compila esclusivamente la app principale con la configurazione Vite dedicata, verifica l'HTML di output e conserva l'artefatto per 7 giorni. Non esegue deploy e non include `pacifico/` o `volo/`.
-
-La configurazione Vite conferma che l'output atteso è `dist/_privato/apps/aurora-squadron/index.html`.
-
-È stata aperta la PR in bozza [#148](https://github.com/dvdtornese-eng/tornil/pull/148), senza merge. Il controllo remoto dei workflow associati al commit non restituisce ancora alcuna run, né per evento push né per evento pull_request. Pertanto la pipeline è stata predisposta ma **non è ancora stata eseguita/verificata**; non si attribuisce alcun esito positivo alla build.
-
-La copia locale sul Mac risulta invece essere il branch `main`, non il branch audit. Non è stato richiesto di cambiare branch né di eseguire comandi locali.
+Continuare l'audit statico remoto, consolidare la matrice di differenze tra branch e controllare i flussi di account/classifica dal codice. Le prove visive, browser e benchmark restano marcate come non eseguite finché non è disponibile un runtime reale.
