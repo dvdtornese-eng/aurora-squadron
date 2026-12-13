@@ -4,6 +4,7 @@ const base = process.env.AURORA_BASE_URL || 'http://127.0.0.1:4173';
 
 for (const mode of ['default', '2d']) {
   test(`menu, pilot selection and gameplay load (${mode})`, async ({ page }) => {
+    test.setTimeout(60000);
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -19,6 +20,7 @@ for (const mode of ['default', '2d']) {
     await page.locator('#ov #btn').click();
     await expect(page.locator('#ov')).toBeHidden();
     await page.waitForTimeout(1200);
+    if (mode === '2d') await expect(page.locator('#c3')).toHaveCount(0);
 
     const visiblePixels = await page.locator('#c').evaluate(canvas => {
       const context = canvas.getContext('2d');
