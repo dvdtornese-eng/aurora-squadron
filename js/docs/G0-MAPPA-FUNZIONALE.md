@@ -51,7 +51,7 @@ Le run push #39 e pull request #40 hanno entrambe eseguito 4/4 scenari Playwrigh
 
 ## Copertura boss e varietà effettiva della campagna — ricognizione estesa
 
-Il modulo `bosses.js` contiene 11 archetipi implementati: `dread`, `carrier`, `scorpion`, `thunder`, `kraken`, `nightwing`, `serpent`, `hive`, `glacier`, `leviathan`, `reapers`, `citadel` (11 definizioni contando gli archetipi effettivamente dichiarati nel modulo).
+Il modulo `bosses.js` contiene 12 archetipi implementati: `dread`, `carrier`, `scorpion`, `thunder`, `kraken`, `nightwing`, `serpent`, `hive`, `glacier`, `leviathan`, `reapers`, `citadel`.
 
 La campagna attiva `campaign.js`, però, assegna agli 11 stage soltanto quattro valori `bossType`: `carrier`, `reapers`, `nightwing` e `dread`. I sette archetipi rimanenti sono definiti nel codice ma non risultano assegnati alla progressione standard. Di conseguenza il catalogo tecnico di boss è più ampio della varietà effettivamente incontrata nella campagna.
 
