@@ -86,12 +86,12 @@ Quindi `?2d=1` significa “nessuna scena 3D durante il gameplay”, non “buil
 | Inventario binari versionati | VERIFICATO DA GITHUB | 6 file, 143.106 byte nell'inventario iniziale |
 | Build dedicata | **PASSATA CI** | Quattro run riuscite, due push e due pull_request |
 | Artefatto build | **VERIFICATO** | Artefatti PR #4 e #9 presenti, entrambi 445.392 byte |
-| Test browser e console | NON ESEGUITI | Richiedono esecuzione reale |
-| Screenshot/video delle 10 scene | NON ESEGUITI | Richiedono browser e acquisizione visiva |
-| Confronto visivo default vs `?2d=1` | NON ESEGUITO | Differenze architetturali note, qualità non misurata |
-| Benchmark desktop e mobile | NON ESEGUITI | Richiedono dispositivi reali |
+| Test browser e console | **PASSATI SU CI** | Chromium: 2 test, default e `?2d=1`, entrambi superati; nessun errore JS non gestito |
+| Screenshot/video delle 10 scene | PARZIALI | 4 screenshot acquisiti per menu e gameplay default/2D; le 10 scene non sono ancora coperte |
+| Confronto visivo default vs `?2d=1` | PARZIALE | Screenshot gameplay molto simili nella singola scena Coral Sea; differenze e parità globali non certificate |
+| Benchmark desktop e mobile | NON ESEGUITI | Il browser smoke CI non misura FPS, frame-time o memoria; mobile touch smoke aggiunto ma in attesa di CI |
 | Flussi ospite/autenticato e classifica | NON ESEGUITI | Richiedono sessioni runtime |
-| Parità dei renderer 2D di riserva | NON ESEGUITA | Nessuna verifica percettiva |
+| Parità dei renderer 2D di riserva | PARZIALE | La scena iniziale provata appare simile; non è verificata l'intera campagna né la resa senza WebGL |
 | Flusso account/classifica lato codice | VERIFICATO STATICAMENTE | Frontend e `public/classifica.php` ispezionati; runtime non provato |
 | Matrice completa main vs branch storico | PARZIALE | Audit statico e confronto campagna documentati; manca la revisione funzionale completa |
 
@@ -107,6 +107,26 @@ Dal codice server:
 - il record e i trofei sono conservati nel database SQLite centrale del portale.
 
 Il frontend mostra lo stato ospite/autenticato e, se non può caricare la classifica, presenta un fallback locale. La verifica del codice non dimostra però che routing `gate.php`, sessione, cookie, CSRF, permessi e persistenza funzionino sull'hosting attuale: questi punti restano da provare con sessioni reali, senza esporre credenziali.
+
+## 7.1 Evidenza browser e confronto visivo
+
+La run PR #21 — ID `49173763447` — ha completato con successo tutti i passaggi:
+- build isolata Vite;
+- installazione Playwright e Chromium;
+- preview server locale del runner;
+- test browser default;
+- test browser con `?2d=1`;
+- upload artefatti.
+
+Il log Playwright registra **2 test superati in 28,9 secondi**. I test aprono il menu, passano alla selezione pilota, avviano la partita, attendono il rendering, verificano pixel visibili sul canvas e assenza di errori JavaScript non gestiti. In modalità `?2d=1` verificano inoltre l'assenza del canvas della scena 3D (`#c3`).
+
+Artefatti della run:
+- build: `aurora-squadron-g0-build`, ID `16700923956`, 445.392 byte;
+- screenshot e output test: `aurora-squadron-g0-browser-evidence`, ID `16700799703`, 2.356.275 byte.
+
+Sono stati scaricati e ispezionati i quattro screenshot: menu e gameplay per modalità predefinita e `?2d=1`. Nella singola scena iniziale Coral Sea, i due gameplay risultano visivamente molto vicini: stessa mappa, aereo, HUD, proiettili e overlay missione; le differenze osservabili sono soprattutto nel rendering di dettagli atmosferici. I due menu sono sostanzialmente identici. Questa osservazione è limitata a una sola missione e a una breve finestra dopo l'avvio: non è una certificazione di parità completa né un benchmark.
+
+È stato aggiunto un ulteriore test mobile touch con viewport 390×844, verifica del layout senza overflow orizzontale, tap su menu/selezione e avvio gameplay. Il test è presente nel branch ma **non è ancora certificato da una run CI conclusa**.
 
 ## 8. Decisione
 
