@@ -152,3 +152,23 @@ Nuove osservazioni:
 - La classifica valida sessione/origine/CSRF e limita i valori, ma accetta ancora progressione e punteggi dichiarati dal client: non è un sistema anti-cheat.
 
 È stato aggiunto un quarto scenario Playwright per Campaign, blocco dello stage 2 in modalità guest, Hangar, lancio e pausa/ripresa. **Non è ancora eseguito né superato da CI.** Anche il test touch mobile rimane in attesa di una run valida. Le due precedenti prove Playwright restano l'unica evidenza browser superata.
+
+## 7.3 CI completa — 14 dicembre 2026
+
+Le due esecuzioni GitHub Actions sul commit `18762a175a96c361f09023816acf6fca4cd7df25` sono terminate con successo:
+- Push run **#39**, ID `49177634634`: build isolata, verifica output, installazione Playwright/Chromium, preview Vite, test browser e upload artefatti completati.
+- Pull request run **#40**, ID `49177636409`: stessi passaggi completati.
+- Entrambe le esecuzioni riportano **4 test Playwright superati** in un worker: renderer default, fallback `?2d=1`, viewport/touch mobile 390×844, Campaign/Hangar/pausa-ripresa.
+- In ciascuna run sono stati generati gli artefatti `aurora-squadron-g0-browser-evidence` e `aurora-squadron-g0-build`. I file restano scaricabili dagli artefatti GitHub per 7 giorni dalla creazione.
+- SHA-256 build identico nelle due run: `5df3f339b6442ed720c71c466f59c44f82a9608e89b54bb790d2b7f741df4e22`.
+
+Questa evidenza chiude i blocchi di esecuzione CI e del test touch simulato. Non equivale a test su iPhone/iPad fisici, né a benchmark prestazionali o validazione di tutti gli stati di missione.
+
+### Limiti ancora aperti
+- Non è ancora stata automatizzata la verifica end-to-end di sconfitta, vittoria, retry e transizione tra stage fino alla conclusione della campagna.
+- Account, cookie, CSRF, persistenza e classifica non sono stati provati contro l'hosting Aruba con sessione reale.
+- Nessun FPS/frame-time/memoria su hardware fisico.
+- Nessuna verifica visiva completa di tutte le 11 ambientazioni e della parità 2D.
+- La modalità `?2d=1` resta dipendente dal percorso asset che importa Three.js e può usare WebGL per la generazione degli sprite; non è ancora una build 2D autonoma priva di WebGL.
+
+**Decisione:** G0 resta IN CORSO. La build isolata e i quattro smoke test browser sono verificati; i limiti sopra richiedono completamento dell'audit e review prima di aprire G1.
