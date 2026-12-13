@@ -101,3 +101,11 @@ Questa evidenza soddisfa la voce “build dedicata” per la compilazione CI. No
 - [ ] Misurazione FPS/frame-time/memoria su dispositivi reali.
 - [ ] Prove account ospite/autenticato e classifica sull'hosting.
 - [ ] Copertura delle 11 missioni, boss, pausa, game-over e progressione.
+
+## Aggiornamento 14 dicembre 2026 — flussi funzionali
+- [x] Ricognizione statica Campaign, Hangar, selezione pilota, retry/checkpoint, pausa e classifica.
+- [ ] Esecuzione CI del nuovo smoke test Campaign/Hangar/pause-resume.
+- [ ] Esecuzione CI del test mobile touch.
+- [ ] Prova runtime di game-over, vittoria e retry stage.
+- [ ] Verifica account/classifica su hosting con sessione reale.
+- [ ] Benchmark FPS, frame-time e memoria su dispositivi reali.
