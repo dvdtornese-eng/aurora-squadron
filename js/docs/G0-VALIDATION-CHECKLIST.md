@@ -123,3 +123,13 @@ Questa evidenza soddisfa la voce “build dedicata” per la compilazione CI. No
 - [ ] Benchmark FPS, frame-time e memoria su dispositivi reali.
 - [ ] Ispezione visiva di tutte le 11 ambientazioni e parità 2D.
 - [ ] Verifica architettura 2D indipendente da Three.js/WebGL.
+
+## Risultati ricognizione architettura/campagna — 14 dicembre 2026
+- [x] Accertata dipendenza del percorso `?2d=1` da Three.js e possibile WebGL per il baking degli sprite.
+- [x] Documentato il requisito per un renderer Canvas 2D nativo e indipendente da WebGL nei gate di progettazione/implementazione.
+- [x] Confrontato il catalogo dei 12 archetipi boss con la campagna: soltanto 4 tipi sono assegnati agli 11 stage attivi.
+- [x] Documentato che il catalogo di ambientazioni/biomi non equivale a campagne alternative già giocabili.
+- [ ] Verificare su browser l'effettiva qualità del fallback senza WebGL (attualmente non testabile con il solo parametro `?2d=1`).
+- [ ] Completare test di sconfitta/vittoria/retry e progressione tra stage.
+- [ ] Verificare account e classifica sull'hosting live.
+- [ ] Misurare prestazioni su dispositivi fisici.
