@@ -78,14 +78,28 @@ Quindi `?2d=1` significa “nessuna scena 3D durante il gameplay”, non “buil
 | Benchmark desktop e mobile | NON ESEGUITI | Richiedono dispositivi reali |
 | Flussi ospite/autenticato e classifica | NON ESEGUITI | Richiedono sessioni runtime |
 | Parità dei renderer 2D di riserva | NON ESEGUITA | Nessuna verifica percettiva |
+| Flusso account/classifica lato codice | VERIFICATO STATICAMENTE | Frontend e `public/classifica.php` ispezionati; runtime non provato |
 | Matrice completa main vs branch storico | PARZIALE | Audit statico e confronto campagna documentati; manca la revisione funzionale completa |
 
-## 6. Decisione
+## 6. Account Tornil e classifica — verifica statica
+
+Il frontend `src/overlay.js` carica `classifica.php` con credenziali same-origin e interroga anche `/api/sessione.php` per il token CSRF. L'endpoint effettivo è `public/classifica.php`, copiato dalla publicDir Vite nella radice dell'app pubblicata.
+
+Dal codice server:
+- la GET è consentita a un utente autenticato; è consentita anche in modalità app pubblica, in sola lettura;
+- un ospite non può registrare un risultato: il POST richiede un account Tornil;
+- il POST autenticato verifica origine e token CSRF;
+- i valori ricevuti vengono convertiti e limitati a intervalli massimi, ma restano dati dichiarati dal client: non esiste una simulazione server-side del volo né una verifica anti-cheat robusta;
+- il record e i trofei sono conservati nel database SQLite centrale del portale.
+
+Il frontend mostra lo stato ospite/autenticato e, se non può caricare la classifica, presenta un fallback locale. La verifica del codice non dimostra però che routing `gate.php`, sessione, cookie, CSRF, permessi e persistenza funzionino sull'hosting attuale: questi punti restano da provare con sessioni reali, senza esporre credenziali.
+
+## 7. Decisione
 
 **G0 resta IN CORSO e NON SUPERATO.** La build isolata è ora verificata, ma non sostituisce le prove runtime e visive. Non si dichiara superato il gate e non si avvia G1.
 
 La limitazione operativa è esplicita: in questa sessione è possibile intervenire sul repository remoto e verificare CI; non è disponibile il controllo diretto del browser/GUI del Mac né un dispositivo mobile collegato. Non si attribuiscono esiti a test che non sono stati eseguiti.
 
-## 7. Prossimo lavoro
+## 8. Prossimo lavoro
 
 Continuare l'audit statico remoto, consolidare la matrice di differenze tra branch e controllare i flussi di account/classifica dal codice. Le prove visive, browser e benchmark restano marcate come non eseguite finché non è disponibile un runtime reale.
