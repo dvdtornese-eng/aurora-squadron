@@ -108,6 +108,8 @@ Dal codice server:
 
 Il frontend mostra lo stato ospite/autenticato e, se non può caricare la classifica, presenta un fallback locale. La verifica del codice non dimostra però che routing `gate.php`, sessione, cookie, CSRF, permessi e persistenza funzionino sull'hosting attuale: questi punti restano da provare con sessioni reali, senza esporre credenziali.
 
+La schermata menu espone tre azioni distinte — Scramble, Campaign e Hangar — e indica lo stato account come Guest/Connected. Il test CI attuale copre Scramble e selezione pilota, non apre ancora Campaign/Hangar né simula un account autenticato.
+
 ## 7.1 Evidenza browser e confronto visivo
 
 La run PR #21 — ID `49173763447` — ha completato con successo tutti i passaggi:
@@ -126,7 +128,7 @@ Artefatti della run:
 
 Sono stati scaricati e ispezionati i quattro screenshot: menu e gameplay per modalità predefinita e `?2d=1`. Nella singola scena iniziale Coral Sea, i due gameplay risultano visivamente molto vicini: stessa mappa, aereo, HUD, proiettili e overlay missione; le differenze osservabili sono soprattutto nel rendering di dettagli atmosferici. I due menu sono sostanzialmente identici. Questa osservazione è limitata a una sola missione e a una breve finestra dopo l'avvio: non è una certificazione di parità completa né un benchmark.
 
-È stato aggiunto un ulteriore test mobile touch con viewport 390×844, verifica del layout senza overflow orizzontale, tap su menu/selezione e avvio gameplay. Il test è presente nel branch ma **non è ancora certificato da una run CI conclusa**.
+È stato aggiunto un ulteriore test mobile touch con viewport 390×844, verifica del layout senza overflow orizzontale, tap su menu/selezione e avvio gameplay. Il test è presente nel branch ma **non è ancora certificato da una run CI conclusa**. La lettura CSS conferma un layout a stage centrato con rapporto logico 360×640, ridimensionamento in base alla viewport, `touch-action:none` sul body e safe-area per i controlli fullscreen/link. Sono segnali di adattamento mobile, non prove di ergonomia o prestazioni touch reali.
 
 ## 8. Decisione
 
@@ -136,4 +138,4 @@ La limitazione operativa è esplicita: in questa sessione è possibile interveni
 
 ## 9. Prossimo lavoro
 
-Continuare l'audit statico remoto, consolidare la matrice di differenze tra branch e controllare i flussi di account/classifica dal codice. Le prove visive, browser e benchmark restano marcate come non eseguite finché non è disponibile un runtime reale.
+Continuare la verifica della copertura funzionale del menu e della campagna, tenere sotto osservazione l'esecuzione CI del test mobile appena aggiunto e completare la matrice comparativa con il branch storico. Le prove di prestazione su dispositivi reali, i flussi account sull'hosting e la copertura di tutte le missioni restano aperti.
