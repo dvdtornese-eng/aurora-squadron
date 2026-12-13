@@ -180,3 +180,18 @@ La distinzione è ora verificata direttamente nel percorso di bootstrap:
 - `src/render3d.js` e `src/paesaggio3d.js` restano parte del grafo dei moduli.
 
 Perciò la modalità esistente è un **percorso di gameplay 2D con asset derivati anche da modelli 3D**, non una build 2D autonoma priva di Three.js/WebGL. La pipeline autonoma è un requisito da progettare in G1/G2. Non si interviene sul codice di rendering in G0.
+
+
+## 11. Approfondimento campagna, piloti e mondi — G0
+
+La lettura integrale di `src/campaign.js` conferma che la campagna giocabile attualmente dichiarata contiene 11 stage, tutti ambientati nel Pacifico tra maggio e novembre 1942: Coral Sea, Port Moresby, Midway, Aleutian Approach, Guadalcanal, Eastern Solomons, Henderson Field, Santa Cruz, Cape Esperance, Buna–Gona e Ironbottom Sound.
+
+Il roster contiene sei piloti e sei velivoli: F4F Wildcat, P-40 Warhawk, SBD Dauntless, P-38 Lightning, P-39 Airacobra e TBD Devastator. Sono presenti identità nazionali e ruoli differenti, ma la campagna non si estende ancora a teatri storici diversi dal Pacifico 1942.
+
+`src/terrain.js` conserva invece un catalogo tecnico di mondi e palette molto più ampio: oceano, fiume, deserto, montagna, ambientazione medievale, isole, alieno, luna, vulcano, giungla, città e cittadella, oltre a palette stagionali e atmosferiche. La loro presenza nel codice non dimostra che siano missioni complete, bilanciate, accessibili dal menu o coerenti con il tono storico del gioco. Il branch storico `redesign/aurora-squadron-flight-deck` aveva 11 ambientazioni arcade/fantasy/sci-fi, non una seconda campagna storica: è un riferimento per varietà di biomi e palette, non materiale da ripristinare senza selezione.
+
+**Implicazione per G1:** la varietà va progettata a livello di campagne/teatri, fazioni, aerei, obiettivi e linguaggio visivo, non ottenuta semplicemente riciclando i mondi tecnici esistenti. La campagna Pacifico 1942 può restare una campagna storica autonoma, ma non deve diventare l'unico universo di Aurora Squadron se si vuole preservare una selezione ampia di scenari e missioni. Non si aggiungono ora contenuti né si modifica `campaign.js` durante G0.
+
+## 12. Copertura mobile — test aggiunto, esito pendente
+
+È stato aggiunto `tests/e2e/g0.spec.js` un terzo test con contesto Chromium touch, viewport 390×844 e device scale factor 2. Il test controlla overflow orizzontale, dimensioni del canvas, tap su menu e selezione pilota, ingresso in partita e assenza di errori JavaScript non gestiti. La sua presenza nel branch è verificata; non si attribuisce un esito positivo finché una run CI non lo esegue.
