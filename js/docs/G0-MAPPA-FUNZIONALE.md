@@ -44,3 +44,7 @@ Il file `tests/e2e/g0.spec.js` ora contiene un quarto scenario che percorre:
 - G1 non avviato.
 - Nessuna modifica al gameplay, al renderer o ad Aurora Pacifico.
 - Restano da verificare: esecuzione CI dei nuovi test, game-over/vittoria e retry reali, copertura di tutte le missioni, flussi account sull'hosting, prestazioni e input su dispositivi fisici, confronto completo delle scene e della modalità 2D senza WebGL.
+
+## Evidenza browser CI — aggiornamento
+
+Le run push #39 e pull request #40 hanno entrambe eseguito 4/4 scenari Playwright con esito positivo. La quarta prova copre Campaign/Hangar/pausa; la terza copre touch e layout mobile simulato. La copertura resta smoke-level: non simula l'intera campagna, i finali missione, la persistenza account o dispositivi fisici. Per i dettagli e gli identificativi degli artefatti vedere `G0-VERIFICA-REMOTA.md`.
