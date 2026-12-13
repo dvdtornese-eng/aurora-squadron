@@ -1,0 +1,81 @@
+# G0 — Piano di verifica riproducibile
+
+Questo documento completa il piano di audit statico. Le verifiche visive e prestazionali devono essere eseguite su una build reale; non vanno simulate leggendo il codice.
+
+## Preparazione locale
+
+Dalla root del repository:
+
+```bash
+npm ci
+npx vite build --config app-sorgenti/aurora-squadron/vite.config.js
+npx vite --config app-sorgenti/aurora-squadron/vite.config.js --host 127.0.0.1
+```
+
+Aprire l'indirizzo locale stampato da Vite. Per confrontare i renderer, aprire la stessa build con e senza `?2d=1`.
+
+Non usare il comando root `npm run build` come unico test di Aurora: compila anche le altre applicazioni, incluse le app sorelle `volo/` e `pacifico/`.
+
+## Matrice minima delle scene
+
+Per ogni scena acquisire screenshot alla stessa dimensione viewport e annotare browser, sistema operativo, DPR, preset e modalità renderer.
+
+| ID | Schermata/scena | Cosa verificare |
+|---|---|---|
+| G0-V01 | Menu iniziale | gerarchia, identità visiva, leggibilità, caricamento, assenza di errori |
+| G0-V02 | Hangar / selezione pilota | silhouette e proporzioni aereo, materiali, luce, dettagli e coerenza tra piloti |
+| G0-V03 | Selezione teatro / briefing | varietà reale dei teatri, chiarezza missione, coerenza palette e ambientazione |
+| G0-V04 | Gameplay tranquillo | terreno, parallasse, nuvole, meteo, leggibilità del giocatore |
+| G0-V05 | Combattimento affollato | leggibilità proiettili, nemici, HUD, priorità visive |
+| G0-V06 | Impatto ed esplosione | flash, particelle, fumo, schegge, anello d'urto, persistenza e stratificazione |
+| G0-V07 | Danni progressivi | fumo/fiamme coerenti con HP e non invasivi |
+| G0-V08 | Boss e unità terrestri/navali | silhouette, scala, contrasto e corretto piano di profondità |
+| G0-V09 | Pausa / game over / debrief | continuità visiva e usabilità |
+| G0-V10 | Mobile touch | controlli, ritaglio, testo, safe area, prestazioni e input |
+
+## Confronto 2D obbligatorio
+
+Ripetere almeno G0-V02, V03, V04, V05, V06 e V08:
+- build predefinita;
+- stessa build con `?2d=1`.
+
+Registrare per ciascuna:
+- elementi che scompaiono o cambiano;
+- qualità percepita e leggibilità;
+- eventuali differenze di posizione/allineamento;
+- errori console e problemi di caricamento;
+- costo di rendering osservabile.
+
+Il requisito di progetto è che la versione finale sia 2D nativa. Questo test serve a quantificare la distanza tra il fallback attuale e il risultato richiesto; non è una proposta di mantenere il fallback invariato.
+
+## Prestazioni
+
+Su almeno un desktop e un dispositivo mobile reale, eseguire una sessione di 3 minuti in una scena tranquilla e una in una scena affollata. Registrare:
+- FPS medio e 1% low, se disponibile;
+- frame-time mediano e 95° percentile;
+- memoria JS e memoria GPU, se disponibile;
+- tempo iniziale al primo frame giocabile;
+- picchi e stutter durante esplosioni e boss;
+- preset qualità e DPR effettivi.
+
+Non usare una sola media FPS: i picchi di frame-time sono importanti per un arcade.
+
+## Account e persistenza
+
+Eseguire in due sessioni separate:
+1. ospite/non autenticato;
+2. utente autenticato sul portale Tornil.
+
+Verificare accesso, menu, ripresa progressione, registrazione punteggi e gestione degli errori di rete. Non utilizzare credenziali reali nei log o negli screenshot condivisi.
+
+## Evidenze richieste per chiudere G0
+
+- Screenshot originali delle scene sopra, almeno in modalità 2D richiesta.
+- Video breve di gameplay con combattimento e boss.
+- Output della build dedicata e console senza errori bloccanti.
+- Tabella prestazioni desktop/mobile.
+- Tabella differenze renderer 3D attuale vs fallback 2D.
+- Inventario degli asset effettivi con peso, dimensioni e tipo.
+- Esito account ospite/autenticato.
+
+Se una verifica non è possibile, segnare `NON ESEGUITA` con motivo e responsabile. Non segnare `PASSATA` per assenza di segnalazioni.
