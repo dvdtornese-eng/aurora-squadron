@@ -109,3 +109,17 @@ Questa evidenza soddisfa la voce “build dedicata” per la compilazione CI. No
 - [ ] Prova runtime di game-over, vittoria e retry stage.
 - [ ] Verifica account/classifica su hosting con sessione reale.
 - [ ] Benchmark FPS, frame-time e memoria su dispositivi reali.
+
+## Aggiornamento 14 dicembre 2026 — CI conclusa
+- [x] Build dedicata Aurora Squadron principale su GitHub Actions.
+- [x] Verifica file HTML di output.
+- [x] Playwright Chromium: renderer default.
+- [x] Playwright Chromium: fallback `?2d=1`.
+- [x] Playwright mobile emulato: viewport 390×844, touch e controllo overflow.
+- [x] Playwright: Campaign, 11 stage, blocco stage 2 guest, Hangar, lancio e pausa/ripresa.
+- [x] Push run #39 e PR run #40 concluse con successo; 4/4 test ciascuna.
+- [ ] Prova automatica di sconfitta, vittoria, retry e avanzamento reale tra stage.
+- [ ] Verifica account/classifica su hosting con sessione reale.
+- [ ] Benchmark FPS, frame-time e memoria su dispositivi reali.
+- [ ] Ispezione visiva di tutte le 11 ambientazioni e parità 2D.
+- [ ] Verifica architettura 2D indipendente da Three.js/WebGL.
