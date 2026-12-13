@@ -38,3 +38,47 @@ for (const mode of ['default', '2d']) {
     await page.screenshot({ path: `test-results/aurora-${mode}-gameplay.png`, fullPage: true });
   });
 }
+
+
+test('mobile touch layout and gameplay load', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  try {
+    await page.goto(`${base}/?2d=1`, { waitUntil: 'networkidle' });
+    await expect(page.locator('#ov.home')).toBeVisible({ timeout: 20000 });
+    await page.screenshot({ path: 'test-results/aurora-mobile-menu.png', fullPage: true });
+
+    const layout = await page.evaluate(() => ({
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      canvas: (() => {
+        const c = document.querySelector('#c');
+        if (!c) return null;
+        const r = c.getBoundingClientRect();
+        return { width: r.width, height: r.height, right: r.right, bottom: r.bottom };
+      })()
+    }));
+    expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
+    expect(layout.canvas).not.toBeNull();
+    expect(layout.canvas.width).toBeGreaterThan(0);
+    expect(layout.canvas.height).toBeGreaterThan(0);
+
+    await page.locator('#ov #btn').tap();
+    await expect(page.locator('#ov.sel')).toBeVisible();
+    await page.locator('#ov #btn').tap();
+    await expect(page.locator('#ov')).toBeHidden();
+    await page.waitForTimeout(1200);
+    expect(pageErrors, 'no uncaught browser JavaScript errors on mobile').toEqual([]);
+    await page.screenshot({ path: 'test-results/aurora-mobile-gameplay.png', fullPage: true });
+  } finally {
+    await context.close();
+  }
+});
