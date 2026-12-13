@@ -139,3 +139,16 @@ La limitazione operativa è esplicita: in questa sessione è possibile interveni
 ## 9. Prossimo lavoro
 
 Continuare la verifica della copertura funzionale del menu e della campagna, tenere sotto osservazione l'esecuzione CI del test mobile appena aggiunto e completare la matrice comparativa con il branch storico. Le prove di prestazione su dispositivi reali, i flussi account sull'hosting e la copertura di tutte le missioni restano aperti.
+
+## 7.2 Copertura funzionale aggiuntiva — 14 dicembre 2026
+
+La ricognizione statica di `flow.js`, `state.js`, `overlay.js`, `hangar.js` e `classifica.php` è stata estesa e registrata in `docs/G0-MAPPA-FUNZIONALE.md`.
+
+Nuove osservazioni:
+- Campaign espone 11 stage, ma per l'ospite è selezionabile soltanto lo stage 1; per l'account il limite è il massimo livello registrato.
+- Hangar richiama la stessa schermata di selezione pilota di Scramble; include scheda aereo e ispezione, ma non è una sezione autonoma di gestione flotta.
+- Il retry riparte dal checkpoint registrato all'inizio dello stage.
+- La pausa è attivabile con P/Escape e viene richiesta anche quando la scheda browser diventa hidden.
+- La classifica valida sessione/origine/CSRF e limita i valori, ma accetta ancora progressione e punteggi dichiarati dal client: non è un sistema anti-cheat.
+
+È stato aggiunto un quarto scenario Playwright per Campaign, blocco dello stage 2 in modalità guest, Hangar, lancio e pausa/ripresa. **Non è ancora eseguito né superato da CI.** Anche il test touch mobile rimane in attesa di una run valida. Le due precedenti prove Playwright restano l'unica evidenza browser superata.
