@@ -79,3 +79,13 @@ Verificare accesso, menu, ripresa progressione, registrazione punteggi e gestion
 - Esito account ospite/autenticato.
 
 Se una verifica non è possibile, segnare `NON ESEGUITA` con motivo e responsabile. Non segnare `PASSATA` per assenza di segnalazioni.
+
+
+## Stato CI automatizzata
+
+La build dedicata è stata eseguita da GitHub Actions sul branch di audit e risulta superata:
+- run push #3, ID `49111687234`: SUCCESS;
+- run pull_request #4, ID `49111691093`: SUCCESS;
+- artefatto della run PR #4: `aurora-squadron-g0-build`, ID `16674659901`.
+
+Questa evidenza soddisfa la voce “build dedicata” per la compilazione CI. Non soddisfa le voci di avvio browser, console runtime, acquisizione visiva, parità 2D o benchmark: restano da eseguire su un runtime reale.
