@@ -62,3 +62,14 @@ La run è precedente all'head `main` rilevato in questa verifica e riguarda la p
 **G0 resta IN CORSO e NON SUPERATO.** La parte di ricognizione remota è completata; non è corretto dichiarare chiuso il gate senza le verifiche runtime indicate sopra.
 
 **Prossimo passaggio necessario:** eseguire sul Mac la checklist `G0-VALIDATION-CHECKLIST.md`, acquisire le evidenze e riportarle nel repository. G1 non parte finché G0 non viene verificato e approvato.
+
+
+## 7. Automazione build isolata aggiunta
+
+È stato aggiunto il workflow `.github/workflows/aurora-squadron-g0.yml` sul branch audit (commit `0be3e00c7d99b1fa0d08ec3dd804551ab7eb540a`). Il workflow, quando eseguito, installa le dipendenze dalla lockfile, compila esclusivamente la app principale con la configurazione Vite dedicata, verifica l'HTML di output e conserva l'artefatto per 7 giorni. Non esegue deploy e non include `pacifico/` o `volo/`.
+
+La configurazione Vite conferma che l'output atteso è `dist/_privato/apps/aurora-squadron/index.html`.
+
+È stata aperta la PR in bozza [#148](https://github.com/dvdtornese-eng/tornil/pull/148), senza merge. Il controllo remoto dei workflow associati al commit non restituisce ancora alcuna run, né per evento push né per evento pull_request. Pertanto la pipeline è stata predisposta ma **non è ancora stata eseguita/verificata**; non si attribuisce alcun esito positivo alla build.
+
+La copia locale sul Mac risulta invece essere il branch `main`, non il branch audit. Non è stato richiesto di cambiare branch né di eseguire comandi locali.
