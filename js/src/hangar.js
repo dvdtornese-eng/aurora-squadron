@@ -290,6 +290,47 @@ function drawCard(g,key,t,greet){
   // tape
   g.save();g.translate(72,-8);g.rotate(-.06);g.fillStyle='rgba(240,226,180,.78)';g.fillRect(-24,-8,48,16);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-24,-8,48,4);g.restore();
 }
+
+function drawAircraftNative(g,key,bob=0){
+  // Temporary authored vector aircraft for the WebGL-free Hangar.
+  // Distinct airframe silhouettes are used until the final G3 sprite atlas is ready.
+  const p=PILOTS[key],plane=p.plane,main='#'+p.col.main.toString(16).padStart(6,'0'),second='#'+p.col.second.toString(16).padStart(6,'0'),dark='#'+p.col.dark.toString(16).padStart(6,'0');
+  const twin=plane.includes('LIGHTNING'),large=plane.includes('DAUNTLESS')||plane.includes('DEVASTATOR');
+  g.save();g.translate(MPX,MPY+10+bob);g.rotate(MS.yaw*.42);g.scale(1.02,1.02);
+  // soft contact shadow and a restrained propeller disc
+  g.save();g.translate(3,5);g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(0,0,twin?49:large?47:42,67,0,0,7);g.fill();g.restore();
+  g.strokeStyle='rgba(210,235,245,.25)';g.lineWidth=1.2;g.beginPath();g.ellipse(0,-47,15,4,0,0,7);g.stroke();
+  const fill=(path,colors=[main,second])=>{g.beginPath();path();const gr=g.createLinearGradient(-55,-5,55,18);gr.addColorStop(0,colors[1]);gr.addColorStop(.48,colors[0]);gr.addColorStop(1,dark);g.fillStyle=gr;g.fill();g.strokeStyle='#17212a';g.lineWidth=2;g.lineJoin='round';g.stroke()};
+  if(twin){
+    // P-38: central nacelle, twin engine booms and connecting tailplane.
+    fill(()=>{g.moveTo(-8,-28);g.lineTo(-54,-11);g.lineTo(-58,7);g.lineTo(-15,5);g.lineTo(-12,30);g.lineTo(-27,45);g.lineTo(-27,51);g.lineTo(0,45);g.lineTo(27,51);g.lineTo(27,45);g.lineTo(12,30);g.lineTo(15,5);g.lineTo(58,7);g.lineTo(54,-11);g.lineTo(8,-28);g.closePath()});
+    for(const x of[-29,29]){fill(()=>{g.moveTo(x-7,-28);g.lineTo(x-9,35);g.lineTo(x-15,47);g.lineTo(x+15,47);g.lineTo(x+9,35);g.lineTo(x+7,-28);g.closePath()},[second,main]);g.fillStyle=dark;g.fillRect(x-2,-24,4,46)}
+    g.fillStyle=second;g.beginPath();g.ellipse(0,43,26,4,0,0,7);g.fill();
+  }else{
+    const span=large?68:plane.includes('WARHAWK')?64:60;
+    fill(()=>{g.moveTo(0,-28);g.lineTo(-span*.25,-20);g.lineTo(-span,-5);g.lineTo(-span*.93,15);g.lineTo(-15,9);g.lineTo(-13,34);g.lineTo(-27,48);g.lineTo(-27,54);g.lineTo(0,48);g.lineTo(27,54);g.lineTo(27,48);g.lineTo(13,34);g.lineTo(15,9);g.lineTo(span*.93,15);g.lineTo(span,-5);g.lineTo(span*.25,-20);g.closePath()});
+    // Ailerons, flaps and separate horizontal tail surfaces.
+    g.strokeStyle='rgba(12,23,29,.72)';g.lineWidth=1;g.beginPath();
+    g.moveTo(-span*.78,9);g.lineTo(-18,5);g.moveTo(span*.78,9);g.lineTo(18,5);
+    g.moveTo(-13,30);g.lineTo(13,30);g.moveTo(-22,47);g.lineTo(22,47);g.stroke();
+  }
+  // Fuselage, spine and cockpit glazing.
+  fill(()=>{g.moveTo(0,-57);g.bezierCurveTo(7,-48,7,-24,6,-5);g.lineTo(5,37);g.lineTo(0,55);g.lineTo(-5,37);g.lineTo(-6,-5);g.bezierCurveTo(-7,-24,-7,-48,0,-57);g.closePath()},[second,main]);
+  g.fillStyle='rgba(10,24,34,.88)';g.beginPath();g.ellipse(0,-13,4.2,12,0,0,7);g.fill();g.strokeStyle='rgba(220,237,240,.7)';g.lineWidth=1;g.stroke();
+  g.fillStyle='rgba(196,225,230,.38)';g.beginPath();g.ellipse(-1.3,-17,1.2,5,-.1,0,7);g.fill();
+  // National insignia: restrained 1942 US roundels on both wings.
+  for(const x of[-(twin?43:large?49:43),twin?43:large?49:43]){
+    g.fillStyle='#e7e8df';g.beginPath();g.arc(x,2,6.2,0,7);g.fill();g.fillStyle='#355d83';g.beginPath();g.arc(x,2,4.1,0,7);g.fill();
+    g.fillStyle='#e7e8df';g.beginPath();g.arc(x,2,1.5,0,7);g.fill();
+  }
+  // Nose spinner and propeller blades.
+  g.fillStyle='#202a32';g.beginPath();g.ellipse(0,-57,2.7,3.8,0,0,7);g.fill();
+  g.strokeStyle='rgba(210,220,220,.72)';g.lineWidth=2;g.beginPath();g.moveTo(0,-61);g.lineTo(0,-72);g.moveTo(-7,-57);g.lineTo(7,-57);g.stroke();
+  // Exhausts, access panels and rivet hints.
+  g.fillStyle='rgba(255,176,88,.78)';for(const x of[-7,7])g.fillRect(x-1,-31,2,5);
+  g.strokeStyle='rgba(230,235,220,.34)';g.lineWidth=.65;g.beginPath();g.moveTo(-3,-4);g.lineTo(-3,28);g.moveTo(3,-4);g.lineTo(3,28);g.moveTo(-10,-2);g.lineTo(-16,-2);g.moveTo(10,-2);g.lineTo(16,-2);g.stroke();
+  g.restore();
+}
 function msFrame(now){
   if(!MS.run)return;const dt=Math.min(.05,(now-MS.last)/1000);MS.last=now;MS.t+=dt;if(MS.greet>0)MS.greet-=dt;MS.slide=Math.max(0,MS.slide-dt*3.5);
   msResize();
@@ -307,7 +348,7 @@ function msFrame(now){
     MS.r.render(MS.scene,MS.cam);
     const img=MS.r.domElement,mg=MS.mask.getContext('2d'),mw=MS.mask.width,mh=MS.mask.height;mg.globalCompositeOperation='source-over';mg.clearRect(0,0,mw,mh);mg.drawImage(img,0,0);mg.globalCompositeOperation='source-in';mg.fillStyle='#11101a';mg.fillRect(0,0,mw,mh);
     const px=MPX-MPW/2,py=MPY-MPH/2,o=1.6;for(let a=0;a<8;a++)g.drawImage(MS.mask,px+Math.cos(a*.785)*o,py+Math.sin(a*.785)*o,MPW,MPH);g.drawImage(img,px,py,MPW,MPH);
-  }else if(SPR){g.save();g.translate(MPX,MPY+10);g.rotate(MS.yaw);g.drawImage(SPR.hero[key].c,-55,-55,110,110);g.restore()}
+  }else if(SPR){g.save();g.translate(MPX,MPY+10);g.rotate(MS.yaw);g.drawImage(SPR.hero[key].c,-55,-55,110,110);g.restore()}else{drawAircraftNative(g,key,bob)}
   MS.raf=requestAnimationFrame(msFrame);
 }
 function msStart(){msInit();MS.cv.hidden=false;if(!MS.run){MS.run=true;MS.last=performance.now();MS.raf=requestAnimationFrame(msFrame)}}
