@@ -175,6 +175,13 @@ test('native Canvas 2D entry boots without requesting WebGL', async ({ page }) =
   await page.goto(`${nativeBase}/native2d.html`, { waitUntil: 'networkidle' });
   await expect(page.locator('#ov.home')).toBeVisible({ timeout: 20000 });
   await page.screenshot({ path: 'test-results/aurora-native-2d-menu.png', fullPage: true });
+  await page.locator('#ov #hangar-open').click();
+  await expect(page.locator('#ov.sel')).toBeVisible();
+  await expect(page.locator('#msel')).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/aurora-native-2d-hangar.png', fullPage: true });
+  await page.locator('#ov #back').click();
+  await expect(page.locator('#ov.home')).toBeVisible();
   await page.locator('#ov #btn').click();
   await expect(page.locator('#ov.sel')).toBeVisible();
   await page.locator('#ov #btn').click();
