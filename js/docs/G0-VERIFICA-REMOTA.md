@@ -172,3 +172,55 @@ Questa evidenza chiude i blocchi di esecuzione CI e del test touch simulato. Non
 - La modalità `?2d=1` resta dipendente dal percorso asset che importa Three.js e può usare WebGL per la generazione degli sprite; non è ancora una build 2D autonoma priva di WebGL.
 
 **Decisione:** G0 resta IN CORSO. La build isolata e i quattro smoke test browser sono verificati; i limiti sopra richiedono completamento dell'audit e review prima di aprire G1.
+
+## 10. Chiusura formale G0 — 14 dicembre 2026
+
+La presente sezione è l'aggiornamento conclusivo e prevale sulle precedenti note provvisorie che indicavano G0 ancora in corso.
+
+### Run #54 — esito completo
+
+Commit testato: `cb440bbf03a9eb6c8f7c40b106023f4be10c298a`.
+
+GitHub Actions push run #54 (ID `49179155438`) è terminata con successo. Il log certifica:
+- Node.js 22.23.5 e installazione dipendenze;
+- build Vite dedicata, 38 moduli trasformati, HTML prodotto e verificato;
+- installazione Playwright e Chromium;
+- avvio preview server isolato;
+- **5/5 test Playwright superati in 41,1 secondi**;
+- upload degli artefatti browser e build.
+
+Test eseguiti:
+1. menu, selezione pilota e gameplay con renderer predefinito;
+2. menu, selezione pilota e gameplay con `?2d=1`;
+3. layout mobile emulato e input touch 390×844;
+4. Campaign, blocco stage 2 per guest, Hangar, lancio e pausa/ripresa;
+5. sconfitta, schermata di fallimento, retry checkpoint, avanzamento stage, vittoria e nuovo decollo.
+
+Il quinto test usa un hook QA opt-in (`window.__test`) impostato esclusivamente dal test Playwright prima del caricamento dell'app. Il normale runtime non attiva il hook. Il test invoca gli handler reali di sconfitta, retry, avanzamento e vittoria e verifica le schermate e i pulsanti effettivi; non simula una partita completa fino alla sconfitta o alla vittoria.
+
+Artefatti:
+- `aurora-squadron-g0-browser-evidence`, ID `16703276791`, 4.238.379 byte, SHA-256 `277bf669ce24c9d9d137d539d5e5d2023d736a75c1363547daa3255f831fe58b`.
+- `aurora-squadron-g0-build`, ID `16702608840`, 445.457 byte, SHA-256 `1efa5b04211ab8312a4f3ef1f6d757c0eef8bf63832334c3822baca531f0ec25`.
+
+### Osservazioni tecniche della build
+
+La build è riuscita ma segnala un bundle JavaScript minificato di 1.077,71 kB, sopra la soglia warning di 900 kB. Inoltre `npm ci` ha riportato due vulnerabilità high nel dependency tree root. La successiva installazione di Playwright ha modificato il dependency tree temporaneo del runner e ha mostrato zero vulnerabilità in quel diverso stato: questo non sostituisce un audit riproducibile della lockfile. Entrambi i punti sono debito tecnico da affrontare in G9 con report dedicato; non vengono nascosti né dichiarati risolti.
+
+### Limiti non certificati da G0
+
+- Il test mobile è emulazione Chromium, non prova su iPhone/iPad o Android fisici.
+- Nessun benchmark FPS, 1% low, frame-time o memoria su hardware fisico.
+- Nessuna sessione autenticata reale sul portale/hosting; i flussi account sono stati ricostruiti staticamente.
+- Nessuna revisione artistica completa di tutte le 11 ambientazioni.
+- `?2d=1` disabilita la scena 3D di gameplay ma non rimuove il grafo Three.js/WebGL usato anche per generare sprite.
+- Il test di fine missione esercita gli handler e le UI reali tramite il seam QA, non un'intera run arcade naturale.
+
+Queste verifiche sono registrate come non eseguite o trasferite ai gate competenti. Non si trasformano in falsi PASS.
+
+### Decisione
+
+**G0 — AUDIT E RICOGNIZIONE: SUPERATO.**
+
+L'audit ha stabilito una baseline verificabile e riproducibile, chiarito il divario tra simulazione 2D e presentazione ibrida, documentato la discrepanza della campagna multi-scenario, mappato i flussi e aggiunto una suite browser di cinque test verdi. Le verifiche di prodotto e di accettazione che richiedono hardware, account reali o implementazione sono assegnate ai gate successivi.
+
+**G1 è autorizzato a partire.** PR #148 resta draft e non viene integrata in `main` automaticamente.
