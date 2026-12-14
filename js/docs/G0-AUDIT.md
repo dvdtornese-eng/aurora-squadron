@@ -195,3 +195,20 @@ Il roster contiene sei piloti e sei velivoli: F4F Wildcat, P-40 Warhawk, SBD Dau
 ## 12. Copertura mobile — test aggiunto, esito pendente
 
 È stato aggiunto `tests/e2e/g0.spec.js` un terzo test con contesto Chromium touch, viewport 390×844 e device scale factor 2. Il test controlla overflow orizzontale, dimensioni del canvas, tap su menu e selezione pilota, ingresso in partita e assenza di errori JavaScript non gestiti. La sua presenza nel branch è verificata; non si attribuisce un esito positivo finché una run CI non lo esegue.
+
+## 13. Chiusura G0 — baseline e passaggio a G1 (14 dicembre 2026)
+
+La baseline G0 è stata completata con una run browser CI conclusiva sul commit `cb440bbf03a9eb6c8f7c40b106023f4be10c298a`: build Vite dedicata riuscita, output verificato e 5/5 test Playwright superati (default, `?2d=1`, mobile touch emulato, Campaign/Hangar/pause, defeat/retry/next-stage/victory/restart). Run push #54, ID `49179155438`. Le evidenze e i relativi hash sono riportati in `G0-VERIFICA-REMOTA.md`.
+
+Il test di missione finale attiva gli handler reali tramite un seam QA opt-in e verifica le schermate/pulsanti. Non è una partita arcade completa giocata automaticamente. La copertura hardware, account reali, prestazioni, revisione artistica di tutti gli stage e autonomia no-WebGL resta assegnata ai gate di implementazione e accettazione.
+
+### Baseline vincolante per G1
+
+1. Aurora Squadron principale rimane distinto da Aurora Pacifico 3D.
+2. L'identità da progettare è multi-scenario: la campagna Pacifico 1942 corrente non è sufficiente a rappresentare da sola l'intero progetto. Non ripristinare in blocco la vecchia campagna fantasy/sci-fi.
+3. Il prodotto finale richiesto è 2D nativo. Il percorso `?2d=1` attuale è un fallback e dipende ancora da Three.js/WebGL per parte degli asset.
+4. I sistemi esistenti di simulazione, collisione, spawn, combattimento, audio, progressione e VFX sono patrimonio da valutare e riutilizzare, non da riscrivere automaticamente.
+5. Le 11 ambientazioni attive, i sei velivoli e i 12 archetipi boss (solo quattro assegnati alla campagna corrente) costituiscono la baseline documentata.
+6. Il bundle >900 kB e le due vulnerabilità high segnalate da `npm ci` sono debito tecnico da misurare e trattare in G9.
+
+**Decisione gate:** G0 SUPERATO. G1 — Game Design e Art Bible — può iniziare. Nessun codice di Pacifico, Volo o `main` è stato modificato e nessun deploy è stato eseguito.
