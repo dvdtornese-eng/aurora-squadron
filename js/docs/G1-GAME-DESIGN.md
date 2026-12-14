@@ -43,7 +43,7 @@ Ogni campagna autonoma prevede:
 - debrief, risultati e ricompense;
 - epilogo e sblocco successivo, se previsto.
 
-### Catalogo iniziale proposto
+### Catalogo campagne approvato come baseline di prodotto
 
 | Campagna | Identità | Vocabolario ambientale |
 |---|---|---|
@@ -52,7 +52,7 @@ Ogni campagna autonoma prevede:
 | Mediterranean / North Africa | Campagna storica da progettare | Deserto, coste, porti, isole, convogli, basi e rilievi rocciosi |
 | Frontier Operations | Universo immaginario separato e dichiaratamente fiction | Mondi estremi, architetture e fazioni originali, tecnologia coerente con la lore |
 
-È una proposta di struttura editoriale. Date, velivoli, fazioni, teatri ed eventi storici devono essere verificati in G3 prima di produrre asset e testi. Frontier non deve contaminare le campagne storiche con tecnologia anacronistica.
+Questa è la struttura editoriale fissata per la produzione. Date, velivoli, fazioni, teatri ed eventi storici devono essere verificati in G3 prima di produrre asset e testi. Frontier non deve contaminare le campagne storiche con tecnologia anacronistica. L'ordine di rilascio e il numero di missioni di ogni pacchetto sono dimensionati in G3/G5.
 
 ## 4. Core loop
 
