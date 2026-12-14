@@ -10,7 +10,7 @@ GitHub Actions run #86, commit `c1f93c8825f80ace50e61121ff88e0fc07afb929`, compl
 - Captured evidence: `aurora-native-2d-menu.png` and `aurora-native-2d-gameplay.png` in artifact `aurora-squadron-g0-browser-evidence`.
 
 ## Visual assessment — NOT ACCEPTABLE FOR USER PREVIEW
-The automated checks establish bootability and renderer isolation, not art quality. The captured native 2D screenshots were inspected and do not meet the approved G1 art bible or the requested premium presentation bar.
+The automated checks establish bootability and renderer isolation, not art quality. The captured native 2D screenshots were inspected and do not meet the approved G1 art bible or the requested premium presentation bar. A follow-up code change adds a temporary Canvas 2D Hangar silhouette, pending the next browser run.
 
 Observed defects:
 1. Main-menu hero typography and account/header region collide at the tested viewport; the title composition is oversized and visually crowded.
@@ -18,14 +18,14 @@ Observed defects:
 3. Gameplay terrain is procedural and repetitive; coastlines, foliage and sea lack the depth, material definition and environmental storytelling required.
 4. Aircraft in the native fallback are tiny, pale procedural silhouettes with insufficient aircraft-specific shape language and markings.
 5. The HUD's lower controls/text sit too close to the viewport edge and appear clipped in the captured composition.
-6. The native Hangar does not yet have a migrated 2D aircraft inspection asset/view; its old 3D model path is intentionally unavailable.
+6. The native Hangar initially had no aircraft when WebGL was disabled. A temporary authored Canvas 2D vector inspection silhouette has now been added, with distinct wing/boom profiles for the six current aircraft families; this is a functional bridge, not final production art.
 
 ## Required work before a user-facing visual preview
 - Rework the menu composition at 360×640 logical size and verify responsive scaling at 390×844 and desktop widths; no overlapping text, clipped controls or unsafe-area collisions.
 - Produce a coherent, art-directed 2D scene kit: historically grounded aircraft silhouettes/sprites, ocean/coast/island tiles, clouds, carrier/airfield details, terrain shading and atmospheric depth. Use licensed/provenance-tracked assets or authored originals.
 - Replace generic white arrow-like aircraft fallbacks with distinct aircraft silhouettes, readable orientation, markings, engine/exhaust cues and damage states.
 - Bring gameplay composition to a stable visual hierarchy: readable player/enemy aircraft, projectile scale, terrain contrast and restrained VFX.
-- Migrate Hangar to a native 2D inspection presentation; no blank aircraft stage and no hidden WebGL.
+- Validate the new native Hangar aircraft silhouettes in Chromium with WebGL blocked, then replace the temporary vector bridge with final G3 aircraft sprites and inspection assets; no blank aircraft stage and no hidden WebGL.
 - Capture fresh menu, Hangar and active-combat screenshots on mobile and desktop. Inspect them manually against G1 art bible before calling the visual milestone ready.
 - Keep gameplay simulation and existing G0 regression coverage intact.
 
