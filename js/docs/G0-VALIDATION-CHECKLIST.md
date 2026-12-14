@@ -133,3 +133,48 @@ Questa evidenza soddisfa la voce “build dedicata” per la compilazione CI. No
 - [ ] Completare test di sconfitta/vittoria/retry e progressione tra stage.
 - [ ] Verificare account e classifica sull'hosting live.
 - [ ] Misurare prestazioni su dispositivi fisici.
+
+## Chiusura Gate G0 — 14 dicembre 2026
+
+Questa sezione sostituisce gli stati provvisori riportati negli aggiornamenti precedenti. Il gate G0 è un audit di baseline: non certifica la qualità finale del gioco né sostituisce i test di accettazione dei gate di implementazione.
+
+### Evidenze finali riproducibili
+
+- [x] Build Vite isolata dell'app principale completata su GitHub Actions.
+- [x] Verifica dell'HTML prodotto.
+- [x] Chromium Playwright: renderer predefinito.
+- [x] Chromium Playwright: percorso `?2d=1`.
+- [x] Chromium touch emulato: 390×844, tap, layout e assenza overflow orizzontale.
+- [x] Navigazione Campaign: 11 stage visibili e stage 2 bloccato per ospite.
+- [x] Hangar, selezione velivolo, lancio, pausa e ripresa.
+- [x] Sconfitta, schermata Mission Failed, retry dallo stage 2, transizione allo stage 3, vittoria e Fly Again.
+- [x] Assenza di errori JavaScript non gestiti nei cinque scenari browser.
+- [x] Artefatti build e browser caricati e conservati per 7 giorni.
+
+**Run conclusiva:** GitHub Actions push run #54, ID `49179155438`, commit `cb440bbf03a9eb6c8f7c40b106023f4be10c298a`. Esito SUCCESS. Log Playwright: **5 test superati in 41,1 secondi**. Build Vite completata; output HTML verificato.
+
+**Artefatti della run #54:**
+- Browser evidence: ID `16703276791`, 4.238.379 byte, SHA-256 `277bf669ce24c9d9d137d539d5e5d2023d736a75c1363547daa3255f831fe58b`.
+- Build: ID `16702608840`, 445.457 byte, SHA-256 `1efa5b04211ab8312a4f3ef1f6d757c0eef8bf63832334c3822baca531f0ec25`.
+
+### Rischi e verifiche trasferiti ai gate competenti
+
+| Voce | Esito G0 | Gate di presa in carico |
+|---|---|---|
+| Renderer attuale ibrido e dipendenza Three.js/WebGL anche nel percorso `?2d=1` | Accertato da codice; requisito 2D nativo formalizzato | G1 decisione, G2 architettura e implementazione |
+| Campagna attiva limitata al Pacifico 1942; sei velivoli; 12 archetipi boss, quattro assegnati | Accertato da codice; discrepanza di identità registrata | G1 Game Design |
+| Hangar non autonomo, ma riuso della selezione pilota | Accertato da codice | G1 Game Design |
+| Account, sessioni e classifica sull'hosting reale | Non eseguibile senza sessione/account di test e ambiente hosting | G8 e G10 |
+| FPS, frame-time, memoria e stabilità su hardware fisico | Non eseguibile dal runner CI né da questo accesso remoto | G9 e G10 |
+| Ispezione visiva completa delle 11 missioni | Non completata: gli smoke test coprono l'avvio e i flussi, non una revisione artistica di ogni stage | G1 definisce baseline visiva; G3/G9/G10 verificano |
+| Rendering realmente indipendente da WebGL | Non presente nella baseline; il fallback attuale non è una prova di autonomia | G1/G2 |
+| Chunk JavaScript da 1.077,71 kB minificati | Warning di build registrato, non bloccante per la compilazione | G9 |
+| `npm ci` segnala 2 vulnerabilità high nel dependency tree root | Warning di sicurezza registrato; la successiva installazione Playwright non è una verifica sostitutiva dell'audit lockfile | G9, con report `npm audit` dedicato |
+
+### Decisione di uscita
+
+**G0 — AUDIT E RICOGNIZIONE: SUPERATO.**
+
+La baseline è stata ricostruita, le discrepanze funzionali e architetturali sono documentate, la build isolata è riproducibile e i cinque scenari browser disponibili sono passati. Le prove non accessibili da questo ambiente sono esplicitamente registrate come non eseguite e trasferite ai gate competenti: non vengono presentate come superate.
+
+G0 non approva la qualità finale, non approva il renderer attuale come 2D nativo, non certifica account reali o prestazioni su dispositivi fisici e non autorizza il merge automatico. Il gate successivo è G1 — Game Design e Art Bible. La PR resta draft/non integrata fino a revisione della baseline.
