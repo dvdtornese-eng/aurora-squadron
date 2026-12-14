@@ -154,3 +154,38 @@ test('mission defeat, retry checkpoint, stage advance and victory flow', async (
   expect(await page.evaluate(() => window.__test.state())).toBe('play');
   expect(pageErrors, 'no uncaught browser JavaScript errors in mission end/retry flow').toEqual([]);
 });
+
+
+test('native Canvas 2D entry boots without requesting WebGL', async ({ page }) => {
+  test.setTimeout(60000);
+  const pageErrors = [];
+  const webglRequests = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      if (typeof type === 'string' && /^(webgl2?|experimental-webgl)$/i.test(type)) {
+        window.__webglRequests = (window.__webglRequests || []).concat(type);
+        throw new Error('WebGL is disabled in the native 2D browser test');
+      }
+      return original.call(this, type, ...args);
+    };
+  });
+  const nativeBase = process.env.AURORA_NATIVE_BASE_URL || 'http://127.0.0.1:4174';
+  await page.goto(`${nativeBase}/native2d.html`, { waitUntil: 'networkidle' });
+  await expect(page.locator('#ov.home')).toBeVisible({ timeout: 20000 });
+  await page.screenshot({ path: 'test-results/aurora-native-2d-menu.png', fullPage: true });
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov.sel')).toBeVisible();
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov')).toBeHidden();
+  await page.waitForTimeout(1000);
+  await expect(page.locator('#c3')).toHaveCount(0);
+  await page.keyboard.press('p');
+  await expect(page.locator('#ov')).toContainText('PAUSED');
+  await page.locator('#ov #btn').click();
+  await expect(page.locator('#ov')).toBeHidden();
+  expect(await page.evaluate(() => window.__webglRequests || [])).toEqual([]);
+  expect(pageErrors, 'native 2D must boot without uncaught errors').toEqual([]);
+  await page.screenshot({ path: 'test-results/aurora-native-2d-gameplay.png', fullPage: true });
+});
