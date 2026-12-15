@@ -57,3 +57,20 @@ A stage-sized CSS container query has been added so the carrier menu scales agai
 **G2 IN PROGRESS.** Native renderer isolation and smoke coverage are verified; Hangar no longer blanks under no-WebGL. Visual acceptance remains blocked by provisional art, menu composition (new stage-container correction awaiting evidence), aircraft readability and lower HUD safe-area spacing.
 ## HUD bottom-safe-area correction in progress
 The two special-weapon controls were anchored at `H-46`; their label and hint baselines extended to the logical canvas bottom and were visibly clipped in the captured 640px scene. Their shared `BTN` coordinates have been moved upward to `H-60`. Rendering and pointer hit-testing both consume this same constant, so the visual and interactive targets remain aligned. This is awaiting the next browser evidence run.
+## Final G2 verification — run #102
+GitHub Actions run #102 (ID 49498845481), commit 63133f38dc92378be8f1bc1dfbf12d73d74d07ed, completed SUCCESS across every job step:
+- Main Vite build, native Canvas 2D build, forbidden-module graph guard: PASS.
+- Playwright Chromium browser smoke suite: PASS.
+- Both isolated preview servers and all browser evidence uploads: PASS.
+- Artifacts: browser 16858737456; native build 16858294098; main build 16858897272.
+
+Manual inspection of the nine screenshots:
+- The stage-container responsive menu correction is confirmed: the narrow game stage now fits the header, hero copy, pilot card and three primary actions without the former crowding/overlap.
+- Native Hangar displays the pilot panel, aircraft, stats and actions with WebGL unavailable. Its current aircraft remains a temporary vector bridge.
+- Gameplay displays ocean/coast/island terrain, HUD, player aircraft, hostile units/projectiles and weapon controls. The controls are now lifted from the canvas edge and remain visible in the mobile-emulated capture.
+- Mobile capture is an emulated viewport, not a physical-device test.
+
+## Gate decision
+**G2 SUPERATO.** The gate covers native renderer architecture and runtime isolation, not final asset production. The technical acceptance criteria and browser verification are complete. Remaining art-quality issues (aircraft identity/detail, pilot portraits, environment art, VFX polish) are explicitly transferred to G3 and remain blockers for the user-facing preview. Hardware/performance and real-hosting verification remain in G9/G10.
+
+See G2-CLOSURE.md for the signed-off scope and G3-ASSET-PRODUCTION-START.md for the next gate.
