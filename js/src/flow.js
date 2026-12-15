@@ -38,7 +38,7 @@ cv.addEventListener('pointermove',e=>{
   else if(touch){G.p.tx=q.x+touch.ox;G.p.ty=q.y+touch.oy}
 });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-const BTN={bomb:[38,H-46],msl:[W-38,H-46]};let lastInput='mouse';
+const BTN={bomb:[38,H-60],msl:[W-38,H-60]};let lastInput='mouse';
 const endTouch=e=>{if(e.pointerType!=='mouse'){set_touch(null)}};
 cv.addEventListener('pointerup',endTouch);cv.addEventListener('pointercancel',endTouch);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
