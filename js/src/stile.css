@@ -300,3 +300,45 @@ canvas.playing{cursor:none}
  #ov.home .carrier-orders{width:320px}
  #ov.home .carrier-orders button{min-height:58px}
 }
+
+
+/* Responsive composition is measured against the actual game stage, not the browser window.
+   The game is commonly letterboxed inside a desktop viewport, so viewport media queries
+   alone leave a 360px menu using desktop typography and spacing. */
+#stage{container-type:size}
+@container (max-width:520px){
+  #ov.home .carrier-menu{padding:10px 12px 9px;gap:5px;justify-content:flex-start}
+  #ov.home .carrier-top{align-items:center;gap:7px;padding-bottom:6px}
+  #ov.home .carrier-insignia{width:26px;height:26px;font-size:15px}
+  #ov.home .carrier-brand{gap:7px}
+  #ov.home .carrier-brand b{font-size:11px;letter-spacing:.1em}
+  #ov.home .carrier-brand small{font-size:6px;letter-spacing:.12em}
+  #ov.home .carrier-session{max-width:112px;gap:2px}
+  #ov.home #tornil-account-title{font-size:6.5px}
+  #ov.home #tornil-account-copy{display:none}
+  #ov.home #tornil-account-link{font-size:6.5px}
+  #ov.home .carrier-brief{width:min(270px,76%);margin:auto auto 0;padding-top:0}
+  #ov.home .carrier-kicker{font-size:7px;letter-spacing:.15em;gap:5px}
+  #ov.home .carrier-kicker span{font-size:6px}
+  #ov.home .carrier-brief h1{font-size:clamp(29px,8.5cqw,36px);line-height:.92;margin:6px 0 5px}
+  #ov.home .carrier-brief>p{max-width:238px;font-size:9px;line-height:1.35}
+  #ov.home .carrier-pilot{margin-top:7px;padding:6px 9px;gap:3px}
+  #ov.home .carrier-pilot small{font-size:6px}
+  #ov.home .carrier-pilot b{font-size:13px}
+  #ov.home .carrier-pilot span{font-size:7px}
+  #ov.home .carrier-orders{width:min(220px,100%);gap:5px;margin:8px 0 3px}
+  #ov.home .carrier-orders button{min-height:39px;padding:5px 9px;grid-template-columns:22px 1fr 14px;column-gap:6px}
+  #ov.home .carrier-orders button.carrier-launch{min-height:44px}
+  #ov.home .carrier-orders b{font-size:10px;letter-spacing:.13em}
+  #ov.home .carrier-orders small{font-size:7px}
+  #ov.home .carrier-orders .order-number{font-size:8px}
+  #ov.home .carrier-orders i{font-size:15px}
+  #ov.home .carrier-status{display:none}
+}
+@container (min-width:521px) and (max-height:740px){
+  #ov.home .carrier-menu{padding:14px 18px 10px;gap:8px}
+  #ov.home .carrier-brief{padding-top:2vh}
+  #ov.home .carrier-brief h1{font-size:clamp(38px,6cqw,54px)}
+  #ov.home .carrier-orders{margin:10px 0 4px}
+  #ov.home .carrier-status{padding-top:6px}
+}
