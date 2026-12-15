@@ -55,3 +55,5 @@ A stage-sized CSS container query has been added so the carrier menu scales agai
 
 ## Updated gate state
 **G2 IN PROGRESS.** Native renderer isolation and smoke coverage are verified; Hangar no longer blanks under no-WebGL. Visual acceptance remains blocked by provisional art, menu composition (new stage-container correction awaiting evidence), aircraft readability and lower HUD safe-area spacing.
+## HUD bottom-safe-area correction in progress
+The two special-weapon controls were anchored at `H-46`; their label and hint baselines extended to the logical canvas bottom and were visibly clipped in the captured 640px scene. Their shared `BTN` coordinates have been moved upward to `H-60`. Rendering and pointer hit-testing both consume this same constant, so the visual and interactive targets remain aligned. This is awaiting the next browser evidence run.
