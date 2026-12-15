@@ -34,3 +34,24 @@ Do not present the current native build as a visual preview or release candidate
 
 ## Gate state
 **G2 IN PROGRESS — native runtime technical smoke test passed; visual acceptance explicitly failed and is carried as a blocking issue.**
+
+## Follow-up verification — run #94
+GitHub Actions push run #94 (`49379594753`), commit `fa05f60789994dbd0bd7b58387a8a53390f178ad`, completed SUCCESS:
+- Main Vite build: PASS.
+- Native Canvas 2D build: PASS.
+- Forbidden 3D module graph guard: PASS.
+- Playwright Chromium: PASS (workflow summary reports 6/6).
+- Native entry runs with WebGL context creation blocked; Hangar, launch and pause/resume paths are covered.
+- Evidence artifact: `16804710270` (9 screenshots).
+
+Manual screenshot inspection:
+- Hangar now shows a visible aircraft and pilot panel; the no-WebGL blank-stage defect is fixed functionally.
+- The Hangar is still provisional stylized vector art, not final historically grounded aircraft production art.
+- The main menu still uses a composition sized poorly for a small letterboxed game stage inside a wide desktop browser. This revealed that viewport media queries do not reliably reflect the actual game-stage dimensions.
+- Active gameplay has a stronger ocean/island read than the menu, but aircraft remain too small/low-contrast and the bottom control labels are crowded against the stage edge.
+
+## Responsive menu correction in progress
+A stage-sized CSS container query has been added so the carrier menu scales against `#stage` itself rather than the outer browser viewport. The compact layout reduces header/account footprint, hero typography and vertical gaps, and hides nonessential footer metadata at narrow stage widths. This is a targeted layout correction, not a visual acceptance claim. It must be confirmed by a fresh CI screenshot before the issue can be closed.
+
+## Updated gate state
+**G2 IN PROGRESS.** Native renderer isolation and smoke coverage are verified; Hangar no longer blanks under no-WebGL. Visual acceptance remains blocked by provisional art, menu composition (new stage-container correction awaiting evidence), aircraft readability and lower HUD safe-area spacing.
