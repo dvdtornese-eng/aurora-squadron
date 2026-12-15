@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "project": "aurora-squadron-2d",
+  "runtime": "native-canvas-2d",
+  "logical_canvas": {
+    "width": 360,
+    "height": 640,
+    "origin": "top-left",
+    "aircraft_forward": "negative-y"
+  },
+  "policy": {
+    "production_requires_review": true,
+    "ai_generated_assets_require_manual_cleanup": true,
+    "license_and_provenance_required": true,
+    "do_not_import_pacifico_3d_assets": true
+  },
+  "assets": [
+    {
+      "id": "player.f4f-wildcat",
+      "family": "player-aircraft",
+      "campaign": "pacific-1942",
+      "priority": "P0",
+      "status": "vector-prototype",
+      "source": "src/actors2d.js#drawHero",
+      "runtime_path": null,
+      "dimensions": {
+        "target_width_px": 56,
+        "target_height_px": 64
+      },
+      "states": [
+        "cruise",
+        "bank-left",
+        "bank-right",
+        "firing",
+        "damaged",
+        "critical",
+        "destroyed"
+      ],
+      "historical_review": "pending",
+      "license": "original-code-art",
+      "notes": "First scale and readability benchmark; current native vector is provisional and not final production art."
+    },
+    {
+      "id": "enemy.a6m-zero",
+      "family": "enemy-aircraft",
+      "campaign": "pacific-1942",
+      "priority": "P0",
+      "status": "procedural-prototype",
+      "source": "src/actors2d.js#drawPacificAircraft2D",
+      "runtime_path": null,
+      "dimensions": {
+        "target_width_px": 50,
+        "target_height_px": 50
+      },
+      "states": [
+        "fly",
+        "attack",
+        "hit",
+        "smoke",
+        "destroyed"
+      ],
+      "historical_review": "pending",
+      "license": "original-code-art"
+    },
+    {
+      "id": "enemy.d3a-val",
+      "family": "enemy-aircraft",
+      "campaign": "pacific-1942",
+      "priority": "P0",
+      "status": "planned",
+      "source": null,
+      "runtime_path": null,
+      "dimensions": {
+        "target_width_px": 72,
+        "target_height_px": 64
+      },
+      "states": [
+        "fly",
+        "attack",
+        "hit",
+        "smoke",
+        "destroyed"
+      ],
+      "historical_review": "required",
+      "license": "pending"
+    },
+    {
+      "id": "environment.coral-sea",
+      "family": "environment",
+      "campaign": "pacific-1942",
+      "priority": "P0",
+      "status": "procedural-prototype",
+      "source": "src/terrain.js",
+      "runtime_path": null,
+      "dimensions": {
+        "logical_width_px": 360,
+        "logical_height_px": 240,
+        "tileable": true
+      },
+      "states": [
+        "clear",
+        "cloudy",
+        "storm"
+      ],
+      "historical_review": "pending",
+      "license": "original-code-art"
+    },
+    {
+      "id": "vfx.aircraft-hit",
+      "family": "vfx",
+      "campaign": "all",
+      "priority": "P0",
+      "status": "existing-code-effect",
+      "source": "src/director.js;src/update.js;src/draw.js",
+      "runtime_path": null,
+      "dimensions": {
+        "logical_width_px": 64,
+        "logical_height_px": 64
+      },
+      "states": [
+        "impact",
+        "smoke",
+        "debris"
+      ],
+      "historical_review": "not-applicable",
+      "license": "original-code-art"
+    },
+    {
+      "id": "ui.hangar-f4f",
+      "family": "hangar",
+      "campaign": "pacific-1942",
+      "priority": "P1",
+      "status": "vector-prototype",
+      "source": "src/hangar.js",
+      "runtime_path": null,
+      "dimensions": {
+        "target_width_px": 240,
+        "target_height_px": 180
+      },
+      "states": [
+        "inspection",
+        "selected"
+      ],
+      "historical_review": "pending",
+      "license": "original-code-art"
+    }
+  ]
+}
