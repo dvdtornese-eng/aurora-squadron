@@ -24,5 +24,5 @@ world = 1
 scenery = &"scrap_desert"
 boss_type = &"nightwing"
 boss_name = "SCRAP HAULER"
-screenplay = "air:loop flak mission column debut:tank_heavy lull fighters air:spiral darts heli debut:train lull bomber ground air:twin mix finale"
+screenplay = "jets lull debut:drone air:loop mission lull debut:gyro column fighters air:spiral lull debut:train darts heli ground air:twin mix finale"
 mission = SubResource("mission")

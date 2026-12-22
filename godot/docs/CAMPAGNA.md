@@ -62,17 +62,20 @@ così i superstiti della Black Tide si mescolano ai primi mutanti, e il quadro c
 
 | Parte | 1 Pacific | 2 Mutation | 3 Machines | 4 Invasion |
 |---|---|---|---|---|
-| `hornet` e le altre squadriglie | ricognitori e caccia | `spore`, seme volante (4) | `drone`, quadricottero (7) | `wisp`, scheggia di luce (10) |
-| `raptor`, caccia | caccia | `stinger`, vespa con le ali di un aereo (4) | `razor`, drone a reazione (8) | `saucer`, disco (10) |
-| `lancer`, picchiata | silurante | `manta`, razza volante (5) | | |
-| `gunship`, resta sospeso | idrovolante | | `gyro`, elicottero robot (7) | `orbiter`, sfera con gli anelli (11) |
+| `hornet` e le altre squadriglie | ricognitori (1) e caccia (3) | `spore`, seme volante (4) | `drone`, quadricottero (7) | `wisp`, scheggia di luce (10) |
+| `raptor` e `viper`, caccia | caccia (1) | `stinger`, vespa con le ali di un aereo (4) | `razor`, drone a reazione (8) | `saucer`, disco (10) |
+| `lancer`, picchiata | | `manta`, razza volante (5) | | `lance`, prende la mira e cade (11) |
+| `gunship`, resta sospeso | idrovolante (3) | | `gyro`, elicottero robot (7) | `orbiter`, sfera con gli anelli (11) |
 | `hammer`, il suo fratello pesante | | | `gyro_heavy`, due rotori (9) | |
-| `titan`, grande e lento | bombardiere | `maw`, bestia alata che sputa spore (6) | `foundry`, sforna droni (9) | `reaver`, incrociatore alieno (11) |
-| `tank`, a terra | carro | `crawler`, granchio corazzato (5) | `walker`, robot su quattro zampe (8) | `strider`, treppiede (10) |
-| `flak`, fermo | contraerea | `bloom`, fiore che spara acido (5) | `pylon`, torre laser (8) | `obelisk`, monolite (10) |
-| `torpedo_boat`, in acqua | motosilurante | `serpent`, serpente di mare (4) | `skimmer`, hovercraft (9) | |
+| `titan`, grande e lento | | `maw`, bestia alata che sputa spore (6) | `foundry`, sforna droni (9) | `reaver`, incrociatore alieno (11) |
+| `tank`, a terra | carro (2) | `crawler`, granchio corazzato (5) | `walker`, robot su quattro zampe (8) | `strider`, treppiede (10) |
+| `flak`, fermo | contraerea (2) | `bloom`, fiore che spara acido (5) | `pylon`, torre laser (8) | `obelisk`, monolite (10) |
+| `torpedo_boat`, in acqua | motosilurante (3) | `serpent`, serpente di mare (4) | `skimmer`, hovercraft (9) | |
+| `destroyer`, `submarine` | | si vedono dal 6 | | |
+| `train`, `truck` | camion (2) | | treno (7) | |
 
-Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima. I quadri 6 e 11 sono in mare aperto:
+Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima, o che non c'è ancora:
+il copione manda allora un nemico più semplice (`Screenplay.INSTEAD`). I quadri 6 e 11 sono in mare aperto:
 lì non debutta niente che stia a terra.
 - Un attore si dichiara in `Roster.INFO`: nome mostrato, tipo, quadro del debutto, parte. Finché è anche in `Roster.drafts` **non esiste
   ancora**: il copione lo salta e la parte resta a chi c'era. Chi consegna disegno e comportamento lo toglie da lì, e il gioco lo usa subito.
