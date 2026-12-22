@@ -8,7 +8,10 @@ const REACH := 86.0
 
 
 func _init() -> void:
-	health = 1.35
+	health = 1.5
+	pace = 1.7
+	haste = 1.15
+	crowd = 3
 	hover_y = 148.0
 	hint = "HIT THE EYE WHEN IT OPENS!"
 

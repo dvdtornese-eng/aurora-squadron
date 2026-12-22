@@ -83,8 +83,9 @@ func _cards() -> void:
 		if not looks.all(func(d: Dictionary) -> bool: return d.has(String(p.sprite))):
 			lacks.append("l'aereo")
 		for file: String in ["res://assets/ui/art/portraits/%s.webp" % id, "res://assets/ui/art/hangar_faces/%s.webp" % id,
-				"res://assets/ui/art/hangar_flags/%s.webp" % p.nation, "res://assets/ui/art/flight/%s.webp" % p.sprite]:
-			if not ResourceLoader.exists(file):
+				"res://assets/ui/art/hangar_flags/%s.webp" % p.nation, "res://assets/ui/art/flight/%s.webp" % p.sprite,
+				"res://assets/aircraft/%s.webp" % p.sprite, "res://assets/aircraft/%s_roll.webp" % p.sprite, "res://assets/aircraft/%s_debris.webp" % p.sprite]:
+			if ResourceLoader.load(file) == null:
 				lacks.append(file)
 		if p.pack != &"" and not packs.PACKS.has(p.pack) and not packs.ON_DEMAND.has(p.pack):
 			lacks.append("un pacco che esiste")

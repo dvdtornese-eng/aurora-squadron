@@ -37,9 +37,17 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
   pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
 - `Screenplay._many(pochi, tanti)`: quante comparse porta un'azione, dal primo quadro all'ultimo. `lull` è il respiro: conviene metterlo prima di un debutto.
 - Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
-- Anche i boss crescono: l'ammiraglia del quadro 3 comincia con due postazioni e ne sveglia una ogni dieci secondi, il dirigibile del quadro 1 non fa raffiche
-  finché sono in due, la fila di bombe del bombardiere ha un varco che si sposta, fino al quadro 4 il boss porta sempre un POWER UP
+- Anche i boss crescono, con i numeri in testa al loro cervello (`NEMICI.md`); fino al quadro 4 il boss porta sempre un POWER UP
   (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, tutti i piloti e almeno quattro partite: con meno, oscilla troppo.
+- Misura del 22/12/2026 con nemici e boss nuovi: quadri superati al primo tentativo, Vega, difficoltà normale, senza potenziamenti, 60 partite per
+  caso (incertezza circa 6 punti). Giocatore simulato, mai confrontato con persone vere.
+
+  | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | medio, % | 100 | 96 | 100 | 100 | 100 | 100 | 100 | 95 | 83 | 66 | 73 |
+  | principiante, % | | | | | | | 46 | 55 | 21 | 38 | 6 |
+
+  Al quadro 11 la media dei quindici piloti è 65%, da 35 (Sora) a 85 (Ooma), con 20 partite ciascuno.
 - `tests/prova_progressione.gd` vola tutti i quadri e ferma le modifiche che rompono queste regole; stampa la tabella per regolarle.
 
 | Quadro | Novità | Andatura | Volo |

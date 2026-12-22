@@ -62,6 +62,8 @@ Nelle missioni chi fa la parte di `lancer` o `titan` con un carico vola come inc
 
 - `BossBrain` dà gli attrezzi: `ring` e `fan` per i colpi, `glide` per l'inerzia, `reach` per tentacoli e chele (0,8 secondi di carica, il punto
   d'arrivo è bloccato dall'inizio), `next_striker` perché colpiscano uno per volta.
+- Il crescendo dei boss sta in quattro numeri in testa al cervello: `health` (vita), `pace` (ritmo degli attacchi), `haste` (velocità dei colpi),
+  `crowd` (colpi in più per ventaglio, il triplo nei cerchi). `crowd` pesa più di tutti, `haste` quasi niente. Misure in `ARCHITETTURA.md`.
 - `Boss.place` dice dove sta: `AIR` con l'ombra lontana, `SEA` con la scia, `LAND` tra i mezzi. Decide anche come finisce.
 - `Boss.add_beam` è un raggio: `warn` secondi di linea sottile, `live` di fuoco, `turn` quanto gira, `pull` se trascina.
 - `Boss.guarded` dimezza i colpi sul punto debole finché è chiuso (`open`). Distrutte tutte le parti, è sempre scoperto o la vita è già bassa.
