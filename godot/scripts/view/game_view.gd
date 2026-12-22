@@ -127,8 +127,6 @@ func show_menu() -> void:
 func _on_state(state: Game.State) -> void:
 	if state == Game.State.MENU:
 		show_menu()
-	elif state == Game.State.PAUSE:
-		input.release()
 
 
 func _on_run_started() -> void:
@@ -136,6 +134,7 @@ func _on_run_started() -> void:
 	sim = Game.sim
 	sim.terrain_factory = _load_scenery
 	input.sim = sim
+	input.release()
 	items.sim = sim
 	bars.sim = sim
 	sim.stage_started.connect(_on_stage_started)
@@ -261,7 +260,7 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 func _next_is_ready() -> bool:
 	if ExtraPack.missing_for(sim.level + 1):
 		if not ExtraPack.is_waiting():
-			Profile.reach_stage(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
+			Game.save_progress(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
 			ExtraPack.wait_for(sim.level + 1)
 		return false
 	if _loader == null:

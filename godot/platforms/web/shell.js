@@ -219,6 +219,22 @@
 		return true;
 	}
 
+	// Il telefono ha ripreso la scheda grafica (poca memoria, app cambiata a lungo): il motore non sa ricominciare a disegnare e
+	// mostrerebbe un avviso in inglese tecnico, fermo per sempre. I progressi sono salvati a ogni quadro: la pagina si ricarica da sola.
+	window.addEventListener('webglcontextlost', (event) => {
+		event.stopImmediatePropagation();
+		event.preventDefault();
+		console.warn('WebGL context lost');
+		const back = () => {
+			if (document.hidden || renew()) return;
+			box.classList.remove('done');
+			document.body.appendChild(box);
+			fail('The graphics stopped working. Reload the page: your progress is saved.');
+		};
+		document.addEventListener('visibilitychange', back);
+		back();
+	}, true);
+
 	// Un pacco arrivato ma guasto si riscarica da capo, senza fidarsi dei pezzi conservati.
 	async function repair(pack) {
 		if (++pack.repairs > REPAIRS) {

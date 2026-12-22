@@ -11,6 +11,8 @@ var _flown := 0.0
 var _last := Vector2.INF
 var _kills_before := 0
 var _wave_t := 0.0
+## La salva vale solo se parte dopo che la si è chiesta.
+var _salvo_ready := false
 
 
 func current() -> StringName:
@@ -34,14 +36,16 @@ func step(s: Sim, dt: float) -> bool:
 			if s.kills - _kills_before >= 4:
 				_next(s)
 		&"power":
-			if s.pickups.is_empty() and s.boost == 0:
+			if s.boost == 0 and not s.pickups.any(func(it: Pickup) -> bool: return it.kind == &"pow"):
 				s.add_pickup(&"pow", K.W / 2.0, 60.0)
 			if s.boost > 0:
 				_next(s)
 		&"missiles":
 			s.missile_stock = maxi(s.missile_stock, 1)
 			_wave(s, dt, 4.0, func() -> void: _jets(s))
-			if s.salvo_left > 0:
+			if s.salvo_left == 0:
+				_salvo_ready = true
+			elif _salvo_ready:
 				_next(s)
 		&"bomb":
 			s.bombs = maxi(s.bombs, 1)
