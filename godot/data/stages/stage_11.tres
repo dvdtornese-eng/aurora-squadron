@@ -22,5 +22,7 @@ world = 2
 scenery = &"hive_world"
 boss_type = &"hive_mind"
 boss_name = "THE HIVE MIND"
+boss_after = &"octopus"
+boss_after_name = "OCTOPUS"
 screenplay = "fleet air:spiral fighters lull debut:orbiter subs flotilla heli air:dloop lull debut:lance mission lull debut:reaver bomber fleet air:twin fighters subs darts heli air:cross mix finale"
 mission = SubResource("mission")

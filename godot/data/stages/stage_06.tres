@@ -11,4 +11,4 @@ world = 2
 scenery = &"dead_fleet"
 boss_type = &"drowned_king"
 boss_name = "THE DROWNED KING"
-screenplay = "air:dloop naval lull debut:destroyer fighters air:cross lull debut:maw fleet darts lull debut:submarine subs air:twin bomber mix finale"
+screenplay = "debut:hornet_mk2 naval lull debut:destroyer fighters debut:raptor_mk2 lull debut:maw fleet darts lull debut:submarine subs air:twin bomber mix finale"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgro2j8bgx7f8"
-path="res://.godot/imported/kraken.webp-d932817580e02c1320bccdbaf8700cb7.ctex"
+uid="uid://c1fn1efcc4itu"
+path="res://.godot/imported/soldier.webp-4e7113c5dfbcb300b550454658dc92c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/mutation/kraken.webp"
-dest_files=["res://.godot/imported/kraken.webp-d932817580e02c1320bccdbaf8700cb7.ctex"]
+source_file="res://assets/enemies/raiders/soldier.webp"
+dest_files=["res://.godot/imported/soldier.webp-4e7113c5dfbcb300b550454658dc92c8.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qrqipj5sk7a8"
-path="res://.godot/imported/kraken_arm.webp-9c1d5a16ccb147374387a889f5095bde.ctex"
+uid="uid://crxagh58m2ilt"
+path="res://.godot/imported/raptor_mk2_debris.webp-b62bc075315ac9adf3f5b5c4daf73dfa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/mutation/kraken_arm.webp"
-dest_files=["res://.godot/imported/kraken_arm.webp-9c1d5a16ccb147374387a889f5095bde.ctex"]
+source_file="res://assets/enemies/raiders/raptor_mk2_debris.webp"
+dest_files=["res://.godot/imported/raptor_mk2_debris.webp-b62bc075315ac9adf3f5b5c4daf73dfa.ctex"]
 
 [params]
 

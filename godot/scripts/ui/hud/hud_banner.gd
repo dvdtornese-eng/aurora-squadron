@@ -65,7 +65,7 @@ func _draw_alarm() -> void:
 		_stripes(Rect2(box.position.x, edge, box.size.x, 34.0), k)
 	var beat := 1.0 if Settings.reduced_flashes else 0.55 + 0.45 * absf(sin(_t * 5.0))
 	UiStyle.text(self, UiStyle.spaced(UiStyle.TITLE, 10), Vector2(centre, y + 4.0), "WARNING", 150, Color(UiStyle.RED.lerp(UiStyle.YELLOW, 1.0 - beat), k), HORIZONTAL_ALIGNMENT_CENTER, 14)
-	var target := sim.stage.boss_name
+	var target := sim.boss_title()
 	var f := UiStyle.spaced(UiStyle.BOLD, 4)
 	UiStyle.text(self, f, Vector2(centre, y + 76.0), target, UiStyle.fit(f, target, 980.0, 46), Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 10)
 

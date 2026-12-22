@@ -8,9 +8,9 @@ const PARTS_SHARE := 0.4
 
 static func begin(s: Sim) -> void:
 	var b := Boss.new()
-	b.type = s.stage.boss_type
-	b.name = s.stage.boss_name
-	b.look = s.stage.boss_look
+	b.type = s.boss_type()
+	b.name = s.boss_title()
+	b.look = &"" if s.second_boss else s.stage.boss_look
 	b.level = s.level
 	var brain := BossBrain.for_type(b.type)
 	b.hover_y = brain.hover_y
@@ -119,7 +119,10 @@ static func _die(s: Sim, b: Boss, dt: float) -> void:
 		s.boss = null
 		s.boss_brain = null
 		s.boss_destroyed.emit(b)
-		_reward(s)
+		if s.survival == null and not s.second_boss and s.stage.boss_after != &"":
+			s.next_boss()
+		else:
+			_reward(s)
 
 
 static func _reward(s: Sim) -> void:

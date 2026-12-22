@@ -22,7 +22,7 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 2 | 1 | `pacifico` | `port_moresby` | giungla | `land_cruiser`, carro armato grande come una nave | |
 | 3 | 1 | `pacifico` | `midway` | mare | `flagship`, l'ammiraglia con la bomba (l'unica portaerei) | |
 | 12 | 1, bonus | `vulcano` | `volcano` | terra | nessuno | |
-| 4 | 2 | `mutazione` | `toxic_bay` | isole | `kraken`, piovra mutante | |
+| 4 | 2 | `mutazione` | `toxic_bay` | isole | `magnatoll`, mostro marino con un atollo sulla schiena | |
 | 5 | 2 | `mutazione` | `mutant_jungle` | isole | `queen`, vespa regina | scorta |
 | 6 | 2 | `mutazione` | `dead_fleet` | mare | `drowned_king`, corazzata e granchio in un corpo solo | |
 | 13 | 2, bonus | `ghiacci` | `glacier` | terra | nessuno | |
@@ -31,7 +31,7 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 9 | 3 | `macchine` | `machine_core` | isole | `overseer`, fabbrica volante | |
 | 14 | 3, bonus | `luna` | `moon` | terra | nessuno | |
 | 10 | 4 | `invasione` | `alien_shore` | terra e fiume | `harvester`, disco che risucchia | difesa |
-| 11 | 4 | `invasione` | `hive_world` | mare | `hive_mind`, nave madre, ultimo scontro | scorta |
+| 11 | 4 | `invasione` | `hive_world` | mare | `hive_mind`, nave madre, poi `octopus`, l'ultimo scontro | scorta |
 | 15 | 4, bonus | `spazio` | `deep_space` | vuoto | nessuno | |
 
 - Il **numero** non cambia mai: è la chiave dei salvataggi (da 1 a 11 come prima, i bonus sono 12-15). L'ordine in cui si volano sta in

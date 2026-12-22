@@ -451,111 +451,209 @@ def _lamiera(k, m, pts, z0, z1, mat=None, chiodi=True):
             k.palla(x + (cx - x) * .18, y + (cy - y) * .18, z1, .75, m.ferro)
 
 
-# ---------- piovra ----------
-@soggetto('kraken_arm', M_, 150, 26, pxu=3, verso=1, detriti=False)
-def kraken_arm(k):
-    """Il braccio che il gioco tende dal corpo alla mazza: radice a sinistra, punta a destra."""
-    m = Mut(k, seme=3)
-    x = [-65, -46, -20, 12, 44, 62, 73.6]
-    r = [9.4, 8.6, 7.2, 5.6, 3.9, 2.6, 1.1]
-    k.tubo([(a, 0, 0) for a in x], r, m.viola)
-    for q in (-1, 1):
-        _ventose(k, m, [(a, q * float(np.interp(a, x, r)) * .86, float(np.interp(a, x, r)) * .55, float(np.interp(a, x, r)) / 9)
-                        for a in (-64, -54, -43, -32, -21, -10, 1, 11.5, 22, 32, 42, 51, 60)], 3.1)
-    for i, a in enumerate(range(-60, 66, 13)):
-        t = float(np.interp(a, x, r))
-        k.palla(a, (1 if i % 2 else -1) * t * .12, t * .95, t * .28, m.acido, (1.5, 1, .6))
-        k.tubo([(a + 6.5, -t * .5, t * .75), (a + 7.5, 0, t * 1.02), (a + 6.5, t * .5, t * .75)], [.3, .75, .3], m.bile_liscia)
+# ---------- l'atollo che cammina ----------
+class Atollo(Mut):
+    """Magnatoll ha i suoi colori: pelle d'abisso, corallo e sabbia. Di mutante conserva la luce verde acida."""
+
+    def __init__(s, k, seme=1):
+        super().__init__(k, seme)
+        s.mare = k.pelle('#2f8a92', '#0c2c3a', macchie='#1c5a70', scaglie=6.0, grana=3.0, scala=15, bordo='#9ff5ec', seme=seme + 20)
+        s.mare_liscio = k.pelle('#3b97a0', '#123a48', macchie='#8fd6bd', bordo='#b4fff2', seme=seme + 21)
+        s.ventre = k.pelle('#e3c79a', '#8a5a4a', macchie='#d98f74', grana=1.8, bordo='#fff2d0', seme=seme + 22)
+        s.velo_mare = k.velo('#f0784a', .82, .10, ('#ffe0b0', 5.0))
+        s.roccia = k.pelle('#77705f', '#35302a', macchie='#5d6a50', grana=2.6, scala=6, umido=.1, seme=seme + 23)
+        s.sabbia = k.pelle('#efd9a4', '#c9a56c', grana=1.0, scala=9, umido=.05, seme=seme + 24)
+        s.corallo = k.pelle('#f0603a', '#9c2c22', grana=1.2, umido=.3, bordo='#ffc2a0', seme=seme + 25)
+        s.rosa = k.pelle('#f08cb4', '#a8486e', grana=1.2, umido=.3, bordo='#ffe0ee', seme=seme + 26)
+        s.giallo = k.pelle('#f4bf45', '#a86c1c', grana=1.2, umido=.3, bordo='#fff0b0', seme=seme + 27)
+        s.palma = k.pelle('#58b03c', '#1d5524', grana=1.0, umido=.3, bordo='#d6ff8a', seme=seme + 28)
+        s.tronco = k.pelle('#a07a4c', '#5a3e22', grana=.8, umido=.1, seme=seme + 29)
+        s.ambra = k.acceso('#ff9a14', 1.25, '#fff0a0')
 
 
-@soggetto('kraken_tendril', M_, 74, 13, pxu=3, verso=1, detriti=False)
-def kraken_tendril(k):
-    m = Mut(k, seme=6)
-    k.tubo([(-36, 0, 0), (-14, 0, 0), (10, 0, 0), (28, 0, 0), (35, 0, 0)], [4.8, 3.6, 2.2, 1.1, .4], m.viola_liscio)
-    for i, a in enumerate(range(-30, 30, 9)):
-        t = float(np.interp(a, [-36, 10, 35], [4.8, 2.2, .4]))
-        k.palla(a, 0, t * .9, t * .34, m.acido)
-        for q in (-1, 1):
-            k.anello(a + 4, q * t * .85, t * .4, t * .36, t * .16, m.osso)
-
-
-@soggetto('kraken_club', M_, 34, 39, pxu=3, verso=1, detriti=False)
-def kraken_club(k):
-    """La mazza in punta al braccio, la parte da colpire: bulbo acceso irto di spine, punta verso +y."""
-    m = Mut(k, seme=7)
-    k.tubo([(0, -14.5, -1), (0, -10, 0), (0, -6, 0)], [4.0, 4.8, 6], m.viola)
-    k.palla(0, 1, 0, 1.0, m.viola, (10.5, 11.5, 8))
-    k.palla(0, 1.6, 5.0, 6.6, k.pelle('#a8e62c', '#3f6a0c', vene=('#f1ffb0', 3.4, 2.0), bordo='#f4ff9a', umido=.9), (1, 1.12, .75))
-    k.palla(0, 2.6, 8.8, 2.9, m.acido)
-    for a in range(-150, 151, 37):
-        t = np.radians(90 - a)
+def _corallo(k, mat, x, y, z, alto, giro, r=1.5):
+    """Un ramo di corallo: tre bracci che si aprono."""
+    for a, l in ((-38, .8), (4, 1.0), (44, .75)):
+        t = np.radians(giro + a)
         c, s = np.cos(t), np.sin(t)
-        k.spina(c * 9.2, 1 + s * 10.2, 1.0, 7.4 if abs(a) < 10 else 6.4, 2.0, m.osso, (c, s, .15))
-    for a in range(0, 360, 60):
-        t = np.radians(a + 20)
-        k.tubo([(np.cos(t) * 9.6, 1 + np.sin(t) * 10.6, 2), (np.cos(t) * 6.6, 1.4 + np.sin(t) * 7.6, 7.4)], [1.5, .5], m.viola_liscio)
+        meta, cima = alto * l * .55, alto * l
+        k.tubo([(x, y, z), (x + c * meta, y + s * meta, z + 3), (x + c * cima, y + s * cima, z + 5)], [r, r * .8, r * .6], mat)
+        k.palla(x + c * cima, y + s * cima, z + 5, r * .8, mat)
 
 
-@soggetto('kraken', M_, 132, 152, pxu=3, verso=1, detriti=True,
-          voce=dict(parti=[], nucleo=[0, 24, 18]),
-          rig=[dict(sprite='kraken_tendril', x=x, y=y, angolo=a, scala=s, moto='frusta', ritmo=r, fase=f, ampiezza=38, sotto=True)
-               for x, y, a, s, r, f in ((-34, -20, 196, .9, .45, 0), (-22, -50, 244, .85, .55, .3), (22, -50, 296, .85, .5, .6), (34, -20, -16, .9, .42, .8))])
-def kraken(k):
-    """Piovra mutata: il mantello ha inglobato pezzi di nave, gli occhi guardano in giu', verso chi arriva."""
-    m = Mut(k, seme=2)
-    pelle = k.pelle('#8d479f', '#35174a', macchie='#c475a8', scaglie=5.0, grana=3.2, scala=14, bordo='#eab0ff', seme=12)
-    # mantello a sacco, testa e spalle
-    k.carne([(0, 46, 0, 24, (1, 1.05, .75)), (0, 27, 0, 27, (1.05, .95, .72)), (0, 6, -1, 24, (1.1, .9, .65)),
-             (0, -16, -1, 25, (1.25, .95, .6))], pelle, passo=1.1, rilievo=2.2, scala=8)
-    # radici dei tentacoli: un collare che si apre verso il basso
-    for x0, x1, y1, x2, y2, x3, y3 in ((20, 38, -34, 47, -52, 39, -62), (26, 47, -18, 57, -28, 55, -43),
-                                      (9, 18, -46, 21, -60, 13, -70), (27, 48, 0, 58, -2, 57, -15)):
-        k.tubo([(x0 * .7, -14, -3), (x1, y1, -3), (x2, y2, -4), (x3, y3, -4)], [10, 7, 4.4, 1.2], m.viola, spec=True)
-        _ventose(k, m, [(s * x1, y1, 3.6, .8) for s in (1, -1)] + [(s * x2, y2, .4, .55) for s in (1, -1)], 3.6)
-    # pinne sul mantello
-    k.piastra([(18, 54), (44, 66), (38, 54), (50, 46), (34, 40), (42, 28), (22, 30)], -5, -4, m.membrana, .2, spec=True)
-    for x, y in ((44, 66), (50, 46), (42, 28)):
-        k.tubo([(20, 40, -3), (x * .75, y * .9 + 4, -2.5), (x, y, -4)], [2.0, 1.1, .25], m.osso, spec=True)
-    # cresta di spine e sacche accese sul dorso
-    for y, l, z in ((62, 9, 14), (50, 11, 19), (37, 12, 20), (23, 11, 19)):
-        k.spina(0, y, z, l, 3.2, m.osso, (0, 1, .55))
-    for x, y, r, z in ((12, 50, 5.4, 15), (-15, 36, 4.6, 16), (16, 25, 3.4, 17), (-9, 60, 3.6, 13)):
-        k.anello(x, y, z, r, r * .3, m.viola_liscio)
-        k.palla(x, y, z - 1, r, m.bile_liscia, (1, 1, .7))
-        k.palla(x, y, z + r * .5, r * .48, m.acido)
-    # rottami di nave: fiancata con gli oblo', lamiera arrugginita, ancora, ringhiera piegata
-    _lamiera(k, m, [(-31, 50), (-17, 55), (-10, 41), (-22, 30), (-33, 34)], 14, 16.4)
-    for x, y in ((-26, 45), (-19, 46), (-24, 37)):
-        k.anello(x, y, 17, 2.5, .8, m.ferro)
-        k.palla(x, y, 16, 2.0, m.acido, (1, 1, .5))
-    _lamiera(k, m, [(20, 45), (33, 36), (30, 17), (21, 14), (17, 30)], 12, 14.6, m.ruggine)
-    _lamiera(k, m, [(-19, 12), (-6, 16), (-9, 4), (-22, -1)], 15, 17, m.latta_scura)
-    k.tubo([(19, 56, 14), (27, 50, 16), (33, 40, 16), (36, 26, 14)], .7, m.ferro)
-    for x, y in ((19, 56), (27, 50), (33, 40), (36, 26)):
-        k.tubo([(x, y, 10), (x, y, 16.5)], .55, m.ferro, morbido=False)
-    k.tubo([(7, 20, 19), (20, 4, 19)], 1.3, m.ferro, morbido=False)
-    k.tubo([(12, 0, 17), (18, 2, 19.5), (20, 4, 19), (25, 9, 19.5), (25, 16, 17)], [.4, 1.3, 1.6, 1.3, .4], m.ferro)
-    k.anello(6, 21.6, 19, 2.6, .9, m.ferro)
-    # arcate e occhi
-    k.tubo([(5, -14, 16), (17, -6, 19), (31, -8, 16), (38, -18, 10)], [2.2, 4.6, 4.0, 1.4], m.bile, spec=True)
-    k.palla(23, -16, 11, 9.6, m.buio, (1.1, 1, .7), spec=True)
-    k.palla(23, -16.6, 13, 7.6, k.acceso('#46f50c', 1.0, '#e4ff70'), (1.1, 1, .75), spec=True)
-    k.palla(22.4, -17.4, 18.4, 1.0, m.buio, (1.6, 5.4, 1.2), spec=True)
-    for x, y, dx, dy in ((32, -7, .9, .5), (24, -5, .4, 1)):
-        k.spina(x, y, 17, 9, 2.4, m.osso, (dx, dy, .3), spec=True)
-    # il nucleo: bocca accesa a grappolo, col becco d'osso
-    k.anello(0, -26, 11, 11.5, 3.4, m.viola_liscio)
-    k.palla(0, -26, 7, 11.5, m.buio, (1, 1, .55))
-    k.palla(0, -26, 10, 8.0, k.acceso('#3fe00c', 1.1, '#f0ff90'), (1, 1, .75))
+def _palma(k, m, x, y, z, r, giro):
+    """Palma vista dall'alto: tronco piegato e otto foglie."""
+    a = np.radians(giro)
+    tx, ty = x + np.cos(a) * r * .5, y + np.sin(a) * r * .5
+    k.tubo([(x, y, z), ((x + tx) / 2, (y + ty) / 2, z + 6), (tx, ty, z + 12)], [1.5, 1.2, 1.0], m.tronco)
     for i in range(8):
-        a = np.radians(i * 45 + 22.5)
-        c, s = np.cos(a), np.sin(a)
-        k.spina(c * 11, -26 + s * 11, 15, 7.6, 2.1, m.osso, (-c, -s, .12))
-    k.tubo([(5.4, -34, 14), (6.0, -40, 15), (2.4, -45, 14), (.2, -43, 14)], [3.2, 2.6, 1.2, .2], m.osso, spec=True)
-    for x, y, r in ((12, -38, 2.4), (8.6, -13.6, 2.6), (14.6, -30, 1.6)):
-        k.palla(x, y, 15, r, m.acido, spec=True)
-    _squarcio(k, m, [(-4, -12, 17), (-10, 0, 18.4), (-5, 10, 20), (-12, 22, 20.6), (-6, 32, 21)], 1.1)
-    _squarcio(k, m, [(6, -10, 17), (4, 4, 18.6), (11, 12, 19.4), (8, 34, 20.5)], .9)
+        t = np.radians(giro + i * 45 + (i % 3) * 7)
+        c, s = np.cos(t), np.sin(t)
+        l = r * (1.0 if i % 2 else .84)
+        k.piastra([(tx + c * p * l - s * q * l, ty + s * p * l + c * q * l) for p, q in ((0, .03), (.3, .15), (.66, .13), (1, 0), (.66, -.13), (.3, -.15), (0, -.03))],
+                  z + 12 + (i % 2) * .8, z + 12.6 + (i % 2) * .8, m.palma, .15)
+    k.palla(tx, ty, z + 13, r * .14, m.tronco)
+
+
+@soggetto('magnatoll_arm', M_, 130, 40, pxu=3, verso=1, detriti=False)
+def magnatoll_arm(k):
+    """Il braccio teso fra la spalla e la mano: radice a sinistra."""
+    m = Atollo(k, seme=3)
+    x, r = [-60, -36, -8, 22, 46, 59], [15.5, 14.4, 12, 9.4, 7.6, 7]
+    k.tubo([(a, 0, 0) for a in x], r, m.mare)
+    for i, a in enumerate(range(-52, 56, 15)):
+        t = float(np.interp(a, x, r))
+        k.tubo([(a - 2, -t * .72, t * .62), (a + 2, 0, t * 1.02), (a - 2, t * .72, t * .62)], [.6, 2.2, .6], m.mare_liscio)
+    for a, q in ((-46, .4), (-20, -.5), (10, .45), (34, -.3)):
+        t = float(np.interp(a, x, r))
+        _cirripedi(k, m, [(a, q * t, t * .86, 2.6), (a + 5, q * t * .7, t * .94, 1.7)])
+    _squarcio(k, m, [(-50, -3, 15), (-34, 2, 14.6), (-22, -2, 13.6), (-6, 3, 12), (8, 0, 11), (22, 3, 9.4)], 1.2)
+
+
+@soggetto('magnatoll_hand', M_, 66, 70, pxu=3, verso=1, perno=(0, 26), detriti=False)
+def magnatoll_hand(k):
+    """La mano palmata, la parte da colpire: polso in basso (y -26), dita verso +y."""
+    m = Atollo(k, seme=7)
+    dita = [(-27, 4), (-15, 25), (2, 31), (18, 25), (29, 5)]
+    pts = [(-9, -14)]
+    for (ax, ay), (bx, by) in zip(dita, dita[1:]):
+        pts += [(ax, ay), ((ax + bx) * .37, (ay + by) * .37)]
+    k.piastra(pts + [dita[-1], (9, -14)], -1, .6, m.velo_mare, .2)
+    k.tubo([(0, -33, -1), (0, -24, 0), (0, -14, 0)], [7.6, 8.8, 11], m.mare)
+    k.carne([(0, -8, 0, 13, (1.15, .95, .6))], m.mare, passo=.9, rilievo=1.2, scala=6)
+    for i, (x, y) in enumerate(dita):
+        k.tubo([(x * .22, -6 + i % 2, 2), (x * .62, y * .55, 5), (x, y, 1)], [5.0, 4.0, 2.4], m.mare_liscio)
+        k.palla(x * .62, y * .55, 6, 3.6, m.mare)
+        dx, dy = x, y + 8
+        n = np.hypot(dx, dy)
+        k.spina(x - dx / n * 2, y - dy / n * 2, 1.6, 10, 3.0, m.osso, (dx / n, dy / n, -.05))
+    k.anello(0, -6, 7, 6.4, 1.9, m.ventre)
+    k.palla(0, -6, 6, 5.6, m.acido, (1, 1, .6))
+    _cirripedi(k, m, [(-9, -15, 6, 2.6), (-5, -19, 7, 1.8), (9, -12, 7, 2.0)])
+    _corallo(k, m.corallo, 9, -19, 5, 7, 20, 1.2)
+
+
+@soggetto('magnatoll_lure', M_, 50, 92, pxu=3, verso=1, perno=(-14, -32), detriti=False)
+def magnatoll_lure(k):
+    """La lanterna che pende dalla fronte: attacco in alto a sinistra, sfera in basso."""
+    m = Atollo(k, seme=9)
+    k.tubo([(-14, 32, 2), (-3, 27, 8), (9, 14, 12), (11, -4, 12), (7, -12, 11)], [4.2, 3.2, 2.4, 1.8, 2.4], m.mare_liscio)
+    for x, y in ((-6, 29), (5, 20), (10.6, 8)):
+        k.anello(x, y, 9, 3.0, .9, m.ventre)
+    k.palla(6, -21, 10, 11.4, k.velo('#d8ff9a', .5, .35))
+    k.palla(6, -21, 10, 7.6, k.acceso('#5dff1e', 1.5, '#fbffd8'))
+    for a in range(0, 360, 60):
+        t = np.radians(a + 15)
+        k.tubo([(6 + np.cos(t) * 4, -21 + np.sin(t) * 4, 20), (6 + np.cos(t) * 10, -21 + np.sin(t) * 10, 15), (6 + np.cos(t) * 12, -21 + np.sin(t) * 12, 9)], [.5, 1.1, .8], m.mare_liscio)
+    for x, l in ((-1, 9), (6, 12), (13, 8)):
+        k.tubo([(x, -31, 8), (x + 1.5, -31 - l * .5, 7), (x - .5, -31 - l, 6)], [1.2, .8, .2], m.corallo)
+
+
+@soggetto('magnatoll', M_, 226, 244, pxu=3, verso=1, detriti=False,
+          voce=dict(parti=[[42, 75, 14]], nucleo=[0, 72, 20]),
+          rig=[dict(sprite='glow_green', x=0, y=-44, z=6, scala=3.0, moto='pulsa', ritmo=.32, ampiezza=.10, somma=True),
+               dict(sprite='glow_green', x=0, y=72, z=6, scala=3.0, moto='pulsa', ritmo=.7, ampiezza=.14, somma=True),
+               dict(sprite='magnatoll_lure', x=22, y=22, z=14, moto='ondeggia', ritmo=.22, ampiezza=5, parte=4)])
+def magnatoll(k):
+    """Una bestia d'abisso che porta un atollo sulla schiena: l'isola che dormiva li' da sempre era lei. Quattro braccia palmate,
+    fauci larghe da pescatrice, una lanterna sulla fronte. Niente dinosauri in piedi e niente creste a foglia: deve essere solo nostra."""
+    m = Atollo(k, seme=2)
+    # corpo: groppa larga, collo, spalle davanti e dietro
+    k.carne([(0, 44, -10, 74, (1.12, .98, .42)), (0, 0, -8, 66, (1.1, .8, .42)), (0, -34, -4, 46, (1.15, .8, .5)),
+             (66, -2, -8, 26, (1.1, 1, .6)), (62, 54, -10, 22, (1.1, 1, .6))], m.mare, passo=2.0, rilievo=4.0, scala=14, spec=True)
+    # placche sui fianchi e corallo che cresce fra una e l'altra
+    for x, y, r, a in ((84, 22, 13, 0), (80, 44, 12, 14), (70, 76, 13, 34), (50, 98, 12, 58), (20, 109, 11, 78), (78, -22, 11, -24)):
+        t = np.radians(a)
+        c, d = np.cos(t), np.sin(t)
+        # placca a scudo, larga verso l'isola e a punta verso fuori
+        k.piastra([(x + c * u * r - d * v * r, y + d * u * r + c * v * r) for u, v in ((-1.0, -.7), (-.2, -.95), (.7, -.5), (1.25, 0), (.7, .5), (-.2, .95), (-1.0, .7))],
+                  -4, 7, m.mare, 2.6, spec=True, alto=.72)
+        k.spina(x + c * r * .3, y + d * r * .3, 6, r * 1.05, 3.6, m.osso, (c, d, .2), spec=True)
+    # l'atollo: scogliera, sabbia, laguna che brilla
+    def bordo(rx, ry, ampio, seme, n=46):
+        q = np.random.default_rng(seme)
+        f = q.uniform(0, 6.28, 5)
+        return [(np.cos(t) * rx * (1 + ampio * sum(np.sin(t * (j + 2) + f[j]) / (j + 1.4) for j in range(5))),
+                 44 + np.sin(t) * ry * (1 + ampio * sum(np.sin(t * (j + 2) + f[j]) / (j + 1.4) for j in range(5)))) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+    k.piastra(bordo(70, 57, .11, 3), 8, 24, m.roccia, 2.4, alto=.95)
+    k.piastra(bordo(62, 49, .11, 3), 23, 27, m.sabbia, 1.8, alto=.96)
+    k.piastra(bordo(41, 27, .17, 8), 26.4, 27.4, k.lucido('#1d9c98', .1, bordo='#8ff0e0'), .3)
+    k.piastra(bordo(31, 19, .19, 8), 27.2, 27.9, k.lucido('#0d6470', .1), .3)
+    k.piastra(bordo(20, 11, .22, 8), 27.8, 28.4, k.acceso('#1fae4a', .55, '#7dff6a'), .3)
+    k.piastra(bordo(10, 5, .24, 5), 28.3, 28.8, k.acceso('#8dff34', 1.0, '#f4ffc0'), .3)
+    # boscaglia
+    q = np.random.default_rng(11)
+    for cx, cy, n, largo in ((-44, 70, 9, 11), (38, 80, 8, 10), (50, 48, 8, 9), (-56, 46, 6, 7), (6, 87, 6, 9)):
+        for _i in range(n):
+            x, y, g = cx + q.normal(0, largo * .5), cy + q.normal(0, largo * .5), q.uniform(3.2, 5.6)
+            k.bozzi(k.palla(x, y, 27, g, m.palma, (1, 1, .8), seg=20)[0], 1.8, 1.6)
+    # crepe accese che dalla laguna scendono fino alla pelle
+    for pts in ([(24, 24, 28), (34, 16, 28), (38, 4, 27), (50, -4, 22), (56, -16, 16)], [(-26, 26, 28), (-32, 14, 28), (-42, 8, 27), (-46, -6, 22)],
+                [(-30, 60, 28), (-42, 66, 28), (-48, 78, 26), (-60, 82, 18)], [(18, 70, 28), (22, 82, 28), (18, 94, 26), (26, 104, 14)]):
+        _squarcio(k, m, pts, 1.6)
+    # corallo tutto intorno
+    colori = (m.corallo, m.rosa, m.giallo)
+    q = np.random.default_rng(4)
+    for i, a in enumerate(range(4, 364, 17)):
+        t = np.radians(a)
+        x, y = np.cos(t) * (66 + q.uniform(-3, 5)), 44 + np.sin(t) * (54 + q.uniform(-3, 5))
+        mat = colori[i % 3]
+        if i % 4 == 0:
+            k.bozzi(k.palla(x, y, 22, q.uniform(6, 8.5), mat, (1, 1, .7))[0], 1.6, 2.0)
+        elif i % 4 == 2:
+            for d in range(3):
+                k.cil((x + d * 3.4 - 3, y + (d % 2) * 4, 18), (x + d * 3.4 - 3, y + (d % 2) * 4, 27 + d), 2.4, mat, r2=2.9, lati=14)
+                k.palla(x + d * 3.4 - 3, y + (d % 2) * 4, 27 + d, 1.7, m.buio, (1, 1, .4))
+        else:
+            _corallo(k, mat, x, y, 21, q.uniform(9, 13), a, 1.9)
+    for x, y, r, g in ((-40, 78, 15, 200), (-28, 86, 12, 120), (44, 68, 14, 30), (47, 26, 13, 330), (-50, 34, 12, 170)):
+        _palma(k, m, x, y, 26, r, g)
+    # un mercantile infilato nella scogliera e un caccia caduto sulla spiaggia
+    fuori = [k.piastra([(-9, -30), (0, -40), (9, -30), (10, 8), (7, 22), (2, 16), (-3, 25), (-10, 14)], 16, 31, m.ruggine, 1.2)[0],
+             k.piastra([(-6.6, -26), (0, -34), (6.6, -26), (7.6, 6), (-7.6, 6)], 31, 32, k.vernice('#8a7a5e', usura=.9, sporco=.8, seme=40), .3)[0],
+             k.scatola(0, -6, 35, 12, 11, 7, m.latta, 1.0)[0], k.cil((0, 3, 32), (0, 3, 44), 3.4, m.corallo, r2=3.0)[0],
+             k.cil((0, 3, 44), (0, 3, 44.4), 2.4, m.buio)[0], k.scatola(0, -20, 32.6, 8, 8, 2, m.buio, .4)[0]]
+    k.ruota_pezzi(fuori, (0, 0, 0), 62)
+    for o in fuori:
+        o.location.x -= 34
+        o.location.y += 12
+    aereo = [k.scatola(0, 0, 30, 3.4, 20, 3, m.latta, 1.2)[0], k.scatola(0, 3, 30, 25, 5.4, 1.2, m.latta, .5)[0], k.scatola(0, -9, 30, 9, 3, 1, m.latta, .4)[0]]
+    k.ruota_pezzi(aereo, (0, 0, 0), -34)
+    for o in aereo:
+        o.location.x += 26
+        o.location.y += 82
+    # testa larga e bassa
+    k.carne([(0, -52, 4, 36, (1.35, .75, .5)), (30, -56, 4, 22, (1.1, 1, .6)), (0, -36, 6, 34, (1.2, .8, .5))], m.mare, passo=1.5, rilievo=2.4, scala=9, spec=True)
+    # la bocca: mascella di sotto, gola accesa, mascella di sopra
+    def arco(rx, ry, cy, z, n=17, da=200, a=340):
+        return [(np.cos(np.radians(t)) * rx, cy + np.sin(np.radians(t)) * ry, z) for t in np.linspace(da, a, n)]
+    k.piastra([(x, y) for x, y, _ in arco(50, 50, -60, 0, 25, 180, 360)], -6, 4, m.mare_liscio, 3.0)
+    k.piastra([(x, y) for x, y, _ in arco(43, 42, -60, 0, 25, 180, 360)], 3, 6, m.ventre, 1.2)
+    k.piastra([(x, y) for x, y, _ in arco(37, 35, -60, 0, 25, 180, 360)], 5, 7, m.buio, .4)
+    k.palla(0, -72, 3, 17, k.acceso('#35d41a', .95, '#eaff8c'), (1.25, .95, .5))
+    k.palla(0, -72, 8, 8.4, k.acceso('#9bff34', 1.2, '#fdffd8'), (1.2, 1, .6))
+    k.tubo([(-52, -60, 8), (-44, -86, 8), (-24, -104, 8), (0, -110, 8), (24, -104, 8), (44, -86, 8), (52, -60, 8)], [5, 5.4, 5, 4.6, 5, 5.4, 5], m.mare)
+    k.tubo([(-56, -52, 5), (-34, -58, 18), (-14, -54, 20), (0, -57, 21), (14, -54, 20), (34, -58, 18), (56, -52, 5)], [3, 7, 7, 6, 7, 7, 3], m.mare)
+    for i, (x, y, z) in enumerate(arco(42, 41, -61, 9, 13, 196, 344)):
+        k.spina(x, y, z, 15 if i % 2 else 10, 2.5, k.lucido('#f3f0da', .15, bordo='#ffffff'), (-x * .5, -(y + 66) * .8, .5))
+    for i, x in enumerate(np.linspace(-43, 43, 12)):
+        k.spina(x, -60 - abs(np.sin(i * 1.3)) * 2, 17, 17 if i % 2 else 11, 2.7, k.lucido('#f3f0da', .15, bordo='#ffffff'), (-x * .006, -1, -.1))
+    # occhi: due grandi e due piccoli, d'ambra
+    for x, y, r in ((33, -42, 9.0), (49, -36, 5.4)):
+        k.anello(x, y, 19, r * 1.05, r * .34, m.mare_liscio, spec=True)
+        k.palla(x, y, 17, r, m.ambra, (1, 1, .7), spec=True)
+        k.palla(x, y - r * .2, 17 + r * .56, r * .3, m.buio, (2.0, .8, .6), spec=True)
+    k.tubo([(18, -40, 22), (32, -30, 25), (50, -26, 21), (60, -32, 14)], [3.0, 5.0, 4.4, 1.6], m.mare, spec=True)
+    # sopracciglia di corallo e barbigli
+    for x, y, g, c in ((26, -28, 80, 0), (40, -24, 60, 1), (54, -24, 30, 2)):
+        for s in (1, -1):
+            _corallo(k, colori[c], s * x, y, 24, 13, g if s > 0 else 180 - g, 2.0)
+    for x, y, dx in ((40, -92, 12), (22, -106, 6)):
+        k.tubo([(x, y, 2), (x + dx * .7, y - 10, 1), (x + dx, y - 6, 0)], [2.2, 1.4, .3], m.corallo, spec=True)
+    # narici, cicatrici, cirripedi
+    k.palla(9, -46, 21, 2.4, m.buio, (1.5, .8, .5), spec=True)
+    _squarcio(k, m, [(-14, -30, 24), (-20, -38, 24), (-16, -46, 23)], 1.2)
+    _cirripedi(k, m, [(4, -34, 24, 3.2), (-3, -30, 24, 2.2), (10, -29, 24, 2.0), (-46, -50, 17, 2.4), (64, -8, 10, 3.4), (70, -2, 9, 2.4), (-66, -14, 10, 3.0), (-72, -6, 8, 2.0)])
 
 
 # ---------- regina ----------
