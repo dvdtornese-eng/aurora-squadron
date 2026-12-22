@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="SceneryTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]
+
+[sub_resource type="Resource" id="later"]
+script = ExtResource("1")
+molten = 1.1
+crust = 1.0
+hot_color = Color(1.0, 0.27, 0.03, 1)
+core_color = Color(1.0, 0.72, 0.2, 1)
+crust_color = Color(0.11, 0.08, 0.08, 1)
+veins = 1.0
+vein_color = Color(1.0, 0.28, 0.05, 1)
+sun_tint = Color(0.8, 0.7, 0.76, 1)
+shade_tint = Color(0.26, 0.24, 0.36, 1)
+haze_color = Color(0.36, 0.2, 0.22, 1)
+haze = 0.05
+mist = 0.22
+saturation = 0.86
+shadow_strength = 0.55
+beach_width = 6.0
+sand_tint = Color(0.74, 0.74, 0.8, 1)
+grass_tint = Color(0.92, 0.94, 1.04, 1)
+grass_tint_b = Color(1.12, 1.08, 1.12, 1)
+rock_tint = Color(0.72, 0.72, 0.8, 1)
+clouds = 0.3
+cloud_alpha = 0.5
+high_clouds = 0.25
+cloud_lit = Color(0.55, 0.5, 0.54, 1)
+cloud_dark = Color(0.2, 0.17, 0.22, 1)
+cloud_shadow = 0.25
+veil = 0.08
+veil_color = Color(0.36, 0.29, 0.32, 1)
+night_lights = 0.75
+smoke_tint = Color(0.95, 0.86, 0.86, 1)
+weather = &"ash"
+actor_light = Color(1.0, 0.9, 0.88, 1)
+
+[resource]
+script = ExtResource("1")
+strange = true
+molten = 0.92
+crust = 1.0
+hot_color = Color(1.0, 0.27, 0.03, 1)
+core_color = Color(1.0, 0.72, 0.2, 1)
+crust_color = Color(0.11, 0.08, 0.08, 1)
+veins = 0.6
+vein_color = Color(1.0, 0.28, 0.05, 1)
+soils = PackedStringArray("ash", "basalt", "rock_dark", "ash", "rock_dark", "reef")
+sun_tint = Color(1.0, 0.93, 0.92, 1)
+shade_tint = Color(0.34, 0.34, 0.46, 1)
+haze_color = Color(0.34, 0.28, 0.34, 1)
+haze = 0.05
+mist = 0.22
+saturation = 0.86
+shadow_strength = 0.55
+beach_width = 6.0
+sand_tint = Color(0.74, 0.74, 0.8, 1)
+grass_tint = Color(0.92, 0.94, 1.04, 1)
+grass_tint_b = Color(1.12, 1.08, 1.12, 1)
+rock_tint = Color(0.72, 0.72, 0.8, 1)
+clouds = 0.3
+cloud_alpha = 0.5
+high_clouds = 0.25
+cloud_lit = Color(0.55, 0.5, 0.54, 1)
+cloud_dark = Color(0.2, 0.17, 0.22, 1)
+cloud_shadow = 0.25
+veil = 0.08
+veil_color = Color(0.36, 0.29, 0.32, 1)
+night_lights = 0.75
+glow_tints = PackedColorArray(1.0, 0.42, 0.1, 0.66, 1.0, 0.62, 0.22, 0.0, 1.0, 0.3, 0.08, 1.0)
+smoke_tint = Color(0.95, 0.86, 0.86, 1)
+weather = &"embers"
+actor_light = Color(1.03, 0.97, 0.95, 1)
+atlas = &"pacific_bonus"
+later = SubResource("later")

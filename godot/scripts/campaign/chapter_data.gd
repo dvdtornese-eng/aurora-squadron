@@ -17,6 +17,10 @@ extends Resource
 ## Le due scritte dopo il suo ultimo boss, sul bagliore o sul nero.
 @export var turn_title: String
 @export_multiline var turn_text: String
+## Quadro dipinto della sua fine, in assets/ui/art/.
+@export var turn_art: StringName
+## Il capitolo si chiude con un'esplosione: lo schermo diventa bianco invece che nero.
+@export var blast := false
 
 
 ## Il quadro che lo chiude.

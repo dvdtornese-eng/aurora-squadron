@@ -12,7 +12,7 @@ void vertex() { v_p = vec2(VERTEX.x - view_size.x * 0.5, view_size.y * 0.5 - VER
 void fragment() {
 	vec2 a = cam + v_p / (1.0 + height * persp) + wind * clock;
 	vec2 b = cam + v_p / (1.0 + height * 2.1 * persp) + wind * clock * 1.6;
-	float n = texture(veil_tex, a * vec2(1.0, -1.0) / 820.0).b * 0.62 + texture(veil_tex, b.yx / vec2(-560.0, 560.0)).g * 0.55 + texture(veil_tex, b * vec2(1.0, -1.0) / 260.0).a * 0.16;
+	float n = texture(veil_tex, a * vec2(1.0, -1.0) / 819.2).b * 0.62 + texture(veil_tex, b.yx / vec2(-585.14286, 585.14286)).g * 0.55 + texture(veil_tex, b * vec2(1.0, -1.0) / 256.0).a * 0.16;
 	float k = smoothstep(0.42, 1.05, n + amount * 0.34) * amount;
 	COLOR = vec4(color * (1.0 + flash * 0.9), clamp(k, 0.0, 0.85));
 }

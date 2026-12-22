@@ -83,8 +83,12 @@ func _draw() -> void:
 	_draw_score()
 	if sim.boss != null:
 		_draw_boss()
+	elif sim.survival != null:
+		_draw_wave()
 	elif sim.phase != Sim.Phase.TUTORIAL:
 		_draw_route()
+	if sim.survival != null:
+		_draw_powers()
 	if sim.combo > 1:
 		_draw_combo()
 	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN:
@@ -168,6 +172,33 @@ func _draw_route() -> void:
 	draw_circle(e, 4.0, hot, true, -1.0, true)
 	var p := Vector2(a + ROUTE_W * k, y)
 	draw_colored_polygon(PackedVector2Array([p + Vector2(20, 0), p + Vector2(-10, -13), p + Vector2(-4, 0), p + Vector2(-10, 13)]), UiStyle.YELLOW)
+
+
+## Al posto della rotta: a che ondata si è, quanti zombie mancano, e in pausa quanto manca alla prossima.
+func _draw_wave() -> void:
+	var s := sim.survival
+	var y := top + 172.0
+	var f := UiStyle.spaced(UiStyle.BOLD, 3)
+	UiStyle.band(self, Rect2(centre - 250.0, y - 40.0, 500.0, 58.0), Color(UiStyle.NAVY, 0.78))
+	if s.state == Survival.State.BREAK:
+		UiStyle.text(self, f, Vector2(centre, y), "WAVE %d IN %d" % [s.wave + 1, ceili(s.break_time - s.t)], 38, Survival.COLOR, HORIZONTAL_ALIGNMENT_CENTER, 12)
+		return
+	UiStyle.text(self, f, Vector2(centre - 14.0, y), "WAVE %d" % s.wave, 38, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_RIGHT, 12)
+	UiStyle.text(self, f, Vector2(centre + 14.0, y), "%d LEFT" % s.left(sim), 38, Survival.COLOR, HORIZONTAL_ALIGNMENT_LEFT, 12)
+
+
+## Gli aiuti in corso, con la riga che si accorcia.
+func _draw_powers() -> void:
+	var powers := sim.survival.powers
+	var y := top + (260.0 if sim.boss != null else 222.0)
+	var x := centre - (powers.size() - 1) * 130.0
+	for id: StringName in powers:
+		var k := clampf(powers[id] / Survival.POWERS[id].time, 0.0, 1.0)
+		var hot := Color.WHITE if powers[id] < 3.0 and fposmod(_t * 4.0, 1.0) > 0.5 else Survival.COLOR
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 2), Vector2(x, y), Survival.POWERS[id].title, 34, hot, HORIZONTAL_ALIGNMENT_CENTER, 10)
+		draw_rect(Rect2(x - 90.0, y + 10.0, 180.0, 9.0), Color(UiStyle.NAVY, 0.6))
+		draw_rect(Rect2(x - 88.0, y + 12.0, 176.0 * k, 5.0), hot)
+		x += 260.0
 
 
 func _draw_boss() -> void:

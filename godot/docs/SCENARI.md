@@ -1,6 +1,6 @@
 # Scenari 2D
 
-Undici teatri del Pacifico con mare animato, terreno, vegetazione, basi, nuvole, luce e tempo. Tutto 2D: in Godot entrano solo immagini,
+Undici teatri del Pacifico e dodici mondi inventati, con mare o liquidi animati, terreno, vegetazione, basi, nuvole, luce e tempo. Tutto 2D: in Godot entrano solo immagini,
 la profondità nasce dalla parallasse per quota. Renderer Compatibility.
 
 ## Come si usa
@@ -48,25 +48,49 @@ lato di partenza le ombre dei monti, che sono disegnate nella mappa.
 
 Gli scafi affondati non contano come acqua: le navi del gioco non ci nascono sopra.
 
-## I teatri
+## Gli scenari
 
-| Quadro | Id | Luce e tempo |
-|---|---|---|
-| 1 | `coral_sea` | mattina limpida, poi nuvole |
-| 2 | `port_moresby` | foschia nella valle, poi pioggia |
-| 3 | `midway` | mezzogiorno in mare aperto |
-| 4 | `aleutians` | nebbia fredda, neve sulle cime |
-| 5 | `guadalcanal` | pomeriggio dorato |
-| 6 | `eastern_solomons` | tramonto |
-| 7 | `henderson_field` | dopo la pioggia |
-| 8 | `santa_cruz` | burrasca con lampi |
-| 9 | `cape_esperance` | notte di luna, fuochi nei villaggi, qualche bengala |
-| 10 | `buna_gona` | alba sul delta |
-| 11 | `ironbottom_sound` | notte di tempesta, navi in fiamme, bengala che illuminano il mare |
+Quale quadro usa quale scenario lo dice `scenery` in `data/stages/stage_NN.tres`; la storia è in `docs/CAMPAGNA.md`.
+
+| Capitolo | Id | Aspetto | Suolo e percorsi |
+|---|---|---|---|
+| 1 | `coral_sea` | laguna turchese, mattina limpida e poi nuvole | isole |
+| 1 | `port_moresby` | giungla smeraldo, foschia e poi pioggia | terra, fiume, strada, binari |
+| 1 | `midway` | tramonto, l'ultimo cielo pulito prima del lampo | mare, un atollo |
+| 1, bonus | `volcano` | basalto nero, fiumi di lava, coni con il lago dentro | terra |
+| 2 | `toxic_bay` | acido verde che brilla, funghi giganti, tentacoli | isole |
+| 2 | `mutant_jungle` | foresta viola, fiume turchese | terra e fiume; largo 200 unità dove passa il convoglio (strada 3400-5050) |
+| 2 | `dead_fleet` | mare viola scuro, relitti, coralli luminosi | mare con pochi scogli |
+| 2, bonus | `glacier` | banchisa spaccata, montagne, una base abbandonata | ghiaccio con canali |
+| 3 | `scrap_desert` | dune, ferraglia, tralicci, deposito a y 2280-2920 | terra, strada, binari |
+| 3 | `ruined_city` | isolati, palazzi sventrati, incendi | terra, strade ad angolo retto |
+| 3 | `machine_core` | piattaforme d'acciaio su un mare nero con correnti rosse | piattaforme |
+| 3, bonus | `moon` | crateri, cristalli, una base | terra |
+| 4 | `alien_shore` | terra viva viola, fiume di luce, portali | terra e fiume, niente strada |
+| 4 | `hive_world` | mare viola con correnti di luce, isole vive | mare libero al centro |
+| 4, bonus | `deep_space` | nebulosa, stelle, un gigante con l'anello, nei giri dispari la Terra spaccata | vuoto (`ground_space.gdshader`) |
+
+Del Pacifico restano nel progetto anche `aleutians`, `guadalcanal`, `eastern_solomons`, `henderson_field`, `santa_cruz`, `cape_esperance`,
+`buna_gona` e `ironbottom_sound`: nessun quadro li usa, quindi nella versione web non ci sono (`never` in `platforms/web/pacchi.json`). Chi ne
+riusa uno lo sposta nel pacco del suo quadro.
 
 Colori, foschia, nuvole, onde e suoli si cambiano dall'Inspector in `resources/environments/<id>.tres` (`SceneryTheme`). `later` è lo stesso
 teatro alla fine del livello. Per ritoccarne molti insieme: `tools/environments/themes.py` li riscrive tutti (le modifiche fatte a mano
 nell'Inspector vanno riportate lì, altrimenti si perdono).
+
+## I mondi inventati
+
+- **Mappa corta e cucita** (`"sewn": true` in `layout.json`): 4096 unità invece di 8192, metà dei byte. Il rumore è simmetrico attorno alla
+  giunzione, quindi un giro e il suo specchio si toccano senza salti. Il campo inquadra x da −70 a 290 nei giri pari e da −290 a 70 nei dispari
+  (`SEWN_SHIFT`): fiumi e strade alla giunzione devono passare a x = 0. Lo controlla `_check_seam` in `test_environments.gd`.
+- **Terreno `strange`** (`ground_strange_*.gdshader`): liquidi che fanno luce. `crust` 1 è lava con le zolle, 0 è acqua percorsa da correnti
+  (`hot_color`, `core_color`, forza `molten`); `veins` accende le crepe del terreno. Le correnti stanno a banchi: in mezzo il liquido resta
+  scuro, altrimenti i colpi nemici non si leggono.
+- **Atlante per mondo** (`atlas` nel tema, `props/<nome>/`): pochi oggetti ognuno, da 30 a 130 KB sul web. Quello del Pacifico serve comunque
+  agli edifici da difendere.
+- **Leggibilità**: suoli poco saturi e non chiari; niente oggetti piccoli arancioni o gialli (si confondono con le monete), né luci bianche
+  piccole (si confondono con i colpi). Gli asteroidi dello sfondo sono scuri perché quelli che fanno male sono chiari.
+- `weather` accetta anche `spores` e `snow` (`scripts/vfx/vfx_ambient.gd`).
 
 ## Com'è fatto
 

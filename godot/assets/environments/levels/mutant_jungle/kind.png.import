@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ca7eaunha31gk"
+path="res://.godot/imported/kind.png-b9be08e4e5f374d5604ace9c215c5fd0.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/mutant_jungle/kind.png"
+dest_files=["res://.godot/imported/kind.png-b9be08e4e5f374d5604ace9c215c5fd0.image"]
+
+[params]
+

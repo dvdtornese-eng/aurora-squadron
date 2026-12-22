@@ -46,6 +46,8 @@ static func kill_enemy(s: Sim, e: Enemy) -> void:
 	s.director.enemy_killed(s, e)
 	score(s, e.points, e.x, e.y)
 	s.enemy_destroyed.emit(e)
+	if e.kind == Enemy.Kind.ROCK and e.heavy:
+		Spawner.split_rock(s, e)
 	var squad_done := false
 	if e.form != null:
 		e.form.killed += 1
@@ -68,7 +70,7 @@ static func kill_enemy(s: Sim, e: Enemy) -> void:
 	s.recent_kills.append(s.time)
 	var chain := s.recent_kills.size()
 	var big := e.kind == Kind.BOMBER or e.heavy or e.id == &"loco"
-	spawn_coins(s, e.x, e.y, (mini(9, chain + 2) if chain >= 3 else 0) + (6 if big else 0) + (6 if squad_done else 0))
+	spawn_coins(s, e.x, e.y, (mini(9, chain + 2) if chain >= 3 else 0) + (6 if big else 0) + (6 if squad_done else 0) + e.purse)
 
 
 # ================= giocatore =================
@@ -295,7 +297,7 @@ static func step_coins(s: Sim, dt: float) -> void:
 	for c in s.coins:
 		c.t += dt
 		c.vx *= pow(0.25, dt)
-		c.vy += (40.0 - c.vy) * (1.0 - exp(-dt * 1.5))
+		c.vy += (c.fall - c.vy) * (1.0 - exp(-dt * 1.5))
 		c.x += c.vx * dt
 		c.y += c.vy * dt
 		var to := Vector2(s.player.x - c.x, s.player.y - c.y)
@@ -310,7 +312,7 @@ static func step_coins(s: Sim, dt: float) -> void:
 			s.coin_picked.emit(Vector2(c.x, c.y))
 			if s.rng.randf() < 0.35:
 				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)
-		if not c.taken and c.t < 7.0 and c.y < s.field_h + 20.0:
+		if not c.taken and c.t < c.life and c.y < s.field_h + 20.0:
 			s.coins[kept] = c
 			kept += 1
 	s.coins.resize(kept)
@@ -326,7 +328,7 @@ static func step_pickups(s: Sim, dt: float) -> void:
 		var to := Vector2(s.player.x - it.x, s.player.y - it.y)
 		var d := maxf(to.length(), 0.001)
 		if it.supply:
-			it.y += 38.0 * dt
+			it.y += it.fall * dt
 			it.x += sin(it.t * 1.3 + it.phase) * 10.0 * dt
 		else:
 			var ax := sin(it.t * 1.1 + it.phase) * 26.0
@@ -346,10 +348,11 @@ static func step_pickups(s: Sim, dt: float) -> void:
 			it.vy += (ay - it.vy) * k
 			it.x += it.vx * dt
 			it.y += it.vy * dt
-		if s.playing and d < magnet:
+		var crate := Survival.PERKS.has(it.kind)      # se ne prende una su tre: la sceglie il giocatore, non la calamita
+		if s.playing and d < magnet and not crate:
 			it.x += to.x / d * pull * dt
 			it.y += to.y / d * pull * dt
-		if s.playing and d < 20.0:
+		if s.playing and d < (32.0 if crate else 20.0):
 			it.taken = true
 			_take(s, it)
 		if not it.taken and it.y < s.field_h + 20.0 and (it.supply or it.t < 14.0):
@@ -359,6 +362,9 @@ static func step_pickups(s: Sim, dt: float) -> void:
 
 
 static func _take(s: Sim, it: Pickup) -> void:
+	if s.survival != null and s.survival.take(s, it):
+		s.pickup_taken.emit(it)
+		return
 	var text := ""
 	match it.kind:
 		&"med":
