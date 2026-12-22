@@ -16,7 +16,7 @@ static func step(s: Sim, dt: float) -> void:
 		if e.kind == Kind.TRUCK or (e.kind == Kind.RAIL and e.id != &"flak_car"):
 			continue
 		e.aim = K.lerp_ang(e.aim, atan2(s.player.y - e.y, s.player.x - e.x), 1.0 - exp(-dt * 3.0))
-		_fire(s, e, dt, e.y > 30.0 and e.y < s.player.y - 50.0 and s.enemies_may_fire and s.phase == Sim.Phase.RUN)
+		_fire(s, e, dt, e.x > 0.0 and e.x < K.W and e.y > 30.0 and e.y < s.player.y - 50.0 and s.enemies_may_fire and s.phase == Sim.Phase.RUN)
 
 
 static func _move(s: Sim, e: Enemy, dt: float) -> void:
@@ -62,7 +62,8 @@ static func _roam(s: Sim, e: Enemy, dt: float) -> void:
 	var clear := true
 	for probe: Vector2 in [Vector2(0.0, 14.0), Vector2(0.5, 12.0), Vector2(-0.5, 12.0)]:
 		var a := e.dir + probe.x
-		if not s.terrain.drivable(nx + cos(a) * probe.y, nw - sin(a) * probe.y):
+		var x := nx + cos(a) * probe.y
+		if x < 0.0 or x > K.W or not s.terrain.drivable(x, nw - sin(a) * probe.y):
 			clear = false
 			break
 	if clear:
@@ -98,9 +99,11 @@ static func _sail(s: Sim, e: Enemy, dt: float) -> void:
 	var h := atan2(-e.vy, amp * freq * cos(e.t * freq + e.phase))
 	var reach := 40.0 if e.ship == Enemy.Ship.DESTROYER else 16.0
 	var ax := nx + cos(h) * reach
-	if ax < 0.0 or ax >= K.W or s.terrain.is_water(ax, nw - sin(h) * reach):
+	if s.terrain.is_water(nx, nw) and (ax < 0.0 or ax >= K.W or s.terrain.is_water(ax, nw - sin(h) * reach)):
 		e.x = nx
 		e.wy = nw
+	else:
+		e.x0 += e.x - nx      # ferma davanti alla riva; quando il mare è libero riparte da qui, senza saltare dove sarebbe stata
 	e.dir = K.lerp_ang(e.dir, h, 1.0 - exp(-dt * 3.0))
 
 

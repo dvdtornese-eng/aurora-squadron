@@ -1,0 +1,152 @@
+extends RefCounted
+## Un giocatore simulato con limiti umani: vede in ritardo, guarda solo i pericoli più vicini, ha la mano imprecisa e finita.
+## Serve a misurare la difficoltà: il pilota automatico delle altre prove schiva troppo bene e non perde mai vite.
+
+const LIVELLI := {
+	# ritardo di reazione (s), quanto avanti guarda (s), pericoli seguiti insieme, errore della mano (unità), decisioni al secondo, velocità della mano
+	&"novizio": {"ritardo": 0.42, "avanti": 0.55, "occhio": 5, "errore": 11.0, "ritmo": 5.0, "mano": 420.0},
+	&"medio": {"ritardo": 0.30, "avanti": 0.8, "occhio": 10, "errore": 6.0, "ritmo": 8.0, "mano": 650.0},
+	&"esperto": {"ritardo": 0.21, "avanti": 1.1, "occhio": 22, "errore": 3.0, "ritmo": 12.0, "mano": 1000.0},
+}
+
+var o: Dictionary
+var rng := RandomNumberGenerator.new()
+var _visto: Dictionary[Shot, float] = {}
+var _prossima := 0.0
+var _meta := Vector2(180, 510)
+var _dito := Vector2(180, 510)
+var _missili_da := 0.0
+
+
+func _init(livello: StringName, seme: int) -> void:
+	o = LIVELLI[livello]
+	rng.seed = seme
+
+
+func muovi(s: Sim, dt: float) -> void:
+	# i colpi nuovi stanno in fondo alla lista
+	for i in range(s.enemy_shots.size() - 1, -1, -1):
+		if _visto.has(s.enemy_shots[i]):
+			break
+		_visto[s.enemy_shots[i]] = s.time
+	if _visto.size() > 600:
+		_visto = _tieni(s)
+	_prossima -= dt
+	if _prossima <= 0.0:
+		_prossima = 1.0 / o.ritmo * rng.randf_range(0.8, 1.2)
+		_decidi(s)
+	_dito = _dito.move_toward(_meta, o.mano * dt)
+	s.input_target = _dito
+
+
+## Distanza minima (x) e momento (y) in cui un punto passa vicino all'origine, entro `fino` secondi.
+static func _passaggio(d: Vector2, v: Vector2, fino: float) -> Vector2:
+	var t := clampf(-d.dot(v) / maxf(v.length_squared(), 0.01), 0.0, fino)
+	return Vector2((d + v * t).length(), t)
+
+
+func _tieni(s: Sim) -> Dictionary[Shot, float]:
+	var d: Dictionary[Shot, float] = {}
+	for b in s.enemy_shots:
+		d[b] = _visto.get(b, s.time)
+	return d
+
+
+func _decidi(s: Sim) -> void:
+	var qui := Vector2(s.player.x, s.player.y)
+	# --- pericoli visti: posizione, velocità, raggio
+	var vicini: Array = []
+	for b in s.enemy_shots:
+		if s.time - _visto.get(b, s.time) < o.ritardo:
+			continue
+		var d := Vector2(b.x, b.y) - qui
+		var v := Vector2(b.vx, b.vy)
+		var t := clampf(-d.dot(v) / maxf(v.length_squared(), 1.0), 0.0, o.avanti)
+		var passa := (d + v * t).length()
+		if passa < 110.0:
+			vicini.append([passa + t * 40.0, Vector2(b.x, b.y), v, b.r])
+	for e in s.air:
+		if e.dead or e.y < -20.0 or e.born < 0.0 or s.time - e.born < o.ritardo:
+			continue
+		var v := Vector2(0, 60)
+		if not is_nan(e.prev_x):
+			v = Vector2(cos(e.heading), sin(e.heading)) * maxf(60.0, e.v0) if not is_nan(e.heading) else v
+		var d := Vector2(e.x, e.y) - qui
+		if d.length() < 190.0:
+			vicini.append([d.length() * 0.5, Vector2(e.x, e.y), v, e.r + 3.0])
+	if s.boss != null and s.boss.phase == Boss.Phase.FIGHT:
+		for p in s.boss.parts:
+			if p.alive and Vector2(p.x, p.y).distance_to(qui) < 160.0:
+				vicini.append([10.0, Vector2(p.x, p.y), Vector2.ZERO, p.r + 6.0])
+	vicini.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	if vicini.size() > o.occhio:
+		vicini.resize(o.occhio)
+
+	# --- dove vorrebbe stare
+	var voglia := Vector2(qui.x, s.field_h - 120.0)
+	var peso := 0.35
+	var basso := INF
+	for lista: Array[Enemy] in [s.air, s.ground]:
+		for e in lista:
+			if e.dead or e.under or e.y < 10.0 or e.y > qui.y - 50.0:
+				continue
+			var c := absf(e.x - qui.x) + (qui.y - e.y) * 0.25
+			if c < basso:
+				basso = c
+				voglia.x = e.x
+	if s.boss != null and s.boss.phase == Boss.Phase.FIGHT:
+		voglia.x = s.boss.x
+		for p in s.boss.parts:
+			if p.alive:
+				voglia.x = p.x
+				break
+		voglia.y = s.field_h - 100.0
+	var premio := Vector2.INF
+	for it in s.pickups:
+		if it.y > 60.0 and (not premio.is_finite() or qui.distance_to(Vector2(it.x, it.y)) < qui.distance_to(premio)):
+			premio = Vector2(it.x, it.y)
+	if premio.is_finite():
+		voglia = premio
+		peso = 0.6
+
+	# --- sceglie tra qualche spostamento possibile
+	var r := s.pilot.hit_radius
+	var corsa: float = minf(o.mano, 420.0 * s.pilot.speed) * o.avanti * 0.6
+	var meglio := INF
+	var scelta := voglia
+	var candidati: Array[Vector2] = [qui, voglia.clamp(qui - Vector2(corsa, corsa), qui + Vector2(corsa, corsa))]
+	for i in 8:
+		var a := i * TAU / 8.0
+		candidati.append(qui + Vector2(cos(a), sin(a)) * corsa)
+		candidati.append(qui + Vector2(cos(a), sin(a)) * corsa * 0.35)
+	for c in candidati:
+		c = c.clamp(Vector2(Player.MARGIN, 150.0), Vector2(K.W - Player.MARGIN, s.field_h - Player.BOTTOM))
+		var costo := c.distance_to(voglia) * peso + absf(c.x - K.W / 2.0) * 0.05
+		# va verso c alla sua velocità, poi sta fermo: due tratti rettilinei
+		var ta := clampf(qui.distance_to(c) / minf(o.mano, 420.0 * s.pilot.speed), 0.02, o.avanti)
+		var va := (c - qui) / ta
+		for p: Array in vicini:
+			var rel: Vector2 = p[1] - qui
+			var lato: float = p[3] + r
+			var g1 := _passaggio(rel, p[2] - va, ta)
+			var g2 := _passaggio(p[1] + p[2] * ta - c, p[2], o.avanti - ta)
+			for g: Vector2 in [g1, Vector2(g2.x, g2.y + ta)]:
+				var gap := g.x - lato
+				if gap < 0.0:
+					costo += 900.0 * (1.2 - g.y / o.avanti)
+				elif gap < 14.0:
+					costo += (14.0 - gap) * 9.0
+		if costo < meglio:
+			meglio = costo
+			scelta = c
+	_meta = scelta + Vector2(rng.randfn(0.0, o.errore), rng.randfn(0.0, o.errore * 0.7))
+
+	# --- armi speciali: la bomba quando si sente chiuso, i missili quando c'è da colpire
+	if s.inv <= 0.0 and s.shield <= 0.0 and s.bombs > 0 and meglio > 450.0 and rng.randf() < (0.5 if s.lives <= 1 else 0.25):
+		s.use_bomb()
+	var grosso := s.boss != null and s.boss.phase == Boss.Phase.FIGHT
+	for e in s.air:
+		grosso = grosso or (e.max_hp >= 7.0 and e.y > 20.0)
+	if grosso and s.missile_stock > 0 and s.time - _missili_da > 6.0 and rng.randf() < 0.15:
+		_missili_da = s.time
+		s.use_missiles()

@@ -21,6 +21,10 @@ static func first_device() -> Device:
 	return Device.TOUCH if OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available()) else Device.MOUSE
 
 
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS      # un dito si può alzare anche in pausa
+
+
 func _use(d: Device) -> void:
 	if d != device:
 		device = d
@@ -42,12 +46,18 @@ func _process(_delta: float) -> void:
 		sim.input_target = Vector2.INF
 
 
+## Il dito alzato conta sempre: anche in pausa, sopra un pulsante o a partita finita.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not event.pressed and event.index == _finger:
+		_finger = -1      # l'aereo finisce il movimento già chiesto
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		_use(Device.KEYBOARD)
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.3):
 		_use(Device.GAMEPAD)
-	if sim == null or not sim.playing:
+	if sim == null or not sim.playing or get_tree().paused:
 		return
 	# «Appena premuto», non «premuto»: un grilletto manda decine di eventi mentre scende e ognuno varrebbe un lancio.
 	if Input.is_action_just_pressed_by_event(&"bomb", event):
@@ -69,12 +79,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_touch(event: InputEventScreenTouch) -> void:
 	_use(Device.TOUCH)
-	if event.pressed and _finger < 0:
+	if event.pressed and (_finger < 0 or _finger == event.index):
 		_finger = event.index
 		_touch = to_field.call(event.position)
 		_grab = Vector2(sim.player.x, sim.player.y) - _touch
-	elif not event.pressed and event.index == _finger:
-		_finger = -1      # l'aereo finisce il movimento già chiesto
 
 
 func _on_mouse(event: InputEventMouse) -> void:

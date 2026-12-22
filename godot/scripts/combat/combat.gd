@@ -76,7 +76,8 @@ static func kill_enemy(s: Sim, e: Enemy) -> void:
 # ================= giocatore =================
 
 static func hurt_player(s: Sim) -> void:
-	if s.inv > 0.0 or not s.playing:
+	# A quadro vinto non si perde più: chi cadesse nella dissolvenza entrerebbe già abbattuto nel quadro dopo.
+	if s.inv > 0.0 or not s.playing or s.phase == Sim.Phase.CLEAR:
 		return
 	if s.shield > 0.0:
 		s.shield = 0.0
@@ -103,7 +104,8 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	var p := s.player
 	s.gun_cd -= dt
 	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
-		s.gun_cd = (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / s.pilot.fire_rate
+		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
+		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / s.pilot.fire_rate
 		for shot: Array in K.PATTERNS[gun - 1]:
 			var b := Shot.new(p.x + shot[0], p.y - 20.0, sin(shot[1]) * 600.0, -cos(shot[1]) * 600.0, 3.0)
 			b.damage = s.pilot.damage
@@ -113,7 +115,7 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	if gun >= 4 and s.phase != Sim.Phase.CLEAR:
 		s.auto_missile_cd -= dt
 		if s.auto_missile_cd <= 0.0:
-			s.auto_missile_cd = 0.75 if gun >= 6 else 0.95 if gun >= 5 else 1.25
+			s.auto_missile_cd = maxf(s.auto_missile_cd, -dt) + (0.75 if gun >= 6 else 0.95 if gun >= 5 else 1.25)
 			for i in 4 if gun >= 6 else 2:
 				var side := 1.0 if i % 2 == 1 else -1.0
 				s.missiles.append(Missile.new(p.x + side * (10.0 + (i >> 1) * 6.0), p.y + 2.0, side * 120.0, -60.0, 150.0, true))
@@ -187,7 +189,7 @@ static func step_missiles(s: Sim, dt: float) -> void:
 	if s.salvo_left > 0:
 		s.salvo_t -= dt
 		if s.salvo_t <= 0.0:
-			s.salvo_t = 0.05
+			s.salvo_t = maxf(s.salvo_t, -dt) + 0.05
 			s.salvo_left -= 1
 			var side := -1.0 if s.salvo_left % 2 == 1 else 1.0
 			s.missiles.append(Missile.new(s.player.x + side * 14.0, s.player.y, side * 160.0, -40.0, 160.0))
