@@ -7,6 +7,7 @@
 set -euo pipefail
 qui="$(cd "$(dirname "$0")/.." && pwd)"
 out="$(mkdir -p "$1" && cd "$1" && pwd)"
+python3 "$qui/tools/controlla_motore_web.py"
 rm -f "$out"/*.bin "$out"/*.pck
 rm -rf "$qui/.godot/exported"      # le risorse convertite in passato non si aggiornano se cambia uno script
 "${GODOT:-godot}" --headless --path "$qui" --export-release Web "$out/index.html"
