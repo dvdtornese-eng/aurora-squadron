@@ -8,6 +8,25 @@ Repository **pubblico**: niente password, chiavi, certificati, indirizzi privati
   gioco, regole di sicurezza della pagina), la copertina e il passaggio `apps/aurora-squadron-2d/`, il cancello `server/gate.php` e, per la vecchia
   edizione, i trofei. Le copie dei sorgenti che si trovano ancora in tornil sono ferme: non si modificano e non si pubblicano.
 
+## Superpowers
+Le skill di Superpowers (`.claude/skills/`; origine e aggiornamento in `.claude/superpowers/LEGGIMI.md`) valgono in ogni sessione su questo
+repository. Prima di iniziare un lavoro si carica con lo strumento Skill quella adatta. Un subagente con un compito già assegnato salta questo passo.
+
+| Lavoro | Skill |
+|---|---|
+| Errore, prova fallita, comportamento strano | `systematic-debugging` |
+| Funzione nuova o comportamento da cambiare | `brainstorming`, poi `writing-plans` se i passi sono molti |
+| Piano già scritto | `executing-plans` o `subagent-driven-development` |
+| Scrivere codice | `test-driven-development` |
+| Prima di dire «fatto», di un commit o di una pull request | `verification-before-completion` |
+| Revisione, chiesta o ricevuta | `requesting-code-review`, `receiving-code-review` |
+
+- Nei testi delle skill `superpowers:nome` qui è `nome`.
+- Questo file, `godot/CLAUDE.md`, `js/CLAUDE.md` e le richieste di Davide vengono prima delle skill. Un lavoro che Davide ha chiesto è già
+  approvato: dove una skill aspetta un sì si va avanti con la scelta consigliata e la si scrive nella pull request. Si chiede solo
+  prima di un passo che non si può annullare o che pubblica in repository di altri. Il lavoro si chiude come dice «Pubblicazione».
+- La pagina nel browser di `brainstorming` si avvia con `SUPERPOWERS_DISABLE_TELEMETRY=1`.
+
 ## Avvio
 - Godot: `godot/tools/installa_godot.sh ~/godot web_nothreads_release.zip`, poi `~/godot/godot --headless --path godot --import` e `~/godot/godot --path godot`.
 - JavaScript: `cd js && npm ci && npm run dev`; compilazione `npm run build` in `js/dist/`.
