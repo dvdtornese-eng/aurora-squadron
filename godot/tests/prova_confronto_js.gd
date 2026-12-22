@@ -1,6 +1,6 @@
 extends SceneTree
 ## I copioni degli undici quadri devono restare identici a quelli del gioco JavaScript da cui derivano:
-## stesse comparse, stesso punto, stesso seme. Le impronte vengono da buildScript() di aurora-squadron/src/spawn.js.
+## stesse comparse, stesso punto, stesso seme. Le impronte vengono da buildScript() di js/src/spawn.js.
 ## godot --headless --path . --script res://tests/prova_confronto_js.gd
 
 const REFERENCE := [

@@ -2,7 +2,7 @@
 
 Vale per velivoli, nemici, boss, scenari, effetti e interfaccia. Riprende `ART-DIRECTION.md`
 del gioco originale; dove non dice niente, vale quello.
-Confrontata con `G1-ART-BIBLE.md` (ramo `audit/aurora-squadron-g0`, 14/12/2026). Due scelte diverse: vista dall'alto verticale
+Confrontata con `js/docs/G1-ART-BIBLE.md` (ramo `audit/aurora-squadron-g0`, 14/12/2026). Due scelte diverse: vista dall'alto verticale
 invece che leggermente obliqua, perché il gioco ruota nemici e mezzi; boss più grandi di 2–3 volte un nemico, come nel gioco JS.
 Gli sprite sono **prerenderizzati** (forme e vernici nostre, cotte in Blender): nel gioco entra solo l'immagine.
 

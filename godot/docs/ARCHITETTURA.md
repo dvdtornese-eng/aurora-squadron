@@ -55,7 +55,7 @@ Le collisioni si calcolano nella simulazione (cerchi, qualche centinaio di confr
 si provano senza schermo e pesano meno di un millesimo di secondo a fotogramma. I proiettili si disegnano in un colpo solo (`VfxTracers`).
 
 ## Inventario della migrazione
-Riferimento: `../aurora-squadron/src` (resta finché la versione Godot non è approvata).
+Riferimento: `../js/src` (resta finché la versione Godot non è approvata).
 
 - **Identici** (verificato da `prova_confronto_js.gd`): i copioni degli 11 quadri, 1499 comparse con punto e seme.
 - **Portati e provati**: 6 piloti, armi a 5 livelli, missili, bomba, scudo, monete, combo, 4 boss, punteggi, ripresa dal quadro raggiunto.

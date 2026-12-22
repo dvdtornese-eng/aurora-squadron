@@ -13,7 +13,7 @@ Servono numpy, scipy, soundfile, numba, pyloudnorm, matplotlib.
 
 ## `musica/` — musiche orchestrali sui temi del gioco originale
 
-1. `temi.json`: accordi e melodie presi da `app-sorgenti/aurora-squadron/src/audio.js`, più cinque temi nuovi
+1. `temi.json`: accordi e melodie presi da `js/src/audio.js`, più cinque temi nuovi
    (`maggiore`, `vittoria`, `sconfitta`, `allarme`, `acciaio`).
 2. `python3 brani.py` scrive le partiture guida (MIDI → fluidsynth con MuseScore General, licenza MIT) e `lavori.json`.
    Qui si cambiano tempo, tonalità, forma e descrizione di ogni brano.

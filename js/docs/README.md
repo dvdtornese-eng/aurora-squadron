@@ -2,6 +2,10 @@
 
 Questa cartella contiene la fonte di verità per le modifiche a **Aurora Squadron**. Non applicare automaticamente queste specifiche ad Aurora Pacifico, che è un'applicazione distinta.
 
+> Dal 22 dicembre 2026 il gioco vive in questo repository, nella cartella `js/`. Dove questi documenti scrivono
+> `app-sorgenti/aurora-squadron/` si intende `js/`; `pacifico/` è il repository `dvdtornese-eng/aurora-pacific`. Il portale
+> Tornil (accesso, sessione, classifica) è un altro repository, privato.
+
 ## Documenti
 
 - [PROJECT-CONTEXT.md](./PROJECT-CONTEXT.md) — architettura verificata, vincoli e mappa dei moduli.

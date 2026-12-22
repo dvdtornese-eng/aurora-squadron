@@ -179,7 +179,7 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ## Musica
 
-Composizione: i temi (accordi, melodie, tempi) vengono dal gioco originale, `app-sorgenti/aurora-squadron/src/audio.js`, più cinque
+Composizione: i temi (accordi, melodie, tempi) vengono dal gioco originale, `js/src/audio.js`, più cinque
 temi nuovi scritti per questa edizione (menu e finale, vittoria, sconfitta, allarme, corazzata). Sono in `tools/audio/musica/temi.json`.
 
 Esecuzione orchestrale: generata con **ACE-Step 1.5 XL turbo** a partire dalle nostre partiture guida

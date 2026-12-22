@@ -27,4 +27,4 @@ cenere con hinomaru rosso bordato di bianco.
 - Campi in più per aerei e boss, tutti facoltativi: `normal` (normali per le luci), `roll` (giro completo, 60°…300°), `debris`
   (pezzi che si staccano), `damaged` (stesso foglio, danneggiato). Li legge `SpriteLibrary`; regole di stile in `docs/ART-BIBLE-2D.md`.
 - Gli script che cuociono stanno in `strumenti/arte/` e `strumenti/sprite/` (aerei) e si possono rilanciare; ogni risorsa esterna si scrive in `docs/CREDITI.md`
-  (autore, licenza, link, modifica), copiando la riga da `../aurora-squadron/pacifico/CREDITS.md`. Mai licenze NC o ND.
+  (autore, licenza, link, modifica), copiando la riga da `CREDITS.md` del repository `dvdtornese-eng/aurora-pacific` se arriva dal gioco 3D. Mai licenze NC o ND.

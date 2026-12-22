@@ -1,5 +1,4 @@
-// Build di Aurora Squadron: finisce in dist/_privato/apps/aurora-squadron, accanto alle altre app del portale
-// (la build principale del portale svuota dist/ e copia apps/, questa va eseguita dopo).
+// Build di Aurora Squadron: finisce in js/dist/, che sul sito diventa _privato/apps/aurora-squadron/
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
@@ -10,7 +9,7 @@ export default defineConfig({
   base: './',
   publicDir: resolve(qui, 'public'),
   build: {
-    outDir: resolve(qui, '../../dist/_privato/apps/aurora-squadron'),
+    outDir: resolve(qui, 'dist'),
     emptyOutDir: true,
     target: 'es2020',
     assetsInlineLimit: 0,
