@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_pilot"]
+
+[resource]
+script = ExtResource("1_pilot")
+id = &"marsh"
+pilot_name = "MARSH CALDER"
+tag = "Half Human · The Drowned Coast"
+nation = &"sea"
+bio = "The submarine was right under the blast. What came back up breathes water, remembers its own name and has a score to settle."
+weapon = "TWIN HARPOONS — darts that weave side to side and sweep a wide path"
+perk = "REGROWTH — grows back one armor after 20 seconds without a hit"
+plane_name = "EXO-1 FLYING FISH"
+role = "Living aircraft"
+sprite = &"flyingfish"
+accent = Color(0.30196078, 1, 0.81176471, 1)
+bolt_color = Color(0.49019608, 1, 0.87843137, 1)
+pack = &"flyingfish"
+gun = &"waves"
+regen = 20.0
+fire_rate = 1.0
+damage = 1.15
+hit_radius = 5.8
+stats = PackedInt32Array(3, 3, 3, 3)

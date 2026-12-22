@@ -2,7 +2,7 @@ extends SceneTree
 ## Prova della simulazione senza grafica: gioca la campagna con un pilota automatico e controlla che
 ## i quadri scorrano, i boss cadano, i conti tornino e il tempo di calcolo resti basso.
 ## godot --headless --path . --script res://tests/prova_simulazione.gd [-- pilota [quadro]]
-## Senza pilota prova tutti e sei; con il quadro gioca solo quello.
+## Senza pilota li prova tutti (qualche minuto); con il quadro gioca solo quello.
 
 var _errors := 0
 

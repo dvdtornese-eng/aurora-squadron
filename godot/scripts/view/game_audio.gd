@@ -52,6 +52,7 @@ func bind(s: Sim) -> void:
 	s.player_hurt.connect(func() -> void: Audio.suona(&"giocatore_colpito"))
 	s.player_destroyed.connect(_on_lost)
 	s.shield_broken.connect(func() -> void: Audio.suona(&"scudo_fine"))
+	s.perk_used.connect(func() -> void: Audio.suona(&"scudo_attivo"))
 	s.boost_ended.connect(func() -> void: Audio.suona(&"potenza_fine"))
 	s.combo_raised.connect(func(_m: float) -> void: Audio.suona(&"combo"))
 	s.group_destroyed.connect(func(_e: Enemy) -> void: Audio.suona(&"squadriglia"))

@@ -38,5 +38,19 @@ extends Resource
 @export var shield_mult := 1.0
 @export var boost_mult := 1.0
 @export var combo_mult := 1.0
+@export_group("Abilità")
+## Secondi senza danni per riavere un punto di corazza, fino a quella di partenza. 0 = mai. Le regole di tutte: `Perks`.
+@export var regen := 0.0
+## Secondi per ricaricare un colpo che passa attraverso l'aereo senza fare danni. 0 = mai.
+@export var phase_shift := 0.0
+## Razzi per ogni lancio di missili, e secondi per riavere un lancio, fino a quelli del decollo. 0 = mai.
+@export var salvo := 10
+@export var rocket_reload := 0.0
+## Quanto valgono i colpi contro chi sta a terra o in acqua, boss esclusi.
+@export var ground_mult := 1.0
+## Ondate di ogni bomba: quelle dopo la prima arrivano poco dopo e fanno `Combat.ECHO` del danno.
+@export var bomb_waves := 1
+## Quanto sale la cadenza, al massimo, sfiorando i colpi nemici.
+@export var graze := 0.0
 ## Voti da 1 a 5 mostrati nella scelta del pilota: velocità, cadenza, potenza, corazza.
 @export var stats := PackedInt32Array([3, 3, 3, 3])
