@@ -164,4 +164,4 @@ func _process(delta: float) -> void:
 		_stamp.modulate.a = 1.0
 		_stamp.scale = Vector2(1.7, 1.7)
 		_stamp.create_tween().tween_property(_stamp, ^"scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		Audio.suona(&"ui_conferma")
+		Audio.suona(&"record")

@@ -36,6 +36,8 @@ signal pickup_taken(it: Pickup)
 signal coin_picked(at: Vector2)
 signal bomb_dropped(at: Vector2)
 signal missiles_launched
+## Bomba o missili chiesti quando sono finiti.
+signal weapon_empty
 # ---- effetti ----
 ## Un colpo del giocatore a segno su un nemico, o sul boss se `e` è nullo.
 signal impact(at: Vector2, e: Enemy)

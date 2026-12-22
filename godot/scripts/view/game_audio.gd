@@ -5,8 +5,25 @@ extends Node
 const BOSS_MUSIC := {&"carrier": &"boss_portaerei", &"reapers": &"boss_caccia", &"nightwing": &"boss_bombardieri", &"dread": &"boss_corazzata"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
 
+## Rumore di fondo per ogni tempo dello scenario (`SceneryTheme.weather`): cicli e volume.
+const WEATHER := {
+	&"rain": {&"pioggia_ciclo": 0.7},
+	&"storm": {&"pioggia_ciclo": 1.0, &"vento_ciclo": 0.8},
+	&"dust": {&"vento_ciclo": 0.6},
+	&"ash": {&"fuoco_ciclo": 0.5},
+	&"embers": {&"fuoco_ciclo": 0.8},
+}
+const LOOPS: Array[StringName] = [&"motore", &"ambiente", &"nemici", &"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]
+## Il boss entra in scena per 3 secondi: la sua musica attacca sulla prima battuta dopo questo momento dell'entrata.
+const BOSS_MUSIC_AT := 2.0
+## Minaccia (`Director.threat`) con cui la musica arriva alla battaglia piena, e quanto aiuta l'avanzare del quadro.
+const FULL_BATTLE := 9.0
+const PROGRESS_SHARE := 0.2
+
 var sim: Sim
 var _pass_t := 0.0
+var _boss_music := false
+var _weather: StringName
 
 
 func bind(s: Sim) -> void:
@@ -17,9 +34,10 @@ func bind(s: Sim) -> void:
 	s.enemy_fired.connect(_on_enemy_fire)
 	s.impact.connect(_on_impact)
 	s.enemy_destroyed.connect(_on_destroyed)
-	s.explosion.connect(func(at: Vector2, size: float, _k: Sim.Blast) -> void: Audio.suona(&"esplosione_media" if size > 0.75 else &"esplosione_piccola", at))
+	s.explosion.connect(_on_explosion)
 	s.boss_part_destroyed.connect(func(_b: Boss, p: Boss.Part) -> void: Audio.suona(&"esplosione_grande", Vector2(p.x, p.y)))
-	s.boss_destroyed.connect(func(b: Boss) -> void: Audio.suona(&"esplosione_boss", Vector2(b.x, b.y)))
+	# Dura quanto l'agonia: il colpo finale cade quando il boss sparisce e parte la fanfara.
+	s.boss_dying.connect(func(b: Boss) -> void: Audio.suona(&"esplosione_boss", Vector2(b.x, b.y)))
 	s.boss_enraged.connect(func(_b: Boss) -> void: Audio.suona(&"sirena_allarme"))
 	s.player_hurt.connect(func() -> void: Audio.suona(&"giocatore_colpito"))
 	s.player_destroyed.connect(_on_lost)
@@ -31,6 +49,7 @@ func bind(s: Sim) -> void:
 	s.coin_picked.connect(func(_at: Vector2) -> void: Audio.suona(&"raccolta_moneta"))
 	s.bomb_dropped.connect(func(_at: Vector2) -> void: Audio.suona(&"bomba_giocatore"))
 	s.missiles_launched.connect(func() -> void: Audio.suona(&"arma_missili", _me()))
+	s.weapon_empty.connect(func() -> void: Audio.suona(&"ui_errore"))
 	s.enemy_added.connect(_on_enemy_added)
 
 
@@ -47,8 +66,34 @@ func update(_delta: float) -> void:
 		return
 	var lean := absf(sim.player.bank)
 	Audio.regola_ciclo(&"motore", 1.0, 0.96 + 0.1 * lean + 0.06 * sim.intensity)
+	Audio.regola_ciclo(&"nemici", _enemy_engines(), 0.94 + 0.1 * sim.intensity)
 	Audio.pericolo(sim.playing and sim.lives <= 1)
-	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS else clampf(sim.director.threat / 14.0, 0.0, 1.0))
+	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
+		_boss_music = true
+		Audio.musica(_boss_track())
+	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
+			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
+
+
+## Il ronzio delle squadriglie: cresce con gli aerei in vista, e c'è sempre se il boss vola.
+func _enemy_engines() -> float:
+	if sim.boss != null and not sim.stage.has_naval_boss():
+		return 1.0
+	return clampf(sim.air.size() / 8.0, 0.0, 1.0)
+
+
+## Il rumore di fondo segue il tempo dello scenario. Si può chiamare a ogni fotogramma.
+func weather(kind: StringName) -> void:
+	if kind == _weather:
+		return
+	_weather = kind
+	var wanted: Dictionary = WEATHER.get(kind, {})
+	for id: StringName in [&"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]:
+		if wanted.has(id):
+			Audio.avvia_ciclo(id)
+			Audio.regola_ciclo(id, wanted[id], 1.0)
+		else:
+			Audio.ferma_ciclo(id, 2.0)
 
 
 func _me() -> Vector2:
@@ -56,15 +101,19 @@ func _me() -> Vector2:
 
 
 func _stop_loops() -> void:
-	for id: StringName in [&"motore", &"ambiente", &"pioggia"]:
+	_weather = &""
+	for id in LOOPS:
 		Audio.ferma_ciclo(id, 0.6)
 
 
 func _on_stage(n: int) -> void:
 	_stop_loops()
+	_boss_music = false
 	var world := sim.stage.world
 	Audio.avvia_ciclo(&"motore_bimotore_ciclo" if sim.pilot.sprite == &"lightning" else &"motore_giocatore_ciclo", &"motore")
 	Audio.avvia_ciclo(&"giungla_ciclo" if world == StageData.World.JUNGLE or world == StageData.World.RIVER else &"mare_ciclo", &"ambiente")
+	Audio.avvia_ciclo(&"motore_nemici_ciclo", &"nemici")
+	Audio.regola_ciclo(&"nemici", 0.0, 1.0)
 	Audio.musica(_track(StringName("teatro_%02d" % n), &"teatro_01"), &"sfuma")
 	# Si preparano adesso, a schermo nero: sul web la decodifica ferma il gioco per un attimo.
 	Audio.prepara_musica(&"allarme")
@@ -84,15 +133,14 @@ func _on_phase(p: Sim.Phase) -> void:
 	match p:
 		Sim.Phase.WARN:
 			Audio.suona(&"sirena_allarme")
-			Audio.musica(&"allarme")
-		Sim.Phase.BOSS:
-			Audio.musica(_boss_track())
+			Audio.musica(&"allarme", &"subito")
 		Sim.Phase.CLEAR:
 			Audio.musica(_track(&"finale", &"vittoria") if sim.level == Campaign.STAGE_COUNT else &"vittoria", &"subito")
 
 
 func _on_lost() -> void:
-	_stop_loops()
+	for id: StringName in [&"motore", &"nemici"]:
+		Audio.ferma_ciclo(id, 0.6)
 	Audio.suona(&"giocatore_abbattuto")
 	Audio.musica(&"sconfitta", &"subito")
 
@@ -105,6 +153,11 @@ func _on_enemy_fire(at: Vector2, _angle: float, e: Enemy) -> void:
 			Audio.suona(&"nemico_contraerea", at)
 		_:
 			Audio.suona(&"nemico_mitragliatrice", at)
+
+
+func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
+	var strength := 0.45 if kind == Sim.Blast.BOSS_CHAIN else 1.0
+	Audio.suona(&"esplosione_media" if size > 0.75 else &"esplosione_piccola", at, strength)
 
 
 func _on_impact(at: Vector2, e: Enemy) -> void:

@@ -107,6 +107,10 @@ const _TABELLA: Dictionary = {
 const _SCALE: Dictionary = {&"raccolta_moneta": 1.0, &"combo": 4.0}
 
 var eventi: Dictionary[StringName, Evento] = {}
+## Vero sul web in modalità Sample: i suoni si decodificano quando si caricano, non al primo colpo. Lo imposta Audio.
+var campioni: bool = false
+var _coda: Array[Array] = []  # [evento, percorso] ancora da caricare
+var _caricati: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
@@ -138,23 +142,53 @@ func evento(nome: StringName) -> Evento:
 	return e
 
 
-## Carica tutte le varianti che esistono. Usa solo ResourceLoader, così funziona anche esportato.
+## Carica subito tutte le varianti che esistono.
 func carica(radice: String) -> void:
 	for e: Evento in eventi.values():
 		e.varianti.clear()
 		e.ultima = -1
 		e.ultimo_us = -1000000000
+	_caricati.clear()
+	cerca(radice)
+	while avanza():
+		pass
+
+
+## Mette in coda i file non ancora caricati. Li carica «avanza», uno per volta.
+## I suoni corti sono WAV, quelli lunghi e i cicli Ogg. Usa solo ResourceLoader, così funziona anche esportato.
+func cerca(radice: String) -> void:
+	_coda.clear()
+	for e: Evento in eventi.values():
 		var base: String = radice.path_join("effetti/%s" % e.nome)
-		if e_ciclo(e.nome):
-			_aggiungi(e, base + ".wav")
-		else:
+		var nomi: Array[String] = [base]
+		if not e_ciclo(e.nome):
+			nomi.clear()
 			for n: int in range(1, MASSIMO_VARIANTI + 1):
-				_aggiungi(e, "%s_%d.wav" % [base, n])
+				nomi.append("%s_%d" % [base, n])
+		for nome: String in nomi:
+			for tipo: String in [".wav", ".ogg"]:
+				if not _caricati.has(nome + tipo) and ResourceLoader.exists(nome + tipo):
+					_coda.append([e, nome + tipo])
+
+
+## Carica il prossimo suono in coda. Falso quando sono finiti.
+func avanza() -> bool:
+	if _coda.is_empty():
+		return false
+	var voce: Array = _coda.pop_front()
+	_aggiungi(voce[0], voce[1])
+	return true
+
+
+## Un suono chiesto mentre aspetta il suo turno passa davanti.
+func anticipa(e: Evento) -> void:
+	for voce: Array in _coda.filter(func(v: Array) -> bool: return v[0] == e):
+		_coda.erase(voce)
+		_aggiungi(voce[0], voce[1])
 
 
 func _aggiungi(e: Evento, percorso: String) -> void:
-	if not ResourceLoader.exists(percorso):
-		return
+	_caricati[percorso] = true
 	var flusso := load(percorso) as AudioStream
 	if flusso == null:
 		Avvisi.una_volta("file non leggibile %s" % percorso)
@@ -165,4 +199,12 @@ func _aggiungi(e: Evento, percorso: String) -> void:
 		wav.loop_begin = 0
 		wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	var ogg := flusso as AudioStreamOggVorbis
+	if ogg != null:
+		ogg.loop = e_ciclo(e.nome)
+		if campioni:
+			# La decodifica lascia 2 campioni muti in testa: il ciclo riparte dopo, se no si sente un tic.
+			ogg.loop_offset = 2.0 / AudioServer.get_mix_rate()
+	if campioni:
+		AudioServer.register_stream_as_sample(flusso)
 	e.varianti.append(flusso)

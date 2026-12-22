@@ -250,6 +250,7 @@ func _draw_world(dt: float) -> void:
 	if scenery.theme.weather != _weather:
 		_weather = scenery.theme.weather
 		Vfx.ambient(_weather)
+	sound.weather(_weather)
 	_set_light(scenery.theme.actor_light)
 	Vfx.set_world_motion(Vector2(0.0, sim.speed), Vector2(0.0, sim.speed * 0.4))
 	for list: Array[Enemy] in [sim.air, sim.ground]:
