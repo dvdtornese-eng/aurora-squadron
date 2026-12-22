@@ -97,6 +97,16 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 - **Boss:** `allarme` parte subito all'avviso; la musica del boss attacca sulla battuta in cui il boss prende posizione (`BOSS_MUSIC_AT`).
   `esplosione_boss` parte quando comincia l'agonia: il suo colpo finale cade a 2,8 secondi, quando il boss sparisce e parte la fanfara.
 - Bomba o missili finiti: `ui_errore` (segnale `Sim.weapon_empty`).
+- **Famiglie:** mutanti, macchine, alieni e zombie hanno i loro suoni, con lo stesso nome e la famiglia in fondo: `sparo_`, `morte_`,
+  `passaggio_`, `verso_` (il boss che arriva o si infuria, e il gigante della famiglia), `sciame_…_ciclo` (il ronzio di fondo). La famiglia la
+  dà il capitolo in cui l'attore debutta (`Roster`): un nemico nuovo non chiede niente qui. I predoni usano armi e motori di sempre.
+- **Colpi a segno:** `impatto_carne` (mutanti e zombie), `impatto_scudo` (alieni), `impatto_roccia` (asteroidi), se no metallo o corazza.
+- **Attacchi dei boss:** `raggio_carica` quando compare la linea di un raggio e `raggio_fuoco` quando brucia; `sferzata` quando un tentacolo o una
+  chela si carica (il colpo cade dopo 0,86 secondi, come `BossBrain.WINDUP`). Ogni raffica si sente.
+- **Posto** (`PLACE_SOUND`, per scenario): palude, relitti, vento, fabbrica, pianeta, vuoto, lava, cimitero; se manca vale il mondo del quadro.
+- **Piloti:** Ooma ha `arma_energia` e `motore_alieno_ciclo`, Marsh `arma_onde`.
+- Una famiglia, un posto o un attacco in più: suono in `tools/audio/effetti/gen_capitoli.py`, riga in `catalogo.gd`, pacco in
+  `platforms/web/pacchi.json`; `prova_versi.gd` dice che cosa manca.
 
 ## Peso e pacchi del web
 
@@ -114,7 +124,8 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
   - appena il file arriva il brano entra in dissolvenza (1,5 secondi), senza avvisi nel registro.
   `musica_web/musica.json` deve stare nel primo pacco. Che ogni quadro abbia la sua musica lo controlla `prova_pacchi.sh`.
 - Le musiche stanno nei pacchi `music` (quadro 1, hangar, esiti) e `music_late` (tutte le altre): per decollare non si aspettano.
-- I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`.
+- I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
+  quelli di una famiglia nel pacco del suo capitolo (o `zombies`), quelli di un aereo nel pacco dell'aereo.
 
 ## iPhone e iPad
 
@@ -156,6 +167,7 @@ python3 tests/audio/genera_finti.py        # toni finti in tests/audio/finti/ (n
 python3 tests/audio/controlla_effetti.py  # formato, durata, sonorità, picchi, cicli
 godot --headless --import
 godot --headless --audio-driver Dummy --path . --script res://tests/audio/prova_audio.gd   # esce con 0 o 1
+godot --headless --audio-driver Dummy --path . --script res://tests/audio/prova_versi.gd   # ogni nemico, boss, posto e pilota ha il suo suono
 godot --path . res://tests/audio/banco_audio.tscn                                          # ascolto a mano
 ```
 

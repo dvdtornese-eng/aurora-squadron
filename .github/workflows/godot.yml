@@ -75,6 +75,7 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/difficolta_e_ripresa.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
+          timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_versi.gd
       - name: Prova ogni quadro con i soli pacchi della versione web
         run: godot/tests/platforms/prova_pacchi.sh
       - name: Immagini già alleggerite

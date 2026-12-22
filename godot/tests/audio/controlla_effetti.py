@@ -19,7 +19,8 @@ from scipy import signal
 
 SR = 44100
 CARTELLA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "audio" / "effetti"
-PESO_MASSIMO = 3.5e6  # sul web ogni MB in più è attesa
+PESO_MASSIMO = 5.6e6  # le quattro famiglie di nemici ne hanno aggiunti 2
+PESO_WEB = 2.4e6  # sul web ogni MB in più è attesa: 1,4 fino al capitolo 1, il resto diviso fra i capitoli e le ondate
 LUNGO = 0.6  # i suoni più lunghi e i cicli sono Ogg, gli altri WAV
 
 # evento: (varianti, sonorità bersaglio, durata minima, durata massima)
@@ -43,6 +44,21 @@ EVENTI = {
     "raccolta_potenziamento": (2, -20, 0.5, 1.4), "raccolta_moneta": (4, -20, 0.2, 0.6),
     "scudo_attivo": (1, -20, 0.6, 1.5), "scudo_fine": (1, -20, 0.4, 1.2), "potenza_fine": (1, -20, 0.3, 1.0),
     "combo": (4, -20, 0.3, 0.9), "squadriglia": (1, -20, 0.6, 1.6), "record": (1, -20, 1.5, 3.0),
+    # ---- capitoli 2-4 e ondate: una voce per famiglia (gen_capitoli.py) ----
+    "sparo_mutante": (4, -25, 0.15, 0.5), "sparo_macchina": (4, -25, 0.15, 0.5),
+    "sparo_alieno": (3, -25, 0.15, 0.5), "sparo_zombie": (3, -25, 0.15, 0.5),
+    "morte_mutante": (4, -20, 0.8, 1.3), "morte_macchina": (4, -20, 0.8, 1.3),
+    "morte_alieno": (3, -20, 0.8, 1.3), "morte_zombie": (4, -20, 0.8, 1.3),
+    "passaggio_mutante": (3, -21, 1.0, 1.6), "passaggio_macchina": (3, -21, 1.0, 1.6), "passaggio_alieno": (3, -21, 1.0, 1.6),
+    "urlo_zombie": (3, -20, 1.0, 1.8),
+    "verso_mutante": (3, -18, 2.0, 3.2), "verso_macchina": (3, -18, 2.0, 3.2),
+    "verso_alieno": (3, -18, 2.0, 3.2), "verso_zombie": (2, -18, 2.0, 3.2),
+    "raggio_carica": (2, -23, 1.0, 1.2),  # dura quanto l'avviso di un raggio (Boss.Beam.warn)
+    "raggio_fuoco": (2, -18, 1.2, 2.0),
+    "sferzata": (2, -19, 1.1, 1.6),  # il colpo cade dopo 0,86 s (BossBrain.WINDUP)
+    "impatto_carne": (3, -27, 0.1, 0.4), "impatto_scudo": (3, -27, 0.1, 0.4), "impatto_roccia": (3, -27, 0.1, 0.4),
+    "roccia": (3, -21, 0.6, 1.2),
+    "arma_energia": (4, -21, 0.10, 0.35), "arma_onde": (4, -21, 0.10, 0.35),
 }
 # ciclo: (sonorità bersaglio, stereo ammesso)
 CICLI = {
@@ -51,8 +67,14 @@ CICLI = {
     "giungla_ciclo": (-30, True), "pioggia_ciclo": (-30, True),
     "fuoco_ciclo": (-30, False),       # bersaglio non nel contratto
     "vita_bassa_ciclo": (-28, False),  # bersaglio non nel contratto ("discreto")
+    "motore_alieno_ciclo": (-27, False),
+    "sciame_mutante_ciclo": (-30, False), "sciame_macchina_ciclo": (-30, False),
+    "sciame_alieno_ciclo": (-30, False), "sciame_zombie_ciclo": (-30, False),
+    "palude_ciclo": (-30, True), "relitti_ciclo": (-30, True), "fabbrica_ciclo": (-30, True), "pianeta_ciclo": (-30, True),
+    "vuoto_ciclo": (-30, True), "lava_ciclo": (-30, True), "cimitero_ciclo": (-30, True),
 }
 # eventi che devono partire subito (colpi ed esplosioni)
+CRESCE = ("passaggio", "picchiata", "raggio_carica", "sferzata")  # questi invece salgono piano dal silenzio
 SUBITO = ("arma_", "nemico_", "esplosione_", "bomba_", "impatto_", "giocatore_")
 
 errori: list[str] = []
@@ -129,7 +151,7 @@ def leggi(percorso, ciclo, stereo_ok):
         if nome.startswith(SUBITO):
             attacco = np.argmax(a >= 0.1 * a.max()) / SR * 1000
             controlla(attacco <= 5, nome, f"attacco dopo {attacco:.1f} ms")
-        elif not nome.startswith(("passaggio", "picchiata")):
+        elif not nome.startswith(CRESCE):
             vuoto = np.argmax(a >= 0.01 * a.max()) / SR * 1000
             controlla(vuoto <= 15, nome, f"silenzio iniziale {vuoto:.1f} ms")
         controlla(bool(a[-4:].max() <= (2 / 32768 if atteso[0] == "WAV" else 0.003)), nome, "la coda non finisce a zero")
@@ -157,7 +179,7 @@ def leggeri(file):
         if ciclo:
             giunzione(n, y)
     peso = sum(p.stat().st_size for p in web.values())
-    controlla(peso <= 1.45e6, cartella.name, f"peso {peso / 1e6:.2f} MB")
+    controlla(peso <= PESO_WEB, cartella.name, f"peso {peso / 1e6:.2f} MB")
     return peso
 
 
