@@ -242,7 +242,8 @@ func _premio() -> void:
 	_batti(r)
 	_regola(intero - r.points == 5000 * 3, "Il premio STAGE CLEAR va solo a chi vola il quadro intero", [intero, r.points])
 	_regola(r.banner == "STAGE 3 CLEAR" and r.banner_sub == "BOSS DESTROYED", "e la scritta non promette punti che non ci sono", r.banner_sub)
-	while r.level == 3 and r.time < 60.0:
+	while r.stage.number != 4 and r.time < 240.0:      # in mezzo c'è il bonus del capitolo 1
+		r.lives = r.max_lives
 		r.step(DT)
 	_regola(r.level == 4 and not r.checkpoint.has("boss") and _profile.checkpoint.stage == 4 and not _profile.checkpoint.has("boss"),
 			"Battuto il boss si riprende dal quadro dopo", _profile.checkpoint)

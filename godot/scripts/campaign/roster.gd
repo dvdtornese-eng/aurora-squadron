@@ -52,6 +52,12 @@ const INFO := {
 	&"obelisk": ["OBELISK", "It wakes when you are near", 10, [&"flak"]],
 	&"orbiter": ["ORBITER", "Ringed sentry", 11, [&"gunship", &"hammer"]],
 	&"reaver": ["REAVER", "Alien cruiser", 11, [&"titan"]],
+	# ---- modalità a ondate (scripts/survival), fuori dalla campagna ----
+	&"husk": ["HUSK", "It died in 1942. It still flies", 20],
+	&"shrieker": ["SHRIEKER", "It screams, then it dives", 20],
+	&"bloater": ["BLOATER", "Pops, and takes its friends along", 20],
+	&"spitter": ["SPITTER", "Keep moving: it aims for you", 20],
+	&"wraith": ["WRAITH", "Shot down once already", 20],
 }
 ## Attori annunciati ma non ancora disegnati: il copione li salta e la parte resta a chi c'era. Chi li consegna li toglie da qui.
 static var drafts: Array[StringName] = [
@@ -82,9 +88,9 @@ static func roles(id: StringName) -> Array:
 	return INFO[id][3] if INFO.has(id) and INFO[id].size() > 3 else []
 
 
-## Già presentato prima di questo quadro. In un bonus vale il grado di difficoltà: ci si trova chi si è già incontrato.
+## Già presentato prima di questo quadro della campagna. In un bonus vale il grado di difficoltà: ci si trova chi si è già incontrato.
 static func met(id: StringName, stage: StageData) -> bool:
-	return ready(id) and (first_stage(id) <= stage.level() if stage.bonus else first_stage(id) < stage.number)
+	return ready(id) and (first_stage(id) <= stage.level() if stage.bonus else first_stage(id) < stage.number and stage.number in Campaign.ORDER)
 
 
 ## Può comparire in questo quadro.

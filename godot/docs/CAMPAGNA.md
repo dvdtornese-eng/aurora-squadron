@@ -35,12 +35,12 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 15 | 4, bonus | `spazio` | `deep_space` | vuoto | nessuno | |
 
 - Il **numero** non cambia mai: è la chiave dei salvataggi (da 1 a 11 come prima, i bonus sono 12-15). L'ordine in cui si volano sta in
-  `Campaign.ORDER`. Il 20 è riservato alla modalità zombie, che non fa parte della campagna.
+  `Campaign.ORDER`. Il 20 è la modalità zombie (`ZOMBIE.md`), che non fa parte della campagna.
 - `Sim.stage.number` dice **quale** quadro è; `Sim.level` dice **quanto è duro** (da 1 a 11, `StageData.rank`): vite, punti e boss si regolano
   con `level`. Nei quadri della campagna i due numeri coincidono, nei bonus no.
 - Ogni quadro ha la sua scheda in `data/stages/stage_NN.tres`, ogni capitolo in `data/chapters/chapter_N.tres` (titolo, colore, testi).
 - `Campaign.drafts` elenca i quadri che aspettano ancora il loro scenario: non si volano e sulla mappa non ci sono. Così il ramo di
-  integrazione si può pubblicare in ogni momento. Oggi sono i quattro bonus.
+  integrazione si può pubblicare in ogni momento. Oggi è vuoto: tutti i quadri hanno il loro scenario.
 - `Profile.chapter_done(n)` dice se un capitolo è finito, `Profile.is_open(quadro)` se un quadro si può scegliere: chi sblocca qualcosa con
   la campagna (aerei, modalità) chiede a loro.
 - Un quadro a parte (la modalità zombie) usa la sua scheda e `Campaign.stage(n)`: dopo non viene niente, `Campaign.next_of` risponde 0.
@@ -48,10 +48,11 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 ## Come si aggancia ogni lavoro
 
 ### Scenari
-Cartella `assets/environments/levels/<scenario>/`, tema `resources/environments/<scenario>.tres`, nome in `SceneryMap.LEVELS`. Quando è pronto si
-cambia una riga sola, `scenery = &"…"` nel quadro: finché non succede il quadro usa uno degli scenari del Pacifico.
-- I quadri 7 e 10 difendono cinque edifici: nella scheda ci sono le posizioni (`sites`, x del campo e strada). Con uno scenario nuovo le
-  posizioni vanno rifatte dove c'è terra; il 5 e l'11 hanno bisogno di un canale d'acqua continuo per il convoglio.
+Cartella `assets/environments/levels/<scenario>/`, tema `resources/environments/<scenario>.tres`, nome in `SceneryMap.LEVELS`. Tutti i
+quadri hanno il loro (22/12/2026); per cambiarlo basta `scenery = &"…"` nella scheda del quadro. Aspetto e percorsi di ognuno: `docs/SCENARI.md`.
+- I quadri 7 e 10 difendono cinque edifici: le posizioni sono in `sites` (x del campo e strada) e lo scenario lascia lì il posto libero
+  (`DEPOSITO` e `costaaliena` in `tools/environments/levels.py`). Il 5 e l'11 hanno un canale d'acqua continuo per il convoglio, largo
+  abbastanza per i siluri. Chi sposta `sites` o l'inizio della missione deve ritoccare anche la mappa.
 - `world` decide quali mezzi possono nascere: acqua per le navi, strade per colonne e camion, binari per il treno, `SPACE` niente a terra.
 
 ### Nemici: le parti e gli attori

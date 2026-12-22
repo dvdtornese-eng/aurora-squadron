@@ -42,6 +42,10 @@ func build() -> void:
 		v.add_child(small)
 		v.add_child(label(s[1], &"ValueLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		g.add_child(v)
+	if Profile.survival.runs > 0:
+		c.add_child(HSeparator.new())
+		var w := Profile.survival
+		c.add_child(label("ROTTEN SKIES: WAVE %d · %s POINTS · %s ZOMBIES DOWN" % [w.wave, K.fmt_int(w.score), K.fmt_int(w.kills)], &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	_tabs = row(18)
 	add_child(_tabs)
 	for t: Array in [["MY SORTIES", false], ["SQUADRON BOARD", true]]:

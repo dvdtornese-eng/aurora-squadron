@@ -72,12 +72,72 @@ SUOLI = {   # nome: (poly haven, ripetizioni, rilievo, colore medio, saturazione
     'mud':         ('brown_mud_leaves_01', 2, 1.4, (112, 100, 78), .55, .9),
     'coral':       ('coral_gravel', 4, 1.0, (206, 196, 172), .35, .8),
     'snow':        ('snow_field_aerial', 2, 1.4, (226, 232, 240), .5, .8),
+    # mondi dopo l'esplosione
+    'ash':         ('burned_ground_01', 2, 1.6, (74, 70, 70), .35, .9),
+    'basalt':      ('rock_boulder_cracked', 2, 2.6, (70, 64, 64), .12, 1.5),
+    'cracked':     ('mud_cracked_dry_03', 4, 2.0, (190, 150, 106), .8, 1.1),
+    'rubble':      ('concrete_debris', 2, 2.4, (134, 128, 120), .8, 1.1),
+    'asphalt':     ('aerial_asphalt_01', 2, 1.6, (86, 86, 92), .5, 1.2),
+    'rust':        ('red_mud_stones', 2, 1.8, (126, 82, 58), .8, 1.1),
 }
+def _pronto(h, col, forza=1.0):
+    """Suolo disegnato: altezza (0..1) e colore -> luce del sole cotta dentro, altezza nell'alfa."""
+    gy, gx = [(np.roll(h, -1, a) - np.roll(h, 1, a)) / 2 * N / 40 * forza for a in (0, 1)]; k = 1 / np.sqrt(1 + gx * gx + gy * gy)
+    luce = np.clip((-gx * k * SOLE[0] + gy * k * SOLE[1] + k * SOLE[2]) / SOLE[2], 0, 1.6); return np.dstack([np.clip(col * (.35 + .65 * luce)[..., None], 0, 1), h])
+def _storto(a, wx, wy): yy, xx = np.mgrid[0:N, 0:N]; return nd.map_coordinates(a, [yy + wy, xx + wx], order=1, mode='grid-wrap')
+def suolo_ice():
+    """ghiaccio vivo: lastre azzurre con crepe bianche e profondita' blu"""
+    wx, wy = (rumore(N, 5, 4, 71) - .5) * 60, (rumore(N, 5, 4, 72) - .5) * 60; b1, b2 = [_storto(cellule(N, k, 73 + k)[1], wx, wy) for k in (6, 15)]; m, f = rumore(N, 3, 6, 74), rumore(N, 20, 4, 75)
+    crepa = np.exp(-b1 * 16) + .5 * np.exp(-b2 * 14); c = np.array([.50, .72, .84]) * (1 - m[..., None] * .55) + np.array([.88, .95, .99]) * m[..., None] * .55
+    c = c + (np.array([.96, .99, 1.]) - c) * np.clip(crepa * .75 + (f > .72) * .12, 0, 1)[..., None]; return _pronto(np.clip(.45 + m * .35 + f * .08 - np.exp(-b1 * 30) * .22, 0, 1), c, .8)
+def suolo_regolith():
+    """polvere lunare: crateri di ogni misura, uno sull'altro"""
+    r = np.random.default_rng(81); h = rumore(N, 4, 6, 82) * .30 + rumore(N, 32, 3, 83) * .05; yy, xx = np.mgrid[0:N, 0:N]
+    for i in range(900):
+        R = 3.2 * r.pareto(1.55) + 3
+        if R > 74: continue
+        x, y = r.integers(0, N, 2); q = int(R * 2) + 1; ii, jj = np.arange(y - q, y + q + 1) % N, np.arange(x - q, x + q + 1) % N; gy, gx = np.mgrid[-q:q + 1, -q:q + 1]; d = np.hypot(gx, gy) / R
+        h[ii[:, None], jj] += R / 74 * .34 * (np.where(d < 1, d * d * 1.5 - 1.05, .45 * np.exp(-(d - 1) * 3.2)))
+    h = (h - h.min()) / (h.max() - h.min()); m = rumore(N, 3, 5, 84); return _pronto(h, np.array([.62, .61, .60]) * (.82 + .36 * m)[..., None], 1.5)
+def suolo_flesh():
+    """pelle aliena: cuscinetti viola fra nervature lucide"""
+    wx, wy = (rumore(N, 4, 4, 91) - .5) * 90, (rumore(N, 4, 4, 92) - .5) * 90; (a1, b1), (a2, b2) = [cellule(N, k, 93 + k) for k in (9, 26)]; a1, b1, a2, b2 = [_storto(v, wx, wy) for v in (a1, b1, a2, b2)]; m, f = rumore(N, 3, 5, 94), rumore(N, 24, 3, 95)
+    n1, n2 = np.exp(-b1 * 11), np.exp(-b2 * 9); h = np.clip(.30 + .34 * np.sqrt(np.clip(b1, 0, 1)) + .16 * np.sqrt(np.clip(b2, 0, 1)) + .05 * f, 0, 1) - .10 * n1
+    c = np.array([.34, .20, .38]) * (.7 + .6 * m)[..., None]; c = c + (np.array([.52, .27, .42]) - c) * np.clip(b1 * 1.1 - .25, 0, .8)[..., None]; c = c * (1 - .55 * n1 - .25 * n2)[..., None]; return _pronto(np.clip(h, 0, 1), c, 1.5)
+def suolo_desert():
+    """sabbia del deserto: increspature del vento che si biforcano, ciottoli sparsi"""
+    y, x = np.mgrid[0:N, 0:N] / N; a, b, m, f = rumore(N, 4, 4, 101) - .5, rumore(N, 7, 3, 102) - .5, rumore(N, 3, 5, 103), rumore(N, 90, 3, 104)
+    onda = lambda kx, ky, s: (lambda q: np.where(q < .68, q / .68, (1 - q) / .32))((kx * x + ky * y + s) % 1.); t = np.clip((rumore(N, 5, 3, 105) - .5) * 5 + .5, 0, 1); h = onda(9, 31, a * 1.9 + b * .8) * (1 - t) + onda(11, 28, a * 2.2 + b * .8 + .4) * t
+    h = nd.gaussian_filter(h, 1.8, mode='wrap') * (.12 + 1.15 * np.clip(m * 1.7 - .45, 0, 1)) + .10 * f; r = np.random.default_rng(106)
+    for i in range(260):
+        cx, cy = r.integers(0, N, 2); R = r.uniform(1.6, 4.5); q = 8; ii, jj = np.arange(cy - q, cy + q + 1) % N, np.arange(cx - q, cx + q + 1) % N; gy, gx = np.mgrid[-q:q + 1, -q:q + 1]; h[ii[:, None], jj] += .8 * np.clip(1 - np.hypot(gx, gy) / R, 0, 1) ** .5
+    c = np.array([.80, .55, .33]) * (.84 + .30 * m)[..., None] * (.90 + .16 * h)[..., None]; return _pronto(np.clip(h, 0, 1.6), c, .22)
+def suolo_steel():
+    """ponte delle macchine: lastre d'acciaio, griglie, condotti nelle trincee, bulloni, colature di ruggine"""
+    r = np.random.default_rng(111); g = 32; P = N // g; occ = np.zeros((g, g), bool); h = np.full((N, N), .5, np.float32); k = np.ones((N, N), np.float32); yy, xx = np.mgrid[0:N, 0:N]
+    for j in range(g):
+        for i in range(g):
+            if occ[j, i]: continue
+            w, l = [(4, 4), (6, 4), (4, 6), (2, 6), (6, 2), (2, 2), (8, 4), (3, 3)][r.integers(8)]; w, l = min(w, g - i), min(l, g - j)
+            while occ[j:j + l, i:i + w].any(): w, l = (w - 1, l) if w > 1 else (w, l - 1)
+            occ[j:j + l, i:i + w] = True; s_ = (slice(j * P, (j + l) * P), slice(i * P, (i + w) * P)); y, x = yy[s_] - j * P, xx[s_] - i * P; W, H = w * P, l * P; b = np.minimum(np.minimum(x, W - 1 - x), np.minimum(y, H - 1 - y)); q = .40 + .22 * r.random(); a = np.clip((b - 2) / 4, 0, 1) * q; tipo = r.random(); tono = r.uniform(.78, 1.16)
+            if w > 1 and l > 1:
+                if tipo < .16: a = a - .22 * (b > 12) * (((x if W > H else y) % 14) < 7); tono *= .8                     # griglia d'aria
+                elif tipo < .27: d = np.abs((x - W / 2) if H > W else (y - H / 2)); a = np.where(b > 9, .10 + .42 * np.sqrt(np.clip(1 - ((d % 22 - 11) / 9.) ** 2, 0, 1)), a); tono *= .72  # tubi in trincea
+                elif tipo < .36: a = a + .16 * (np.hypot(x - W / 2, y - H / 2) < min(W, H) * .30) - .1 * (np.abs(np.hypot(x - W / 2, y - H / 2) - min(W, H) * .22) < 2)                # botola
+                for cx in (9, W - 10):
+                    for cy in (9, H - 10): a = a + .14 * (np.hypot(x - cx, y - cy) < 2.6)
+            h[s_] = a; k[s_] = tono
+    m, f, z = rumore(N, 4, 5, 112), rumore(N, 40, 3, 113), rumore(N, 7, 5, 114); c = np.array([.40, .42, .46]) * (k * (.80 + .40 * m) * (.9 + .2 * f))[..., None]; ru = np.clip((z - .56) * 4.5, 0, .75)[..., None]; c = c * (1 - ru) + np.array([.42, .24, .14]) * (.7 + .6 * f)[..., None] * ru
+    return _pronto(np.clip(h + .04 * f, 0, 1), c, 1.1)
+DISEGNATI = {'ice': suolo_ice, 'regolith': suolo_regolith, 'flesh': suolo_flesh, 'desert': suolo_desert, 'steel': suolo_steel}
 
 def fai_suoli(solo=None):
     for k, (n, r, f, m, s, c) in SUOLI.items():
         if solo and k not in solo: continue
         salva(suolo(n, r, f, m, s, c), f'{RADICE}/ground/{k}.webp', 90)
+    for k, f in DISEGNATI.items():
+        if not solo or k in solo: salva(f(), f'{RADICE}/ground/{k}.webp', 90)
 def fai_tessere():
     for k, src in (('canopy', 'chioma_giungla'), ('reef', 'barriera')):
         a = carica(f'{OGG}/natura/{src}.png'); h = carica(f'{OGG}/natura/{src}_h.png', 'L')
@@ -135,6 +195,13 @@ def fai_piste():
     for cx in (20, 44):
         c = np.where((np.abs(xx - cx - 2.5) < 1.6)[..., None], c * .55, c); c = np.where((np.abs(xx - cx) < 1.6)[..., None], np.array([.62, .64, .66]), c); c = np.where((np.abs(xx - cx + 1) < .6)[..., None], np.array([.86, .87, .86]), c)
     a = np.maximum(a, tr * 1.); salva(np.dstack([c, a]), f'{RADICE}/ground/strip_rail.png')
+
+def fai_asfalto():
+    """strada di citta' larga 26 unita': asfalto crepato, mezzeria tratteggiata consumata, marciapiedi"""
+    w, h = 104, 1024; p = lambda k: np.tile(np.asarray(Image.open(f'{RADICE}/ground/{k}.webp').convert('RGB')).astype(np.float32) / 255, (1, 1, 1))[:h, :w]; per = lambda f, o, s: rumore(1024, f, o, s)[:h, :w]; x = np.arange(w)[None, :]; y = np.arange(h)[:, None]
+    c = p('asphalt') * .92 * (.86 + .28 * per(5, 4, 121))[..., None]; usura = np.clip(per(11, 4, 122) * 1.9 - .45, 0, 1); linea = ((np.abs(x - 51.5) < 2.) & (y % 64 < 36)) | (np.abs(np.abs(x - 51.5) - 35) < 1.2); c = c * (1 - (linea * usura * .75)[..., None]) + np.array([.80, .74, .56]) * (linea * usura * .75)[..., None]
+    lato = np.abs(x - 51.5) > 40; giunto = (y % 16 < 1.4) | (np.abs(np.abs(x - 51.5) - 40.5) < 1.2); m = np.array([.50, .49, .46]) * (.80 + .4 * per(9, 4, 123))[..., None] * np.where(giunto, .6, 1.)[..., None]; c = np.where(lato[..., None], m, c)
+    a = np.clip((np.minimum(x, w - 1 - x) / 5 + (per(12, 4, 124) - .5) * 1.6 + .3) * 2.5, 0, 1); buco = np.clip((per(6, 5, 125) - .80) * 9, 0, 1); salva(np.dstack([c, a * (1 - buco * .9)]), f'{RADICE}/ground/strip_asphalt.png')
 
 def nuvola(seme, n, larg, spess, copertura, freq=3):
     """Cumulo visto dall'alto: griglia di densita' 3D, luce del sole che l'attraversa, diffusione multipla approssimata."""

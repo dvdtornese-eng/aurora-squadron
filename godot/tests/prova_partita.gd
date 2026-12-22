@@ -133,15 +133,21 @@ func _run() -> void:
 	_check(await _until(func() -> bool: return open.call() == &"story", 90.0, _beat_boss), "finito il capitolo 1 si apre la storia")
 	_check(game.sim.level == 3 and profile.checkpoint.get("stage", 0) == 4, "il gioco aspetta, e il capitolo nuovo è già salvato")
 	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
-	var pressed := 0
-	while open.call() == &"story" and pressed < 20:
-		pages.top().first_focus().pressed.emit()
-		pressed += 1
-		await process_frame
-	_check(pressed == 4, "due pagine, ognuna con un tocco per finire di scriverla e uno per girarla")
+	var read := func() -> int:
+		var pressed := 0
+		while open.call() == &"story" and pressed < 20:
+			pages.top().first_focus().pressed.emit()
+			pressed += 1
+			await process_frame
+		return pressed
+	_check(await read.call() == 2, "una pagina: un tocco finisce di scriverla e uno la gira")
 	_check(paused and open.call() == &"pause", "se intanto si è cambiata finestra, alla fine si trova la pausa")
 	game.resume()
-	_check(await _until(func() -> bool: return game.sim.level == 4 and open.call() == &"", 20.0), "poi si vola nel capitolo 2")
+	_check(await _until(func() -> bool: return game.sim.stage.number == 12 and open.call() == &"", 20.0), "poi si vola nel bonus")
+	_to_boss()
+	_check(await _until(func() -> bool: return open.call() == &"story", 60.0, _survive), "finito il bonus si apre il capitolo 2")
+	_check(await read.call() == 2, "con la sua pagina")
+	_check(await _until(func() -> bool: return game.sim.stage.number == 4 and open.call() == &"", 20.0), "e si vola nel quadro 4")
 	game.to_menu()
 	await process_frame
 

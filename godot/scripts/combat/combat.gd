@@ -328,7 +328,7 @@ static func step_pickups(s: Sim, dt: float) -> void:
 		var to := Vector2(s.player.x - it.x, s.player.y - it.y)
 		var d := maxf(to.length(), 0.001)
 		if it.supply:
-			it.y += 38.0 * dt
+			it.y += it.fall * dt
 			it.x += sin(it.t * 1.3 + it.phase) * 10.0 * dt
 		else:
 			var ax := sin(it.t * 1.1 + it.phase) * 26.0
@@ -348,10 +348,11 @@ static func step_pickups(s: Sim, dt: float) -> void:
 			it.vy += (ay - it.vy) * k
 			it.x += it.vx * dt
 			it.y += it.vy * dt
-		if s.playing and d < magnet:
+		var crate := Survival.PERKS.has(it.kind)      # se ne prende una su tre: la sceglie il giocatore, non la calamita
+		if s.playing and d < magnet and not crate:
 			it.x += to.x / d * pull * dt
 			it.y += to.y / d * pull * dt
-		if s.playing and d < 20.0:
+		if s.playing and d < (32.0 if crate else 20.0):
 			it.taken = true
 			_take(s, it)
 		if not it.taken and it.y < s.field_h + 20.0 and (it.supply or it.t < 14.0):
@@ -361,6 +362,9 @@ static func step_pickups(s: Sim, dt: float) -> void:
 
 
 static func _take(s: Sim, it: Pickup) -> void:
+	if s.survival != null and s.survival.take(s, it):
+		s.pickup_taken.emit(it)
+		return
 	var text := ""
 	match it.kind:
 		&"med":

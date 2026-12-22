@@ -7,7 +7,7 @@ const FOLDERS: Array[String] = [
 	"res://assets/aircraft/", "res://assets/enemies/air/", "res://assets/enemies/ground/",
 	"res://assets/enemies/sea/", "res://assets/bosses/", "res://assets/effects/", "res://assets/ui/icons/",
 	"res://assets/enemies/mutation/", "res://assets/enemies/machines/", "res://assets/enemies/invasion/",
-	"res://assets/enemies/rocks/",
+	"res://assets/enemies/rocks/", "res://assets/zombies/",
 ]
 
 
@@ -46,6 +46,8 @@ class Entry extends RefCounted:
 
 
 static var _entries: Dictionary[StringName, Entry] = {}
+## Cartelle ancora da leggere: nel browser quella degli zombie arriva con il suo pacco, anche dopo il primo volo.
+static var _unread: Array[String] = FOLDERS.duplicate()
 ## Livree del quadro in corso: chi chiede il nemico di base riceve il foglio con la vernice del posto (vedi Liveries).
 static var _livery: Dictionary = {}
 ## Immagini lette mentre si vola, che fanno saltare dei fotogrammi: deve restare a zero (vedi `prepare`).
@@ -54,10 +56,8 @@ static var _preparing := false
 
 
 static func get_entry(id: StringName) -> Entry:
-	if _entries.is_empty():
-		_load()
 	id = _livery.get(id, id)
-	if not _entries.has(id):
+	if not has(id):
 		push_error("Sprite sconosciuto: %s" % id)
 		return _entries[&"hornet"]
 	var e := _entries[id]
@@ -130,7 +130,7 @@ static func set_of(id: StringName) -> Array[StringName]:
 
 ## Tutti i soggetti di una cartella, per nome.
 static func ids_in(folder: String) -> Array[StringName]:
-	if _entries.is_empty():
+	if folder in _unread:
 		_load()
 	var out: Array[StringName] = []
 	for id in _entries:
@@ -155,13 +155,16 @@ static func _with_normal(texture: Texture2D, e: Entry, d: Dictionary) -> Texture
 
 
 static func has(id: StringName) -> bool:
-	if _entries.is_empty():
+	if not _entries.has(id) and not _unread.is_empty():
 		_load()
 	return _entries.has(id)
 
 
 static func _load() -> void:
-	for folder in FOLDERS:
+	for folder: String in _unread.duplicate():
+		if not FileAccess.file_exists(folder + "manifest.json"):
+			continue
+		_unread.erase(folder)
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
 		for id: String in data:
 			var d: Dictionary = data[id]

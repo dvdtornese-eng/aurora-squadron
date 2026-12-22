@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"wait", &"story"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -74,6 +74,7 @@ func _run() -> void:
 		await _fingers()
 		await _settings()
 		await _modes()
+		await _waves()
 		await _upgrades()
 		await _flight_signs()
 		await _packs()
@@ -92,9 +93,9 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true] if id == &"debrief" else [0])))))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else [0])))))
 		for v: Variant in variants:
-			if v is StringName or v is String:
+			if id == &"hangar":
 				profile.pilot = StringName(v)
 			ui.show_menu()
 			var s: Control = _open(id, v)
@@ -126,7 +127,7 @@ func _open(id: StringName, v: Variant) -> Control:
 		&"campaign":
 			return ui.open(id, {"stage": v})
 		&"debrief":
-			return ui.open(id, RUN.merged({"boss": bool(v)}, true))
+			return ui.open(id, RUN.merged({"stage": Survival.STAGE, "wave": 104, "kills": 12873} if v is String else {"boss": v}, true))
 		&"finale":
 			return ui.open(id, RUN)
 		&"story":
@@ -670,6 +671,72 @@ func _modes() -> void:
 	profile.checkpoint = {}
 
 
+## La modalità a ondate: dal menu al rapporto, senza toccare la campagna.
+func _waves() -> void:
+	print("Ondate di zombie")
+	profile.checkpoint = {"stage": 7, "points": 21000}
+	profile.survival = profile.NO_SURVIVAL.duplicate()
+	ui.show_menu()
+	await _wait()
+	_check(_named(ui.top(), "ROTTEN SKIES") != null and not _words(ui.top()).contains("BEST"), "la voce sta nel menu: " + _words(ui.top()))
+	if _named(ui.top(), "ROTTEN SKIES") == null:
+		return
+	_named(ui.top(), "ROTTEN SKIES").pressed.emit()
+	await _wait()
+	_check(_top() == "survival" and root.gui_get_focus_owner() == _named(ui.top(), "LAUNCH"), "si apre la sua pagina, pronta a partire")
+	var before: Array = [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint.duplicate()]
+	var coins: int = profile.total_coins
+	_named(ui.top(), "LAUNCH").pressed.emit()
+	await _until_flying()
+	var sim: Sim = game.sim
+	_check(sim.survival != null and sim.stage.number == Survival.STAGE and _top() == "", "LAUNCH fa partire le ondate")
+	_check(await _music(&"teatro_09"), "con la loro musica")
+	sim.lives = 5
+	sim.survival._start_wave(sim)
+	sim.survival.queue.clear()
+	sim.coin_count += 25
+	await _wait(10)
+	_check(sim.survival.wave == 1 and sim.survival.state == Survival.State.BREAK and profile.total_coins == coins + 25, "a fine ondata le monete sono già al sicuro")
+	sim.survival.grant(sim, &"perk_plating")
+	sim.survival.grant(sim, &"perk_plating")
+	game.pause()
+	await _wait()
+	_check(_words(ui.top()).contains("ZOMBIE WAVES") and _words(ui.top()).contains("PLATING x2"), "la pausa dice dove si è e che cosa si è preso: " + _words(ui.top()))
+	game.resume()
+	sim.lose()
+	for i in 200:
+		await process_frame
+		if _top() == "debrief":
+			break
+	var s: Control = ui.top()
+	_check(_top() == "debrief" and _words(s).contains("OVERRUN") and _words(s).contains("WAVE 1") and _words(s).contains("Zombies down"), "il rapporto parla di ondate: " + _words(s))
+	_check(before == [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint], "la campagna, i suoi primati e «Continue» restano com'erano")
+	_check(profile.survival.wave == 1 and profile.survival.runs == 1, "il primato è a parte")
+	_check(not ui.board.sending, "e alla classifica del sito non va niente")
+	_named(s, "FLY AGAIN").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim != sim and game.sim.survival != null and game.sim.survival.wave == 0, "FLY AGAIN ricomincia dalla prima ondata")
+	game.sim.survival.wave = 6
+	game.pause()
+	game.to_menu()
+	await _wait(40)
+	_check(profile.survival.wave == 6 and profile.survival.runs == 2, "chi esce dalla pausa tiene l'ondata raggiunta")
+	_check(_words(ui.top()).contains("BEST 6") and _words(ui.top()).contains("STAGE 7"), "e il menu la mostra: " + _words(ui.top()))
+	ui.open(&"records")
+	await _wait()
+	_check(_words(ui.top()).contains("WAVE 6"), "come il registro")
+	sim = game.sim
+	ui.show_menu()
+	ui.open(&"hangar", {"stage": Survival.STAGE})
+	await _wait()
+	_named(ui.top(), "LAUNCH").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim.survival != null, "si parte anche passando dall'hangar")
+	game.to_menu()
+	await _wait(40)
+	profile.checkpoint = {}
+
+
 func _until_new(old: Sim) -> void:
 	for i in 600:
 		if game.sim != old:
@@ -882,13 +949,14 @@ func _packs() -> void:
 	page.arrived.append_array(["menu", "music", "planes", "gallery", "music_late"])
 	await _wait(30)
 	_check(packs.has(&"music") and not packs.has(&"music_late"), "le prime musiche entrano anche in volo, le altre dopo")
+	_check(packs.packs_for(Survival.STAGE) == [&"flight", &"zombies"], "le ondate vogliono solo il volo e gli zombie")
 	packs.wait_for(8)
 	await _wait()
 	_check(_top() == "wait" and not ui.can_go_back(), "a fine quadro si aspetta il teatro dopo, senza tasto indietro")
 	await _key(KEY_ESCAPE)
 	_check(_top() == "wait", "ed Esc non lascia la partita a metà")
 	game.pause()
-	page.arrived.append_array(["chapter_2", "chapter_3", "chapter_4"])
+	page.arrived.append_array(["chapter_2", "chapter_3", "chapter_4", "zombies"])
 	await _wait(30)
 	_check(_top() == "pause" and paused, "se intanto è scattata la pausa, si trova la pausa")
 	game.resume()

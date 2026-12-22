@@ -3,7 +3,7 @@ extends RefCounted
 ## Un nemico in campo: solo dati. Lo muovono scripts/ai/*, lo colpisce scripts/combat/combat.gd,
 ## lo disegna scripts/view/*. Le coordinate sono in unità logiche dello schermo; i mezzi a terra hanno anche `wy`.
 
-enum Kind { PROP, JET, DART, FIGHTER, BOMBER, HELI, TANK, TRUCK, TURRET, RAIL, SHIP, TORPEDO, ROCK }
+enum Kind { PROP, JET, DART, FIGHTER, BOMBER, HELI, TANK, TRUCK, TURRET, RAIL, SHIP, TORPEDO, ZOMBIE, ROCK }
 enum Ship { GUNBOAT, TORPEDO, DESTROYER, SUBMARINE }
 
 const AWAY := -999.0

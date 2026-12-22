@@ -2,13 +2,14 @@ extends SceneTree
 ## Gioca un quadro intero nella scena vera, boss e passaggio al quadro dopo compresi, e lo fotografa: ogni tanti secondi e a ogni fatto importante.
 ## xvfb-run -a godot --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/collaudo/partita_fotografata.gd -- quadro=3 cartella=/tmp/foto
 ##   pilota=vega livello=esperto ogni=8 misura=1080x1920 seme=7 mortale=0 da=0.0 arma=0 dopo=6 (secondi del quadro dopo) max=900
+## quadro=20 sono le ondate: ondata=5 comincia dalla quinta.
 ## Stampa una riga «FATTO <secondi> <avanzamento> …» per ogni cosa che succede. Il disegno si accende solo attorno alle foto.
 
 const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const PRIMA := 0.6
 
 var _opt := {"quadro": "1", "pilota": "vega", "livello": "esperto", "ogni": "8", "misura": "1080x1920", "seme": "7", "mortale": "0",
-	"da": "0", "arma": "0", "dopo": "6", "max": "900", "cartella": "/tmp/foto"}
+	"da": "0", "arma": "0", "dopo": "6", "max": "900", "ondata": "1", "cartella": "/tmp/foto"}
 var _u: RefCounted
 var _t := 0.0
 var _prossima := 0.0
@@ -71,6 +72,12 @@ func _avvia() -> void:
 		if n != int(_opt.quadro):
 			_fine = _t + float(_opt.dopo))
 	_s.finished.connect(func(vinto: bool) -> void: _fatto("fine vinto=%s" % vinto, 2.0); _fine = _t + 3.0)
+	if _s.survival != null:
+		_s.survival.wave = int(_opt.ondata) - 1
+		_s.survival.wave_started.connect(func(n: int) -> void: _fatto("ondata %d" % n, 4.0))
+		_s.survival.wave_cleared.connect(func(n: int) -> void: _fatto("pausa %d" % n, 1.6))
+		_s.survival.perk_taken.connect(func(id: StringName) -> void: _fatto("premio %s" % id))
+		_s.survival.power_started.connect(func(id: StringName) -> void: _fatto("aiuto-%s" % id, 0.4))
 	_fatto("via quadro %s %s" % [_opt.quadro, _opt.pilota], 1.5)
 
 

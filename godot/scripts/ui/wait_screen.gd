@@ -5,7 +5,7 @@ extends UiScreen
 
 const WORDS: Dictionary[StringName, String] = {
 	ExtraPack.HANGAR: "OPENING THE HANGAR", ExtraPack.FLIGHT: "PREPARING THE SQUADRON", ExtraPack.PLANES: "PREPARING THE SQUADRON",
-	ExtraPack.CHARTS: "UNROLLING THE MAPS",
+	ExtraPack.CHARTS: "UNROLLING THE MAPS", ExtraPack.ZOMBIES: "WAKING THE DEAD",
 	ExtraPack.CHAPTERS[0]: "FLYING TO THE NEXT STAGE", ExtraPack.CHAPTERS[1]: "FLYING TO THE NEXT STAGE",
 	ExtraPack.CHAPTERS[2]: "FLYING TO THE NEXT STAGE", ExtraPack.CHAPTERS[3]: "FLYING TO THE NEXT STAGE",
 }
@@ -87,6 +87,7 @@ func _build_card(s: StageData) -> void:
 	_card.add_child(c)
 	var top := row(10)
 	c.add_child(top)
+	var waves := s.number == Survival.STAGE
 	var number := label(s.heading(), &"InkSmallLabel")
 	number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(number)
@@ -96,7 +97,7 @@ func _build_card(s: StageData) -> void:
 	c.add_child(title)
 	_brief = label("", &"TypedLabel")
 	c.add_child(_brief)
-	var target := label("TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
+	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
 	target.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	c.add_child(target)
 

@@ -3,10 +3,10 @@
 Griglia: 512 colonne x 4096 righe, 1 cella = 2 unita' di gioco (mondo 1024 x 8192). La riga 0 e' il fondo della mappa (distanza 0):
 l'asse y dei calcoli cresce in avanti (verso l'alto dello schermo). La mappa si ripete lungo y.
 """
-import numpy as np, numba as nb
+import os, numpy as np, numba as nb
 from scipy import ndimage as nd
 
-LX, LY, CELLA = 512, 4096, 2.0
+LX, LY, CELLA = 512, int(os.environ.get('RIGHE', 4096)), 2.0
 SOLE = (-0.48, 0.58, 0.66)
 
 @nb.njit(cache=True)
