@@ -71,7 +71,7 @@ func _run() -> void:
 	for i in 10:
 		await process_frame
 	_check(game.sim.time > t and not paused, "e riparte")
-	game.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	_check(paused, "cambiando finestra o scheda si ferma da solo")
 	game.resume()
 
