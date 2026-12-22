@@ -172,7 +172,8 @@ jobs:
           done
           tail -50 emulatore.txt; adb devices; exit 1
       - name: Prova il gioco
-        run: '"$PROGETTO/tools/piattaforme/prova_android.sh" versioni/AuroraSquadron-Android.apk foto'
+        timeout-minutes: 15
+        run: SCHERMO=540x1200 "$PROGETTO/tools/piattaforme/prova_android.sh" versioni/AuroraSquadron-Android.apk foto
       - uses: actions/upload-artifact@v4
         if: always()
         with:
