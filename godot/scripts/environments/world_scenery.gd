@@ -26,6 +26,8 @@ const FLARE_HEIGHT := 190.0
 const FLARE_REACH := 330.0        ## raggio di mare illuminato
 const SOIL_SIZES: PackedInt32Array = [512, 768, 1024]   ## lato dei suoli per qualità: 2, 3 o 4 pixel per unità di gioco
 
+static var _shaders: Dictionary[String, Shader] = {}
+
 var map: SceneryMap
 var theme: SceneryTheme           ## valori attuali, già sfumati fra inizio e fine livello
 var distance := 0.0
@@ -188,9 +190,16 @@ func _clear() -> void:
 	_slots.clear(); _strips.clear(); _mats.clear(); _graded.clear()
 
 
-func _material(id: StringName, shader: String, graded: bool = true) -> ShaderMaterial:
+## Gli shader restano in memoria da un livello all'altro: se si liberassero, la scheda grafica dovrebbe ricompilarli ogni volta.
+func shader(shader_name: String) -> Shader:
+	if not _shaders.has(shader_name):
+		_shaders[shader_name] = load(SHADERS + shader_name + ".gdshader")
+	return _shaders[shader_name]
+
+
+func _material(id: StringName, shader_name: String, graded: bool = true) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load(SHADERS + shader + ".gdshader")
+	m.shader = shader(shader_name)
 	_mats[id] = m
 	if graded:
 		_graded.append(m)
