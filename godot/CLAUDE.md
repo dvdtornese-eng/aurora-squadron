@@ -29,7 +29,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
-| `res://tests/collaudo/assi_bloccati.gd` | il boss a due assi cade sempre, con ogni pilota e ogni arma |
+| `res://tests/collaudo/prova_boss.gd` | ogni boss cade con ogni pilota e ogni arma, avvisa prima di colpire, si muove, sta sul suo disegno |
+| `res://tests/collaudo/prova_specie.gd` | i nemici nuovi: niente sagome ferme in aria, niente salti, colpi vicini a quelli della parte |
 | `res://tests/collaudo/regole_partita.gd` | «Continue», monete, primati, dissolvenza, cadenza, dito, salvataggio rovinato, mezzi fuori campo |
 | `res://tests/collaudo/difficolta_e_ripresa.gd` | facile, normale, asso; punti, primati e registro; ripartenza dal boss |
 | `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto (`difficolta=ace`, `dal_boss=1`) |

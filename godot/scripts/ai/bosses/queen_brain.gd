@@ -52,9 +52,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	b.aim = aim(s, head.x, head.y)
 	if b.cooldowns.get(&"diving", -1.0) >= 0.0:
 		return
-	if ready(b.cooldowns, &"sting", 2.0 if b.enraged else 2.6, dt):
+	if ready(b.cooldowns, &"sting", 1.7 if b.enraged else 2.2, dt):
 		fan(s, head.x, head.y + 14.0, b.aim, 5, 0.15, sp * 0.95)
-	if ready(b.cooldowns, &"pollen", 4.6 if b.enraged else 6.4, dt):
+	if ready(b.cooldowns, &"pollen", 4.2 if b.enraged else 5.6, dt):
 		ring(s, b.x, b.y, 16, b.t, sp * 0.55, 3, b.aim + 0.4, 6.0)
 	if ready(b.cooldowns, &"brood", 5.5 if b.enraged else 7.5, dt) and Species.brood(s, &"stinger") < 3:
 		b.launched += 1

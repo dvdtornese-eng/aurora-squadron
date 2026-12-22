@@ -55,9 +55,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		if sweep > 1.3:
 			if ready(p.cooldowns, &"curtain", 0.24, dt):
 				bullet(s, p.x, p.y + 16.0, PI / 2.0, sp * 1.25)
-		elif sweep < 0.0 and _burst(p, dt, 2.1 if b.enraged else 2.8):
+		elif sweep < 0.0 and _burst(p, dt, 1.6 if b.enraged else 2.2):
 			bullet(s, p.x + cos(p.aim) * 16.0, p.y + sin(p.aim) * 16.0, p.aim, sp * 1.15)
-	if sweep < 0.0 and ready(b.cooldowns, &"fan", 2.7 if b.enraged else 3.5, dt):
+	if sweep < 0.0 and ready(b.cooldowns, &"fan", 2.1 if b.enraged else 2.8, dt):
 		fan(s, eye.x, eye.y + 10.0, b.aim, 5, 0.17, sp * 0.8)
 	for i in 2:      # razzi lenti dai castelli dei rotori
 		var p := b.parts[i]

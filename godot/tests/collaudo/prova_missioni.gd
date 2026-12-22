@@ -175,7 +175,7 @@ func _con_difesa(n: int) -> void:
 	var salvi := 0
 	var tutti := 0
 	var premio := 0
-	for seme in 4:
+	for seme in 8:      # con quattro partite sole il caso conta più del copione
 		var m := _gioca(n, &"medio", seme + 1).mission
 		salvi += m.saved()
 		tutti += m.allies.size()

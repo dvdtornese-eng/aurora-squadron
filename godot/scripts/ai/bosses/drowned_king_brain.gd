@@ -9,7 +9,7 @@ const ROOT: Array[Vector2] = [Vector2(-44, 22), Vector2(44, 22)]
 
 func _init() -> void:
 	place = Boss.Place.SEA
-	health = 1.45
+	health = 1.25
 	hover_y = 150.0
 	hint = "BREAK THE CLAWS!"
 
@@ -20,7 +20,7 @@ func setup(b: Boss) -> void:
 	b.half_w = 34.0
 	b.half_h = 104.0
 	for i in REST.size():
-		var claw := b.add_part(REST[i].x, REST[i].y, 20.0, 60 + b.level * 9)
+		var claw := b.add_part(REST[i].x, REST[i].y, 20.0, 50 + b.level * 7)
 		claw.free = true
 		claw.root = ROOT[i]
 	b.add_part(0.0, -62.0, 14.0, 34 + b.level * 4)

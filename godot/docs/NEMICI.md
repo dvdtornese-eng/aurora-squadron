@@ -1,0 +1,68 @@
+# Nemici e boss
+
+Richiesta di Davide (22/12/2026): niente aerei giganti fermi in aria, niente nazioni vere, nemici creativi da sala giochi, boss che non siano
+solo portaerei. Nomi, parti e quadri di debutto stanno in `scripts/campaign/roster.gd` e in `CAMPAGNA.md`; come si disegnano in
+`strumenti/bestiario/LEGGIMI.md`. Qui c'è come vivono in volo.
+
+## Tre regole
+1. **Nessuna sagoma ferma.** Ogni nemico si muove con il suo peso: rotori che girano, ali che battono, zampe che seguono la strada fatta,
+   inclinazione in virata. La controlla `tests/collaudo/prova_specie.gd` (fermo meno di 0,8 secondi, nessun salto, nessuna virata secca).
+2. **Il pericolo si annuncia.** Chi carica si ferma o si illumina prima (`Enemy.charge`); arti e raggi dei boss avvisano per almeno 0,75 secondi,
+   con il mirino o la linea sottile. La controlla `tests/collaudo/prova_boss.gd`.
+3. **Il peso resta quello della parte.** Un attore nuovo ha la vita e circa i colpi del nemico di cui prende il posto, così il copione e la
+   difficoltà tengono. Cambia il modo di volare e di sparare.
+
+## Pezzi che si muovono (`scripts/view/rig.gd`)
+Il campo `rig` del manifest elenca i pezzi: immagine, posto, altezza e moto. `Rig` li attacca ad aerei (`AircraftView`), mezzi (`GroundView`) e
+boss (`RigBossView`). Una torretta segue la mira, una zampa la strada, una luce la ricarica del colpo. Costano un disegno ciascuno, nessuna
+animazione a fogli. Il serpente ha in più gli anelli che seguono la strada della testa (`BodyChain`, campo `catena`).
+
+## Come si comportano (`scripts/ai/species.gd`)
+| Attore | Modo |
+|---|---|
+| `spore` | rotta di squadriglia, portata dal vento; colpi lenti |
+| `stinger` | ronza sul posto col pungiglione puntato, poi si lancia |
+| `manta` | plana in una curva larga e accelera passando accanto; non spara |
+| `serpent` | nuota, si immerge (lì non si colpisce), riemerge e sputa a ventaglio |
+| `crawler` | corre e si ferma, di lato |
+| `bloom` | si gonfia e lancia tre semi |
+| `maw` | ogni colpo d'ala la tira su e la lascia cadere; tre grumi, ogni tanto un anello |
+| `drone` | rotta di squadriglia a scatti e frenate |
+| `razor` | taglia il campo a zig zag e spara dove va |
+| `gyro`, `gyro_heavy` | si tiene di fronte al giocatore in ritardo, spara dove punta il muso |
+| `walker`, `strider` | camminano, con passo loro |
+| `pylon` | mira, si illumina, quattro colpi veloci in fila |
+| `foundry` | si ferma in alto e sforna droni |
+| `skimmer` | hovercraft, si inclina in virata |
+| `wisp` | rotta di squadriglia con un giro di vite |
+| `saucer` | scatta, si ferma, spara, scatta |
+| `orbiter` | larghe ellissi e una girandola di colpi lenti |
+| `lance` | prende la mira, la blocca, parte come un dardo |
+| `obelisk` | dorme finché non gli si vola vicino |
+| `reaver` | scivola di traverso e apre una mezzaluna di colpi con un varco |
+
+Nelle missioni chi fa la parte di `lancer` o `titan` con un carico vola come incursore (`AirAI._raider`): il suo modo torna quando ha finito.
+
+## Boss (`scripts/ai/bosses/`, uno per file)
+| Quadro | Tipo | Scontro |
+|---|---|---|
+| 4 | `kraken` | quattro tentacoli che si caricano e frustano dove si è; si tagliano uno a uno |
+| 5 | `queen` | vola a otto, chiama le vespe, si raccoglie in alto e si tuffa; senza ali rallenta |
+| 6 | `drowned_king` | corazzata e granchio: due chele, due torri, un'onda di colpi con un varco |
+| 7 | `hammerhead` | elicottero a due rotori: insegue, si inclina, attraversa il campo con una cortina |
+| 8 | `arachne` | ragno meccanico: avanza a passi, si pianta e taglia il campo con un raggio |
+| 9 | `overseer` | fabbrica volante: bracci di fuoco che girano, droni, due raggi ai lati quando si infuria |
+| 10 | `harvester` | disco: l'iride si apre solo col raggio traente, che trascina verso il centro |
+| 11 | `hive_mind` | nave madre: sei nodi tengono chiuso il guscio, poi l'occhio guarda con un raggio |
+
+- `BossBrain` dà gli attrezzi: `ring` e `fan` per i colpi, `glide` per l'inerzia, `reach` per tentacoli e chele (0,8 secondi di carica, il punto
+  d'arrivo è bloccato dall'inizio), `next_striker` perché colpiscano uno per volta.
+- `Boss.place` dice dove sta: `AIR` con l'ombra lontana, `SEA` con la scia, `LAND` tra i mezzi. Decide anche come finisce.
+- `Boss.add_beam` è un raggio: `warn` secondi di linea sottile, `live` di fuoco, `turn` quanto gira, `pull` se trascina.
+- `Boss.guarded` dimezza i colpi sul punto debole finché è chiuso (`open`). Distrutte tutte le parti, è sempre scoperto o la vita è già bassa.
+- Le parti nel cervello e i punti `parti` e `nucleo` nel manifest devono coincidere: lo controlla `prova_boss.gd`.
+
+## Aggiungerne uno
+Disegno e manifest (bestiario), voce in `Roster.INFO`, misura in `Species.RADIUS`, modo in `Species.fly` o `shoot`; per un boss il cervello, la
+riga in `BossBrain.for_type`, la musica in `GameAudio.BOSS_MUSIC` e `boss_type` nella scheda del quadro. Le immagini vanno nella cartella del
+capitolo: il pacco web (`platforms/web/pacchi.json`) le prende da lì. Poi le due prove qui sopra e `prova_difficolta.gd`.

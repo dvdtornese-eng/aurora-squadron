@@ -1,11 +1,11 @@
 class_name OverseerBrain
 extends BossBrain
 ## Fabbrica volante, boss finale delle macchine. Quattro ventole la tengono su, un portello sforna droni, l'occhio al centro
-## gira tre bracci di fuoco. Infuriata chiude i lati del campo con due raggi.
+## gira due bracci di fuoco. Infuriata i bracci sono tre e due raggi chiudono i lati.
 
 
 func _init() -> void:
-	health = 1.7
+	health = 1.5
 	hover_y = 148.0
 	hint = "STOP THE FANS, THEN THE EYE!"
 
@@ -30,14 +30,15 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	b.aim = aim(s, eye.x, eye.y)
 	var beat := fmod(b.t, 9.0)
 	if beat < 3.2:
-		if ready(b.cooldowns, &"spin", 0.26 if b.enraged else 0.34, dt):
-			for i in 3:
-				bullet(s, eye.x, eye.y, b.t * 0.9 * (1.0 if int(b.t / 9.0) % 2 == 0 else -1.0) + i * TAU / 3.0, sp * 0.68)
+		if ready(b.cooldowns, &"spin", 0.28 if b.enraged else 0.38, dt):
+			var arms := 3 if b.enraged else 2
+			for i in arms:
+				bullet(s, eye.x, eye.y, b.t * 0.9 * (1.0 if int(b.t / 9.0) % 2 == 0 else -1.0) + i * TAU / arms, sp * 0.68)
 	elif ready(b.cooldowns, &"fan", 2.0 if b.enraged else 2.6, dt):
 		fan(s, eye.x, eye.y + 16.0, b.aim, 5, 0.16, sp * 0.9)
 	for i in b.parts.size():
 		var p := b.parts[i]
-		if p.alive and ready(p.cooldowns, &"fire", 2.6 + i * 0.17, dt):
+		if p.alive and ready(p.cooldowns, &"fire", 3.5 + i * 0.17, dt):
 			fan(s, p.x, p.y + 14.0, aim(s, p.x, p.y), 2, 0.14, sp * 0.8)
 	if ready(b.cooldowns, &"drones", 5.5 if b.enraged else 7.0, dt) and Species.brood(s, &"drone") < 4:
 		b.launched += 1

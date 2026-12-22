@@ -5,7 +5,7 @@ extends BossBrain
 
 
 func _init() -> void:
-	health = 1.6
+	health = 1.4
 	hover_y = 144.0
 	hint = "CUT THE NODES TO OPEN THE SHELL!"
 
@@ -17,7 +17,7 @@ func setup(b: Boss) -> void:
 	b.half_h = 78.0
 	b.guarded = true
 	for o: Vector2 in [Vector2(-104, -10), Vector2(104, -10), Vector2(-74, 44), Vector2(74, 44), Vector2(-40, -62), Vector2(40, -62)]:
-		b.add_part(o.x, o.y, 16.0, 40 + b.level * 5)
+		b.add_part(o.x, o.y, 16.0, 34 + b.level * 4)
 
 
 func move(_s: Sim, b: Boss, dt: float) -> void:
@@ -36,9 +36,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	var turn := int(b.t / 1.2) % 3
 	for i in b.parts.size():
 		var p := b.parts[i]
-		if p.alive and i / 2 == turn and ready(p.cooldowns, &"fire", 1.9, dt):
+		if p.alive and i / 2 == turn and ready(p.cooldowns, &"fire", 1.6, dt):
 			fan(s, p.x, p.y, aim(s, p.x, p.y), 3, 0.16, sp * 0.85)
-	if ready(b.cooldowns, &"pulse", 4.4 if b.enraged else 5.6, dt):
+	if ready(b.cooldowns, &"pulse", 3.6 if b.enraged else 4.6, dt):
 		b.launched += 1
 		ring(s, b.x, b.y - 30.0, 20, b.launched * 0.16, sp * 0.56, 3, b.aim + (0.45 if b.launched % 2 == 0 else -0.45))
 	if ready(b.cooldowns, &"brood", 7.0 if b.enraged else 9.0, dt) and Species.brood(s, &"wisp") < 4:
@@ -47,8 +47,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if b.guarded:
 		return
 	if ready(b.cooldowns, &"gaze", 5.4, dt):
-		var side := 1.0 if b.launched % 2 == 0 else -1.0
-		b.add_beam(Vector2(0.0, b.core_y), b.aim - side * 0.38, 12.0, 1.0, 1.9, side * 0.32)
-	if b.beams.is_empty() and ready(b.cooldowns, &"spiral", 0.4, dt):
+		chase_beam(s, b, Vector2(0.0, b.core_y), 12.0, 1.9)
+	if b.beams.is_empty() and ready(b.cooldowns, &"spiral", 0.3, dt):
 		for i in 2:
 			bullet(s, eye.x, eye.y, b.t * 1.3 + i * PI, sp * 0.6)

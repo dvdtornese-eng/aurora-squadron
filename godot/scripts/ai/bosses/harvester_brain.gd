@@ -8,7 +8,7 @@ const REACH := 86.0
 
 
 func _init() -> void:
-	health = 1.45
+	health = 1.35
 	hover_y = 148.0
 	hint = "HIT THE EYE WHEN IT OPENS!"
 
@@ -49,13 +49,13 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	var sp := shot_speed(b)
 	b.aim = aim(s, b.x, b.y)
 	for p in b.parts:
-		if p.alive and ready(p.cooldowns, &"wheel", 0.8 if b.enraged else 1.05, dt):
+		if p.alive and ready(p.cooldowns, &"wheel", 0.65 if b.enraged else 0.85, dt):
 			bullet(s, p.x, p.y, p.aim, sp * 0.62)
 	if b.beams.is_empty():
-		if ready(b.cooldowns, &"fan", 2.4 if b.enraged else 3.0, dt):
+		if ready(b.cooldowns, &"fan", 2.0 if b.enraged else 2.5, dt):
 			fan(s, b.x, b.y + 30.0, b.aim, 5, 0.17, sp * 0.9)
-		if ready(b.cooldowns, &"beam", 6.0 if b.enraged else 7.5, dt):
-			var m := b.add_beam(Vector2(0.0, 10.0), PI / 2.0, 46.0, 1.2, 2.8)
+		if ready(b.cooldowns, &"beam", 7.0 if b.enraged else 8.5, dt):
+			var m := b.add_beam(Vector2(0.0, 10.0), PI / 2.0, 42.0, 1.2, 2.6)
 			m.pull = true
 	elif ready(b.cooldowns, &"rain", 0.62, dt):      # mentre tira, i detriti cadono ai lati del raggio
 		b.launched += 1

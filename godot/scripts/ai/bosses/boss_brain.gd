@@ -70,6 +70,12 @@ static func ready(cooldowns: Dictionary[StringName, float], key: StringName, eve
 	return false
 
 
+## Raggio che parte di fianco al giocatore e lo rincorre piano. Lo spinge sempre verso la metà larga del campo: mai contro il bordo.
+static func chase_beam(s: Sim, b: Boss, at: Vector2, width: float, live: float) -> void:
+	var side := 1.0 if s.player.x > K.W / 2.0 else -1.0
+	b.add_beam(at, aim(s, b.x + at.x, b.y + at.y) - side * 0.34, width, 1.0, live, side * 0.3)
+
+
 static func aim(s: Sim, x: float, y: float) -> float:
 	return atan2(s.player.y - y, s.player.x - x)
 

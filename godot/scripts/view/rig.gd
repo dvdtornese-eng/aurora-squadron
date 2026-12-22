@@ -65,6 +65,24 @@ static func build(entry: SpriteLibrary.Entry, host: Node2D, body: Sprite2D, mate
 	return rig
 
 
+## Un soggetto fermo con tutti i suoi pezzi, per disegnarlo a mano (la scheda del nemico nuovo): per ognuno la voce e dove va, in unità
+## logiche. Prima quelli che stanno sotto al corpo.
+static func still(entry: SpriteLibrary.Entry) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"entry": entry, "at": Transform2D.IDENTITY}]
+	var under := 0
+	for d: Dictionary in entry.info.get("rig", []):
+		if d.get("somma", false) or d.get("moto", "") == "frusta":
+			continue
+		var piece := SpriteLibrary.get_entry(StringName(d.sprite))
+		var flip := -1.0 if d.get("specchio", false) else 1.0
+		var turn := PI if d.get("moto", "") == "mira" else deg_to_rad(d.get("angolo", 0.0)) * flip
+		var size: float = d.get("scala", 1.0)
+		var at := Transform2D(turn, Vector2(size * flip, size), 0.0, Vector2(d.get("x", 0.0), d.get("y", 0.0)))
+		out.insert(under if d.get("sotto", false) else out.size(), {"entry": piece, "at": at})
+		under += 1 if d.get("sotto", false) else 0
+	return out
+
+
 ## Una striscia flessibile (tentacolo, coda, braccio): radice a sinistra dell'immagine, punta a destra.
 static func strip(entry: SpriteLibrary.Entry, scale: float) -> Line2D:
 	var line := Line2D.new()

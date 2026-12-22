@@ -12,6 +12,7 @@ const LIVELLI := {
 var o: Dictionary
 var rng := RandomNumberGenerator.new()
 var _visto: Dictionary[Shot, float] = {}
+var _raggi: Dictionary[Boss.Beam, float] = {}
 var _prossima := 0.0
 var _meta := Vector2(180, 510)
 var _dito := Vector2(180, 510)
@@ -31,6 +32,12 @@ func muovi(s: Sim, dt: float) -> void:
 		_visto[s.enemy_shots[i]] = s.time
 	if _visto.size() > 600:
 		_visto = _tieni(s)
+	if s.boss == null or s.boss.beams.is_empty():
+		_raggi.clear()
+	else:
+		for m in s.boss.beams:
+			if not _raggi.has(m):
+				_raggi[m] = s.time
 	_prossima -= dt
 	if _prossima <= 0.0:
 		_prossima = 1.0 / o.ritmo * rng.randf_range(0.8, 1.2)
@@ -43,6 +50,27 @@ func muovi(s: Sim, dt: float) -> void:
 static func _passaggio(d: Vector2, v: Vector2, fino: float) -> Vector2:
 	var t := clampf(-d.dot(v) / maxf(v.length_squared(), 0.01), 0.0, fino)
 	return Vector2((d + v * t).length(), t)
+
+
+## Quanto costa trovarsi sulla strada di un raggio, che sia ancora la linea sottile dell'avviso o che bruci già.
+func _bruciature(s: Sim, qui: Vector2, va: Vector2, ta: float) -> float:
+	var peggio := 0.0
+	var fino: float = o.avanti + 0.5
+	for m: Boss.Beam in _raggi:
+		var acceso := maxf(m.warn, 0.0)
+		if m not in s.boss.beams or s.time - _raggi[m] < o.ritardo or acceso > fino:
+			continue
+		var prima := NAN      # da che parte era un momento fa: chi lo attraversa si brucia anche se nessun istante lo coglie sopra
+		for k in 8:
+			var t := lerpf(acceso, minf(acceso + m.live, fino), k / 7.0)
+			var me := qui + va * minf(t, ta) - Vector2(s.boss.x, s.boss.y) - m.at
+			var verso := Vector2.from_angle(m.angle + m.turn * (t - acceso))
+			var largo: float = m.width * (0.3 if m.pull else 0.5) + s.pilot.hit_radius + (40.0 if m.pull else 6.0)
+			var lato := me.cross(verso)
+			if me.dot(verso) > 0.0 and (absf(lato) < largo or not is_nan(prima) and prima * lato < 0.0):
+				peggio = maxf(peggio, 900.0 * (1.2 - t / fino))
+			prima = lato
+	return peggio
 
 
 func _tieni(s: Sim) -> Dictionary[Shot, float]:
@@ -78,6 +106,8 @@ func _decidi(s: Sim) -> void:
 		for p in s.boss.parts:
 			if p.alive and Vector2(p.x, p.y).distance_to(qui) < 160.0:
 				vicini.append([10.0, Vector2(p.x, p.y), Vector2.ZERO, p.r + 6.0])
+			if p.alive and p.strike > o.ritardo and p.strike < BossBrain.WINDUP + BossBrain.STRIKE:      # il mirino di un arto che si carica
+				vicini.append([5.0, p.to, Vector2.ZERO, p.r + 8.0])
 	vicini.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	if vicini.size() > o.occhio:
 		vicini.resize(o.occhio)
@@ -136,6 +166,7 @@ func _decidi(s: Sim) -> void:
 					costo += 900.0 * (1.2 - g.y / o.avanti)
 				elif gap < 14.0:
 					costo += (14.0 - gap) * 9.0
+		costo += _bruciature(s, qui, va, ta)
 		if costo < meglio:
 			meglio = costo
 			scelta = c

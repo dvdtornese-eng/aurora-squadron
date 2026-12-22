@@ -6,7 +6,7 @@ extends BossBrain
 
 func _init() -> void:
 	place = Boss.Place.LAND
-	health = 1.5
+	health = 1.35
 	hover_y = 148.0
 	hint = "WATCH THE RED LINE!"
 
@@ -34,17 +34,15 @@ func move(s: Sim, b: Boss, dt: float) -> void:
 
 func attack(s: Sim, b: Boss, dt: float) -> void:
 	var sp := shot_speed(b)
-	var eyes := Vector2(b.x, b.y + b.core_y)
 	b.aim = K.lerp_ang(b.aim, aim(s, b.x, b.y - 34.0), 1.0 - exp(-dt * 3.0))
 	if ready(b.cooldowns, &"laser", 5.2 if b.enraged else 7.0, dt):
-		b.launched += 1
-		var side := 1.0 if b.launched % 2 == 0 else -1.0
-		# parte di fianco al giocatore e lo rincorre piano: basta spostarsi nel verso del raggio, o passare dall'altra parte prima
-		b.add_beam(Vector2(0.0, b.core_y + 8.0), aim(s, eyes.x, eyes.y) - side * 0.34, 9.0, 1.0, 1.7, side * 0.3)
-	if ready(b.cooldowns, &"tail", 1.9 if b.enraged else 2.5, dt):
+		chase_beam(s, b, Vector2(0.0, b.core_y + 8.0), 9.0, 1.7)
+	if ready(b.cooldowns, &"tail", 1.5 if b.enraged else 2.0, dt):
 		var from := Vector2(b.x, b.y - 34.0) + Vector2.from_angle(b.aim) * 24.0
 		fan(s, from.x, from.y, b.aim, 3, 0.22, sp * 0.9)
+	if ready(b.cooldowns, &"web", 5.0 if b.enraged else 6.5, dt):
+		ring(s, b.x, b.y, 18, b.t, sp * 0.6, 3, b.aim + 0.4 * sin(b.t))
 	for i in b.parts.size():
 		var p := b.parts[i]
-		if p.alive and ready(p.cooldowns, &"spark", 3.4 + i * 0.2, dt):
+		if p.alive and ready(p.cooldowns, &"spark", 2.7 + i * 0.2, dt):
 			fan(s, p.x, p.y, PI / 2.0 + (0.35 if p.ox < 0.0 else -0.35), 2, 0.5, sp * 0.7)

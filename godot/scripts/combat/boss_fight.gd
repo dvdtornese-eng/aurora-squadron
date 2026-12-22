@@ -103,7 +103,7 @@ static func _burn(s: Sim, b: Boss, dt: float) -> void:
 			continue
 		if m.pull and aside < m.width * 1.9:
 			# trascina verso il centro del raggio: si scappa di lato, spingendo
-			s.player.x -= signf(me.x) * minf(absf(me.x), 58.0 * dt)
+			s.player.x -= signf(me.x) * minf(absf(me.x), 48.0 * dt)
 		if aside < m.width * (0.3 if m.pull else 0.5) + s.pilot.hit_radius:
 			Combat.hurt_player(s)
 

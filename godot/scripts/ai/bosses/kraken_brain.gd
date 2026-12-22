@@ -43,10 +43,10 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	var sp := shot_speed(b)
 	var mouth := Vector2(b.x, b.y + b.core_y)
 	b.aim = aim(s, mouth.x, mouth.y)
-	if ready(b.cooldowns, &"ink", 2.6 if b.enraged else 3.4, dt):
+	if ready(b.cooldowns, &"ink", 2.1 if b.enraged else 2.8, dt):
 		fan(s, mouth.x, mouth.y + 14.0, b.aim, 5, 0.2, sp * 0.72)
-	if ready(b.cooldowns, &"cloud", 6.5 if b.enraged else 9.0, dt):
+	if ready(b.cooldowns, &"cloud", 5.5 if b.enraged else 7.5, dt):
 		ring(s, mouth.x, mouth.y, 14, b.t, sp * 0.52, 3, b.aim, 6.0)
 	for p in b.parts:
-		if p.alive and p.strike < 0.0 and ready(p.cooldowns, &"spit", 4.4, dt):
+		if p.alive and p.strike < 0.0 and ready(p.cooldowns, &"spit", 3.8, dt):
 			bullet(s, p.x, p.y, aim(s, p.x, p.y), sp * 0.7)
