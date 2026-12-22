@@ -48,7 +48,7 @@ func _ready() -> void:
 func _open_window() -> void:
 	get_window().min_size = Vector2i(360, 480)
 	# Una misura chiesta all'avvio (prove, filmati) resta quella.
-	if "--resolution" not in OS.get_cmdline_args():
+	if get_window().mode == Window.MODE_WINDOWED and "--resolution" not in OS.get_cmdline_args():
 		DeviceProfile.fit_window(get_window())
 
 

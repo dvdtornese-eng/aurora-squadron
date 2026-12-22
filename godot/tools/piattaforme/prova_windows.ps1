@@ -49,6 +49,7 @@ Avvia; Scatta 'secondo_avvio'
 Chiudi
 Copy-Item (Join-Path $dati 'logs/godot.log') (Join-Path $Foto 'windows_2.log')
 Get-ChildItem $dati -Recurse -File | ForEach-Object { "$($_.Length) $($_.FullName.Replace($dati, ''))" }
-$errori = Select-String -Path (Join-Path $Foto '*.log') -Pattern 'ERROR'
+# I computer di GitHub non hanno una scheda audio: il gioco lo segnala e continua senza suono.
+$errori = Select-String -Path (Join-Path $Foto '*.log') -Pattern 'ERROR' | Where-Object { $_.Line -notmatch 'WASAPI|hr != \(\(HRESULT\)' }
 if ($errori) { $errori | Select-Object -First 20 | Out-Host; throw 'Errori nel registro del gioco' }
 Write-Host 'TUTTO BENE'

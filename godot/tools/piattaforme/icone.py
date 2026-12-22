@@ -3,7 +3,7 @@
 Rilanciare se cambia l'illustrazione. Scrive in platforms/icone (che Godot non importa: la legge solo chi esporta)."""
 import json
 import os
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 QUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DOVE = os.path.join(QUI, "platforms", "icone")
@@ -60,3 +60,12 @@ sagoma = sagoma.resize((round(sagoma.width * k), round(sagoma.height * k)), Imag
 uno = Image.new("L", (432, 432), 0)
 uno.paste(sagoma, ((432 - sagoma.width) // 2, (432 - sagoma.height) // 2))
 salva(Image.merge("RGBA", [Image.new("L", (432, 432), 255)] * 3 + [uno]), "android_un_colore_432.png")
+
+# Prima schermata su iPhone e iPad, mentre il gioco si carica: il titolo su fondo scuro (il colore lo mette l'esportazione).
+for volte in (2, 3):
+	riga = Image.new("RGBA", (330 * volte, 130 * volte), (0, 0, 0, 0))
+	penna = ImageDraw.Draw(riga)
+	for testo, corpo, y, colore in (("AURORA", 76, 44, "#f4e7c6"), ("SQUADRON", 40, 104, "#f8bd3d")):
+		penna.text((165 * volte, y * volte), testo, fill=colore, anchor="mm",
+			font=ImageFont.truetype(os.path.join(QUI, "assets/fonts/SairaStencilOne-Regular.ttf"), corpo * volte))
+	salva(riga, "ios_titolo@%dx.png" % volte)
