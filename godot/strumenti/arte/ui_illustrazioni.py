@@ -125,7 +125,8 @@ SEMI = {"menu_sky_v": 7}
 # ritocchi: riquadri (in pixel della bozza) dove il modello ha lasciato un segno che pare una scritta
 RITOCCHI = {("vega", 1942): [(350, 1009, 381, 1028)], ("kofi", 1942): [(668, 458, 696, 498)],
              ("hangar_v", 1942): [(204, 790, 234, 812), (560, 790, 590, 812), (460, 781, 488, 799)],
-             ("chapter_2_v", 1942): [(652, 1316, 754, 1360)]}
+             ("chapter_2_v", 1942): [(652, 1316, 754, 1360)], ("chapter_2_h", 1942): [(1262, 716, 1352, 768)],
+             ("chapter_3_h", 1942): [(1276, 714, 1352, 764)]}
 # toppe: (riquadro, asse) ricopre il riquadro con il suo riflesso rispetto alla verticale «asse» (scene simmetriche).
 # Nell'hangar verticale toglie un aereo dipinto sull'acqua e una finta firma sul ponte.
 CLONI = {("hangar_v", 1942): [((462, 700, 596, 840), 396), ((606, 1248, 748, 1320), 393)],
@@ -133,7 +134,9 @@ CLONI = {("hangar_v", 1942): [((462, 700, 596, 840), 396), ((606, 1248, 748, 132
          ("defeat_v", 1942): [((580, 1250, 760, 1354), (-200, 0))],
          ("defeat_h", 1942): [((74, 706, 164, 764), (110, 0)), ((1286, 710, 1340, 760), (-80, 0))],
          ("chapter_1_v", 1942): [((590, 1244, 752, 1356), (-200, 0))],
-         ("flash_v", 1942): [((604, 1266, 756, 1356), (-598, 0))]}
+         ("flash_v", 1942): [((604, 1266, 756, 1356), (-598, 0))],
+         ("chapter_4_h", 1942): [((1256, 704, 1352, 764), (-120, 0))],
+         ("flash_h", 1942): [((80, 708, 154, 762), (-72, 0)), ((1296, 702, 1354, 760), (-72, 0))]}
 # correzioni fatte dal modello stesso su un ritaglio della bozza (modifica con immagine di riferimento):
 # (riquadro nella bozza, misura di lavoro, seme)
 PORTAEREI = ("Repaint the aircraft carrier in this picture as a 1942 United States Navy aircraft carrier: a long, "

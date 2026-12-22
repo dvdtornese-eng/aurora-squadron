@@ -37,6 +37,8 @@ REGOLE = [
     ("assets/enemies/*", 0.75, 80, 70),
     ("assets/bosses/*", 0.8, 80, 70),
     ("assets/ui/art/menu_sky_*", 2 / 3, 75, 60),
+    ("assets/ui/art/chapter_*", 0.75, 62, 60),                   # la mappa: sopra ci stanno titoli, tappe e scheda
+    ("assets/ui/art/flash_*", 0.75, 62, 60),
     ("assets/ui/art/*", 0.75, 75, 60),
     ("assets/hangar/*", 0.75, 75, 60),
     ("assets/ui/*", 1, 88, 90),
