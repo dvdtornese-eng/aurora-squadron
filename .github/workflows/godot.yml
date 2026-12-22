@@ -48,6 +48,8 @@ jobs:
         run: |
           "$GODOT" --headless --path godot --import 2>&1 | tee /tmp/importa.txt | tail -5
           ! grep -q "SCRIPT ERROR" /tmp/importa.txt
+          # un'immagine con valid=false non si importa più: nel gioco diventa un rettangolo bianco
+          ! grep -rl --include='*.import' '^valid=false' godot
       - name: Prova una partita intera (addestramento, boss, sconfitta, ripresa, salvataggi)
         run: |
           timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/prova_partita.gd 2>&1 | tee /tmp/partita.txt | tail -40
