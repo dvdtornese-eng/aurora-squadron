@@ -18,10 +18,10 @@ void vertex() {
 
 vec4 orb(vec2 p, vec3 tint, float pulse) {
 	float d = length(p);
-	float core = smoothstep(0.42, 0.20, d);
-	float body = smoothstep(0.66, 0.44, d);
+	float core = 1.0 - smoothstep(0.20, 0.42, d);
+	float body = 1.0 - smoothstep(0.44, 0.66, d);
 	float halo = pow(max(1.0 - d, 0.0), 2.2) * 0.55 * pulse;
-	float dark = smoothstep(0.86, 0.62, d) * 0.55;
+	float dark = (1.0 - smoothstep(0.62, 0.86, d)) * 0.55;
 	vec3 c = mix(tint * (halo + body), mix(tint, vec3(1.0), 0.85), core);
 	return vec4(c, max(max(core, body), dark));
 }
@@ -38,10 +38,10 @@ vec4 streak(vec2 p, float len, vec3 tint, float rich, float seed, float pulse) {
 	float w = mix(1.0, 0.45, along) * (1.0 + 0.35 * rich);
 	float fade = 1.0 - along;
 	vec3 ember = tint * vec3(1.0, 0.48, 0.16);
-	float core = gauss(d, 0.13 * w) * smoothstep(1.0, 0.25, along);
+	float core = gauss(d, 0.13 * w) * (1.0 - smoothstep(0.25, 1.0, along));
 	float body = gauss(d, 0.24 * w) * fade;
 	float bloom = gauss(length(vec2(p.x, p.y + len - 1.0)), 0.42) * pulse;
-	float halo = (gauss(d, 0.46) * fade * fade * (0.55 + 0.35 * rich) + bloom * 0.5) * smoothstep(1.0, 0.7, d);
+	float halo = (gauss(d, 0.46) * fade * fade * (0.55 + 0.35 * rich) + bloom * 0.5) * (1.0 - smoothstep(0.7, 1.0, d));
 	// Colpi potenziati: schegge di fuoco che si staccano e restano indietro lungo la coda.
 	float cell = p.y * 1.3 - now * 14.0;
 	vec2 h = fract(sin(vec2(floor(cell), floor(cell) + 57.0) * 12.9898 + seed) * 43758.5453);

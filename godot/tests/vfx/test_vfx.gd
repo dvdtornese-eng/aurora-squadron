@@ -329,6 +329,20 @@ func test_boss_chain_stays_where_the_boss_was() -> void:
 	_check(seen.size() > 5 and seen.all(func(p: Vector2) -> bool: return p.x > 200.0), "gli scoppi tornano dove è iniziata la catena")
 
 
+func test_boss_chain_keeps_its_distance_from_the_node() -> void:
+	# Un boss volante ha il nodo fermo nell'origine e disegna l'aereo altrove: gli scoppi restano sull'aereo.
+	var boss := Node2D.new()
+	_air.add_child(boss)
+	var seen: Array[Vector2] = []
+	var note: Callable = func(_id: StringName, at: Vector2, _size: float) -> void: seen.append(at)
+	Vfx.played.connect(note)
+	Vfx.play(&"boss_death", Vector2(300, 100), 1.0, 0.0, Vector2.ZERO, boss)
+	_run(2.8)
+	Vfx.played.disconnect(note)
+	boss.free()
+	_check(seen.size() > 5 and seen.all(func(p: Vector2) -> bool: return p.distance_to(Vector2(300, 100)) < 150.0), "gli scoppi del boss finiscono nell'origine del suo nodo")
+
+
 func test_effects_stay_above_new_enemies() -> void:
 	var a := Node2D.new()
 	var b := Node2D.new()
@@ -372,3 +386,24 @@ func _count(root: Node) -> int:
 	for c: Node in root.get_children():
 		n += _count(c)
 	return n
+
+
+func test_flipbook_bounds_cover_the_cloud() -> void:
+	var data: Array[Vector4] = VfxFlipbookBounds.DATA
+	_check(data.size() == 6 * 36 * 2, "tabella dei limiti incompleta: %d" % data.size())
+	# Senza scheda grafica non si leggono i pixel della texture: si controlla il file di partenza.
+	var sheet: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/effects/flipbook_light.webp"))
+	var side: int = sheet.get_width() / 6
+	var outside: int = 0
+	for cell: int in data.size() / 2:
+		var r: Vector4 = data[cell * 2]
+		var s: Vector4 = data[cell * 2 + 1]
+		var corner := Vector2i(cell % 6, cell / 36 * 6 + cell % 36 / 6) * side
+		for y: int in range(1, side, 2):
+			for x: int in range(1, side, 2):
+				if sheet.get_pixel(corner.x + x, corner.y + y).a < 2.0 / 255.0:
+					continue
+				var p := Vector2(x + 0.5, y + 0.5) / side
+				if p.x < r.x or p.y < r.y or p.x > r.z or p.y > r.w or p.x + p.y < s.x or p.x + p.y > s.y or p.x - p.y < s.z or p.x - p.y > s.w:
+					outside += 1
+	_check(outside == 0, "il poligono taglia la nube in %d punti: rifare tools/vfx/bake_flipbooks.py bounds" % outside)

@@ -9,6 +9,8 @@ const MENU_SPEED := 55.0
 ## Passo massimo della simulazione: un fotogramma lento si divide in più passi.
 const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
+## Secondi fra la morte di un boss e la sua distruzione, come in BossFight.
+const BOSS_FALL_TIME := 2.8
 
 @onready var camera: Camera2D = $Camera
 @onready var ground: Node2D = $Ground
@@ -141,7 +143,7 @@ func _on_run_started() -> void:
 	sim.boss_arrived.connect(_on_boss_arrived)
 	sim.boss_enraged.connect(func(_b: Boss) -> void: boss.enrage(); Vfx.shake(0.5))
 	sim.boss_part_destroyed.connect(_on_part_destroyed)
-	sim.boss_dying.connect(func(b: Boss) -> void: Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss))
+	sim.boss_dying.connect(_on_boss_dying)
 	sim.boss_destroyed.connect(_on_boss_destroyed)
 	sim.player_fired.connect(func(gun: int) -> void: player.muzzle_flash(gun))
 	sim.player_hurt.connect(_on_player_hurt)
@@ -384,8 +386,16 @@ func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
 	boss.break_part(p)
 
 
-func _on_boss_destroyed(b: Boss) -> void:
-	Vfx.play(&"explosion_boss", Vector2(b.x, b.y))
+## La catena segue ciò che sta morendo e finisce con l'esplosione grande, poco prima che il boss sia dato per distrutto.
+func _on_boss_dying(b: Boss) -> void:
+	var ace := falling.last_plunge(BOSS_FALL_TIME) if b.type == &"reapers" else null
+	if ace != null:
+		Vfx.play(&"boss_death", ace.position, 0.75, 0.0, Vector2.ZERO, ace)
+	else:
+		Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss.body())
+
+
+func _on_boss_destroyed(_b: Boss) -> void:
 	boss.sink(wrecks, falling)
 	boss = null
 	_vibrate(500)
