@@ -11,7 +11,8 @@ passo() { echo "$(date +%T) $1"; }
 read -r L A < <(adb shell wm size | tail -1 | sed 's/.*: //; s/x/ /')
 echo "schermo ${L}x$A, Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
 
-vivo() { adb shell pidof $pacco >/dev/null || { echo "Il gioco si è chiuso da solo prima di «$1»"; adb logcat -d -b crash | tail -40; exit 1; }; }
+vivo() { adb get-state >/dev/null 2>&1 || { echo "Il telefono non risponde più prima di «$1»"; tail -5 "$foto/tutto.log"; exit 1; }
+	adb shell pidof $pacco >/dev/null || { echo "Il gioco si è chiuso da solo prima di «$1»"; adb logcat -d -b crash | tail -40; exit 1; }; }
 scatta() {
 	vivo "$1"; n=$((n + 1))
 	adb exec-out screencap -p > "$foto/and_$(printf %02d $n)_$1.png"
@@ -21,7 +22,9 @@ tocca() { adb shell input tap $((L * $1 / 1000)) $((A - L * $2 / 1000)); }   # m
 avvia() { adb shell monkey -p $pacco -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep "${ATTESA:-30}"; }
 
 passo "installazione"; LIMITE=300 adb install -r "$apk"
+adb shell settings put secure immersive_mode_confirmations confirmed      # senza, il primo avvio è coperto dall'avviso «schermo intero» di Android
 adb logcat -c
+LIMITE=3000 adb logcat -v time > "$foto/tutto.log" 2>/dev/null &      # resta anche se il telefono si spegne a metà
 avvia; scatta titolo
 tocca 500 900; sleep 6; scatta menu
 tocca 500 400; sleep 8; scatta hangar

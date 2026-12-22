@@ -131,6 +131,7 @@ jobs:
       - name: Prova il gioco
         run: |
           unzip -q versioni/AuroraSquadron-progetto-iOS.zip
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"      # sul Mac Intel di norma c'è la 16
           "$PROGETTO/tools/piattaforme/prova_iphone.sh" ios foto
       - uses: actions/upload-artifact@v4
         if: always()
@@ -141,6 +142,10 @@ jobs:
 
   android:
     needs: costruisci
+    strategy:
+      fail-fast: false
+      matrix:
+        disegno: [swiftshader_indirect, swangle_indirect, lavapipe, host]      # chi disegna al posto della scheda grafica
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -163,20 +168,22 @@ jobs:
       - name: Accendi il telefono
         timeout-minutes: 10
         run: |
-          nohup "$ANDROID_HOME/emulator/emulator" -avd telefono -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-            -gpu swiftshader_indirect -memory 4096 -cores 4 > emulatore.txt 2>&1 < /dev/null &
+          mkdir -p foto; schermo=(); finestra=(-no-window)
+          if [ ${{ matrix.disegno }} = host ]; then sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 > /dev/null; schermo=(xvfb-run -a); finestra=(); fi
+          nohup "${schermo[@]}" "$ANDROID_HOME/emulator/emulator" -avd telefono "${finestra[@]}" -no-audio -no-boot-anim -no-snapshot -no-metrics \
+            -gpu ${{ matrix.disegno }} -memory 4096 -cores 4 > foto/emulatore.txt 2>&1 < /dev/null &
           fine=$((SECONDS + 480))
           while [ $SECONDS -lt $fine ] && kill -0 $! 2>/dev/null; do
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && echo "acceso in $SECONDS s" && exit 0
             sleep 5
           done
-          tail -50 emulatore.txt; adb devices; exit 1
+          tail -50 foto/emulatore.txt; adb devices; exit 1
       - name: Prova il gioco
         timeout-minutes: 15
-        run: SCHERMO=540x1200 "$PROGETTO/tools/piattaforme/prova_android.sh" versioni/AuroraSquadron-Android.apk foto
+        run: SCHERMO=540x1200 "$PROGETTO/tools/piattaforme/prova_android.sh" versioni/AuroraSquadron-Android.apk foto || { tail -30 foto/emulatore.txt; free -m; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: foto-android
+          name: foto-android-${{ matrix.disegno }}
           path: foto
           retention-days: 3
