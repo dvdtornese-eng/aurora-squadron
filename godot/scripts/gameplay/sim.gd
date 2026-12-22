@@ -32,6 +32,13 @@ signal ally_hit(a: Ally, at: Vector2)
 signal ally_lost(a: Ally)
 signal bomb_released(at: Vector2)
 signal bomb_landed(at: Vector2, a: Ally)
+# ---- prigionieri ----
+## La gabbia entra nello schermo, si apre, o esce dal basso ancora chiusa.
+signal prisoners_seen(c: Captive)
+signal prisoners_freed(c: Captive)
+signal prisoners_lost(c: Captive)
+## La gabbia (aperta o no) non c'è più.
+signal prisoners_removed(c: Captive)
 # ---- giocatore ----
 signal player_fired(gun: int)
 signal player_hurt
@@ -113,6 +120,8 @@ var _retry_at := 0.0
 var tutorial: Tutorial
 ## Scorta o difesa di questo quadro; nulla se non ne ha.
 var mission: Mission
+## Le gabbie dei prigionieri; nulle nei quadri che non ne hanno.
+var rescue: Rescue
 ## La modalità a ondate; nulla nella campagna.
 var survival: Survival
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
@@ -135,6 +144,8 @@ var pickups: Array[Pickup] = []
 var coins: Array[Coin] = []
 var boss: Boss
 var boss_brain: BossBrain
+## Vero da quando, caduto il primo boss, tocca al secondo (`StageData.boss_after`).
+var second_boss := false
 var director := Director.new()
 
 # ---- giocatore ----
@@ -181,9 +192,6 @@ var banner_sub := ""
 var banner_t := 0.0
 var message := ""
 var message_t := 0.0
-var brief_t := 0.0
-## Testo dell'ordine di missione: quello del quadro, poi quello della scorta o della difesa.
-var orders := ""
 var multiplier_flash := 0.0
 var flash_t := 0.0
 var hurt_t := 0.0
@@ -245,7 +253,6 @@ func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
 		_skip_to_boss(from.boss)
 	elif with_tutorial and number == 1:
 		tutorial = Tutorial.new()
-		brief_t = 0.0
 		banner_t = 0.0
 		set_phase(Phase.TUTORIAL)
 		tutorial_changed.emit(tutorial.current())
@@ -272,12 +279,12 @@ func _skip_to_boss(from: Dictionary) -> void:
 	boost = maxi(int(from.get("gun", 1)), BOSS_RETRY_GUN) - 1
 	boost_t = boost_time + BOSS_ENTRY
 	lives = max_lives
+	second_boss = int(from.get("second", 0)) == 1
 	scroll = stage_length
 	next_cue = script_cues.size()
 	speed = Campaign.speed_max(level)
 	intensity = 1.0
 	difficulty = Campaign.difficulty_max(level)
-	brief_t = 0.0
 	_meet_boss()
 
 
@@ -285,10 +292,32 @@ func _skip_to_boss(from: Dictionary) -> void:
 func _meet_boss() -> void:
 	checkpoint.boss = _equipment()
 	checkpoint.boss.gun = gun_level()
+	if second_boss:
+		checkpoint.boss.second = 1
 	set_phase(Phase.WARN)
 	show_banner("WARNING", "GIANT ENEMY INBOUND", 3.2)
 	if mission != null:
 		mission.resupply(self)
+
+
+## Caduto il primo, suona di nuovo l'allarme per il secondo. Un attimo di respiro, con un aiuto a chi ne ha bisogno.
+func next_boss() -> void:
+	second_boss = true
+	enemy_shots.clear()
+	if lives < max_lives:
+		add_pickup(&"med", K.W / 2.0 - 30.0, -10.0)
+	add_pickup(&"bomb", K.W / 2.0 + 30.0, -30.0)
+	add_pickup(&"shield", K.W / 2.0, -50.0)
+	_meet_boss()
+
+
+## Il nome e il tipo del boss che sta per arrivare, o che è in campo.
+func boss_type() -> StringName:
+	return stage.boss_after if second_boss else stage.boss_type
+
+
+func boss_title() -> String:
+	return stage.boss_after_name if second_boss else stage.boss_name
 
 
 ## Un quadro senza boss finisce con la strada.
@@ -342,6 +371,7 @@ func _enter_stage(number: int) -> void:
 	if terrain_factory.is_valid():
 		terrain = terrain_factory.call(stage)
 	mission = Mission.new(stage.mission, terrain) if stage.mission != null else null
+	rescue = Rescue.of(stage)
 	player.x = K.W / 2.0
 	player.y = field_h - 120.0
 	player.bank = 0.0
@@ -397,9 +427,7 @@ func next_checkpoint() -> Dictionary:
 
 
 func _introduce() -> void:
-	show_banner(stage.title, stage.heading(), 4.5)
-	orders = stage.brief
-	brief_t = 6.0
+	show_banner(stage.place(), stage.heading(), 2.4)
 
 
 func _clear_field() -> void:
@@ -418,6 +446,11 @@ func _clear_field() -> void:
 	pops.clear()
 	boss = null
 	boss_brain = null
+	second_boss = false
+	if rescue != null:
+		for c in rescue.captives:
+			prisoners_removed.emit(c)
+		rescue.captives.clear()
 	salvo_left = 0
 	echo_left = 0
 	recent_kills.clear()
@@ -447,6 +480,8 @@ func step(dt: float) -> void:
 			BossFight.step(self, dt)
 	if mission != null:
 		mission.step(self, dt)
+	if rescue != null:
+		rescue.step(self, dt)
 	Combat.bend_shots(self, dt)
 	_step_shots(player_shots, dt)
 	_step_shots(enemy_shots, dt)
@@ -531,7 +566,7 @@ func _step_scroll(dt: float) -> void:
 		if mission != null and mission.state == Mission.State.RUNNING:
 			target = mission.data.speed
 		if survival != null:
-			target = 52.0 + 34.0 * intensity
+			target = 62.0 + 38.0 * intensity
 	elif phase == Phase.CLEAR:
 		var next := Campaign.next_of(stage.number)
 		target = Campaign.speed_min(Campaign.stage(next).level() if next > 0 else level)
@@ -544,7 +579,6 @@ func _step_timers(dt: float) -> void:
 	shield = maxf(0.0, shield - dt)
 	message_t = maxf(0.0, message_t - dt)
 	banner_t = maxf(0.0, banner_t - dt)
-	brief_t = maxf(0.0, brief_t - dt)
 	hurt_t = maxf(0.0, hurt_t - dt)
 	flash_t = maxf(0.0, flash_t - dt)
 	multiplier_flash = maxf(0.0, multiplier_flash - dt)

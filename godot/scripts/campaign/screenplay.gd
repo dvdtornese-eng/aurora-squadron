@@ -349,7 +349,7 @@ func _write_patrol(bi: int, far: float, a: float, s: float) -> void:
 	if _stage.bonus:
 		_add(a + s * 0.6, &"rock")
 		return
-	var count := roundi(lerpf(_many(1, 2), _many(2, 4), far))
+	var count := roundi(lerpf(2.0, _many(2, 4), far))
 	for i in count:
 		var at := a + s * (0.14 + i * 0.86 / count)
 		match PATROL[(bi * 4 + i) % PATROL.size()]:

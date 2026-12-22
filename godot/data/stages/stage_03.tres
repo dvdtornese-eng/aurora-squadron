@@ -7,6 +7,7 @@ script = ExtResource("1_ftwjy")
 number = 3
 title = "MIDWAY · THE FLAGSHIP"
 brief = "Every raider has gathered around one ship, and nobody knows what is locked in its hold. Sink it."
+calls = PackedStringArray("start nova The whole Black Tide is here, guarding one ship. What is in that hold?", "boss shadow Careful with my ship, little plane. It carries something precious.")
 world = 2
 scenery = &"midway"
 boss_type = &"flagship"

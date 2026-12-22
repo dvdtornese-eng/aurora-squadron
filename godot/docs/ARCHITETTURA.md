@@ -31,7 +31,9 @@ fissi: gli stessi nemici arrivano nello stesso punto a ogni partita. `Spawner` e
 ### La campagna in crescendo
 Capitoli, storia, quadri bonus e attori: `CAMPAGNA.md`. Qui ci sono le regole del ritmo.
 
-Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto).
+Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto). La sera stessa,
+dopo averli provati: «forse l'hai rallentato troppo». Da allora il primo quadro scorre circa il 17% più in fretta e l'ultimo il 5%, gli aerei
+nemici volano dal 14 al 4% più veloci (`Campaign.briskness`), il volo prima del boss è un po' più corto e la pattuglia dei primi quadri più fitta.
 - `Campaign`: andatura, difficoltà e secondi di volo di ogni quadro. Ogni quadro riparte un po' sotto la fine del precedente.
 - `Roster`: il quadro in cui debutta ogni nemico. In quel quadro il copione ha l'azione `debut:<nome>`: il nemico arriva da solo, senza
   pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
@@ -39,12 +41,12 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 - Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
 - Anche i boss crescono, con i numeri in testa al loro cervello (`NEMICI.md`); fino al quadro 4 il boss porta sempre un POWER UP
   (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, tutti i piloti e almeno quattro partite: con meno, oscilla troppo.
-- Misura del 22/12/2026 con nemici e boss nuovi: quadri superati al primo tentativo, Vega, difficoltà normale, senza potenziamenti, 60 partite per
+- Misura del 22/12/2026 (sera, con l'andatura più veloce; la riga del principiante è di poco prima): quadri superati al primo tentativo, Vega, difficoltà normale, senza potenziamenti, 60 partite per
   caso (incertezza circa 6 punti). Giocatore simulato, mai confrontato con persone vere.
 
   | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
   |---|---|---|---|---|---|---|---|---|---|---|---|
-  | medio, % | 100 | 96 | 100 | 100 | 100 | 100 | 100 | 95 | 83 | 66 | 73 |
+  | medio, % | 100 | 100 | 100 | 100 | 100 | 93 | 100 | 96 | 88 | 73 | 81 |
   | principiante, % | | | | | | | 46 | 55 | 21 | 38 | 6 |
 
   Al quadro 11 la media dei quindici piloti è 65%, da 35 (Sora) a 85 (Ooma), con 20 partite ciascuno.
@@ -52,17 +54,17 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 
 | Quadro | Novità | Andatura | Volo |
 |---|---|---|---|
-| 1 | ricognitori, caccia, motovedetta | 34-50 | 1:45 |
-| 2 | camion, carro, contraerea | 37-57 | 1:55 |
-| 3 | seconda squadriglia, motosilurante, idrovolante | 39-64 | 2:04 |
-| 4 | seme volante, vespa, serpente di mare | 42-71 | 2:14 |
-| 5 | razza volante, granchio, fiore acido, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
-| 6 | cacciatorpediniere, bestia alata, sommergibile | 47-85 | 2:33 |
-| 7 | quadricottero, elicottero robot, treno | 50-92 | 2:42 |
-| 8 | drone a reazione, robot a quattro zampe, torre laser | 52-99 | 2:52 |
-| 9 | hovercraft, elicottero a due rotori, fabbrica di droni | 55-106 | 3:01 |
-| 10 | scheggia di luce, treppiede, disco, monolite | 57-113 | 3:11 |
-| 11 | sfera con gli anelli, lancia, incrociatore alieno | 60-120 | 3:20 |
+| 1 | ricognitori, caccia, motovedetta | 40-59 | 1:38 |
+| 2 | camion, carro, contraerea | 42-66 | 1:47 |
+| 3 | seconda squadriglia, motosilurante, idrovolante | 45-72 | 1:56 |
+| 4 | seme volante, vespa, serpente di mare | 47-79 | 2:05 |
+| 5 | razza volante, granchio, fiore acido, la prima missione (scorta) e i siluri | 49-86 | 2:14 |
+| 6 | cacciatorpediniere, bestia alata, sommergibile | 52-92 | 2:23 |
+| 7 | quadricottero, elicottero robot, treno | 54-99 | 2:32 |
+| 8 | drone a reazione, robot a quattro zampe, torre laser | 56-106 | 2:41 |
+| 9 | hovercraft, elicottero a due rotori, fabbrica di droni | 58-113 | 2:50 |
+| 10 | scheggia di luce, treppiede, disco, monolite | 61-119 | 2:59 |
+| 11 | sfera con gli anelli, lancia, incrociatore alieno | 63-126 | 3:08 |
 
 ### Le missioni
 Obiettivi diversi dal solo sparare (richiesta del 22/12/2026). Scorta di un convoglio ai quadri 5 e 11, difesa di una base al 7 e al 10; i
@@ -81,6 +83,14 @@ primi quattro quadri restano senza. Chi fallisce perde solo il premio: il quadro
 - Per regolarle: `tests/collaudo/prova_missioni.gd -- misura=5` dice quanti alleati salva ogni giocatore simulato partendo dal decollo.
   Misura del 22/12 con i nemici nuovi, giocatore medio: 3,0 di 3 al quadro 5, 4,6 di 5 al 7, 3,5 di 5 al 10, 3,1 di 4 all'11. Mai verificato con persone vere.
 - Immagini: la nave è `transport`, già pronta tra i boss; gli edifici sono ritagli dell'atlante dello scenario. Nessuna immagine nuova.
+
+### I prigionieri
+Ai quadri 2, 4, 5, 7, 8 e 10 due gabbie scorrono col terreno (zattere sull'acqua). Restando a meno di 64 unità per 1,4 secondi si
+riempie il cerchio e il prigioniero è libero: 750 punti per il grado del quadro, da `Sim.add_points`. Allontanandosi il cerchio cala piano.
+- `Rescue` (`scripts/campaign/rescue.gd`) tiene le posizioni (`CAGES`, parte della strada: nelle pause del copione, fuori dalle missioni)
+  e le regole; `Captive` i dati; `CaptiveView` disegna la gabbia senza immagini, `BarsLayer` «HELP!» e il cerchio.
+- Copioni, schede dei quadri e difficoltà non cambiano. Chi riparte dal boss non le ritrova.
+- Segnali di `Sim`: `prisoners_seen`, `prisoners_freed`, `prisoners_lost`, `prisoners_removed`.
 
 ### Tre difficoltà
 `Difficulty` (`scripts/campaign/difficulty.gd`): facile, normale, asso. «Normale» è la campagna qui sopra; le altre due moltiplicano velocità

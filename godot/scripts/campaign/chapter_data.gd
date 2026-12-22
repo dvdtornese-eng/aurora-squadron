@@ -12,11 +12,13 @@ extends Resource
 ## Colore del capitolo sulla mappa e nei titoli.
 @export var tint := Color.WHITE
 @export_group("Storia")
-## Si legge entrando nel capitolo.
+## Si legge entrando nel capitolo. Chi parla è un personaggio (`Speaker`).
 @export_multiline var opening: String
+@export var opening_by := &"nova"
 ## Le due scritte dopo il suo ultimo boss, sul bagliore o sul nero.
 @export var turn_title: String
 @export_multiline var turn_text: String
+@export var turn_by := &"nova"
 ## Quadro dipinto della sua fine, in assets/ui/art/.
 @export var turn_art: StringName
 ## Il capitolo si chiude con un'esplosione: lo schermo diventa bianco invece che nero.

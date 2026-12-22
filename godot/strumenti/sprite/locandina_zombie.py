@@ -19,9 +19,9 @@ def put(id,frame,x,y,width,ang,dark=0.0):
     sh=Image.new('RGBA',s.size,(6,14,8,255)); sh.putalpha(s.getchannel('A').point(lambda v:int(v*.55))); sh=sh.filter(ImageFilter.GaussianBlur(10))
     img.alpha_composite(sh,(max(0,int(x-s.width/2)+14),max(0,int(y-s.height/2)+26))); img.alpha_composite(s,(int(x-s.width/2),int(y-s.height/2)))
 put('husk',3,170,120,150,8,.35); put('husk',5,790,110,150,-8,.35); put('wraith',4,480,70,130,0,.3)
-put('mother_rot',2,480,300,640,0)
+put('bloater',3,480,300,430,0)
 put('shrieker',2,120,420,190,14); put('shrieker',6,845,430,190,-14)
-put('spitter',4,265,610,240,8); put('bloater',3,700,615,290,-6)
+put('spitter',4,265,610,240,8); put('husk',2,700,615,260,-6)
 put('husk',4,480,690,215,0)
 
 img.save(A+'poster.webp',quality=84,method=6)

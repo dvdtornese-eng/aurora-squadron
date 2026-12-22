@@ -846,12 +846,12 @@ func _flight_signs() -> void:
 	var s: Sim = game.sim
 	s.new_threat.emit(&"gunship")
 	var early := false
-	while s.banner_t > 0.0 or s.brief_t > 0.0:
+	while s.banner_t > 0.0 or ui.hud.radio.busy():
 		s.inv = 9.0
 		early = early or ui.hud.cards._card != &""
 		await process_frame
 	await _wait(30)
-	_check(not early and ui.hud.cards._card != &"", "la scheda del nemico aspetta il titolo del quadro")
+	_check(not early and ui.hud.cards._card != &"", "la scheda del nemico aspetta il titolo del quadro e chi sta parlando")
 	for b: Control in [ui.hud.bomb_button, ui.hud.missile_button]:
 		var at := _rect(b).get_center()
 		s.input_target = root.get_canvas_transform().affine_inverse() * at

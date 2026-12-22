@@ -6,11 +6,9 @@
 script = ExtResource("1_cjmfg")
 number = 20
 title = "ROTTEN SKIES"
-brief = "The blast woke the wrecks. The dead of the Pacific are climbing out of the sea, and they are still flying. Hold out as long as you can."
+brief = "The flash woke the wrecks and the sunken tombs. Zombies and mummies are climbing out of the sea, and they fly."
+calls = PackedStringArray("start doc Zombies, mummies, and they fly! Hold on as long as you can.")
 world = 2
 scenery = &"rotten_skies"
 music = &"teatro_09"
 rank = 1
-boss_type = &"hive"
-boss_name = "MOTHER ROT"
-boss_look = &"mother_rot"

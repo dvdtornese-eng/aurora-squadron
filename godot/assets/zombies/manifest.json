@@ -63,6 +63,7 @@
     1.2
    ]
   ],
+  "flame": "a6f04d",
   "span": 70.0,
   "length": 60.0,
   "prop_sprite": "prop_us",
@@ -76,10 +77,10 @@
       2,
       2,
       124,
-      96
+      95
      ],
      "x": 0.0,
-     "y": 19.0
+     "y": 18.9
     },
     {
      "name": "mid",
@@ -98,166 +99,36 @@
       245,
       2,
       76,
-      70
+      69
      ],
      "x": 0.0,
-     "y": -22.0
+     "y": -21.9
     },
     {
      "name": "wing_r",
      "rect": [
       325,
       2,
-      103,
-      94
-     ],
-     "x": 22.9,
-     "y": -7.0
-    },
-    {
-     "name": "wing_l",
-     "rect": [
-      432,
-      2,
       102,
-      100
+      108
      ],
-     "x": -22.8,
-     "y": -6.2
-    }
-   ]
-  },
-  "note": "BLOATER. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "a6f04d"
- },
- "carrion_king": {
-  "file": "carrion_king.webp",
-  "w": 212.0,
-  "h": 176.0,
-  "scale": 2.5,
-  "px": [
-   530,
-   440
-  ],
-  "frames": 5,
-  "level": 2,
-  "roll_deg": [
-   -24,
-   -12,
-   0,
-   12,
-   24
-  ],
-  "props": [],
-  "guns": [
-   [
-    0.0,
-    -77.4,
-    0.0
-   ]
-  ],
-  "exhausts": [
-   [
-    -16.7,
-    17.2,
-    3.9
-   ],
-   [
-    16.7,
-    17.2,
-    3.9
-   ]
-  ],
-  "wingtips": [
-   [
-    -95.1,
-    19.6,
-    0.0
-   ],
-   [
-    95.1,
-    19.6,
-    0.0
-   ]
-  ],
-  "smoke": [
-   [
-    -29.4,
-    -19.6,
-    2.5
-   ],
-   [
-    29.4,
-    -19.6,
-    2.5
-   ]
-  ],
-  "span": 196.0,
-  "length": 163.2,
-  "prop_sprite": "prop_us",
-  "normal": "carrion_king_n.webp",
-  "debris": {
-   "file": "carrion_king_debris.webp",
-   "parts": [
-    {
-     "name": "tail",
-     "rect": [
-      2,
-      2,
-      159,
-      149
-     ],
-     "x": 11.8,
-     "y": 53.8
-    },
-    {
-     "name": "mid",
-     "rect": [
-      165,
-      2,
-      178,
-      182
-     ],
-     "x": 0.8,
-     "y": -6.4
-    },
-    {
-     "name": "nose",
-     "rect": [
-      347,
-      2,
-      100,
-      106
-     ],
-     "x": 0.0,
-     "y": -60.0
-    },
-    {
-     "name": "wing_r",
-     "rect": [
-      451,
-      2,
-      172,
-      248
-     ],
-     "x": 64.4,
-     "y": -19.2
+     "x": 22.8,
+     "y": -5.2
     },
     {
      "name": "wing_l",
      "rect": [
-      627,
+      431,
       2,
-      174,
-      248
+      103,
+      101
      ],
-     "x": -64.0,
-     "y": -19.2
+     "x": -22.9,
+     "y": -6.1
     }
    ]
   },
-  "note": "CARRION KING. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "ff4a30"
+  "note": "BLOATER. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
  "husk": {
   "file": "husk.webp",
@@ -315,6 +186,7 @@
     0.0
    ]
   ],
+  "flame": "a6f04d",
   "span": 40.0,
   "length": 33.2,
   "prop_sprite": "prop_us",
@@ -368,262 +240,37 @@
      "rect": [
       180,
       2,
-      36,
-      52
-     ],
-     "x": -0.4,
-     "y": -12.0
-    },
-    {
-     "name": "wing_r",
-     "rect": [
-      220,
-      2,
-      78,
-      45
-     ],
-     "x": 12.8,
-     "y": -3.3
-    },
-    {
-     "name": "wing_l",
-     "rect": [
-      302,
-      2,
-      72,
-      46
-     ],
-     "x": -13.4,
-     "y": -3.2
-    }
-   ]
-  },
-  "note": "HUSK. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "a6f04d"
- },
- "mother_rot": {
-  "file": "mother_rot.webp",
-  "w": 232.0,
-  "h": 204.0,
-  "scale": 2.5,
-  "px": [
-   580,
-   510
-  ],
-  "frames": 5,
-  "level": 2,
-  "roll_deg": [
-   -16,
-   -8,
-   0,
-   8,
-   16
-  ],
-  "props": [],
-  "guns": [
-   [
-    0.0,
-    -91.6,
-    0.0
-   ]
-  ],
-  "exhausts": [
-   [
-    -79.8,
-    -4.7,
-    4.7
-   ],
-   [
-    -49.3,
-    -11.7,
-    4.7
-   ],
-   [
-    49.3,
-    -11.7,
-    4.7
-   ],
-   [
-    79.8,
-    -4.7,
-    4.7
-   ]
-  ],
-  "wingtips": [
-   [
-    -106.1,
-    -4.7,
-    0.0
-   ],
-   [
-    106.1,
-    -4.7,
-    0.0
-   ]
-  ],
-  "smoke": [
-   [
-    -49.3,
-    -23.5,
-    4.7
-   ],
-   [
-    49.3,
-    -23.5,
-    4.7
-   ]
-  ],
-  "span": 216.0,
-  "length": 188.8,
-  "prop_sprite": "prop_us",
-  "normal": "mother_rot_n.webp",
-  "debris": {
-   "file": "mother_rot_debris.webp",
-   "parts": [
-    {
-     "name": "tail",
-     "rect": [
-      2,
-      2,
-      230,
-      173
+      34,
+      49
      ],
      "x": 0.0,
-     "y": 59.4
-    },
-    {
-     "name": "mid",
-     "rect": [
-      236,
-      2,
-      203,
-      216
-     ],
-     "x": 0.2,
-     "y": -11.2
-    },
-    {
-     "name": "nose",
-     "rect": [
-      443,
-      2,
-      118,
-      125
-     ],
-     "x": -0.8,
-     "y": -71.8
+     "y": -12.3
     },
     {
      "name": "wing_r",
      "rect": [
-      565,
+      218,
       2,
-      187,
-      126
+      78,
+      61
      ],
-     "x": 71.8,
-     "y": -18.8
+     "x": 12.8,
+     "y": -1.7
     },
     {
      "name": "wing_l",
      "rect": [
-      756,
+      300,
       2,
-      189,
-      127
+      71,
+      62
      ],
-     "x": -71.4,
-     "y": -18.6
+     "x": -13.3,
+     "y": -1.6
     }
    ]
   },
-  "note": "MOTHER ROT. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "a6f04d"
- },
- "mother_rot_sac_dead": {
-  "file": "mother_rot_sac_dead.webp",
-  "w": 34.0,
-  "h": 34.0,
-  "scale": 2.5,
-  "px": [
-   85,
-   85
-  ],
-  "frames": 1,
-  "level": 0,
-  "roll_deg": [
-   0
-  ],
-  "props": [],
-  "guns": [],
-  "exhausts": [],
-  "wingtips": [],
-  "smoke": [],
-  "span": 26.3,
-  "length": 24.4,
-  "prop_sprite": "prop_us",
-  "normal": "mother_rot_sac_dead_n.webp",
-  "debris": {
-   "file": "mother_rot_sac_dead_debris.webp",
-   "parts": [
-    {
-     "name": "tail",
-     "rect": [
-      2,
-      2,
-      59,
-      31
-     ],
-     "x": -1.2,
-     "y": 6.8
-    },
-    {
-     "name": "mid",
-     "rect": [
-      65,
-      2,
-      36,
-      39
-     ],
-     "x": 0.2,
-     "y": -2.0
-    },
-    {
-     "name": "nose",
-     "rect": [
-      105,
-      2,
-      30,
-      25
-     ],
-     "x": -0.6,
-     "y": -8.0
-    },
-    {
-     "name": "wing_r",
-     "rect": [
-      139,
-      2,
-      33,
-      48
-     ],
-     "x": 7.2,
-     "y": -1.8
-    },
-    {
-     "name": "wing_l",
-     "rect": [
-      176,
-      2,
-      31,
-      41
-     ],
-     "x": -7.2,
-     "y": -2.8
-    }
-   ]
-  },
-  "note": "sacca di Mother Rot scoppiata. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+  "note": "HUSK. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
  "shrieker": {
   "file": "shrieker.webp",
@@ -681,6 +328,7 @@
     0.0
    ]
   ],
+  "flame": "a6f04d",
   "span": 36.0,
   "length": 38.4,
   "prop_sprite": "prop_us",
@@ -715,38 +363,37 @@
      "rect": [
       244,
       2,
-      27,
-      56
+      26,
+      55
      ],
-     "x": 0.1,
-     "y": -14.6
+     "x": 0.0,
+     "y": -14.5
     },
     {
      "name": "wing_r",
      "rect": [
-      275,
+      274,
       2,
-      75,
+      74,
       102
      ],
-     "x": 12.3,
+     "x": 12.2,
      "y": -3.6
     },
     {
      "name": "wing_l",
      "rect": [
-      354,
+      352,
       2,
-      75,
+      74,
       103
      ],
-     "x": -12.3,
+     "x": -12.2,
      "y": -3.5
     }
    ]
   },
-  "note": "SHRIEKER. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "a6f04d"
+  "note": "SHRIEKER. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
  "spitter": {
   "file": "spitter.webp",
@@ -809,6 +456,7 @@
     1.2
    ]
   ],
+  "flame": "a6f04d",
   "span": 52.0,
   "length": 43.3,
   "prop_sprite": "prop_us",
@@ -833,10 +481,10 @@
       113,
       2,
       92,
-      89
+      90
      ],
      "x": 0.1,
-     "y": -2.7
+     "y": -2.6
     },
     {
      "name": "nose",
@@ -854,16 +502,16 @@
      "rect": [
       272,
       2,
-      86,
-      73
+      88,
+      91
      ],
-     "x": 17.0,
-     "y": -4.0
+     "x": 17.2,
+     "y": -2.0
     },
     {
      "name": "wing_l",
      "rect": [
-      362,
+      364,
       2,
       87,
       92
@@ -873,8 +521,7 @@
     }
    ]
   },
-  "note": "SPITTER. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "a6f04d"
+  "note": "SPITTER. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
  "wraith": {
   "file": "wraith.webp",
@@ -932,6 +579,7 @@
     0.0
    ]
   ],
+  "flame": "a6f04d",
   "span": 40.0,
   "length": 33.2,
   "prop_sprite": "prop_us",
@@ -944,29 +592,29 @@
      "rect": [
       2,
       2,
-      86,
-      37
+      31,
+      66
      ],
-     "x": 0.4,
-     "y": 13.3
+     "x": -0.5,
+     "y": 10.4
     },
     {
      "name": "mid",
      "rect": [
-      92,
+      37,
       2,
       77,
-      50
+      72
      ],
      "x": -0.1,
-     "y": -2.6
+     "y": -1.2
     },
     {
      "name": "nose",
      "rect": [
-      173,
+      118,
       2,
-      32,
+      34,
       44
      ],
      "x": 0.0,
@@ -975,28 +623,27 @@
     {
      "name": "wing_r",
      "rect": [
-      209,
+      156,
       2,
-      77,
-      43
+      78,
+      61
      ],
-     "x": 12.9,
-     "y": -3.5
+     "x": 12.8,
+     "y": -1.7
     },
     {
      "name": "wing_l",
      "rect": [
-      290,
+      238,
       2,
-      72,
-      44
+      71,
+      61
      ],
-     "x": -13.4,
-     "y": -3.2
+     "x": -13.3,
+     "y": -1.5
     }
    ]
   },
-  "note": "WRAITH. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
-  "flame": "a6f04d"
+  "note": "WRAITH. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  }
 }

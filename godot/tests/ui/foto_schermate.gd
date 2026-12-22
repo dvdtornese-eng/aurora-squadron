@@ -2,11 +2,12 @@ extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
-## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story
+## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
+## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0"}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova"}
 var _main: Node
 
 
@@ -122,7 +123,6 @@ func _show(v: String) -> void:
 						ui.open(&"confirm", {"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.", "yes": "RESTART", "action": func() -> void: pass})
 				_:
 					s.banner_t = 0.0
-					s.brief_t = 0.0
 					s.scroll = s.stage_length * (0.35 if v != "boss" and v != "alarm" else 0.995)
 					while s.next_cue < s.script_cues.size() and s.script_cues[s.next_cue].at < 0.33:
 						s.next_cue += 1
@@ -140,6 +140,8 @@ func _show(v: String) -> void:
 						s.scroll = s.stage_length * 1.001
 					elif v == "card":
 						s.new_threat.emit(&"gunship")
+					elif v == "radio":
+						ui.hud.radio.say(StringName(_opt.voce), "Take out its engines first, then the gondola underneath!")
 					elif v == "corner":
 						s.lives = s.max_lives
 						s.points = 1236480

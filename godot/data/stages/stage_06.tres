@@ -6,9 +6,10 @@
 script = ExtResource("1_kvrmm")
 number = 6
 title = "DEAD FLEET · THE DROWNED"
-brief = "Every ship the flash sank has come back up. Something enormous is giving the orders."
+brief = "Every ship the flash sank has come back up, and some of the planes above them have no pilot."
+calls = PackedStringArray("55 doc Look at those planes: steel arms, glass eyes, no pilot. Who rebuilt them?")
 world = 2
 scenery = &"dead_fleet"
 boss_type = &"drowned_king"
 boss_name = "THE DROWNED KING"
-screenplay = "air:dloop naval lull debut:destroyer fighters air:cross lull debut:maw fleet darts lull debut:submarine subs air:twin bomber mix finale"
+screenplay = "debut:hornet_mk2 naval lull debut:destroyer fighters debut:raptor_mk2 lull debut:maw fleet darts lull debut:submarine subs air:twin bomber mix finale"

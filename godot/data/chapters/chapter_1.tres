@@ -6,16 +6,16 @@
 script = ExtResource("1_chapter")
 number = 1
 title = "PACIFIC"
-tagline = "The Black Tide owns the sky."
+tagline = "War in the Indo-Pacific, and a fleet with no flag."
 stages = PackedInt32Array(1, 2, 3)
 bonus = 12
 tint = Color(0.36, 0.62, 0.78, 1)
-opening = "They have no flag, no country and no mercy. The Black Tide has taken every island from here to the horizon.
-
-Take them back."
+opening = "1944. You are all a long way from home, and each of you got here a different way. The Black Tide is taking every island in the Indo-Pacific. We have fifteen planes. Let's go!"
+opening_by = &"nova"
 turn_title = "THE FLASH"
 turn_text = "The flagship carried a bomb nobody had ever tested. It went down with the ship, and the sea turned white.
 
-When the light faded, nothing was where it had been."
+Who gives a thing like that to pirates?"
+turn_by = &"doc"
 turn_art = &"flash"
 blast = true
