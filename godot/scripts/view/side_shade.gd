@@ -14,7 +14,6 @@ func _draw() -> void:
 		var b := edge + side * REACH
 		_quad(edge, a, clear, DARK)
 		_quad(a, b, DARK, DARK)
-		draw_line(Vector2(edge, -400.0), Vector2(edge, 1200.0), Color(0.75, 0.9, 1.0, 0.10), 0.7)
 
 
 func _quad(x0: float, x1: float, c0: Color, c1: Color) -> void:
