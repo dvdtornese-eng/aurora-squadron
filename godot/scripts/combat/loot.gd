@@ -28,7 +28,7 @@ static func carries_cargo(e: Enemy) -> bool:
 ## `luck` è il numero fisso del nemico: a parità di situazione lascia sempre la stessa cosa.
 static func drop(s: Sim, x: float, y: float, chance: float, cargo: bool, luck: float) -> void:
 	var rng := Mulberry.new(int(luck * 4294967295.0) if luck >= 0.0 else s.rng.randi())
-	if rng.randf() > chance * s.director.drop:
+	if rng.randf() > chance * s.director.drop or s.tutorial != null:      # nell'addestramento cade solo quello che serve
 		return
 	s.add_pickup(pick_kind(s, cargo, rng), x, y)
 

@@ -29,6 +29,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto |
 | `res://tests/collaudo/partita_fotografata.gd -- quadro=3` (con `xvfb-run`, senza `--headless`) | un quadro intero nella scena vera, con foto a ogni fatto |
 | `res://tests/environments/…`, `vfx/…`, `audio/…` | scenari, effetti, suoni (vedi i rispettivi documenti) |
+| `res://tests/collaudo/regole_partita.gd`, `assi_bloccati.gd` | regole della partita (ripresa, monete, cadenza, mezzi in vista, navi in acqua) e duelli che si bloccano |
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
 | `tests/platforms/prova_shader.sh [quadro] [secondi]` (si lancia da solo, Linux) | nessuno shader compilato a volo iniziato: ognuno è uno scatto |
 | `tests/platforms/giro_browser.sh <foto>` (si lancia da solo) | tutti i quadri e i boss nel browser vero; `aurora-2d-safari.yml` lo fa in Safari e sull'iPhone simulato |

@@ -149,16 +149,23 @@ func _cadenza() -> void:
 func _dito() -> void:
 	# caricato qui: lo script nomina gli autoload, che non esistono ancora quando si compila questa prova
 	var ingresso: Node = (load("res://scripts/gameplay/player_input.gd") as GDScript).new()
+	root.add_child(ingresso)
 	ingresso.to_field = func(p: Vector2) -> Vector2: return p
 	ingresso.sim = _sim(1)
-	ingresso._unhandled_input(_tocco(0, Vector2(180, 500), true))
+	_manda(ingresso, _tocco(0, Vector2(180, 500), true))
 	ingresso.sim.lose()
-	ingresso._unhandled_input(_tocco(0, Vector2(40, 500), false))
+	_manda(ingresso, _tocco(0, Vector2(40, 500), false))
 	ingresso.sim = _sim(1)
-	ingresso._unhandled_input(_tocco(1, Vector2(300, 400), true))
+	_manda(ingresso, _tocco(1, Vector2(300, 400), true))
 	var guida: int = ingresso._finger
 	_regola(guida == 1, "Alzato il dito alla sconfitta, nella partita nuova il dito nuovo guida l'aereo", "guida il dito %d invece di 1" % guida)
 	ingresso.free()
+
+
+## Come fa il motore: prima _input, poi _unhandled_input.
+func _manda(ingresso: Node, evento: InputEvent) -> void:
+	ingresso._input(evento)
+	ingresso._unhandled_input(evento)
 
 
 func _tocco(indice: int, dove: Vector2, giu: bool) -> InputEventScreenTouch:

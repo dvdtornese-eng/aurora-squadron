@@ -175,6 +175,11 @@ func pausa(attiva: bool) -> void:
 	_applica_sospensioni()
 
 
+## La partita in pausa si abbandona o ricomincia: gli effetti rimasti a metà non riprendono con `pausa(false)`.
+func scarta_sospesi() -> void:
+	voci.scarta_sospesi()
+
+
 func pericolo(attivo: bool) -> void:
 	lettore_musica.pericolo(attivo)
 	if attivo:
