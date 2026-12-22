@@ -6,12 +6,14 @@ extends ActorView
 const BASE := {&"tank": &"tank_hull", &"tank_heavy": &"tank_heavy_hull", &"flak": &"aa_base"}
 const TURRET := {&"tank": &"tank_turret", &"tank_heavy": &"tank_heavy_turret", &"flak": &"aa_top", &"flak_car": &"aa_top"}
 const WRECK := {&"tank": &"tank_dead", &"tank_heavy": &"tank_heavy_dead", &"truck": &"truck_dead", &"flak": &"aa_dead",
-		&"loco": &"loco_dead", &"wagon": &"wagon_dead", &"flak_car": &"flak_car_dead",
-		&"gunboat": &"gunboat_dead", &"torpedo_boat": &"torpedo_boat_dead", &"destroyer": &"destroyer_dead"}
+		&"loco": &"loco_dead", &"flak_car": &"flak_car_dead"}
 ## Aspetti diversi dello stesso nemico: cambia solo il disegno, scelto dal suo numero.
 const LOOKS := {
 	&"truck": [&"truck", &"truck_fuel", &"truck_open"],
 	&"wagon": [&"wagon", &"wagon_tank", &"wagon_box", &"wagon_flat"],
+	&"gunboat": [&"gunboat", &"gunboat_trawler"],
+	&"torpedo_boat": [&"torpedo_boat", &"torpedo_boat_verde"],
+	&"destroyer": [&"destroyer", &"destroyer_akizuki"],
 }
 ## Carri con la mimetica del posto, per numero di quadro.
 const CAMO := {4: "_nord", 5: "_giungla", 7: "_giungla", 10: "_giungla"}
@@ -60,8 +62,8 @@ static func look_of(e: Enemy) -> StringName:
 	if not LOOKS.has(e.id):
 		return e.id
 	var list: Array = LOOKS[e.id]
-	# in un treno i carri merci hanno numeri a due a due: si divide, così i vicini sono diversi
-	return list[(e.uid >> 1 if e.id == &"wagon" else e.uid) % list.size()]
+	# vagoni e navi hanno spesso numeri a due a due: si divide, così i vicini sono diversi
+	return list[(e.uid if e.id == &"truck" else e.uid >> 1) % list.size()]
 
 
 ## Il relitto che corrisponde al disegno (vuoto se non ne lascia).
@@ -86,9 +88,10 @@ func setup(e: Enemy) -> GroundView:
 	sprite.material = surface_material()
 	if TURRET.has(e.id):
 		_add_turret(_camo(TURRET[e.id]), _hull.point("pivot"))
-	elif e.id == &"gunboat" or e.id == &"destroyer":
+	elif _hull.info.has("turrets"):
+		var gun := StringName(_hull.info.get("turret", "small_turret"))
 		for p in _hull.points("turrets"):
-			_add_turret(&"small_turret", Vector2(p.x, p.y))
+			_add_turret(gun, Vector2(p.x, p.y))
 	elif e.id == &"submarine":
 		_under = make_sprite(SpriteLibrary.get_entry(&"submarine_under"), self, false)
 	if e.is_ship():
