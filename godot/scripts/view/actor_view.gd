@@ -12,6 +12,8 @@ static var _shadow_material: ShaderMaterial
 
 var sprite: Sprite2D
 var shadow: Sprite2D
+## Rotori, ali, zampe e luci, per chi ne ha.
+var rig: Rig
 ## Effetti dei danni: prima solo fumo, poi fuoco.
 var damage_fx: Array[StringName] = [&"smoke_light", &"smoke_heavy"]
 var _smoke: VfxEmitter
@@ -83,6 +85,8 @@ func show_damage(health: float, reach: float) -> void:
 
 func flash() -> void:
 	Vfx.hit_flash(sprite)
+	if rig != null:
+		rig.flash()
 
 
 func remove() -> void:

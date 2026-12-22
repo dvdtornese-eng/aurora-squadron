@@ -4,6 +4,8 @@ extends SceneTree
 
 const FILE := "user://collaudo_campagna.json"
 const DT := 1.0 / 60.0
+## Parti senza un interprete nel primo capitolo: le chiede il copione, le fa solo un attore dei capitoli dopo.
+const PARTI: Array[StringName] = [&"viper", &"lancer", &"titan", &"ghost", &"reaper", &"hammer", &"tank_heavy"]
 
 var _difetti := 0
 var _prove := 0
@@ -97,7 +99,7 @@ func _struttura() -> void:
 	storti.clear()
 	for id: StringName in Roster.INFO:
 		for role: StringName in Roster.roles(id):
-			if not Roster.INFO.has(role) or not Roster.roles(role).is_empty():
+			if role not in PARTI and (not Roster.INFO.has(role) or not Roster.roles(role).is_empty()):
 				storti.append("%s: %s" % [id, role])
 	_regola(storti.is_empty(), "Gli attori prendono solo parti che esistono", ", ".join(storti))
 

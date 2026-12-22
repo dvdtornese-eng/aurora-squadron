@@ -588,8 +588,8 @@ func _on_bomb_landed(at: Vector2, a: Ally) -> void:
 
 
 func _on_boss_arrived(b: Boss) -> void:
-	boss = BossView.new().setup(b, shadows)
-	(ground_actors if b.type == &"carrier" or b.type == &"dread" else air_actors).add_child(boss)
+	boss = BossView.make(b).setup(b, shadows)
+	(air_actors if b.place == Boss.Place.AIR else ground_actors).add_child(boss)
 
 
 func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:

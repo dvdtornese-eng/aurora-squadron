@@ -4,6 +4,7 @@ extends BossBrain
 
 
 func _init() -> void:
+	place = Boss.Place.SEA
 	hover_y = 150.0
 	hint = "DISABLE THE MAIN BATTERIES!"
 

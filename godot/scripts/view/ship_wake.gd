@@ -10,6 +10,7 @@ const HULL := {
 	&"transport": Vector2(24, 96), &"torpedo": Vector2(4, 15),
 	&"destroyer": Vector2(14, 87), &"carrier": Vector2(54, 234), &"battleship": Vector2(50, 187),
 	&"carrier_shoho": Vector2(44, 238), &"carrier_shokaku": Vector2(52, 236), &"carrier_zuikaku": Vector2(52, 236), &"cruiser": Vector2(40, 190),
+	&"skimmer": Vector2(24, 42), &"serpent": Vector2(9, 34), &"flagship": Vector2(84, 268), &"drowned_king": Vector2(66, 208),
 }
 
 static var _noise: Texture2D

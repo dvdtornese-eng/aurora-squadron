@@ -4,6 +4,7 @@ extends BossBrain
 
 
 func _init() -> void:
+	place = Boss.Place.SEA
 	health = 1.2
 	hover_y = 145.0
 	hint = "DISABLE THE FLIGHT DECK!"

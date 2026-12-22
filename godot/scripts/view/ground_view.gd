@@ -50,6 +50,8 @@ var _shot := Vector2i.ZERO
 var _last := Vector2(NAN, NAN)
 var _track_run := 0.0
 var _dust_run := 0.0
+var _walked := 0.0
+var _chain: BodyChain
 var _t := 0.0
 
 
@@ -68,7 +70,7 @@ static func look_of(e: Enemy) -> StringName:
 
 ## Il relitto che corrisponde al disegno (vuoto se non ne lascia).
 static func wreck_of(e: Enemy) -> StringName:
-	var id: StringName = StringName("%s_dead" % look_of(e)) if LOOKS.has(e.id) else WRECK.get(e.id, &"")
+	var id: StringName = StringName("%s_dead" % look_of(e)) if LOOKS.has(e.id) else WRECK.get(e.id, StringName(e.id + "_dead"))
 	return id if SpriteLibrary.has(id) else &""
 
 
@@ -94,6 +96,7 @@ func setup(e: Enemy) -> GroundView:
 			_add_turret(gun, Vector2(p.x, p.y))
 	elif e.id == &"submarine":
 		_under = make_sprite(SpriteLibrary.get_entry(&"submarine_under"), self, false)
+	rig = Rig.build(_hull, self, sprite, surface_material())
 	if ShipWake.HULL.has(e.id):
 		_wake = ShipWake.new().setup(e.id, 34.0)
 		add_child(_wake)
@@ -165,6 +168,8 @@ func update() -> void:
 		rotation += sin(_t * 1.6 + enemy.uid * 1.7) * deg_to_rad(1.0)
 		scale = Vector2.ONE * (1.0 + 0.01 * sin(_t * 2.3 + enemy.uid))
 	_update_turrets(dt)
+	if enemy.id == &"serpent":
+		_dive()
 	if _under != null:
 		sprite.modulate.a = enemy.rise
 		_under.modulate.a = 1.0 - enemy.rise * 0.8
@@ -172,6 +177,8 @@ func update() -> void:
 			_wake.set_strength(enemy.rise)
 	if _wake == null:
 		_update_ground()
+	if rig != null:
+		rig.update(dt, 0.0, rotation, enemy.aim, _walked, _kick, enemy.charge)
 	var dark := night()
 	modulate = Color.WHITE.lerp(DARK, dark)
 	surface_material()
@@ -181,6 +188,18 @@ func update() -> void:
 	if _stack == null and enemy.id == &"loco" and enemy.y > -20.0 and Vfx.is_bound():
 		var p := _hull.point("smoke")
 		_stack = Vfx.attach(&"smoke_light", self, p, 0.85)
+
+
+## Un serpente nuota a pelo d'acqua e si immerge: il corpo segue la testa.
+func _dive() -> void:
+	if _chain == null:
+		_chain = BodyChain.new().setup(enemy.id, self)
+	_chain.follow(enemy, enemy.rise)
+	sprite.modulate.a = lerpf(0.16, 1.0, enemy.rise)
+	for p in rig.pieces:
+		p.node.modulate.a = lerpf(0.1, 1.0, enemy.rise)
+	if _wake != null:
+		_wake.set_strength(enemy.rise)
 
 
 func _update_turrets(dt: float) -> void:
@@ -205,12 +224,15 @@ func _update_ground() -> void:
 		_ground = GroundUnder.of(get_parent())
 		shadow = make_sprite(_hull, _ground, false)
 		shadow.material = shadow_material()
+		if rig != null:
+			rig.shade(shadow)
 	_ground.scroll = enemy.wy + enemy.y - K.H
 	shadow.position = position + HULL_SHADOW
 	shadow.rotation = rotation
 	var at := Vector2(enemy.x, enemy.wy)
 	var moved := 0.0 if is_nan(_last.x) else at.distance_to(_last)
 	_last = at
+	_walked += moved
 	if not TREAD.has(enemy.id) or moved <= 0.0 or enemy.y < -20.0:
 		return
 	var tread: Vector3 = TREAD[enemy.id]
@@ -242,4 +264,6 @@ func flash() -> void:
 func remove() -> void:
 	if _stack != null:
 		_stack.stop()
+	if _chain != null:
+		_chain.queue_free()
 	super()

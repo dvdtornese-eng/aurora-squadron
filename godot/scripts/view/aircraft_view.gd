@@ -4,6 +4,8 @@ extends ActorView
 
 const SHADOW_OFFSET := Vector2(15.0, 24.0)
 const PROP_FPS := 24.0
+## I nemici più piccoli arrivano a sciami: i loro pezzi non fanno ombra.
+const RIG_SHADE_FROM := 40.0
 ## Fiammata di uno scarico, che si vede solo di notte: larghezza e lunghezza per un caccia di 32 unità.
 const FLAME := Vector2(4.2, 10.0)
 const FLAME_COLOR := Color(1.0, 0.52, 0.20)
@@ -39,6 +41,9 @@ func setup(id: StringName, shadow_layer: Node2D, altitude := 1.0) -> AircraftVie
 		var p := make_sprite(disc, self, false)
 		p.scale = Vector2.ONE * disc.scale * float(entry.info.props[i].d) / float(disc.info.d)
 		_props.append(p)
+	rig = Rig.build(entry, self, sprite, fx_material())
+	if rig != null and entry.size.x >= RIG_SHADE_FROM:
+		rig.shade(shadow)
 	return self
 
 
@@ -58,6 +63,8 @@ func place(at: Vector2, angle: float, roll: float, delta: float) -> void:
 		_props[i].position = Vector2(q.x * cos(tilt) + q.z * sin(tilt), q.y)
 		_props[i].frame = int(_clock * PROP_FPS + i * 2) % _props[i].hframes
 	_update_flames(tilt)
+	if rig != null:
+		rig.update(delta, tilt, angle)
 	shadow.position = at + SHADOW_OFFSET * _altitude
 	shadow.rotation = angle
 	shadow.frame = f
