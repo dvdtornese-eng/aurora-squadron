@@ -7,7 +7,7 @@ const CARD_TIME := 3.4
 const CARD := Vector2(330, 236)
 ## Immagini che compongono la sagoma, quando non portano lo stesso nome del nemico.
 const SHAPES := {
-	&"tank": [&"tank_hull", &"tank_turret"], &"tank_heavy": [&"tank_heavy_hull", &"tank_heavy_turret"],
+	&"tank": [&"tank_hull", &"tank_turret"],
 	&"flak": [&"aa_base", &"aa_top"], &"train": [&"loco"], &"torpedo": [&"rocket"],
 }
 
@@ -100,18 +100,33 @@ func _draw_brief() -> void:
 func _draw_card() -> void:
 	var k := clampf(minf(_card_t * 4.0, (CARD_TIME - _card_t) * 4.0), 0.0, 1.0)
 	k = 1.0 - pow(1.0 - k, 3.0)
-	draw_set_transform(card_at + Vector2(-420.0 * (1.0 - k), 0) + CARD / 2.0, deg_to_rad(-2.2))
+	var card := card_at + Vector2(-420.0 * (1.0 - k), 0) + CARD / 2.0
+	var tilt := deg_to_rad(-2.2)
+	draw_set_transform(card, tilt)
 	var r := Rect2(-CARD / 2.0, CARD)
 	_paper.modulate_color.a = 1.0
 	draw_style_box(_paper, r)
 	draw_string(UiStyle.spaced(UiStyle.BOLD, 3), Vector2(r.position.x + 22.0, r.position.y + 40.0), "NEW THREAT", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiStyle.GREASE)
 	for id: StringName in SHAPES.get(_card, [_card]):
-		var e := SpriteLibrary.get_entry(id)
-		var fw := e.texture.get_width() / float(e.frames)
-		var src := Rect2(e.level * fw, 0, fw, e.texture.get_height())
-		var s := src.size * minf(176.0 / src.size.x, 104.0 / src.size.y)
-		draw_texture_rect_region(e.texture, Rect2(Vector2(0, -16) - s / 2.0, s), src, Color(0.10, 0.13, 0.17))
+		_draw_shape(SpriteLibrary.get_entry(id), Transform2D(tilt, card))
+	draw_set_transform(card, tilt)
 	var name := Roster.display_name(_card)
 	draw_string(UiStyle.BOLD, Vector2(r.position.x + 22.0, r.end.y - 46.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fit(UiStyle.BOLD, name, CARD.x - 44.0, 36), UiStyle.INK)
 	draw_string(UiStyle.TYPED, Vector2(r.position.x + 22.0, r.end.y - 18.0), Roster.kind(_card), HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fit(UiStyle.TYPED, Roster.kind(_card), CARD.x - 44.0, 24), UiStyle.INK_SOFT)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Il corpo e i suoi pezzi, ingranditi insieme fino a riempire il riquadro.
+func _draw_shape(e: SpriteLibrary.Entry, card: Transform2D) -> void:
+	var pieces := Rig.still(e)
+	var all := Rect2()
+	for p in pieces:
+		var piece: SpriteLibrary.Entry = p.entry
+		all = all.merge((p.at as Transform2D) * Rect2(-piece.size / 2.0 - piece.point("pivot"), piece.size))
+	var zoom := minf(176.0 / all.size.x, 104.0 / all.size.y)
+	for p in pieces:
+		var piece: SpriteLibrary.Entry = p.entry
+		var fw := piece.texture.get_width() / float(piece.frames)
+		draw_set_transform_matrix(card * Transform2D(0.0, Vector2.ONE * zoom, 0.0, Vector2(0, -16) - all.get_center() * zoom) * (p.at as Transform2D))
+		draw_texture_rect_region(piece.texture, Rect2(-piece.size / 2.0 - piece.point("pivot"), piece.size),
+				Rect2(piece.level * fw, 0, fw, piece.texture.get_height()), Color(0.10, 0.13, 0.17))

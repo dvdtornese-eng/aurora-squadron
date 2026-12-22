@@ -46,8 +46,8 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 
 ## Ultimo ritocco a chi entra in campo, dopo che il cast gli ha dato il nome (`e.id`) e la parte (`e.role`):
 ## qui un attore può avere vita, misura o punti suoi.
-static func dress(_s: Sim, _e: Enemy) -> void:
-	pass
+static func dress(_s: Sim, e: Enemy) -> void:
+	Species.dress(e)
 
 
 static func _pick(rng: Mulberry, a: float, b: float) -> float:
@@ -109,7 +109,7 @@ static func _new_form(n: int, v: float) -> Enemy.Formation:
 static func _fill_form(s: Sim, rng: Mulberry, path: StringName, f: Enemy.Formation, tier: int) -> void:
 	var gap := 0.32 if path == &"spiral" else 0.27
 	for i in f.count:
-		var e := _enemy(Kind.PROP, SQUAD_IDS[tier], SQUAD_HP[tier], 11.0, 40)
+		var e := new_enemy(Kind.PROP, SQUAD_IDS[tier], SQUAD_HP[tier], 11.0, 40)
 		e.path = path
 		e.form = f
 		e.form_index = i
@@ -119,7 +119,7 @@ static func _fill_form(s: Sim, rng: Mulberry, path: StringName, f: Enemy.Formati
 
 
 static func jet(s: Sim, rng: Mulberry) -> void:
-	var e := _enemy(Kind.JET, &"raptor", 2, 12.0, 60)
+	var e := new_enemy(Kind.JET, &"raptor", 2, 12.0, 60)
 	e.x = 60.0 + rng.randf() * (K.W - 120.0)
 	e.y = -24.0
 	e.v0 = lerpf(80.0, 160.0, minf(1.0, s.difficulty)) + rng.randf() * 25.0
@@ -130,7 +130,7 @@ static func jet(s: Sim, rng: Mulberry) -> void:
 
 
 static func carrier_jet(s: Sim, x: float, y: float, v: float, phase: float) -> void:
-	var e := _enemy(Kind.JET, &"raptor", 2, 12.0, 70)
+	var e := new_enemy(Kind.JET, &"raptor", 2, 12.0, 70)
 	e.x = x
 	e.y = y
 	e.v0 = v
@@ -141,7 +141,7 @@ static func carrier_jet(s: Sim, x: float, y: float, v: float, phase: float) -> v
 
 
 static func dart(s: Sim, rng: Mulberry) -> void:
-	var e := _enemy(Kind.DART, &"lancer", 2, 12.0, 120)
+	var e := new_enemy(Kind.DART, &"lancer", 2, 12.0, 120)
 	e.x = 50.0 + rng.randf() * 70.0 if rng.randf() < 0.5 else K.W - 50.0 - rng.randf() * 70.0
 	e.y = -30.0
 	e.v0 = lerpf(110.0, 165.0, minf(1.0, s.difficulty))
@@ -151,7 +151,7 @@ static func dart(s: Sim, rng: Mulberry) -> void:
 
 static func heli(s: Sim, rng: Mulberry, may_be_heavy := false, sure := false) -> void:
 	var heavy := may_be_heavy and (rng.randf() < 0.4 or sure)
-	var e := _enemy(Kind.HELI, &"hammer" if heavy else &"gunship", 16 if heavy else 7, 16.0, 400 if heavy else 200)
+	var e := new_enemy(Kind.HELI, &"hammer" if heavy else &"gunship", 16 if heavy else 7, 16.0, 400 if heavy else 200)
 	e.heavy = heavy
 	e.x = 50.0 + rng.randf() * (K.W - 100.0)
 	e.y = -40.0
@@ -165,7 +165,7 @@ static func heli(s: Sim, rng: Mulberry, may_be_heavy := false, sure := false) ->
 
 
 static func fighter(s: Sim, rng: Mulberry) -> void:
-	var e := _enemy(Kind.FIGHTER, &"viper", 4 + s.level, 17.0, 150)
+	var e := new_enemy(Kind.FIGHTER, &"viper", 4 + s.level, 17.0, 150)
 	e.x = 50.0 + rng.randf() * (K.W - 100.0)
 	e.y = -30.0
 	e.v0 = lerpf(90.0, 145.0, minf(1.0, s.difficulty))
@@ -175,7 +175,7 @@ static func fighter(s: Sim, rng: Mulberry) -> void:
 
 
 static func bomber(s: Sim, rng: Mulberry) -> void:
-	var e := _enemy(Kind.BOMBER, &"titan", 20 + s.level * 6, 30.0, 500)
+	var e := new_enemy(Kind.BOMBER, &"titan", 20 + s.level * 6, 30.0, 500)
 	e.x = 80.0 + rng.randf() * (K.W - 160.0)
 	e.y = -50.0
 	e.v0 = 46.0
@@ -196,11 +196,11 @@ static func raid(s: Sim, rng: Mulberry, what: StringName, count: int) -> void:
 			continue
 		var e: Enemy
 		if what == &"heavy":
-			e = _enemy(Kind.BOMBER, &"titan", 8 + s.level * 2, 26.0, 400)
+			e = new_enemy(Kind.BOMBER, &"titan", 8 + s.level * 2, 26.0, 400)
 			e.v0 = 50.0
 			e.payload = 2
 		else:
-			e = _enemy(Kind.DART, &"lancer", 2, 12.0, 120)
+			e = new_enemy(Kind.DART, &"lancer", 2, 12.0, 120)
 			e.v0 = lerpf(66.0, 96.0, minf(1.0, s.difficulty)) + rng.randf() * 8.0
 			e.payload = 1
 			e.torpedo = what == &"torpedo"
@@ -219,7 +219,7 @@ static func raid(s: Sim, rng: Mulberry, what: StringName, count: int) -> void:
 		s.add_air(e)
 
 
-static func _enemy(kind: Kind, id: StringName, hp: float, r: float, points: int) -> Enemy:
+static func new_enemy(kind: Kind, id: StringName, hp: float, r: float, points: int) -> Enemy:
 	var e := Enemy.new()
 	e.kind = kind
 	e.id = id
@@ -236,7 +236,7 @@ static func _enemy(kind: Kind, id: StringName, hp: float, r: float, points: int)
 static func rock(s: Sim, rng: Mulberry, big := false) -> void:
 	if s.stage.rocks == &"":
 		return
-	var e := _enemy(Kind.ROCK, s.stage.rocks, 5 + s.level if big else 2, 26.0 if big else 15.0, 160 if big else 60)
+	var e := new_enemy(Kind.ROCK, s.stage.rocks, 5 + s.level if big else 2, 26.0 if big else 15.0, 160 if big else 60)
 	e.heavy = big
 	e.purse = 5 if big else 2
 	e.x = lerpf(e.r, K.W - e.r, rng.randf())
@@ -250,7 +250,7 @@ static func rock(s: Sim, rng: Mulberry, big := false) -> void:
 ## I due pezzi di un masso grande, uno per parte.
 static func split_rock(s: Sim, whole: Enemy) -> void:
 	for side: float in [-1.0, 1.0]:
-		var e := _enemy(Kind.ROCK, whole.id, 2, 15.0, 60)
+		var e := new_enemy(Kind.ROCK, whole.id, 2, 15.0, 60)
 		e.purse = 2
 		e.x = whole.x + side * 12.0
 		e.y = whole.y
@@ -292,7 +292,7 @@ static func coins(s: Sim, rng: Mulberry, path: StringName) -> void:
 # ================= terra =================
 
 static func _vehicle(id: StringName, kind: Kind, hp: float, r: float, points: int, x: float, wy: float, cd: float) -> Enemy:
-	var e := _enemy(kind, id, hp, r, points)
+	var e := new_enemy(kind, id, hp, r, points)
 	e.x = x
 	e.wy = wy
 	e.y = -40.0

@@ -27,8 +27,6 @@ class Piece extends RefCounted:
 	## Solo per l'aereo intero: il giro completo come coppie (foglio, fotogramma), da ali in piano a ali in piano.
 	var roll: Array[Vector2i] = []
 	var roll_speed := 0.0
-	## Vero se allo schianto pensa già l'esplosione finale del boss.
-	var finale := false
 	var sheets: Array[Texture2D] = []
 	var counts: PackedInt32Array = []
 	var sizes: PackedFloat32Array = []
@@ -45,17 +43,6 @@ func add(view: AircraftView, velocity: Vector2, spin := randf() < SPIN_CHANCE) -
 		_spin(view, velocity)
 	elif info.has("debris"):
 		_break(view, velocity)
-
-
-## L'ultimo aereo che sta cadendo intero, con la caduta portata a `life` secondi: la fine di un asso dura quanto quella del boss.
-func last_plunge(life: float) -> Node2D:
-	for i in range(_pieces.size() - 1, -1, -1):
-		var p := _pieces[i]
-		if not p.roll.is_empty():
-			p.life = life
-			p.finale = true
-			return p.node
-	return null
 
 
 func _spin(view: AircraftView, velocity: Vector2) -> void:
@@ -82,20 +69,26 @@ func _spin(view: AircraftView, velocity: Vector2) -> void:
 
 
 func _break(view: AircraftView, velocity: Vector2) -> void:
-	var e := view.entry
+	scatter(view.entry, view.position, view.rotation, velocity)
+
+
+## I pezzi di un soggetto distrutto partono da dove si trovavano su di lui.
+func scatter(e: SpriteLibrary.Entry, at: Vector2, angle: float, velocity: Vector2) -> void:
+	if not e.info.has("debris"):
+		return
 	var sheet := SpriteLibrary.sheet(e, "debris")
 	var pieces: Array = e.info.debris.parts
 	var span := float(e.info.span)
 	var heavy := clampf(50.0 / span, 0.15, 1.0)
 	for i in pieces.size():
 		var d: Dictionary = pieces[i]
-		var from := Vector2(d.x, d.y).rotated(view.rotation)
-		var p := _piece(1.0 / float(e.info.scale), randf_range(0.9, 1.5) + maxf(0.0, span - 50.0) * BREAK_TIME_BY_SPAN)
+		var from := Vector2(d.x, d.y).rotated(angle)
+		var p := _piece(1.0 / float(e.info.debris.get("scale", e.info.scale)), randf_range(0.9, 1.5) + maxf(0.0, span - 50.0) * BREAK_TIME_BY_SPAN)
 		p.node.texture = sheet
 		p.node.region_enabled = true
 		p.node.region_rect = Rect2(d.rect[0], d.rect[1], d.rect[2], d.rect[3])
-		p.node.position = view.position + from
-		p.node.rotation = view.rotation
+		p.node.position = at + from
+		p.node.rotation = angle
 		p.velocity = velocity * 0.7 + from.normalized() * randf_range(25.0, 60.0) + Vector2.from_angle(randf() * TAU) * 14.0
 		p.turn = randf_range(1.5, 6.0) * heavy * (1.0 if randf() < 0.5 else -1.0)
 		if d.name == "mid" or span > BIG_SPAN and d.name in BURNING:
@@ -139,7 +132,7 @@ func update(delta: float, drift: float) -> void:
 		p.t += delta
 		var k := p.t / p.life
 		if k >= 1.0:
-			if not p.roll.is_empty() and not p.finale:
+			if not p.roll.is_empty():
 				Vfx.play(&"explosion_small", p.node.position, 0.6)
 				Audio.suona(&"esplosione_piccola", p.node.position, 0.6)
 			_drop(i)

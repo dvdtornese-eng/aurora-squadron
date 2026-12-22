@@ -3,9 +3,9 @@ extends ActorView
 ## Mezzi a terra, treni e navi: scafo, torrette che seguono il bersaglio e rinculano, ombra, polvere e tracce,
 ## fumo della locomotiva, fari di notte, scia in mare, relitto quando esplodono.
 
-const BASE := {&"tank": &"tank_hull", &"tank_heavy": &"tank_heavy_hull", &"flak": &"aa_base", &"torpedo": &"rocket"}
-const TURRET := {&"tank": &"tank_turret", &"tank_heavy": &"tank_heavy_turret", &"flak": &"aa_top", &"flak_car": &"aa_top"}
-const WRECK := {&"tank": &"tank_dead", &"tank_heavy": &"tank_heavy_dead", &"truck": &"truck_dead", &"flak": &"aa_dead",
+const BASE := {&"tank": &"tank_hull", &"flak": &"aa_base", &"torpedo": &"rocket"}
+const TURRET := {&"tank": &"tank_turret", &"flak": &"aa_top", &"flak_car": &"aa_top"}
+const WRECK := {&"tank": &"tank_dead", &"truck": &"truck_dead", &"flak": &"aa_dead",
 		&"loco": &"loco_dead", &"flak_car": &"flak_car_dead"}
 ## Aspetti diversi dello stesso nemico: cambia solo il disegno, scelto dal suo numero.
 const LOOKS := {
@@ -15,12 +15,13 @@ const LOOKS := {
 	&"torpedo_boat": [&"torpedo_boat", &"torpedo_boat_verde"],
 	&"destroyer": [&"destroyer", &"destroyer_akizuki"],
 }
-## Carri con la mimetica del posto, per numero di quadro.
-const CAMO := {4: "_nord", 5: "_giungla", 7: "_giungla", 10: "_giungla"}
+## Colore della polvere dove il terreno non è sabbia, per numero di quadro.
+const DUST := {4: Color(0.78, 0.80, 0.80, 0.62), 5: Color(0.70, 0.57, 0.39, 0.68),
+		7: Color(0.70, 0.57, 0.39, 0.68), 10: Color(0.70, 0.57, 0.39, 0.68)}
 ## Mezzi che alzano polvere e lasciano tracce: distanza dalle tracce al centro, coda del mezzo, larghezza della traccia.
-const TREAD := {&"tank": Vector3(6.3, 10.0, 3.0), &"tank_heavy": Vector3(8.0, 13.0, 3.8), &"truck": Vector3(5.2, 10.5, 1.6)}
+const TREAD := {&"tank": Vector3(6.3, 10.0, 3.0), &"truck": Vector3(5.2, 10.5, 1.6)}
 ## Dove nascono i fari (distanza davanti al centro).
-const LAMPS := {&"tank": 10.0, &"tank_heavy": 13.0, &"truck": 10.5, &"loco": 12.0}
+const LAMPS := {&"tank": 10.0, &"truck": 10.5, &"loco": 12.0}
 const HULL_SHADOW := Vector2(2.4, 3.0)
 const TURRET_SHADOW := Vector2(1.4, 1.8)
 ## Di notte mezzi e navi stanno nell'ombra: li segnano la luna, i fari e gli spari.
@@ -31,7 +32,6 @@ const TRACK_STEP := 3.4
 const DUST_STEP := 4.0
 
 ## Suffisso della mimetica dei carri in questo quadro.
-static var theatre := ""
 static var _beam: ImageTexture
 static var _beam_material: CanvasItemMaterial
 
@@ -50,11 +50,9 @@ var _shot := Vector2i.ZERO
 var _last := Vector2(NAN, NAN)
 var _track_run := 0.0
 var _dust_run := 0.0
+var _walked := 0.0
+var _chain: BodyChain
 var _t := 0.0
-
-
-static func set_stage(stage: int) -> void:
-	theatre = CAMO.get(stage, "")
 
 
 ## Il disegno di questo nemico: stabile, viene solo dal suo numero.
@@ -68,32 +66,26 @@ static func look_of(e: Enemy) -> StringName:
 
 ## Il relitto che corrisponde al disegno (vuoto se non ne lascia).
 static func wreck_of(e: Enemy) -> StringName:
-	var id: StringName = StringName("%s_dead" % look_of(e)) if LOOKS.has(e.id) else WRECK.get(e.id, &"")
+	var id: StringName = StringName("%s_dead" % look_of(e)) if LOOKS.has(e.id) else WRECK.get(e.id, StringName(e.id + "_dead"))
 	return id if SpriteLibrary.has(id) else &""
-
-
-static func _camo(id: StringName) -> StringName:
-	var other := StringName(String(id) + theatre)
-	return other if theatre != "" and SpriteLibrary.has(other) else id
 
 
 func setup(e: Enemy) -> GroundView:
 	enemy = e
-	if Game.sim != null:
-		set_stage(Game.sim.stage.number)
-	_hull = SpriteLibrary.get_entry(_camo(BASE.get(e.id, look_of(e))))
+	_hull = SpriteLibrary.get_entry(BASE.get(e.id, look_of(e)))
 	if LAMPS.has(e.id):
 		_add_lamps(LAMPS[e.id])
 	sprite = make_sprite(_hull, self)
 	sprite.material = surface_material()
 	if TURRET.has(e.id):
-		_add_turret(_camo(TURRET[e.id]), _hull.point("pivot"))
+		_add_turret(TURRET[e.id], _hull.point("pivot"))
 	elif _hull.info.has("turrets"):
 		var gun := StringName(_hull.info.get("turret", "small_turret"))
 		for p in _hull.points("turrets"):
 			_add_turret(gun, Vector2(p.x, p.y))
 	elif e.id == &"submarine":
 		_under = make_sprite(SpriteLibrary.get_entry(&"submarine_under"), self, false)
+	rig = Rig.build(_hull, self, sprite, surface_material())
 	if ShipWake.HULL.has(e.id):
 		_wake = ShipWake.new().setup(e.id, 34.0)
 		add_child(_wake)
@@ -165,6 +157,8 @@ func update() -> void:
 		rotation += sin(_t * 1.6 + enemy.uid * 1.7) * deg_to_rad(1.0)
 		scale = Vector2.ONE * (1.0 + 0.01 * sin(_t * 2.3 + enemy.uid))
 	_update_turrets(dt)
+	if enemy.id == &"serpent":
+		_dive()
 	if _under != null:
 		sprite.modulate.a = enemy.rise
 		_under.modulate.a = 1.0 - enemy.rise * 0.8
@@ -172,6 +166,8 @@ func update() -> void:
 			_wake.set_strength(enemy.rise)
 	if _wake == null:
 		_update_ground()
+	if rig != null:
+		rig.update(dt, 0.0, rotation, enemy.aim, _walked, _kick, enemy.charge)
 	var dark := night()
 	modulate = Color.WHITE.lerp(DARK, dark)
 	surface_material()
@@ -181,6 +177,18 @@ func update() -> void:
 	if _stack == null and enemy.id == &"loco" and enemy.y > -20.0 and Vfx.is_bound():
 		var p := _hull.point("smoke")
 		_stack = Vfx.attach(&"smoke_light", self, p, 0.85)
+
+
+## Un serpente nuota a pelo d'acqua e si immerge: il corpo segue la testa.
+func _dive() -> void:
+	if _chain == null:
+		_chain = BodyChain.new().setup(enemy.id, self)
+	_chain.follow(enemy, enemy.rise)
+	sprite.modulate.a = lerpf(0.16, 1.0, enemy.rise)
+	for p in rig.pieces:
+		p.node.modulate.a = lerpf(0.1, 1.0, enemy.rise)
+	if _wake != null:
+		_wake.set_strength(enemy.rise)
 
 
 func _update_turrets(dt: float) -> void:
@@ -205,12 +213,15 @@ func _update_ground() -> void:
 		_ground = GroundUnder.of(get_parent())
 		shadow = make_sprite(_hull, _ground, false)
 		shadow.material = shadow_material()
+		if rig != null:
+			rig.shade(shadow)
 	_ground.scroll = enemy.wy + enemy.y - K.H
 	shadow.position = position + HULL_SHADOW
 	shadow.rotation = rotation
 	var at := Vector2(enemy.x, enemy.wy)
 	var moved := 0.0 if is_nan(_last.x) else at.distance_to(_last)
 	_last = at
+	_walked += moved
 	if not TREAD.has(enemy.id) or moved <= 0.0 or enemy.y < -20.0:
 		return
 	var tread: Vector3 = TREAD[enemy.id]
@@ -224,11 +235,7 @@ func _update_ground() -> void:
 	_dust_run += moved
 	if _dust_run >= DUST_STEP:
 		_dust_run -= DUST_STEP
-		var dust := Color(0.82, 0.71, 0.52, 0.7)
-		if theatre == "_nord":
-			dust = Color(0.78, 0.80, 0.80, 0.62)
-		elif theatre == "_giungla":
-			dust = Color(0.70, 0.57, 0.39, 0.68)
+		var dust: Color = DUST.get(Game.sim.stage.number, Color(0.82, 0.71, 0.52, 0.7))
 		dust.a *= 1.0 - 0.4 * night()
 		_ground.puff(rear - ahead * 2.0 + ahead.orthogonal() * randf_range(-tread.x, tread.x), tread.x * 1.7, dust)
 
@@ -242,4 +249,6 @@ func flash() -> void:
 func remove() -> void:
 	if _stack != null:
 		_stack.stop()
+	if _chain != null:
+		_chain.queue_free()
 	super()

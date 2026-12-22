@@ -65,7 +65,7 @@
   ],
   "span": 70.0,
   "length": 60.0,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "bloater_n.webp",
   "debris": {
    "file": "bloater_debris.webp",
@@ -194,7 +194,7 @@
   ],
   "span": 196.0,
   "length": 163.2,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "carrion_king_n.webp",
   "debris": {
    "file": "carrion_king_debris.webp",
@@ -317,7 +317,7 @@
   ],
   "span": 40.0,
   "length": 33.2,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "husk_n.webp",
   "roll": {
    "file": "husk_roll.webp",
@@ -475,7 +475,7 @@
   ],
   "span": 216.0,
   "length": 188.8,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "mother_rot_n.webp",
   "debris": {
    "file": "mother_rot_debris.webp",
@@ -561,7 +561,7 @@
   "smoke": [],
   "span": 26.3,
   "length": 24.4,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "mother_rot_sac_dead_n.webp",
   "debris": {
    "file": "mother_rot_sac_dead_debris.webp",
@@ -683,7 +683,7 @@
   ],
   "span": 36.0,
   "length": 38.4,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "shrieker_n.webp",
   "debris": {
    "file": "shrieker_debris.webp",
@@ -811,7 +811,7 @@
   ],
   "span": 52.0,
   "length": 43.3,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "spitter_n.webp",
   "debris": {
    "file": "spitter_debris.webp",
@@ -934,7 +934,7 @@
   ],
   "span": 40.0,
   "length": 33.2,
-  "prop_sprite": "prop_jp",
+  "prop_sprite": "prop_us",
   "normal": "wraith_n.webp",
   "debris": {
    "file": "wraith_debris.webp",

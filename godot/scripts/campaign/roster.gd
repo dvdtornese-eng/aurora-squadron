@@ -8,29 +8,22 @@ extends RefCounted
 
 ## Nome mostrato, tipo, quadro del debutto e, per gli attori, le parti che prendono.
 const INFO := {
-	&"hornet": ["E7K ALF", "Recon floatplane", 1],
-	&"raptor": ["A6M2 ZERO", "Carrier fighter", 1],
-	&"tank": ["TYPE 95 HA-GO", "Light tank", 2],
-	&"truck": ["TYPE 94 TRUCK", "Supply truck", 2],
-	&"gunboat": ["IJN GUNBOAT", "Patrol craft", 1],
+	&"hornet": ["HORNET", "Raider autogyro", 1],
+	&"raptor": ["RAPTOR", "Twin-fan fighter", 1],
+	&"tank": ["SCRAPPER", "Light tank", 2],
+	&"truck": ["SUPPLY TRUCK", "Loot on wheels", 2],
+	&"gunboat": ["GUNBOAT", "Raider patrol craft", 1],
 	&"torpedo_boat": ["TORPEDO BOAT", "Fast attack craft", 3],
-	&"destroyer": ["FUBUKI CLASS", "Destroyer", 5],
-	&"submarine": ["I-CLASS SUBMARINE", "Submarine", 6],
-	&"gunship": ["F1M PETE", "Recon floatplane", 3],
-	&"flak": ["TYPE 96 AA", "Anti-aircraft battery", 2],
+	&"destroyer": ["DESTROYER", "Three gun turrets", 6],
+	&"submarine": ["SUBMARINE", "It fires, then it hides", 6],
+	&"gunship": ["GUNSHIP", "Two rotors, four guns", 3],
+	&"flak": ["FLAK NEST", "Anti-aircraft battery", 2],
 	&"train": ["ARMOURED TRAIN", "Rail convoy", 7],
-	&"wasp": ["A6M3 ZERO", "Carrier fighter", 3],
-	&"viper": ["KI-43 HAYABUSA", "Army fighter", 4],
-	&"lancer": ["B5N KATE", "Torpedo bomber", 4],
-	&"titan": ["G4M BETTY", "Medium bomber", 5],
-	&"torpedo": ["TYPE 91 TORPEDO", "Shoot it in the water", 5],
-	&"ghost": ["H6K MAVIS", "Flying boat", 6],
-	&"hammer": ["E13A JAKE", "Recon floatplane", 6],
-	&"tank_heavy": ["TYPE 97 CHI-HA", "Medium tank", 7],
-	&"reaper": ["A6M5 ZERO", "Late-war fighter", 8],
+	&"wasp": ["WASP", "Flying-wing fighter", 3],
+	&"torpedo": ["TORPEDO", "Shoot it in the water", 5],
 	# ---- capitolo 2, Mutation ----
 	&"spore": ["SPORE", "Drifting seed", 4, [&"hornet", &"wasp", &"ghost"]],
-	&"stinger": ["STINGER", "Winged mutant", 4, [&"raptor"]],
+	&"stinger": ["STINGER", "Winged mutant", 4, [&"raptor", &"viper"]],
 	&"serpent": ["SEA SERPENT", "It dives before it strikes", 4, [&"torpedo_boat", &"gunboat"]],
 	&"manta": ["SKY MANTA", "Dives on its prey", 5, [&"lancer"]],
 	&"crawler": ["CRAWLER", "Armoured crab", 5, [&"tank"]],
@@ -51,6 +44,7 @@ const INFO := {
 	&"strider": ["STRIDER", "Alien tripod", 10, [&"tank", &"tank_heavy"]],
 	&"obelisk": ["OBELISK", "It wakes when you are near", 10, [&"flak"]],
 	&"orbiter": ["ORBITER", "Ringed sentry", 11, [&"gunship", &"hammer"]],
+	&"lance": ["LANCE", "It aims, then it falls", 11, [&"lancer"]],
 	&"reaver": ["REAVER", "Alien cruiser", 11, [&"titan"]],
 	# ---- modalità a ondate (scripts/survival), fuori dalla campagna ----
 	&"husk": ["HUSK", "It died in 1942. It still flies", 20],
@@ -60,11 +54,7 @@ const INFO := {
 	&"wraith": ["WRAITH", "Shot down once already", 20],
 }
 ## Attori annunciati ma non ancora disegnati: il copione li salta e la parte resta a chi c'era. Chi li consegna li toglie da qui.
-static var drafts: Array[StringName] = [
-	&"spore", &"stinger", &"serpent", &"manta", &"crawler", &"maw", &"bloom",
-	&"drone", &"gyro", &"razor", &"walker", &"pylon", &"gyro_heavy", &"foundry", &"skimmer",
-	&"wisp", &"saucer", &"strider", &"orbiter", &"obelisk", &"reaver",
-]
+static var drafts: Array[StringName] = []
 
 
 static func display_name(id: StringName) -> String:

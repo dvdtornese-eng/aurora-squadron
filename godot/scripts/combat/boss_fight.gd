@@ -14,6 +14,7 @@ static func begin(s: Sim) -> void:
 	b.level = s.level
 	var brain := BossBrain.for_type(b.type)
 	b.hover_y = brain.hover_y
+	b.place = brain.place
 	b.shot_speed = s.mode.shot_speed
 	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health)
 	brain.setup(b)
@@ -68,6 +69,7 @@ static func _fight(s: Sim, b: Boss, dt: float) -> void:
 		s.boss_enraged.emit(b)
 	s.boss_brain.move(s, b, dt)
 	_place_parts(b)
+	_burn(s, b, dt)
 	s.boss_brain.attack(s, b, dt * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate)
 	if not s.playing or s.inv > 0.0:
 		return
@@ -77,6 +79,33 @@ static func _fight(s: Sim, b: Boss, dt: float) -> void:
 		touch = touch or (part.alive and p.distance_to(Vector2(part.x, part.y)) < part.r + 8.0)
 	if touch:
 		Combat.hurt_player(s)
+
+
+## I raggi: prima l'avviso, poi bruciano chi ci sta dentro.
+static func _burn(s: Sim, b: Boss, dt: float) -> void:
+	for i in range(b.beams.size() - 1, -1, -1):
+		var m := b.beams[i]
+		if m.warn > 0.0:
+			m.warn -= dt
+			continue
+		m.live -= dt
+		m.angle += m.turn * dt
+		if m.live <= 0.0:
+			b.beams.remove_at(i)
+			continue
+		if not s.playing:
+			continue
+		var from := Vector2(b.x, b.y) + m.at
+		var me := Vector2(s.player.x, s.player.y) - from
+		var along := me.dot(Vector2.from_angle(m.angle))
+		var aside := absf(me.cross(Vector2.from_angle(m.angle)))
+		if along < 0.0 or along > m.length:
+			continue
+		if m.pull and aside < m.width * 1.9:
+			# trascina verso il centro del raggio: si scappa di lato, spingendo
+			s.player.x -= signf(me.x) * minf(absf(me.x), 48.0 * dt)
+		if aside < m.width * (0.3 if m.pull else 0.5) + s.pilot.hit_radius:
+			Combat.hurt_player(s)
 
 
 static func _die(s: Sim, b: Boss, dt: float) -> void:
@@ -113,6 +142,7 @@ static func kill(s: Sim, b: Boss) -> void:
 		return
 	b.phase = Boss.Phase.DYING
 	b.death_t = 0.0
+	b.beams.clear()
 	s.enemy_shots.clear()
 	var v := s.add_points(2000 * s.level)
 	s.pop(b.x, b.y, "+" + K.fmt_int(v), Color("ffd36b"), 20, 1.2)
@@ -159,7 +189,7 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 	if b.sum_parts:
 		return false
 	if b.core_r > 0.0 and Vector2(x - b.x, y - b.y - b.core_y).length() < b.core_r:
-		_damage_hull(s, b, damage)
+		_damage_hull(s, b, damage * (0.5 if b.guarded else 1.0))
 		return true
 	# Si spara dal basso: lungo la colonna centrale i colpi passano sullo scafo e arrivano al punto debole.
 	if b.core_r > 0.0 and absf(x - b.x) < b.core_r and y > b.y + b.core_y:
@@ -170,12 +200,12 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 	return false
 
 
-static func bomb(s: Sim) -> void:
+static func bomb(s: Sim, force := 1.0) -> void:
 	var b := s.boss
 	if b == null or b.phase != Boss.Phase.FIGHT:
 		return
 	for p in b.parts:
 		if p.alive and b.phase == Boss.Phase.FIGHT:
-			_damage_part(s, b, p, 20.0)
+			_damage_part(s, b, p, 20.0 * force)
 	if not b.sum_parts and b.phase == Boss.Phase.FIGHT:
-		_damage_hull(s, b, 40.0)
+		_damage_hull(s, b, 40.0 * force)

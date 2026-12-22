@@ -30,6 +30,42 @@
 		"assets/ui/art/flight/warhawk.*",
 		"assets/ui/art/portraits/mei.*"
 	],
+	"flyingfish": [
+		"assets/aircraft/flyingfish*",
+		"assets/hangar/flyingfish_*",
+		"assets/ui/art/flight/flyingfish.*",
+		"assets/ui/art/portraits/marsh.*"
+	],
+	"crescent": [
+		"assets/aircraft/crescent*",
+		"assets/hangar/crescent_*",
+		"assets/ui/art/flight/crescent.*",
+		"assets/ui/art/portraits/ooma.*"
+	],
+	"pfeil": [
+		"assets/aircraft/pfeil*",
+		"assets/hangar/pfeil_*",
+		"assets/ui/art/flight/pfeil.*",
+		"assets/ui/art/portraits/greta.*"
+	],
+	"sturmovik": [
+		"assets/aircraft/sturmovik*",
+		"assets/hangar/sturmovik_*",
+		"assets/ui/art/flight/sturmovik.*",
+		"assets/ui/art/portraits/misha.*"
+	],
+	"hurricane": [
+		"assets/aircraft/hurricane*",
+		"assets/hangar/hurricane_*",
+		"assets/ui/art/flight/hurricane.*",
+		"assets/ui/art/portraits/arjan.*"
+	],
+	"dewoitine": [
+		"assets/aircraft/dewoitine*",
+		"assets/hangar/dewoitine_*",
+		"assets/ui/art/flight/dewoitine.*",
+		"assets/ui/art/portraits/colette.*"
+	],
 	"menu": [
 		"assets/audio/musica_web/menu_*",
 		"assets/ui/art/flight/airacobra.*",
@@ -99,13 +135,13 @@
 		"assets/environments/ground/mud.webp",
 		"assets/environments/ground/grass_dry.webp",
 		"assets/environments/ground/coral.webp",
-		"assets/enemies/air/gunship*.webp",
-		"assets/enemies/air/hornet_grigio*.webp",
-		"assets/enemies/air/reaper_ace.webp",
-		"assets/enemies/air/reaper_ace_debris*.webp",
-		"assets/enemies/air/reaper_ace_n*.webp",
-		"assets/enemies/air/reaper_ace_roll*.webp",
-		"assets/enemies/air/wasp*.webp",
+		"assets/enemies/raiders/land_cruiser*",
+		"assets/enemies/raiders/cruiser_gun*",
+		"assets/enemies/raiders/tread*",
+		"assets/enemies/raiders/tide_*",
+		"assets/enemies/raiders/gunship*",
+		"assets/enemies/raiders/wasp*",
+		"assets/enemies/raiders/flagship*",
 		"assets/enemies/rocks/rock_lava.webp"
 	],
 	"music_late": [
@@ -135,15 +171,6 @@
 		"assets/environments/ground/snow.*",
 		"assets/environments/props/mutation/*",
 		"assets/environments/props/mutation_bonus/*",
-		"assets/enemies/air/ghost*.webp",
-		"assets/enemies/air/hammer*.webp",
-		"assets/enemies/air/lancer*.webp",
-		"assets/enemies/air/nightwing*.webp",
-		"assets/enemies/air/raptor_verde*.webp",
-		"assets/enemies/air/reaper_ace_lunga*.webp",
-		"assets/enemies/air/titan*.webp",
-		"assets/enemies/air/viper*.webp",
-		"assets/bosses/carrier_shokaku*.png",
 		"assets/bosses/transport*.png",
 		"~assets/enemies/mutation/*.webp",
 		"~assets/enemies/mutation/*.png",
@@ -164,13 +191,6 @@
 		"assets/environments/ground/regolith.*",
 		"assets/environments/props/machines/*",
 		"assets/environments/props/machines_bonus/*",
-		"assets/enemies/air/reaper.webp",
-		"assets/enemies/air/reaper_debris*.webp",
-		"assets/enemies/air/reaper_n*.webp",
-		"assets/enemies/air/reaper_roll*.webp",
-		"assets/bosses/battleship*.png",
-		"assets/bosses/cruiser*.png",
-		"assets/bosses/carrier_zuikaku*.png",
 		"~assets/enemies/machines/*.webp",
 		"~assets/enemies/machines/*.png",
 		"assets/enemies/rocks/rock_moon.webp"
@@ -181,7 +201,6 @@
 		"assets/environments/levels/deep_space/*",
 		"assets/environments/props/invasion/*",
 		"assets/environments/props/invasion_bonus/*",
-		"assets/enemies/air/reaper_ace_ki43*.webp",
 		"~assets/enemies/invasion/*.webp",
 		"~assets/enemies/invasion/*.png",
 		"assets/enemies/rocks/rock_space.webp"

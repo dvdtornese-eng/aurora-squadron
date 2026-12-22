@@ -1,1 +1,1548 @@
-{}
+{
+ "arachne": {
+  "file": "arachne.webp",
+  "w": 112,
+  "h": 136,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 66.7,
+  "length": 132.7,
+  "rig": [
+   {
+    "sprite": "arachne_leg",
+    "x": 14,
+    "y": -22,
+    "z": -4,
+    "angolo": -57,
+    "scala": 0.94,
+    "specchio": false,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.0
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": -14,
+    "y": -22,
+    "z": -4,
+    "angolo": -57,
+    "scala": 0.94,
+    "specchio": true,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.5
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": 11.9,
+    "y": -9.7,
+    "z": -4,
+    "angolo": -27,
+    "scala": 1.0,
+    "specchio": false,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.5
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": -11.9,
+    "y": -9.7,
+    "z": -4,
+    "angolo": -27,
+    "scala": 1.0,
+    "specchio": true,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.0
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": 10.5,
+    "y": 9.4,
+    "z": -4,
+    "angolo": 35,
+    "scala": 1.0,
+    "specchio": false,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.0
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": -10.5,
+    "y": 9.4,
+    "z": -4,
+    "angolo": 35,
+    "scala": 1.0,
+    "specchio": true,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.5
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": 13,
+    "y": 17,
+    "z": -4,
+    "angolo": 64,
+    "scala": 0.9,
+    "specchio": false,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.5
+   },
+   {
+    "sprite": "arachne_leg",
+    "x": -13,
+    "y": 17,
+    "z": -4,
+    "angolo": 64,
+    "scala": 0.9,
+    "specchio": true,
+    "sotto": true,
+    "moto": "passo",
+    "ritmo": 1.0,
+    "ampiezza": 4,
+    "fase": 0.0
+   },
+   {
+    "sprite": "arachne_joint",
+    "x": -44,
+    "y": -26,
+    "z": 2,
+    "parte": 0,
+    "morto": "arachne_joint_dead"
+   },
+   {
+    "sprite": "arachne_joint",
+    "x": 44,
+    "y": -26,
+    "z": 2,
+    "parte": 1,
+    "morto": "arachne_joint_dead"
+   },
+   {
+    "sprite": "arachne_joint",
+    "x": -40,
+    "y": 30,
+    "z": 2,
+    "parte": 2,
+    "morto": "arachne_joint_dead"
+   },
+   {
+    "sprite": "arachne_joint",
+    "x": 40,
+    "y": 30,
+    "z": 2,
+    "parte": 3,
+    "morto": "arachne_joint_dead"
+   },
+   {
+    "sprite": "arachne_gun",
+    "x": 0,
+    "y": -34,
+    "z": 10,
+    "moto": "mira"
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": 41,
+    "z": 8,
+    "scala": 2.25,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "ampiezza": 0.14,
+    "somma": true
+   }
+  ],
+  "parti": [
+   [
+    -44,
+    -26,
+    12
+   ],
+   [
+    44,
+    -26,
+    12
+   ],
+   [
+    -40,
+    30,
+    12
+   ],
+   [
+    40,
+    30,
+    12
+   ]
+  ],
+  "nucleo": [
+   0,
+   40,
+   17
+  ]
+ },
+ "arachne_gun": {
+  "file": "arachne_gun.webp",
+  "w": 30,
+  "h": 60,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 22.7,
+  "length": 42.7
+ },
+ "arachne_joint": {
+  "file": "arachne_joint.webp",
+  "w": 28,
+  "h": 28,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 24.7,
+  "length": 24.7
+ },
+ "arachne_joint_dead": {
+  "file": "arachne_joint_dead.webp",
+  "w": 28,
+  "h": 28,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 20.7,
+  "length": 22.0
+ },
+ "arachne_leg": {
+  "file": "arachne_leg.webp",
+  "w": 98,
+  "h": 26,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 93.7,
+  "length": 16.3,
+  "pivot": [
+   -45,
+   0
+  ]
+ },
+ "drone": {
+  "file": "drone.webp",
+  "w": 36,
+  "h": 36,
+  "scale": 5,
+  "frames": 5,
+  "level": 2,
+  "span": 33.6,
+  "length": 32.8,
+  "roll_deg": [
+   -34,
+   -17,
+   0,
+   17,
+   34
+  ],
+  "debris": {
+   "file": "drone_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      172,
+      66
+     ],
+     "x": 0.0,
+     "y": 10.2
+    },
+    {
+     "name": "mid",
+     "rect": [
+      178,
+      2,
+      68,
+      78
+     ],
+     "x": -0.4,
+     "y": -1.6
+    },
+    {
+     "name": "nose",
+     "rect": [
+      250,
+      2,
+      68,
+      49
+     ],
+     "x": 0.6,
+     "y": -11.5
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      322,
+      2,
+      65,
+      69
+     ],
+     "x": 10.7,
+     "y": -9.9
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      391,
+      2,
+      66,
+      69
+     ],
+     "x": -10.6,
+     "y": -9.9
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "rotor3",
+    "x": -10.6,
+    "y": -10.2,
+    "z": 2,
+    "scala": 0.26,
+    "moto": "gira",
+    "ritmo": 3.4,
+    "fase": -0.15000000000000002
+   },
+   {
+    "sprite": "rotor3",
+    "x": -10.6,
+    "y": 10.2,
+    "z": 2,
+    "scala": 0.26,
+    "moto": "gira",
+    "ritmo": -3.4,
+    "fase": -0.05
+   },
+   {
+    "sprite": "rotor3",
+    "x": 10.6,
+    "y": -10.2,
+    "z": 2,
+    "scala": 0.26,
+    "moto": "gira",
+    "ritmo": -3.4,
+    "fase": 0.05
+   },
+   {
+    "sprite": "rotor3",
+    "x": 10.6,
+    "y": 10.2,
+    "z": 2,
+    "scala": 0.26,
+    "moto": "gira",
+    "ritmo": 3.4,
+    "fase": 0.15000000000000002
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": -6.6,
+    "z": 8,
+    "scala": 0.45,
+    "moto": "pulsa",
+    "ritmo": 1.4,
+    "ampiezza": 0.22,
+    "somma": true
+   }
+  ]
+ },
+ "foundry": {
+  "file": "foundry.webp",
+  "w": 96,
+  "h": 84,
+  "scale": 3,
+  "frames": 5,
+  "level": 2,
+  "span": 94.7,
+  "length": 80.0,
+  "roll_deg": [
+   -20,
+   -10,
+   0,
+   10,
+   20
+  ],
+  "debris": {
+   "file": "foundry_debris.webp",
+   "scale": 1.8,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      173,
+      56
+     ],
+     "x": 0.0,
+     "y": 23.67
+    },
+    {
+     "name": "mid",
+     "rect": [
+      179,
+      2,
+      70,
+      71
+     ],
+     "x": 0.0,
+     "y": -5.17
+    },
+    {
+     "name": "nose",
+     "rect": [
+      253,
+      2,
+      67,
+      40
+     ],
+     "x": -0.33,
+     "y": -30.83
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      324,
+      2,
+      62,
+      93
+     ],
+     "x": 30.83,
+     "y": -12.17
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      390,
+      2,
+      64,
+      91
+     ],
+     "x": -30.33,
+     "y": -12.83
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "rotor5",
+    "x": -34,
+    "y": -24,
+    "z": 2,
+    "scala": 0.56,
+    "moto": "gira",
+    "ritmo": 2.4
+   },
+   {
+    "sprite": "rotor5",
+    "x": -34,
+    "y": 24,
+    "z": 2,
+    "scala": 0.56,
+    "moto": "gira",
+    "ritmo": -2.4
+   },
+   {
+    "sprite": "rotor5",
+    "x": 34,
+    "y": -24,
+    "z": 2,
+    "scala": 0.56,
+    "moto": "gira",
+    "ritmo": -2.4
+   },
+   {
+    "sprite": "rotor5",
+    "x": 34,
+    "y": 24,
+    "z": 2,
+    "scala": 0.56,
+    "moto": "gira",
+    "ritmo": 2.4
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": 0,
+    "z": 6,
+    "scala": 1.875,
+    "moto": "pulsa",
+    "ritmo": 0.8,
+    "ampiezza": 0.16,
+    "somma": true
+   }
+  ]
+ },
+ "gyro": {
+  "file": "gyro.webp",
+  "w": 60,
+  "h": 64,
+  "scale": 4,
+  "frames": 5,
+  "level": 2,
+  "span": 47.5,
+  "length": 62.0,
+  "roll_deg": [
+   -34,
+   -17,
+   0,
+   17,
+   34
+  ],
+  "debris": {
+   "file": "gyro_debris.webp",
+   "scale": 4.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      94,
+      89
+     ],
+     "x": 0.0,
+     "y": 20.62
+    },
+    {
+     "name": "mid",
+     "rect": [
+      100,
+      2,
+      82,
+      123
+     ],
+     "x": 0.25,
+     "y": -3.12
+    },
+    {
+     "name": "nose",
+     "rect": [
+      186,
+      2,
+      58,
+      70
+     ],
+     "x": 0.0,
+     "y": -23.0
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      248,
+      2,
+      67,
+      54
+     ],
+     "x": 15.88,
+     "y": -1.25
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      319,
+      2,
+      72,
+      54
+     ],
+     "x": -15.25,
+     "y": -1.25
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "rotor5",
+    "x": 0,
+    "y": -1,
+    "z": 9,
+    "scala": 1.34,
+    "moto": "gira",
+    "ritmo": 2.2
+   },
+   {
+    "sprite": "rotor3",
+    "x": 4.6,
+    "y": 27,
+    "z": 3,
+    "scala": 0.3,
+    "moto": "gira",
+    "ritmo": 5.0
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": -23.5,
+    "z": 8,
+    "scala": 0.625,
+    "moto": "pulsa",
+    "ritmo": 1.2,
+    "ampiezza": 0.22,
+    "somma": true
+   }
+  ]
+ },
+ "gyro_heavy": {
+  "file": "gyro_heavy.webp",
+  "w": 84,
+  "h": 70,
+  "scale": 4,
+  "frames": 5,
+  "level": 2,
+  "span": 80.0,
+  "length": 68.8,
+  "roll_deg": [
+   -34,
+   -17,
+   0,
+   17,
+   34
+  ],
+  "debris": {
+   "file": "gyro_heavy_debris.webp",
+   "scale": 4.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      164,
+      105
+     ],
+     "x": 0.0,
+     "y": 21.88
+    },
+    {
+     "name": "mid",
+     "rect": [
+      170,
+      2,
+      126,
+      132
+     ],
+     "x": -0.25,
+     "y": -3.5
+    },
+    {
+     "name": "nose",
+     "rect": [
+      300,
+      2,
+      86,
+      76
+     ],
+     "x": 0.0,
+     "y": -25.5
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      390,
+      2,
+      116,
+      82
+     ],
+     "x": 26.0,
+     "y": -4.0
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      510,
+      2,
+      118,
+      82
+     ],
+     "x": -25.75,
+     "y": -4.0
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "rotor3",
+    "x": 0,
+    "y": -18,
+    "z": 11,
+    "scala": 1.1,
+    "moto": "gira",
+    "ritmo": 2.0
+   },
+   {
+    "sprite": "rotor3",
+    "x": 0,
+    "y": 19,
+    "z": 13,
+    "scala": 1.1,
+    "moto": "gira",
+    "ritmo": -2.0,
+    "fase": 0.17
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": -27.5,
+    "z": 8,
+    "scala": 0.7,
+    "moto": "pulsa",
+    "ritmo": 1.0,
+    "ampiezza": 0.22,
+    "somma": true
+   },
+   {
+    "sprite": "glow_red",
+    "x": -7,
+    "y": -25,
+    "z": 8,
+    "scala": 0.325,
+    "moto": "pulsa",
+    "ritmo": 1.0,
+    "ampiezza": 0.22,
+    "somma": true,
+    "fase": 0.5
+   },
+   {
+    "sprite": "glow_red",
+    "x": 7,
+    "y": -25,
+    "z": 8,
+    "scala": 0.325,
+    "moto": "pulsa",
+    "ritmo": 1.0,
+    "ampiezza": 0.22,
+    "somma": true,
+    "fase": 0.5
+   }
+  ]
+ },
+ "hammer_pod": {
+  "file": "hammer_pod.webp",
+  "w": 26,
+  "h": 44,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 20.7,
+  "length": 31.3
+ },
+ "hammer_pod_dead": {
+  "file": "hammer_pod_dead.webp",
+  "w": 28,
+  "h": 28,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 22.3,
+  "length": 21.7
+ },
+ "hammerhead": {
+  "file": "hammerhead.webp",
+  "w": 224,
+  "h": 172,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 186.0,
+  "length": 159.7,
+  "rig": [
+   {
+    "sprite": "rotor_big",
+    "x": -66,
+    "y": -14,
+    "z": 12,
+    "scala": 1.04,
+    "moto": "gira",
+    "ritmo": 1.7,
+    "parte": 0
+   },
+   {
+    "sprite": "rotor_big",
+    "x": 66,
+    "y": -14,
+    "z": 12,
+    "scala": 1.04,
+    "moto": "gira",
+    "ritmo": -1.7,
+    "fase": 0.11,
+    "parte": 1
+   },
+   {
+    "sprite": "hammer_pod",
+    "x": -28,
+    "y": 40,
+    "z": 8,
+    "moto": "mira",
+    "parte": 2,
+    "morto": "hammer_pod_dead"
+   },
+   {
+    "sprite": "hammer_pod",
+    "x": 28,
+    "y": 40,
+    "z": 8,
+    "moto": "mira",
+    "parte": 3,
+    "morto": "hammer_pod_dead"
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": 52,
+    "z": 8,
+    "scala": 2.25,
+    "moto": "pulsa",
+    "ritmo": 0.9,
+    "ampiezza": 0.12,
+    "somma": true
+   },
+   {
+    "sprite": "glow_red",
+    "x": -13,
+    "y": -77,
+    "z": 8,
+    "scala": 0.75,
+    "moto": "pulsa",
+    "ritmo": 3.0,
+    "ampiezza": 0.22,
+    "somma": true
+   },
+   {
+    "sprite": "glow_red",
+    "x": 13,
+    "y": -77,
+    "z": 8,
+    "scala": 0.75,
+    "moto": "pulsa",
+    "ritmo": 3.0,
+    "ampiezza": 0.22,
+    "somma": true,
+    "fase": 0.5
+   }
+  ],
+  "parti": [
+   [
+    -66,
+    -14,
+    16
+   ],
+   [
+    66,
+    -14,
+    16
+   ],
+   [
+    -28,
+    40,
+    11
+   ],
+   [
+    28,
+    40,
+    11
+   ]
+  ],
+  "nucleo": [
+   0,
+   52,
+   15
+  ]
+ },
+ "overseer": {
+  "file": "overseer.webp",
+  "w": 264,
+  "h": 204,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 255.3,
+  "length": 188.7,
+  "rig": [
+   {
+    "sprite": "rotor_big",
+    "x": -88,
+    "y": -50,
+    "z": 6,
+    "scala": 0.62,
+    "moto": "gira",
+    "ritmo": 1.9,
+    "parte": 0,
+    "morto": "overseer_fan_dead"
+   },
+   {
+    "sprite": "rotor_big",
+    "x": 88,
+    "y": -50,
+    "z": 6,
+    "scala": 0.62,
+    "moto": "gira",
+    "ritmo": -1.9,
+    "parte": 1,
+    "morto": "overseer_fan_dead"
+   },
+   {
+    "sprite": "rotor_big",
+    "x": -88,
+    "y": 50,
+    "z": 6,
+    "scala": 0.62,
+    "moto": "gira",
+    "ritmo": -1.9,
+    "parte": 2,
+    "morto": "overseer_fan_dead"
+   },
+   {
+    "sprite": "rotor_big",
+    "x": 88,
+    "y": 50,
+    "z": 6,
+    "scala": 0.62,
+    "moto": "gira",
+    "ritmo": 1.9,
+    "parte": 3,
+    "morto": "overseer_fan_dead"
+   },
+   {
+    "sprite": "overseer_ring",
+    "x": 0,
+    "y": 14,
+    "z": 12,
+    "moto": "gira",
+    "ritmo": 0.12
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": 14,
+    "z": 13,
+    "scala": 3.5,
+    "moto": "pulsa",
+    "ritmo": 0.7,
+    "ampiezza": 0.1,
+    "somma": true
+   },
+   {
+    "sprite": "glow_red",
+    "x": -30,
+    "y": -79,
+    "z": 8,
+    "scala": 0.625,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "ampiezza": 0.22,
+    "somma": true,
+    "fase": 0.0
+   },
+   {
+    "sprite": "glow_red",
+    "x": 30,
+    "y": -79,
+    "z": 8,
+    "scala": 0.625,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "ampiezza": 0.22,
+    "somma": true,
+    "fase": 0.5
+   }
+  ],
+  "parti": [
+   [
+    -88,
+    -50,
+    17
+   ],
+   [
+    88,
+    -50,
+    17
+   ],
+   [
+    -88,
+    50,
+    17
+   ],
+   [
+    88,
+    50,
+    17
+   ]
+  ],
+  "nucleo": [
+   0,
+   14,
+   21
+  ]
+ },
+ "overseer_fan_dead": {
+  "file": "overseer_fan_dead.webp",
+  "w": 76,
+  "h": 76,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 60.7,
+  "length": 63.3
+ },
+ "overseer_ring": {
+  "file": "overseer_ring.webp",
+  "w": 58,
+  "h": 58,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 50.0,
+  "length": 50.0
+ },
+ "pylon": {
+  "file": "pylon.webp",
+  "w": 36,
+  "h": 36,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 33.2,
+  "length": 30.8,
+  "debris": {
+   "file": "pylon_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      122,
+      61
+     ],
+     "x": -0.2,
+     "y": 9.7
+    },
+    {
+     "name": "mid",
+     "rect": [
+      128,
+      2,
+      73,
+      77
+     ],
+     "x": -0.3,
+     "y": -1.3
+    },
+    {
+     "name": "nose",
+     "rect": [
+      205,
+      2,
+      75,
+      49
+     ],
+     "x": 0.1,
+     "y": -10.9
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      284,
+      2,
+      66,
+      111
+     ],
+     "x": 10.4,
+     "y": -4.7
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      354,
+      2,
+      67,
+      108
+     ],
+     "x": -10.3,
+     "y": -5.0
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "pylon_head",
+    "x": 0,
+    "y": 0,
+    "z": 6,
+    "scala": 0.84,
+    "moto": "mira"
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": 0,
+    "z": 9,
+    "scala": 1.0,
+    "moto": "spara",
+    "somma": true
+   }
+  ]
+ },
+ "pylon_dead": {
+  "file": "pylon_dead.webp",
+  "w": 36,
+  "h": 36,
+  "scale": 5,
+  "frames": 1
+ },
+ "pylon_head": {
+  "file": "pylon_head.webp",
+  "w": 20,
+  "h": 36,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 13.6,
+  "length": 29.0
+ },
+ "razor": {
+  "file": "razor.webp",
+  "w": 44,
+  "h": 46,
+  "scale": 5,
+  "frames": 5,
+  "level": 2,
+  "span": 42.0,
+  "length": 40.4,
+  "roll_deg": [
+   -34,
+   -17,
+   0,
+   17,
+   34
+  ],
+  "debris": {
+   "file": "razor_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      214,
+      80
+     ],
+     "x": 0.0,
+     "y": 11.4
+    },
+    {
+     "name": "mid",
+     "rect": [
+      220,
+      2,
+      85,
+      103
+     ],
+     "x": -0.5,
+     "y": -3.5
+    },
+    {
+     "name": "nose",
+     "rect": [
+      309,
+      2,
+      36,
+      57
+     ],
+     "x": 0.0,
+     "y": -16.5
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      349,
+      2,
+      51,
+      60
+     ],
+     "x": 10.5,
+     "y": 0.0
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      404,
+      2,
+      50,
+      60
+     ],
+     "x": -11.0,
+     "y": 0.4
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "glow_orange",
+    "x": -4.3,
+    "y": 17.6,
+    "z": 0,
+    "scala": 0.56,
+    "moto": "pulsa",
+    "ritmo": 5.0,
+    "ampiezza": 0.2,
+    "fase": 0.0,
+    "somma": true
+   },
+   {
+    "sprite": "glow_orange",
+    "x": 4.3,
+    "y": 17.6,
+    "z": 0,
+    "scala": 0.56,
+    "moto": "pulsa",
+    "ritmo": 5.0,
+    "ampiezza": 0.2,
+    "fase": 0.5,
+    "somma": true
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": -8.6,
+    "z": 8,
+    "scala": 0.425,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "ampiezza": 0.22,
+    "somma": true
+   }
+  ]
+ },
+ "skimmer": {
+  "file": "skimmer.webp",
+  "w": 34,
+  "h": 48,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 30.8,
+  "length": 44.0,
+  "debris": {
+   "file": "skimmer_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      158,
+      87
+     ],
+     "x": 0.0,
+     "y": 13.1
+    },
+    {
+     "name": "mid",
+     "rect": [
+      164,
+      2,
+      67,
+      105
+     ],
+     "x": 0.1,
+     "y": -2.9
+    },
+    {
+     "name": "nose",
+     "rect": [
+      235,
+      2,
+      62,
+      65
+     ],
+     "x": 0.4,
+     "y": -16.5
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      301,
+      2,
+      60,
+      154
+     ],
+     "x": 9.8,
+     "y": -7.2
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      365,
+      2,
+      63,
+      156
+     ],
+     "x": -9.5,
+     "y": -7.6
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "rotor5",
+    "x": -7,
+    "y": 13.4,
+    "z": 4,
+    "scala": 0.3,
+    "moto": "gira",
+    "ritmo": -3.4
+   },
+   {
+    "sprite": "rotor5",
+    "x": 7,
+    "y": 13.4,
+    "z": 4,
+    "scala": 0.3,
+    "moto": "gira",
+    "ritmo": 3.4
+   },
+   {
+    "sprite": "skimmer_gun",
+    "x": 0,
+    "y": -4,
+    "z": 6,
+    "moto": "mira"
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": -16,
+    "z": 8,
+    "scala": 0.4,
+    "moto": "pulsa",
+    "ritmo": 1.4,
+    "ampiezza": 0.22,
+    "somma": true
+   }
+  ]
+ },
+ "skimmer_dead": {
+  "file": "skimmer_dead.webp",
+  "w": 34,
+  "h": 48,
+  "scale": 5,
+  "frames": 1
+ },
+ "skimmer_gun": {
+  "file": "skimmer_gun.webp",
+  "w": 16,
+  "h": 26,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 10.4,
+  "length": 17.0
+ },
+ "walker": {
+  "file": "walker.webp",
+  "w": 30,
+  "h": 32,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 22.0,
+  "length": 27.4,
+  "debris": {
+   "file": "walker_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      114,
+      59
+     ],
+     "x": 0.0,
+     "y": 7.9
+    },
+    {
+     "name": "mid",
+     "rect": [
+      120,
+      2,
+      53,
+      75
+     ],
+     "x": -0.3,
+     "y": -1.7
+    },
+    {
+     "name": "nose",
+     "rect": [
+      177,
+      2,
+      51,
+      43
+     ],
+     "x": 0.1,
+     "y": -10.1
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      232,
+      2,
+      44,
+      98
+     ],
+     "x": 7.0,
+     "y": -4.0
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      280,
+      2,
+      47,
+      96
+     ],
+     "x": -6.7,
+     "y": -4.2
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "walker_leg",
+    "x": 8,
+    "y": -7.5,
+    "z": -2,
+    "angolo": -43,
+    "specchio": false,
+    "moto": "passo",
+    "ritmo": 1.6,
+    "ampiezza": 15,
+    "fase": 0.0,
+    "sotto": true
+   },
+   {
+    "sprite": "walker_leg",
+    "x": 8,
+    "y": 7.5,
+    "z": -2,
+    "angolo": 43,
+    "specchio": false,
+    "moto": "passo",
+    "ritmo": 1.6,
+    "ampiezza": 15,
+    "fase": 0.5,
+    "sotto": true
+   },
+   {
+    "sprite": "walker_leg",
+    "x": -8,
+    "y": -7.5,
+    "z": -2,
+    "angolo": -43,
+    "specchio": true,
+    "moto": "passo",
+    "ritmo": 1.6,
+    "ampiezza": 15,
+    "fase": 0.5,
+    "sotto": true
+   },
+   {
+    "sprite": "walker_leg",
+    "x": -8,
+    "y": 7.5,
+    "z": -2,
+    "angolo": 43,
+    "specchio": true,
+    "moto": "passo",
+    "ritmo": 1.6,
+    "ampiezza": 15,
+    "fase": 0.0,
+    "sotto": true
+   },
+   {
+    "sprite": "walker_gun",
+    "x": 0,
+    "y": 1,
+    "z": 6,
+    "moto": "mira"
+   },
+   {
+    "sprite": "glow_red",
+    "x": 0,
+    "y": -11.6,
+    "z": 8,
+    "scala": 0.375,
+    "moto": "pulsa",
+    "ritmo": 1.3,
+    "ampiezza": 0.22,
+    "somma": true
+   }
+  ]
+ },
+ "walker_dead": {
+  "file": "walker_dead.webp",
+  "w": 30,
+  "h": 32,
+  "scale": 5,
+  "frames": 1
+ },
+ "walker_gun": {
+  "file": "walker_gun.webp",
+  "w": 16,
+  "h": 28,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 12.0,
+  "length": 18.8
+ },
+ "walker_leg": {
+  "file": "walker_leg.webp",
+  "w": 28,
+  "h": 16,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 23.6,
+  "length": 9.4,
+  "pivot": [
+   -9,
+   0
+  ]
+ }
+}

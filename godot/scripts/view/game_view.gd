@@ -10,8 +10,6 @@ const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
 ## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
 const SAMPLES := 9
-## Secondi fra la morte di un boss e la sua distruzione, come in BossFight.
-const BOSS_FALL_TIME := 2.8
 
 @onready var camera: Camera2D = $Camera
 @onready var ground: Node2D = $Ground
@@ -166,6 +164,7 @@ func _on_run_started() -> void:
 	sim.player_hurt.connect(_on_player_hurt)
 	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy())
 	sim.shield_broken.connect(func() -> void: Vfx.play(&"impact_shield", player.plane.position, 2.2))
+	sim.perk_used.connect(func() -> void: Vfx.play(&"impact_shield" if sim.pilot.phase_shift > 0.0 else &"pickup", player.plane.position, 1.8))
 	sim.pickup_taken.connect(func(it: Pickup) -> void: Vfx.play(&"pickup", Vector2(it.x, it.y)))
 	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)))
 	sim.tutorial_changed.connect(func(step: StringName) -> void: if step == &"": _open_sea())
@@ -278,7 +277,7 @@ func _on_stage_started(_n: int) -> void:
 
 ## Gli aerei nemici e gli attori dei capitoli sono fogli grandi: si tengono solo quelli in scena in questo quadro. Il resto pesa poco.
 static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringName]:
-	var ids: Array[StringName] = [pilot.sprite, &"prop_us", &"prop_jp"]
+	var ids: Array[StringName] = [pilot.sprite, &"prop_us"]
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
@@ -470,7 +469,7 @@ func _draw_shots() -> void:
 	t.begin()
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
+		t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
 	var foe: int = _style[&"enemy"] if sim.survival == null else _style[&"toxic"]
 	for b in sim.enemy_shots:
 		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else foe, b.r / 4.0 if not b.boss else b.r / 5.0)
@@ -587,25 +586,18 @@ func _on_bomb_landed(at: Vector2, a: Ally) -> void:
 
 
 func _on_boss_arrived(b: Boss) -> void:
-	boss = BossView.new().setup(b, shadows)
-	(ground_actors if b.type == &"carrier" or b.type == &"dread" else air_actors).add_child(boss)
+	boss = BossView.make(b).setup(b, shadows)
+	(air_actors if b.place == Boss.Place.AIR else ground_actors).add_child(boss)
 
 
 func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
 	Vfx.play(&"explosion_bomber", Vector2(p.x, p.y), 0.8)
-	var ace := boss.wingman(p)
-	if ace != null:
-		falling.add(ace, Vector2(0.0, 70.0), true)
 	boss.break_part(p)
 
 
 ## La catena segue ciò che sta morendo e finisce con l'esplosione grande, poco prima che il boss sia dato per distrutto.
 func _on_boss_dying(b: Boss) -> void:
-	var ace := falling.last_plunge(BOSS_FALL_TIME) if b.type == &"reapers" else null
-	if ace != null:
-		Vfx.play(&"boss_death", ace.position, 0.75, 0.0, Vector2.ZERO, ace)
-	else:
-		Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss.body())
+	Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss.body())
 
 
 func _on_boss_destroyed(_b: Boss) -> void:

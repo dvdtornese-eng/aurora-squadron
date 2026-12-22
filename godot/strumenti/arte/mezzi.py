@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cuoce mezzi di terra, navi e boss.
+"""Cuoce mezzi di terra, navi e il convoglio amico.
 
-  python mezzi.py terra                 tutti i mezzi di terra (o: mare, boss)
+  python mezzi.py terra                 tutti i mezzi di terra (o: mare, convoglio)
   python mezzi.py terra tank_hull truck solo quelli
   python mezzi.py terra --bozza DIR     prova veloce, senza toccare gli asset
   python mezzi.py terra --manifest      riscrive solo il manifest
@@ -11,10 +11,7 @@ Variabile MEZZI_THREADS = quanti processori usare (2 di base).
 import importlib, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 QUI = os.path.dirname(os.path.abspath(__file__)); RAD = os.path.abspath(os.path.join(QUI, '..', '..'))
-GRUPPI = {'terra': ('mezzi_terra', 'assets/enemies/ground', 4), 'mare': ('mezzi_mare mezzi_navi', 'assets/enemies/sea', 4), 'boss': ('mezzi_boss mezzi_portaerei mezzi_incrociatore mezzi_corazzata mezzi_torrette', 'assets/bosses', 3)}
-
-# torretta che ogni nave boss monta sugli anelli (campo "turret" del manifest)
-TORRETTE = {'carrier': 'turret_aa', 'cruiser': 'turret_203', 'battleship': 'turret_356'}
+GRUPPI = {'terra': ('mezzi_terra', 'assets/enemies/ground', 4), 'mare': ('mezzi_mare mezzi_navi', 'assets/enemies/sea', 4), 'convoglio': ('mezzi_convoglio', 'assets/bosses', 3)}
 
 
 def main():
@@ -36,8 +33,6 @@ def main():
         for n, p in PEZZI.items():
             if os.path.exists(os.path.join(fuori, n + '.png')):
                 man[n] = {'file': n + '.png', 'w': p[0], 'h': p[1], 'scale': scala, 'frames': 1, **(p[6] if len(p) > 6 else {}), 'note': p[5]}
-                torre = next((t for pre, t in TORRETTE.items() if n.startswith(pre)), None)
-                if torre: man[n]['turret'] = torre
         with open(os.path.join(fuori, 'manifest.json'), 'w') as f: json.dump(man, f, ensure_ascii=False, indent=1); f.write('\n')
 
 

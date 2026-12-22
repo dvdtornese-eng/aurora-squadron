@@ -92,4 +92,4 @@ func has_rail() -> bool:
 
 ## Il boss è una nave: sotto di lei ci deve essere mare aperto.
 func has_naval_boss() -> bool:
-	return boss_type == &"carrier" or boss_type == &"dread"
+	return has_boss() and BossBrain.for_type(boss_type).place == Boss.Place.SEA

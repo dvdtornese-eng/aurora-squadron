@@ -2,7 +2,10 @@ class_name GameAudio
 extends Node
 ## Traduce ciò che succede nella partita in suoni e musica. I nomi degli eventi sono in scripts/audio/catalogo.gd.
 
-const BOSS_MUSIC := {&"carrier": &"boss_portaerei", &"reapers": &"boss_caccia", &"nightwing": &"boss_bombardieri", &"dread": &"boss_corazzata",
+const BOSS_MUSIC := {&"zeppelin": &"boss_portaerei", &"land_cruiser": &"boss_corazzata", &"flagship": &"boss_portaerei",
+	&"kraken": &"boss_corazzata", &"queen": &"boss_caccia", &"drowned_king": &"boss_corazzata",
+	&"hammerhead": &"boss_caccia", &"arachne": &"boss_corazzata", &"overseer": &"boss_bombardieri",
+	&"harvester": &"boss_bombardieri", &"hive_mind": &"boss_corazzata",
 	&"hive": &"boss_bombardieri", &"carrion": &"boss_caccia"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
 
@@ -49,6 +52,7 @@ func bind(s: Sim) -> void:
 	s.player_hurt.connect(func() -> void: Audio.suona(&"giocatore_colpito"))
 	s.player_destroyed.connect(_on_lost)
 	s.shield_broken.connect(func() -> void: Audio.suona(&"scudo_fine"))
+	s.perk_used.connect(func() -> void: Audio.suona(&"scudo_attivo"))
 	s.boost_ended.connect(func() -> void: Audio.suona(&"potenza_fine"))
 	s.combo_raised.connect(func(_m: float) -> void: Audio.suona(&"combo"))
 	s.group_destroyed.connect(func(_e: Enemy) -> void: Audio.suona(&"squadriglia"))

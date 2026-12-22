@@ -1,12 +1,12 @@
 """Navi minori, secondo giro: cacciasommergibili, peschereccio armato, cacciatorpediniere mimetico, motosilurante verde.
 
-Forme e vernici nostre, ispirate alle unita giapponesi del 1942-44 e adattate al gioco: misure e mimetiche [DA VERIFICARE].
+Forme e vernici nostre, della Marea Nera: nessuna nave vera.
 I relitti nascono dallo stesso modello, bruciato e spezzato.
 """
 import math
 import numpy as np
 from mezzi_kit import *
-from mezzi_boss import base_navale, mitra25, piazzola25, scialuppa, bitte, catena, fumaiolo_tondo, lofted
+from mezzi_coperta import base_navale, mitra25, piazzola25, scialuppa, bitte, catena, fumaiolo_tondo
 from mezzi_mare import (coperta, ringhiera, bordo, torretta, base_torretta, pannello, motosilurante, acqua, schegge, spezza, labbri,
                         frastaglia, mossa)
 
