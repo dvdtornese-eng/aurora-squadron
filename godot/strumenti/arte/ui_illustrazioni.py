@@ -74,13 +74,11 @@ SOGGETTI = {
              "beard, a khaki cotton flight jacket with a soft collar, a proud and serene look.",
     "colette": "a French woman about 29 years old with short wavy chestnut hair under a tilted dark navy beret, a violet "
                "silk scarf, a black leather flight jacket, red lipstick, a daring mischievous smile with one eyebrow raised.",
-    "marsh": "a man about 45 years old changed by the sea, his face split down the middle by a clean vertical line, exactly "
-             "two eyes in all. The half on the left of the picture is an ordinary weathered man with a brown eye, grey "
-             "stubble and dark hair. The half on the right of the picture is a sea creature: smooth teal fish scales cover "
-             "the whole cheek, brow, jaw and scalp, no hair and no beard there, one round golden fish eye exactly where the "
-             "human eye would be, small glowing aquamarine spots, and a webbed fin instead of the ear. A kind tired smile. "
-             "A small branch of orange coral grows from his shoulder. He wears a worn canvas diving suit with a brass "
-             "collar ring.",
+    "marsh": "a man about 45 years old changed by the sea, half human and half fish. He keeps a human face, a human nose, a "
+             "short grey beard and a kind tired smile, but all his skin is smooth teal fish scales with small glowing "
+             "aquamarine spots along the cheekbones. Both his eyes are golden fish eyes with round black pupils, webbed "
+             "fins stand in place of his ears, and a low spiny fin runs over the top of his bald head. He wears a worn "
+             "canvas diving suit with a brass collar ring and a small branch of orange coral growing on one shoulder.",
     "ooma": "a gentle alien pilot, not human: smooth pearl-lilac skin, very large dark violet eyes with tiny star "
             "reflections, no hair, two elegant curved crests sweeping back from the forehead, faint glowing violet lines "
             "on the cheeks, a slender neck, a flight suit of iridescent white shell plates, a calm and curious expression.",

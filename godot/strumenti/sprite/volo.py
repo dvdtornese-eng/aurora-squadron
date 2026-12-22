@@ -1,4 +1,4 @@
-"""Gli aerei in volo del menu principale: python volo.py [modulo...]   (tutti e sei se non si dice quale)
+"""Gli aerei in volo del menu principale: python volo.py [modulo...]   (tutti se non si dice quale)
 
 Stessi modelli e stesse livree dell'hangar, ma in virata, con il sole basso alle spalle e le eliche che girano.
 Scrive assets/ui/art/flight/<id>.webp. Variabili: LARGO (pixel, 1500), CAMP (campioni, 48), USCITA (cartella).
@@ -18,7 +18,8 @@ import banco as B
 LARGO, CAMP = int(os.environ.get('LARGO', 1500)), int(os.environ.get('CAMP', 48))
 ALTO = round(LARGO * .62)
 USCITA = os.environ.get('USCITA', os.path.normpath(os.path.join(QUI, '..', '..', 'assets', 'ui', 'art', 'flight')))
-MEZZI = ['wildcat_f4f', 'warhawk_p40', 'dauntless_sbd', 'lightning_p38', 'airacobra_p39', 'devastator_tbd']
+MEZZI = ['wildcat_f4f', 'folgore_c202', 'dauntless_sbd', 'lightning_p38', 'airacobra_p39', 'devastator_tbd', 'spitfire_mk5', 'shinden_j7w', 'warhawk_p40',
+         'pesce_exo1', 'falce_ooma', 'pfeil_do335', 'sturmovik_il2', 'hurricane_mk2', 'dewoitine_d520']
 IMBARDATA, ROLLIO, BECCHEGGIO, OCCHIO = 218, 16, 4, 13
 
 

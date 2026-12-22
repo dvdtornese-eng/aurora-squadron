@@ -148,5 +148,35 @@
   "rows": 5,
   "yaw_step": 10,
   "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "crescent": {
+  "files": [
+   "crescent_a.webp",
+   "crescent_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "hurricane": {
+  "files": [
+   "hurricane_a.webp",
+   "hurricane_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
  }
 }

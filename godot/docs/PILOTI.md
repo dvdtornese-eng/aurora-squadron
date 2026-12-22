@@ -67,6 +67,12 @@ Misura del 22/12/2026: giocatore simulato medio, quadri 7 e 11 al primo tentativ
 | Archie | 20 | 30% | 4.7 | 3 | 73 s |
 | Sora | 20 | 20% | 5.0 | 2 | 76 s |
 | Mei | 20 | 20% | 5.4 | 3 | 77 s |
+| Marsh | 20 | 20% | 5.1 | 3 | 76 s |
+| Ooma | 20 | 45% | 1.7 | 2 | 58 s |
+| Greta | 16 | 38% | 4.4 | 3 | 62 s |
+| Misha | 20 | 20% | 6.5 | 5 | 90 s |
+| Arjan | 20 | 25% | 5.0 | 3 | 77 s |
+| Colette | 20 | 15% | 6.2 | 3 | 86 s |
 
 Con una ventina di partite a testa l'incertezza è di circa 10 punti: serve a scoprire chi è fuori scala, non a fare una classifica.
 Il giocatore simulato non sfrutta apposta velocità e abilità, quindi chi vive di quelle in mano a una persona rende probabilmente di più (non misurato).

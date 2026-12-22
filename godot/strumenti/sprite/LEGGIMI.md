@@ -22,3 +22,5 @@ SPRITE_THREAD=2 VISTE=0,9 $P giostra.py wildcat_f4f          # prova di due vist
 - `volo.py` — gli aerei in virata del menu principale (`assets/ui/art/flight/`), circa due minuti l'uno.
 - Navi e mezzi a terra si cuociono invece con `../arte/mezzi.py`.
 - Esempi completi da imitare: `mezzi/zero_a6m2.py` e `mezzi/wildcat_f4f.py`.
+- Un caccia nuovo si fa prima con `caccia_kit.py` (ala, livrea con coccarde, luci, scarichi, deriva), come `mezzi/hurricane_mk2.py` e
+  `mezzi/dewoitine_d520.py`; le creature inventate partono da `mezzi/pesce_exo1.py`, che al posto dell'elica ha il getto (`jet` e `flame` nel manifest).
