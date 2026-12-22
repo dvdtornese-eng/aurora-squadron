@@ -153,6 +153,16 @@ func enrage() -> void:
 		_burn(self, Vector2(p.x, p.y), 1.5)
 
 
+## Su cosa scoppia il boss: lo scafo, il bombardiere o il primo asso ancora in volo.
+func body() -> Node2D:
+	if _hull != null:
+		return _hull
+	for v in _planes:
+		if v.visible:
+			return v
+	return self
+
+
 ## L'aereo di un asso, null se il boss è un pezzo solo.
 func wingman(p: Boss.Part) -> AircraftView:
 	return _planes[boss.parts.find(p)] if boss.type == &"reapers" else null

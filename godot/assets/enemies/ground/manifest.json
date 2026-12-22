@@ -141,6 +141,30 @@
   "frames": 1,
   "note": "postazione distrutta (base e pezzo insieme)"
  },
+ "tank_heavy_dead": {
+  "file": "tank_heavy_dead.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "note": "Chi-Ha distrutto (scafo e torretta insieme)"
+ },
+ "wagon_dead": {
+  "file": "wagon_dead.png",
+  "w": 32,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "note": "carro dei fusti distrutto"
+ },
+ "flak_car_dead": {
+  "file": "flak_car_dead.png",
+  "w": 32,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "note": "pianale contraereo distrutto (carro e pezzo insieme)"
+ },
  "loco_dead": {
   "file": "loco_dead.png",
   "w": 32,

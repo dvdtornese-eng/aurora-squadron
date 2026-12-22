@@ -66,9 +66,8 @@ static func look_of(e: Enemy) -> StringName:
 
 ## Il relitto che corrisponde al disegno (vuoto se non ne lascia).
 static func wreck_of(e: Enemy) -> StringName:
-	if LOOKS.has(e.id):
-		return StringName("%s_dead" % look_of(e))
-	return WRECK.get(e.id, &"")
+	var id: StringName = StringName("%s_dead" % look_of(e)) if LOOKS.has(e.id) else WRECK.get(e.id, &"")
+	return id if SpriteLibrary.has(id) else &""
 
 
 static func _camo(id: StringName) -> StringName:
