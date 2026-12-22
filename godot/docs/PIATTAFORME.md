@@ -48,7 +48,7 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 | Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
 | Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
 | Android Play (AAB) | – | costruito, non installato |
-| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone 16 Pro Max e un iPad Pro 11 simulati titolo e hangar sono a posto, anche sotto la tacca. **Il volo non si è mai visto**: il decollo resta al 60% per almeno due minuti, cioè al primo fotogramma in cui si disegna il mondo (`view.show()` in `main.gd`). Il simulatore disegna con il processore: può essere solo lentezza o un blocco vero, non si sa. Da capire prima di un'app per iPhone |
+| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone 16 Pro Max e un iPad Pro 11 simulati titolo e hangar sono a posto, anche sotto la tacca. **Il volo non si è mai visto**: il decollo resta al 60% per circa due minuti (poi la prova finisce), cioè da quando si comincia a disegnare il mondo (`view.show()` in `main.gd`). Il simulatore disegna con il processore: può essere solo lentezza o un blocco vero, non si sa. Da capire prima di un'app per iPhone |
 | Steam | – | `carica.sh` con `PROVA=1` prepara i tre depositi; nessun invio |
 
 Mai provati: telefono vero, controller vero, gli eseguibili su un computer con scheda grafica diversa dal Mac.
