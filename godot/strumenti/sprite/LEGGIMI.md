@@ -12,6 +12,7 @@ SPRITE_THREAD=1 $P produci.py zero_a6m2                      # strisce finali e 
 SPRITE_THREAD=2 VISTE=0,9 $P giostra.py wildcat_f4f          # prova di due viste dell'hangar; senza VISTE le fa tutte e 36
 ```
 
+- `mezzi/livree2.py` — seconde livree di nemici già fatti: ridipinge il modulo di base senza cambiarlo. Dove si usano: `scripts/view/liveries.gd`.
 - `tela.py` — dipingere la livrea: mimetiche, pannelli, portelli, insegne, fuliggine, graffi, invecchiamento. `sopra`, `sotto`, `lato`.
 - `forme.py` — fusoliere, ali, cilindri, scatole smussate, prismi.
 - `aereo.py` — motore stellare, ogiva, pilota, tettuccio, galleggianti, eliche.

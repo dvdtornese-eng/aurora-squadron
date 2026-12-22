@@ -620,6 +620,164 @@
   },
   "note": "E7K ALF. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
+ "hornet_grigio": {
+  "file": "hornet_grigio.webp",
+  "w": 32.0,
+  "h": 26.4,
+  "scale": 5,
+  "px": [
+   160,
+   132
+  ],
+  "frames": 9,
+  "level": 4,
+  "roll_deg": [
+   -40,
+   -30,
+   -20,
+   -10,
+   0,
+   10,
+   20,
+   30,
+   40
+  ],
+  "props": [
+   {
+    "x": 0.0,
+    "y": -10.8,
+    "z": 0.0,
+    "d": 6.4
+   }
+  ],
+  "guns": [
+   [
+    0.6,
+    -8.7,
+    0.0
+   ],
+   [
+    0.0,
+    4.3,
+    0.0
+   ]
+  ],
+  "exhausts": [
+   [
+    -1.5,
+    -6.7,
+    -1.1
+   ],
+   [
+    1.5,
+    -6.7,
+    -1.1
+   ]
+  ],
+  "wingtips": [
+   [
+    -14.3,
+    -1.5,
+    0.0
+   ],
+   [
+    14.3,
+    -1.5,
+    0.0
+   ]
+  ],
+  "smoke": [
+   [
+    0.0,
+    -7.7,
+    0.0
+   ]
+  ],
+  "span": 28.8,
+  "length": 22.0,
+  "prop_sprite": "prop_jp",
+  "normal": "hornet_grigio_n.webp",
+  "roll": {
+   "file": "hornet_grigio_roll.webp",
+   "frames": 13,
+   "roll_deg": [
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    240,
+    260,
+    280,
+    300
+   ]
+  },
+  "debris": {
+   "file": "hornet_grigio_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      58,
+      44
+     ],
+     "x": 0.0,
+     "y": 7.0
+    },
+    {
+     "name": "mid",
+     "rect": [
+      64,
+      2,
+      59,
+      60
+     ],
+     "x": 0.3,
+     "y": -1.4
+    },
+    {
+     "name": "nose",
+     "rect": [
+      127,
+      2,
+      50,
+      36
+     ],
+     "x": 0.0,
+     "y": -8.2
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      181,
+      2,
+      59,
+      35
+     ],
+     "x": 8.9,
+     "y": -1.9
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      244,
+      2,
+      59,
+      35
+     ],
+     "x": -8.9,
+     "y": -1.9
+    }
+   ]
+  },
+  "note": "E7K ALF. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+ },
  "lancer": {
   "file": "lancer.webp",
   "w": 38.4,
@@ -783,11 +941,178 @@
   },
   "note": "B5N KATE. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
+ "lancer_metallo": {
+  "file": "lancer_metallo.webp",
+  "w": 38.4,
+  "h": 29.6,
+  "scale": 5,
+  "px": [
+   192,
+   148
+  ],
+  "frames": 9,
+  "level": 4,
+  "roll_deg": [
+   -40,
+   -30,
+   -20,
+   -10,
+   0,
+   10,
+   20,
+   30,
+   40
+  ],
+  "props": [
+   {
+    "x": 0.0,
+    "y": -10.0,
+    "z": 0.0,
+    "d": 7.3
+   }
+  ],
+  "guns": [
+   [
+    0.0,
+    6.1,
+    0.0
+   ],
+   [
+    -0.5,
+    -9.1,
+    0.0
+   ],
+   [
+    0.5,
+    -9.1,
+    0.0
+   ]
+  ],
+  "exhausts": [
+   [
+    -1.4,
+    -7.1,
+    -1.2
+   ],
+   [
+    1.4,
+    -7.1,
+    -1.2
+   ]
+  ],
+  "wingtips": [
+   [
+    -17.5,
+    -0.0,
+    0.0
+   ],
+   [
+    17.5,
+    -0.0,
+    0.0
+   ]
+  ],
+  "smoke": [
+   [
+    0.0,
+    -6.4,
+    0.0
+   ]
+  ],
+  "span": 35.2,
+  "length": 23.6,
+  "prop_sprite": "prop_jp",
+  "normal": "lancer_metallo_n.webp",
+  "roll": {
+   "file": "lancer_metallo_roll.webp",
+   "frames": 13,
+   "roll_deg": [
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    240,
+    260,
+    280,
+    300
+   ]
+  },
+  "debris": {
+   "file": "lancer_metallo_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      70,
+      45
+     ],
+     "x": 0.0,
+     "y": 8.9
+    },
+    {
+     "name": "mid",
+     "rect": [
+      76,
+      2,
+      69,
+      62
+     ],
+     "x": 0.3,
+     "y": -0.6
+    },
+    {
+     "name": "nose",
+     "rect": [
+      149,
+      2,
+      21,
+      35
+     ],
+     "x": -0.1,
+     "y": -7.7
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      174,
+      2,
+      66,
+      37
+     ],
+     "x": 11.4,
+     "y": 0.3
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      244,
+      2,
+      65,
+      39
+     ],
+     "x": -11.5,
+     "y": 0.1
+    }
+   ]
+  },
+  "note": "B5N KATE. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+ },
  "nightwing": {
   "file": "nightwing.webp",
-  "w": 278,
-  "h": 224,
-  "scale": 2.946,
+  "w": 278.0,
+  "h": 224.03,
+  "scale": 2.946043165467626,
+  "px": [
+   819,
+   660
+  ],
   "frames": 5,
   "level": 2,
   "roll_deg": [
@@ -800,26 +1125,26 @@
   "props": [
    {
     "x": -96.0,
-    "y": -33.9,
-    "z": 8.4,
+    "y": -32.9,
+    "z": 6.9,
     "d": 30.9
    },
    {
     "x": -52.0,
-    "y": -23.9,
-    "z": 5.2,
+    "y": -22.9,
+    "z": 4.2,
     "d": 30.9
    },
    {
     "x": 96.0,
-    "y": -33.9,
-    "z": 8.4,
+    "y": -32.9,
+    "z": 6.9,
     "d": 30.9
    },
    {
     "x": 52.0,
-    "y": -23.9,
-    "z": 5.2,
+    "y": -22.9,
+    "z": 4.2,
     "d": 30.9
    }
   ],
@@ -869,47 +1194,150 @@
   ],
   "wingtips": [
    [
-    -138.0,
+    -137.5,
     9.6,
     8.9
    ],
    [
-    138.0,
+    137.5,
     9.6,
     8.9
    ]
   ],
+  "smoke": [
+   [
+    -96.0,
+    -2.0,
+    5.2
+   ],
+   [
+    -52.0,
+    8.0,
+    5.2
+   ],
+   [
+    52.0,
+    8.0,
+    5.2
+   ],
+   [
+    96.0,
+    -2.0,
+    5.2
+   ],
+   [
+    0.0,
+    32.7,
+    7.9
+   ]
+  ],
   "span": 276.0,
-  "length": 203.7,
+  "length": 221.0,
   "prop_sprite": "prop_jp",
+  "normal": "nightwing_n.webp",
+  "debris": {
+   "file": "nightwing_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      361,
+      206
+     ],
+     "x": 0.0,
+     "y": 77.0
+    },
+    {
+     "name": "mid",
+     "rect": [
+      367,
+      2,
+      136,
+      309
+     ],
+     "x": -0.2,
+     "y": -3.9
+    },
+    {
+     "name": "nose",
+     "rect": [
+      507,
+      2,
+      71,
+      173
+     ],
+     "x": 0.0,
+     "y": -80.6
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      582,
+      2,
+      358,
+      211
+     ],
+     "x": 78.2,
+     "y": 8.7
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      944,
+      2,
+      361,
+      243
+     ],
+     "x": -77.7,
+     "y": 4.2
+    },
+    {
+     "name": "engine",
+     "rect": [
+      1309,
+      2,
+      60,
+      110
+     ],
+     "x": 95.9,
+     "y": -18.3
+    }
+   ]
+  },
+  "damaged": {
+   "file": "nightwing_damaged.webp",
+   "normal": "nightwing_damaged_n.webp"
+  },
+  "note": "G5N SHINZAN. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
   "engines": [
    {
     "x": -96,
     "y": -2,
-    "z": 8.4,
+    "z": 6.9,
     "r": 13
    },
    {
     "x": -52,
     "y": 8,
-    "z": 5.2,
+    "z": 4.2,
     "r": 13
    },
    {
     "x": 52,
     "y": 8,
-    "z": 5.2,
+    "z": 4.2,
     "r": 13
    },
    {
     "x": 96,
     "y": -2,
-    "z": 8.4,
+    "z": 6.9,
     "r": 13
    }
   ],
-  "engine_dead": "nightwing_engine_dead",
-  "note": "Quadrimotore pesante alla G5N/G8N: gondole centrate a x=±52 e ±96 unità. Disegnato col muso in alto: in gioco va girato di 180° (la luce è già cotta per quel verso: sole in alto a sinistra a muso in basso)"
+  "engine_dead": "nightwing_engine_dead"
  },
  "nightwing_engine_dead": {
   "file": "nightwing_engine_dead.webp",
@@ -918,6 +1346,241 @@
   "scale": 3,
   "frames": 1,
   "note": "gondola bruciata con fuliggine: si mette col centro sul punto «engines» del nightwing (stesso verso, muso in alto), e si spegne il disco dell’elica di quel motore"
+ },
+ "nightwing_nord": {
+  "file": "nightwing_nord.webp",
+  "w": 278.0,
+  "h": 224.03,
+  "scale": 2.946043165467626,
+  "px": [
+   819,
+   660
+  ],
+  "frames": 5,
+  "level": 2,
+  "roll_deg": [
+   -12,
+   -6,
+   0,
+   6,
+   12
+  ],
+  "props": [
+   {
+    "x": -96.0,
+    "y": -32.9,
+    "z": 6.9,
+    "d": 30.9
+   },
+   {
+    "x": -52.0,
+    "y": -22.9,
+    "z": 4.2,
+    "d": 30.9
+   },
+   {
+    "x": 96.0,
+    "y": -32.9,
+    "z": 6.9,
+    "d": 30.9
+   },
+   {
+    "x": 52.0,
+    "y": -22.9,
+    "z": 4.2,
+    "d": 30.9
+   }
+  ],
+  "guns": [
+   [
+    0.0,
+    -15.1,
+    12.8
+   ],
+   [
+    0.0,
+    46.7,
+    11.3
+   ],
+   [
+    0.0,
+    -109.1,
+    0.0
+   ],
+   [
+    0.0,
+    111.7,
+    2.6
+   ]
+  ],
+  "exhausts": [
+   [
+    -96.0,
+    -16.0,
+    5.9
+   ],
+   [
+    -52.0,
+    -6.0,
+    5.9
+   ],
+   [
+    96.0,
+    -16.0,
+    5.9
+   ],
+   [
+    52.0,
+    -6.0,
+    5.9
+   ]
+  ],
+  "wingtips": [
+   [
+    -137.5,
+    9.6,
+    8.9
+   ],
+   [
+    137.5,
+    9.6,
+    8.9
+   ]
+  ],
+  "smoke": [
+   [
+    -96.0,
+    -2.0,
+    5.2
+   ],
+   [
+    -52.0,
+    8.0,
+    5.2
+   ],
+   [
+    52.0,
+    8.0,
+    5.2
+   ],
+   [
+    96.0,
+    -2.0,
+    5.2
+   ],
+   [
+    0.0,
+    32.7,
+    7.9
+   ]
+  ],
+  "span": 276.0,
+  "length": 221.0,
+  "prop_sprite": "prop_jp",
+  "normal": "nightwing_nord_n.webp",
+  "debris": {
+   "file": "nightwing_nord_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      361,
+      206
+     ],
+     "x": 0.0,
+     "y": 77.0
+    },
+    {
+     "name": "mid",
+     "rect": [
+      367,
+      2,
+      136,
+      309
+     ],
+     "x": -0.2,
+     "y": -3.9
+    },
+    {
+     "name": "nose",
+     "rect": [
+      507,
+      2,
+      71,
+      173
+     ],
+     "x": 0.0,
+     "y": -80.6
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      582,
+      2,
+      358,
+      211
+     ],
+     "x": 78.2,
+     "y": 8.7
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      944,
+      2,
+      361,
+      243
+     ],
+     "x": -77.7,
+     "y": 4.2
+    },
+    {
+     "name": "engine",
+     "rect": [
+      1309,
+      2,
+      60,
+      110
+     ],
+     "x": 95.9,
+     "y": -18.3
+    }
+   ]
+  },
+  "damaged": {
+   "file": "nightwing_nord_damaged.webp",
+   "normal": "nightwing_nord_damaged_n.webp"
+  },
+  "note": "G5N SHINZAN (ALEUTINE). Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso",
+  "engines": [
+   {
+    "x": -96,
+    "y": -2,
+    "z": 6.9,
+    "r": 13
+   },
+   {
+    "x": -52,
+    "y": 8,
+    "z": 4.2,
+    "r": 13
+   },
+   {
+    "x": 52,
+    "y": 8,
+    "z": 4.2,
+    "r": 13
+   },
+   {
+    "x": 96,
+    "y": -2,
+    "z": 6.9,
+    "r": 13
+   }
+  ],
+  "engine_dead": "nightwing_engine_dead"
  },
  "prop_jp": {
   "file": "prop_jp.webp",
@@ -1037,6 +1700,174 @@
   },
   "debris": {
    "file": "raptor_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      60,
+      49
+     ],
+     "x": 0.0,
+     "y": 6.9
+    },
+    {
+     "name": "mid",
+     "rect": [
+      66,
+      2,
+      57,
+      64
+     ],
+     "x": 0.5,
+     "y": -1.4
+    },
+    {
+     "name": "nose",
+     "rect": [
+      127,
+      2,
+      38,
+      39
+     ],
+     "x": 1.8,
+     "y": -7.7
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      169,
+      2,
+      59,
+      35
+     ],
+     "x": 8.9,
+     "y": -2.9
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      232,
+      2,
+      58,
+      36
+     ],
+     "x": -9.0,
+     "y": -2.8
+    }
+   ]
+  },
+  "note": "A6M2 ZERO. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+ },
+ "raptor_verde": {
+  "file": "raptor_verde.webp",
+  "w": 32.0,
+  "h": 27.2,
+  "scale": 5,
+  "px": [
+   160,
+   136
+  ],
+  "frames": 9,
+  "level": 4,
+  "roll_deg": [
+   -40,
+   -30,
+   -20,
+   -10,
+   0,
+   10,
+   20,
+   30,
+   40
+  ],
+  "props": [
+   {
+    "x": 0.0,
+    "y": -10.4,
+    "z": 0.0,
+    "d": 7.0
+   }
+  ],
+  "guns": [
+   [
+    -5.5,
+    -5.0,
+    0.0
+   ],
+   [
+    5.5,
+    -5.0,
+    0.0
+   ],
+   [
+    -0.5,
+    -9.4,
+    0.0
+   ],
+   [
+    0.5,
+    -9.4,
+    0.0
+   ]
+  ],
+  "exhausts": [
+   [
+    -1.3,
+    -6.9,
+    -1.0
+   ],
+   [
+    1.3,
+    -6.9,
+    -1.0
+   ]
+  ],
+  "wingtips": [
+   [
+    -14.3,
+    -0.7,
+    0.0
+   ],
+   [
+    14.3,
+    -0.7,
+    0.0
+   ]
+  ],
+  "smoke": [
+   [
+    0.0,
+    -6.2,
+    0.0
+   ]
+  ],
+  "span": 28.8,
+  "length": 22.6,
+  "prop_sprite": "prop_jp",
+  "normal": "raptor_verde_n.webp",
+  "roll": {
+   "file": "raptor_verde_roll.webp",
+   "frames": 13,
+   "roll_deg": [
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    240,
+    260,
+    280,
+    300
+   ]
+  },
+  "debris": {
+   "file": "raptor_verde_debris.webp",
    "parts": [
     {
      "name": "tail",
@@ -1901,6 +2732,170 @@
   },
   "note": "G4M BETTY. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
  },
+ "titan_verde": {
+  "file": "titan_verde.webp",
+  "w": 84.0,
+  "h": 75.0,
+  "scale": 4,
+  "px": [
+   336,
+   300
+  ],
+  "frames": 9,
+  "level": 4,
+  "roll_deg": [
+   -40,
+   -30,
+   -20,
+   -10,
+   0,
+   10,
+   20,
+   30,
+   40
+  ],
+  "props": [
+   {
+    "x": -10.8,
+    "y": -17.9,
+    "z": 0.0,
+    "d": 10.7
+   },
+   {
+    "x": 10.8,
+    "y": -17.9,
+    "z": 0.0,
+    "d": 10.7
+   }
+  ],
+  "guns": [
+   [
+    0.0,
+    -31.5,
+    0.0
+   ],
+   [
+    0.0,
+    9.4,
+    0.0
+   ],
+   [
+    0.0,
+    34.9,
+    0.0
+   ]
+  ],
+  "exhausts": [
+   [
+    -10.5,
+    -15.0,
+    1.5
+   ],
+   [
+    10.5,
+    -15.0,
+    1.5
+   ]
+  ],
+  "wingtips": [
+   [
+    -38.9,
+    -1.6,
+    0.0
+   ],
+   [
+    38.9,
+    -1.6,
+    0.0
+   ]
+  ],
+  "smoke": [
+   [
+    -10.8,
+    -5.0,
+    0.0
+   ],
+   [
+    10.8,
+    -5.0,
+    0.0
+   ],
+   [
+    0.0,
+    7.5,
+    0.0
+   ]
+  ],
+  "span": 78.0,
+  "length": 66.5,
+  "prop_sprite": "prop_jp",
+  "normal": "titan_verde_n.webp",
+  "debris": {
+   "file": "titan_verde_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      124,
+      99
+     ],
+     "x": 0.0,
+     "y": 23.1
+    },
+    {
+     "name": "mid",
+     "rect": [
+      130,
+      2,
+      119,
+      139
+     ],
+     "x": 0.6,
+     "y": -2.9
+    },
+    {
+     "name": "nose",
+     "rect": [
+      253,
+      2,
+      32,
+      58
+     ],
+     "x": 0.0,
+     "y": -24.8
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      289,
+      2,
+      113,
+      55
+     ],
+     "x": 25.4,
+     "y": -2.1
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      406,
+      2,
+      113,
+      60
+     ],
+     "x": -25.4,
+     "y": -2.8
+    }
+   ]
+  },
+  "damaged": {
+   "file": "titan_verde_damaged.webp",
+   "normal": "titan_verde_damaged_n.webp"
+  },
+  "note": "G4M BETTY. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+ },
  "viper": {
   "file": "viper.webp",
   "w": 42.0,
@@ -1999,6 +2994,164 @@
   },
   "debris": {
    "file": "viper_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      60,
+      45
+     ],
+     "x": 0.0,
+     "y": 9.9
+    },
+    {
+     "name": "mid",
+     "rect": [
+      66,
+      2,
+      65,
+      59
+     ],
+     "x": -0.1,
+     "y": -1.6
+    },
+    {
+     "name": "nose",
+     "rect": [
+      135,
+      2,
+      25,
+      40
+     ],
+     "x": -0.4,
+     "y": -10.0
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      164,
+      2,
+      59,
+      32
+     ],
+     "x": 12.1,
+     "y": -3.0
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      227,
+      2,
+      62,
+      34
+     ],
+     "x": -12.0,
+     "y": -3.2
+    }
+   ]
+  },
+  "note": "KI-43 HAYABUSA. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+ },
+ "viper_oliva": {
+  "file": "viper_oliva.webp",
+  "w": 42.0,
+  "h": 34.0,
+  "scale": 4,
+  "px": [
+   168,
+   136
+  ],
+  "frames": 9,
+  "level": 4,
+  "roll_deg": [
+   -40,
+   -30,
+   -20,
+   -10,
+   0,
+   10,
+   20,
+   30,
+   40
+  ],
+  "props": [
+   {
+    "x": 0.0,
+    "y": -13.3,
+    "z": 0.0,
+    "d": 9.6
+   }
+  ],
+  "guns": [
+   [
+    -0.7,
+    -12.0,
+    0.0
+   ],
+   [
+    0.7,
+    -12.0,
+    0.0
+   ]
+  ],
+  "exhausts": [
+   [
+    -1.8,
+    -9.5,
+    -1.4
+   ],
+   [
+    1.8,
+    -9.5,
+    -1.4
+   ]
+  ],
+  "wingtips": [
+   [
+    -18.9,
+    -2.2,
+    0.0
+   ],
+   [
+    18.9,
+    -2.2,
+    0.0
+   ]
+  ],
+  "smoke": [
+   [
+    0.0,
+    -8.0,
+    0.0
+   ]
+  ],
+  "span": 38.0,
+  "length": 29.2,
+  "prop_sprite": "prop_jp",
+  "normal": "viper_oliva_n.webp",
+  "roll": {
+   "file": "viper_oliva_roll.webp",
+   "frames": 13,
+   "roll_deg": [
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    240,
+    260,
+    280,
+    300
+   ]
+  },
+  "debris": {
+   "file": "viper_oliva_debris.webp",
    "parts": [
     {
      "name": "tail",
@@ -2167,6 +3320,174 @@
   },
   "debris": {
    "file": "wasp_debris.webp",
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      62,
+      49
+     ],
+     "x": 0.0,
+     "y": 7.3
+    },
+    {
+     "name": "mid",
+     "rect": [
+      68,
+      2,
+      61,
+      53
+     ],
+     "x": 0.5,
+     "y": -0.9
+    },
+    {
+     "name": "nose",
+     "rect": [
+      133,
+      2,
+      22,
+      38
+     ],
+     "x": 0.0,
+     "y": -8.2
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      159,
+      2,
+      58,
+      38
+     ],
+     "x": 8.4,
+     "y": -2.8
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      221,
+      2,
+      57,
+      38
+     ],
+     "x": -8.5,
+     "y": -2.8
+    }
+   ]
+  },
+  "note": "A6M3 ZERO. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e' gia' cotta per quel verso"
+ },
+ "wasp_grigio": {
+  "file": "wasp_grigio.webp",
+  "w": 30.4,
+  "h": 27.2,
+  "scale": 5,
+  "px": [
+   152,
+   136
+  ],
+  "frames": 9,
+  "level": 4,
+  "roll_deg": [
+   -40,
+   -30,
+   -20,
+   -10,
+   0,
+   10,
+   20,
+   30,
+   40
+  ],
+  "props": [
+   {
+    "x": 0.0,
+    "y": -10.7,
+    "z": 0.0,
+    "d": 7.4
+   }
+  ],
+  "guns": [
+   [
+    -5.7,
+    -5.3,
+    0.0
+   ],
+   [
+    5.7,
+    -5.3,
+    0.0
+   ],
+   [
+    -0.5,
+    -9.6,
+    0.0
+   ],
+   [
+    0.5,
+    -9.6,
+    0.0
+   ]
+  ],
+  "exhausts": [
+   [
+    -1.4,
+    -7.1,
+    -1.0
+   ],
+   [
+    1.4,
+    -7.1,
+    -1.0
+   ]
+  ],
+  "wingtips": [
+   [
+    -13.6,
+    -1.7,
+    0.0
+   ],
+   [
+    13.6,
+    -1.7,
+    0.0
+   ]
+  ],
+  "smoke": [
+   [
+    0.0,
+    -6.4,
+    0.0
+   ]
+  ],
+  "span": 27.2,
+  "length": 23.4,
+  "prop_sprite": "prop_jp",
+  "normal": "wasp_grigio_n.webp",
+  "roll": {
+   "file": "wasp_grigio_roll.webp",
+   "frames": 13,
+   "roll_deg": [
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200,
+    220,
+    240,
+    260,
+    280,
+    300
+   ]
+  },
+  "debris": {
+   "file": "wasp_grigio_debris.webp",
    "parts": [
     {
      "name": "tail",
