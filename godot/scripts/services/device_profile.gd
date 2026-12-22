@@ -19,6 +19,10 @@ static func is_desktop() -> bool:
 	return OS.has_feature("pc") and DisplayServer.get_name() != "headless"
 
 
+static func phone_browser() -> bool:
+	return OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
 ## Gradino di partenza della qualità automatica (vedi AutoQuality): 0 pieno, 2 leggero.
 static func first_level() -> int:
 	return level_for(OS.get_name(), float(OS.get_memory_info().get("physical", -1)) / GB)

@@ -33,32 +33,31 @@ func _run() -> void:
 	await process_frame
 	for stage in range(1, 12):
 		if stage == 2:
+			_open("music")
 			_open("charts")
 			_open("front")
 		elif stage == 7:
+			_open("music_late")
 			_open("far_front")
 		print("quadro ", stage)
 		_game.start(stage)
 		await _fly(FLIGHT_SECONDS)
-		_check_music(stage)
 		var sim: Object = _game.sim
 		sim.scroll = sim.stage_length - 20.0
 		sim.next_cue = sim.script_cues.size()
 		await _fly(BOSS_SECONDS)
 		if sim.boss == null:
 			printerr("ERROR: quadro %d, il boss non è arrivato" % stage)
-		_check_music(stage)
 		_game.to_menu()
 		await process_frame
+	# In volo la musica può mancare, perché arriva dopo: alla fine però ci devono essere tutti gli strati.
+	var songs: Dictionary = load("res://assets/audio/musica_web/musica.json").data
+	for song: String in songs:
+		for layer: String in songs[song].strati:
+			if not FileAccess.file_exists("res://assets/audio/musica_web/%s_%s.ogg" % [song, layer]):
+				printerr("ERROR: in nessun pacco c'è la musica %s_%s" % [song, layer])
 	print("FINE")
 	quit()
-
-
-## Una musica che manca non dà avvisi, perché di solito sta arrivando: ma qui i pacchi del quadro ci sono già tutti.
-func _check_music(stage: int) -> void:
-	var missing: StringName = root.get_node("Audio").lettore_musica.atteso()
-	if not missing.is_empty():
-		printerr("ERROR: quadro %d, la musica «%s» non è nei pacchi" % [stage, missing])
 
 
 ## Scorre il copione più in fretta del vero, per incontrare tutti i nemici.

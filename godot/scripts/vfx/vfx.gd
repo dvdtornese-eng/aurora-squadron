@@ -275,8 +275,9 @@ func set_world_motion(ground_velocity: Vector2, air_velocity: Vector2) -> void:
 func warm(step: int, at: Vector2) -> void:
 	clear()
 	var fields: Array = _air.fields.keys()
-	if step >= fields.size() * 2:
-		for id in effect_ids().slice((step - fields.size() * 2) * WARM_GROUP, (step - fields.size() * 2 + 1) * WARM_GROUP):
+	var first := fields.size() * (2 if has_lights() else 1)
+	if step >= first:
+		for id in effect_ids().slice((step - first) * WARM_GROUP, (step - first + 1) * WARM_GROUP):
 			play(id, at)
 		return
 	for stage: VfxStage in [_ground, _air]:
@@ -286,7 +287,12 @@ func warm(step: int, at: Vector2) -> void:
 
 
 func warm_steps() -> int:
-	return _air.fields.size() * 2 + ceili(effect_ids().size() / float(WARM_GROUP))
+	return _air.fields.size() * (2 if has_lights() else 1) + ceili(effect_ids().size() / float(WARM_GROUP))
+
+
+## Con la qualità media e bassa gli scoppi non illuminano il mondo: ogni shader si prepara una volta sola invece di due.
+func has_lights() -> bool:
+	return LIGHTS[quality] > 0
 
 
 ## Toglie subito tutto: cambio livello, riavvio, ritorno al menu.

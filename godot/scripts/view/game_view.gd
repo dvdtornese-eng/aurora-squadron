@@ -187,7 +187,7 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 func prepared() -> float:
 	if _warm_up < WARM_FRAMES:
 		return 1.0
-	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + ShaderWarmup.STEPS)
+	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + ShaderWarmup.steps())
 
 
 ## Un passo dell'assaggio di scenario e attori. Si rifà quando cambia la qualità dello scenario, che ha shader diversi. Falso quando ha finito.

@@ -66,8 +66,16 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
       - name: Prova ogni quadro con i soli pacchi della versione web
         run: godot/tests/platforms/prova_pacchi.sh
+      - name: Immagini già alleggerite
+        uses: actions/cache@v4
+        with:
+          path: godot/.godot/leggere
+          key: immagini-leggere-${{ hashFiles('godot/tools/alleggerisci_web.py', 'godot/assets/**') }}
+          restore-keys: immagini-leggere-
       - name: Esporta per il web
-        run: godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
+        run: |
+          python3 -m pip install --quiet --break-system-packages -r godot/tools/requisiti_web.txt
+          godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
 
       - name: Controlla i Secrets e la cartella sul server
         id: dove

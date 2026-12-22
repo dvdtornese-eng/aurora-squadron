@@ -9,14 +9,21 @@
 	"hangar": [
 		"assets/hangar/*",
 		"assets/ui/art/hangar_*",
-		"assets/ui/art/portraits/*",
-		"assets/audio/musica_web/hangar_*"
+		"assets/ui/art/portraits/*"
+	],
+	"music": [
+		"assets/audio/musica_web/teatro_01_*",
+		"assets/audio/musica_web/boss_portaerei_*",
+		"assets/audio/musica_web/hangar_*",
+		"assets/audio/musica_web/allarme_*",
+		"assets/audio/musica_web/sconfitta_*",
+		"assets/audio/musica_web/vittoria_*",
+		"assets/audio/musica_web/finale_*"
 	],
 	"charts": [
 		"assets/ui/map/*",
 		"assets/ui/art/defeat_*",
-		"assets/ui/art/victory_*",
-		"assets/audio/musica_web/finale_*"
+		"assets/ui/art/victory_*"
 	],
 	"front": [
 		"assets/environments/levels/port_moresby/*",
@@ -40,11 +47,6 @@
 		"assets/audio/effetti_web/passaggio_aereo_6*",
 		"assets/audio/effetti_web/picchiata_nemico_3*",
 		"assets/audio/effetti_web/nemico_cannone_3*",
-		"assets/audio/musica_web/teatro_02_*",
-		"assets/audio/musica_web/teatro_03_*",
-		"assets/audio/musica_web/teatro_04_*",
-		"assets/audio/musica_web/teatro_05_*",
-		"assets/audio/musica_web/teatro_06_*",
 		"assets/environments/ground/sand_grey.webp",
 		"assets/environments/ground/tundra.webp",
 		"assets/environments/ground/rock_dark.webp",
@@ -52,8 +54,6 @@
 		"assets/environments/ground/snow.webp",
 		"assets/environments/ground/grass_dry.webp",
 		"assets/environments/ground/coral.webp",
-		"assets/audio/musica_web/boss_caccia_*",
-		"assets/audio/musica_web/boss_bombardieri_*",
 		"assets/enemies/air/ghost*.webp",
 		"assets/enemies/air/gunship*.webp",
 		"assets/enemies/air/hammer*.webp",
@@ -67,18 +67,27 @@
 		"assets/enemies/air/wasp*.webp",
 		"assets/bosses/carrier_shokaku*.png"
 	],
+	"music_late": [
+		"assets/audio/musica_web/teatro_02_*",
+		"assets/audio/musica_web/teatro_03_*",
+		"assets/audio/musica_web/teatro_04_*",
+		"assets/audio/musica_web/teatro_05_*",
+		"assets/audio/musica_web/teatro_06_*",
+		"assets/audio/musica_web/boss_caccia_*",
+		"assets/audio/musica_web/boss_bombardieri_*",
+		"assets/audio/musica_web/teatro_07_*",
+		"assets/audio/musica_web/teatro_08_*",
+		"assets/audio/musica_web/teatro_09_*",
+		"assets/audio/musica_web/teatro_10_*",
+		"assets/audio/musica_web/teatro_11_*",
+		"assets/audio/musica_web/boss_corazzata_*"
+	],
 	"far_front": [
 		"assets/environments/levels/henderson_field/*",
 		"assets/environments/levels/santa_cruz/*",
 		"assets/environments/levels/cape_esperance/*",
 		"assets/environments/levels/buna_gona/*",
 		"assets/environments/levels/ironbottom_sound/*",
-		"assets/audio/musica_web/teatro_07_*",
-		"assets/audio/musica_web/teatro_08_*",
-		"assets/audio/musica_web/teatro_09_*",
-		"assets/audio/musica_web/teatro_10_*",
-		"assets/audio/musica_web/teatro_11_*",
-		"assets/audio/musica_web/boss_corazzata_*",
 		"assets/bosses/battleship*.png",
 		"assets/bosses/cruiser*.png",
 		"assets/bosses/transport*.png",

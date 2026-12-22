@@ -20,6 +20,8 @@ if ! diff <(valori --path "$qui") <(cd "$out" && valori --main-pack "$out/index.
 fi
 # Quello che serve solo dopo il menu sta in altri pacchi, scaricati a gioco avviato (vedi scripts/services/extra_pack.gd)
 "${GODOT:-godot}" --headless --path "$qui" --script res://tools/pacchi_web.gd -- "$out"
+# Pesano quasi solo le immagini: sul web si mandano più leggere
+"${PYTHON:-python3}" "$qui/tools/alleggerisci_web.py" "$out"
 cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$qui/platforms/web/musica.js" "$out/"
 mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
@@ -40,7 +42,8 @@ def read(name):
 
 packs, sizes = {}, {}      # nell'ordine in cui si scaricano
 for file, name in (("index.wasm", "index.wasm"), ("index.pck", "index.pck"), ("hangar.pck", "hangar"),
-		("flight.pck", "flight"), ("charts.pck", "charts"), ("front.pck", "front"), ("far_front.pck", "far_front")):
+		("flight.pck", "flight"), ("music.pck", "music"), ("charts.pck", "charts"), ("front.pck", "front"),
+		("music_late.pck", "music_late"), ("far_front.pck", "far_front")):
 	whole = read(file)
 	os.remove(os.path.join(out, file))
 	if name == file:

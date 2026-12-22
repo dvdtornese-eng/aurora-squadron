@@ -27,12 +27,17 @@ func move(_s: Sim, b: Boss, _dt: float) -> void:
 
 func attack(s: Sim, b: Boss, dt: float) -> void:
 	var sp := shot_speed(b)
-	if ready(b.cooldowns, &"carpet", 3.2 if b.enraged else 4.2, dt):
+	if ready(b.cooldowns, &"carpet", 2.8 if b.enraged else 3.6, dt):
+		# una fila larga quanto il campo, con un varco che ogni volta si sposta: 1, 3, 5, 2, 4
+		var varco := (b.launched * 2) % 5 + 1
+		b.launched += 1
 		for i in 7:
+			if i == varco:
+				continue
 			var k := (i - 3) / 3.0
 			s.add_enemy_shot(b.x + k * 120.0, b.y + 10.0 + absf(k) * 12.0, 0.0, sp * 0.55, 5.0, true)
-	if ready(b.cooldowns, &"fan", 3.4, dt):
-		fan(s, b.x, b.y + 100.0, aim(s, b.x, b.y + 100.0), 5, 0.14, sp)
+	if ready(b.cooldowns, &"fan", 2.9, dt):
+		fan(s, b.x, b.y + 100.0, aim(s, b.x, b.y + 100.0), 5 if b.level < 7 else 7, 0.14, sp)
 	for p in b.parts:
 		if p.alive and ready(p.cooldowns, &"fire", 4.2, dt):
 			bullet(s, p.x, p.y + 14.0, aim(s, p.x, p.y), sp * 0.9)

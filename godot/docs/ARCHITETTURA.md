@@ -35,6 +35,9 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
   pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
 - `Screenplay._many(pochi, tanti)`: quante comparse porta un'azione, dal primo quadro all'ultimo. `lull` è il respiro: conviene metterlo prima di un debutto.
 - Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
+- Anche i boss crescono: la portaerei comincia con due postazioni e ne sveglia una ogni otto secondi, gli assi del quadro 2 non fanno raffiche
+  finché sono in due, la fila di bombe del bombardiere ha un varco che si sposta, fino al quadro 4 il boss porta sempre un POWER UP
+  (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, sei piloti e almeno quattro partite: con meno, oscilla troppo.
 - `tests/prova_progressione.gd` vola tutti i quadri e ferma le modifiche che rompono queste regole; stampa la tabella per regolarle.
 
 | Quadro | Novità | Andatura | Volo |
@@ -61,8 +64,10 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
   10-14 (quadro 11), come nell'originale (misura di prima della campagna in crescendo e dei boss più corti). Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
 - Calcolo per fotogramma, senza disegno: medio 1,1-1,6 ms con l'interfaccia, 99% sotto 5,5 ms, peggiore 7-11 ms. Fluidità su un telefono vero [DA VERIFICARE].
-- Versione web: 9,3 MB prima del menu (motore 5,4), poi in quest'ordine hangar 5,4, volo e quadro 1 19, carta 3,6, quadri 2-6 34 e quadri
-  7-11 19. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in circa 20 secondi. I file sono divisi in pezzi da 1 MB,
+- Versione web: 6,5 MB prima del menu (motore 4,1), poi in quest'ordine hangar 2,6, volo e quadro 1 7,3, prime musiche, carta 1,1, quadri
+  2-6 10,3, altre musiche e quadri 7-11 3. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12). Le immagini le ricomprime
+  `tools/alleggerisci_web.py` durante l'esportazione: nel progetto e nelle altre versioni restano piene. Per volare la musica non si
+  aspetta, entra quando arriva. I file sono divisi in pezzi da 1 MB,
   compressi; `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
   iOS 16.4 o dopo). `scripts/services/extra_pack.gd` li apre e fa aspettare chi arriva prima. Provata in Chromium con linea lenta, cadute,
   ricarica a metà, accesso scaduto, pezzi guasti e versione cambiata mentre si gioca (la pagina si ricarica da sola). Telefono vero [DA VERIFICARE].
