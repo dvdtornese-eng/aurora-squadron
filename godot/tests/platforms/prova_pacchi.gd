@@ -40,16 +40,25 @@ func _run() -> void:
 		print("quadro ", stage)
 		_game.start(stage)
 		await _fly(FLIGHT_SECONDS)
+		_check_music(stage)
 		var sim: Object = _game.sim
 		sim.scroll = sim.stage_length - 20.0
 		sim.next_cue = sim.script_cues.size()
 		await _fly(BOSS_SECONDS)
 		if sim.boss == null:
 			printerr("ERROR: quadro %d, il boss non è arrivato" % stage)
+		_check_music(stage)
 		_game.to_menu()
 		await process_frame
 	print("FINE")
 	quit()
+
+
+## Una musica che manca non dà avvisi, perché di solito sta arrivando: ma qui i pacchi del quadro ci sono già tutti.
+func _check_music(stage: int) -> void:
+	var missing: StringName = root.get_node("Audio").lettore_musica.atteso()
+	if not missing.is_empty():
+		printerr("ERROR: quadro %d, la musica «%s» non è nei pacchi" % [stage, missing])
 
 
 ## Scorre il copione più in fretta del vero, per incontrare tutti i nemici.

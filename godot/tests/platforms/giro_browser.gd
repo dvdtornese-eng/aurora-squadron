@@ -30,6 +30,9 @@ func _run() -> void:
 		await _fly(FLIGHT_SECONDS, 10.0)
 		print("GIRO foto volo%d" % stage)
 		print("GIRO quadro %d: %.0f fotogrammi al secondo" % [stage, _frames / _seconds])
+		var music := Audio.lettore_musica
+		print("GIRO quadro %d: musica «%s» a %.1f secondi, la suona %s" % [stage, music.corrente(), music.posizione(),
+				"il browser" if music.dal_browser() else "il motore"])
 		Game.sim.scroll = Game.sim.stage_length - 20.0
 		Game.sim.next_cue = Game.sim.script_cues.size()
 		await _fly(BOSS_SECONDS, 0.0)

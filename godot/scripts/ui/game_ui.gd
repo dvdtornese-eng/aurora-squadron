@@ -199,10 +199,10 @@ func _drop() -> void:
 	_focus(t)
 
 
-## Sul web il brano dei crediti è nel secondo pacco: finché non arriva resta la musica del menu.
+## Sul web hangar e crediti arrivano dopo: finché non ci sono resta la musica del menu.
 func _play_music(screen: StringName) -> void:
-	if MUSIC.has(screen) and ResourceLoader.exists("res://assets/audio/musica/%s_base.ogg" % MUSIC[screen]):
-		Audio.musica(MUSIC[screen], &"sfuma")
+	if MUSIC.has(screen):
+		Audio.musica(MUSIC[screen], &"sfuma", &"menu")
 
 
 func _clear() -> void:

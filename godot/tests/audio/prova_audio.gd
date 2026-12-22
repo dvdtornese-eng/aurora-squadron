@@ -70,6 +70,7 @@ func _esegui() -> void:
 	await _musica_cambi()
 	await _musica_mancanti_e_finali()
 	await _file_in_ritardo()
+	await _musica_in_ritardo()
 	await _pausa_pericolo_sospensione()
 	await _abbassamento_e_limitatore()
 	await _volumi()
@@ -687,6 +688,86 @@ func _volumi() -> void:
 	audio.salva_subito()
 	audio.volume(&"nessuno", 0.3)
 	_ok(Avvisi.quanti("nessuno") == 1, "bus sconosciuto: un avviso")
+
+
+## Come sul web: le musiche leggere vere arrivano una alla volta, a volo iniziato.
+func _musica_in_ritardo() -> void:
+	_titolo("Musica che arriva a volo iniziato")
+	const WEB: String = "user://prova_audio_web/"
+	var m := audio.lettore_musica
+	var pesi: Dictionary[String, int] = {}
+	for f: String in _tracce("musica_web"):
+		var brano: String = f.get_slice("_", 0) + "_" + f.get_slice("_", 1)
+		pesi[brano] = pesi.get(brano, 0) + FileAccess.get_file_as_bytes("res://assets/audio/musica_web/" + f).size()
+	_ok(_tracce("musica_web") == _tracce("musica"), "ogni strato ha la sua versione leggera")
+	_ok(pesi["teatro_01"] < 1200000 and pesi["menu_base.ogg"] < 400000 and pesi.values().reduce(func(a: int, b: int) -> int: return a + b) < 11000000,
+			"e pesa poco: quadro 1 %d kB, menu %d kB" % [pesi["teatro_01"] / 1000, pesi["menu_base.ogg"] / 1000])
+	_arriva(WEB, "musica")
+	_arriva(WEB, "menu_base")
+	audio.imposta_radice(WEB)
+	m.campioni = true
+	audio.musica(&"menu", &"subito")
+	await _aspetta(0.6)
+	_ok(audio.musica_corrente() == &"menu", "suonano i file di musica_web/")
+	var flusso := m._brani[&"menu"].flussi[0] as AudioStreamOggVorbis
+	var menu: Dictionary = m._json["menu"]
+	_ok(absf(flusso.get_length() - flusso.loop_offset - menu["battute"] * 240.0 / menu["bpm"]) < 0.002,
+			"il giro salta la coda: %.3f s, %.3f di coda" % [flusso.get_length(), flusso.loop_offset])
+	var avvisi: int = Avvisi.quanti("brano") + Avvisi.quanti("strato")
+	audio.musica(&"teatro_05", &"sfuma", &"teatro_01")
+	await _aspetta(0.5)
+	_ok(m.lettori_attivi() == 1 and audio.musica_corrente() == &"", "il brano manca: quello di prima si spegne piano")
+	await _aspetta(1.3)
+	audio.riprova_musica()
+	await _aspetta(0.2)
+	_ok(m.lettori_attivi() == 0 and m.atteso() == &"teatro_05", "poi silenzio, anche se arriva un pacco che non lo contiene")
+	for strato: String in ["base", "ritmo", "eroico"]:
+		_arriva(WEB, "teatro_05_" + strato)
+	audio.riprova_musica()
+	await _aspetta(0.6)
+	var entrata: float = m._lettori[m._attivo].sfumo
+	_ok(audio.musica_corrente() == &"teatro_05" and m._brani[&"teatro_05"].strati.size() == 3 and entrata > 0.0 and entrata < 0.9,
+			"arriva: entra in dissolvenza coi suoi tre strati (%.2f)" % entrata)
+	audio.musica(&"boss_caccia", &"battuta", &"boss_portaerei")
+	await _aspetta(0.2)
+	_ok(audio.musica_corrente() == &"teatro_05", "boss senza musica né riserva: continua quella del quadro")
+	_arriva(WEB, "boss_portaerei_base")
+	m.riprova()
+	audio.musica(&"boss_caccia", &"subito", &"boss_portaerei")
+	await _aspetta(0.6)
+	audio.riprova_musica()
+	await _aspetta(0.6)
+	_ok(audio.musica_corrente() == &"boss_portaerei" and m.atteso() == &"boss_caccia", "con la riserva: suona subito quella")
+	_arriva(WEB, "boss_caccia_base")
+	audio.riprova_musica()
+	await _aspetta(0.6)
+	_ok(audio.musica_corrente() == &"boss_caccia" and m.lettori_attivi() == 2, "e il brano giusto le subentra")
+	audio.musica(&"teatro_07", &"sfuma", &"teatro_05")
+	_ok(m._attesa_riserva == m.ATTESA_RISERVA, "un brano che tarda si aspetta in silenzio")
+	m._attesa_riserva = 0.3
+	await _aspetta(0.2)
+	_ok(audio.musica_corrente() == &"", "per un po'")
+	await _aspetta(0.7)
+	_ok(audio.musica_corrente() == &"teatro_05" and m.atteso() == &"teatro_07", "poi suona la riserva")
+	audio.musica(&"hangar", &"sfuma", &"teatro_05")
+	await _aspetta(0.2)
+	_ok(audio.musica_corrente() == &"teatro_05" and m.lettori_attivi() == 1, "se la riserva suona già non si ferma niente")
+	_ok(Avvisi.quanti("brano") + Avvisi.quanti("strato") == avvisi, "e nessun avviso")
+	audio.ferma_musica(0.0)
+	m.campioni = false
+	audio.imposta_radice(RADICE_FINTI)
+	for f: String in DirAccess.get_files_at(WEB + "musica_web"):
+		DirAccess.remove_absolute(WEB + "musica_web/" + f)
+
+
+func _tracce(cartella: String) -> Array:
+	return Array(DirAccess.get_files_at("res://assets/audio/" + cartella)).filter(func(f: String) -> bool: return f.ends_with(".ogg"))
+
+
+func _arriva(cartella: String, nome: String) -> void:
+	var file: String = "musica_web/%s.%s" % [nome, "json" if nome == "musica" else "ogg"]
+	DirAccess.make_dir_recursive_absolute(cartella + "musica_web")
+	DirAccess.copy_absolute("res://assets/audio/" + file, cartella + file)
 
 
 ## Il percorso del web (modalità Sample), acceso a mano: qui i lettori restano Stream e si possono misurare.

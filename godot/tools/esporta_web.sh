@@ -20,7 +20,7 @@ if ! diff <(valori --path "$qui") <(cd "$out" && valori --main-pack "$out/index.
 fi
 # Quello che serve solo dopo il menu sta in altri pacchi, scaricati a gioco avviato (vedi scripts/services/extra_pack.gd)
 "${GODOT:-godot}" --headless --path "$qui" --script res://tools/pacchi_web.gd -- "$out"
-cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$out/"
+cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$qui/platforms/web/musica.js" "$out/"
 mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
 python3 - "$out" <<'PY'
@@ -64,7 +64,7 @@ config["fileSizes"] = sizes
 config["packs"] = packs
 text = text[:found.start(2)] + json.dumps(config, separators=(",", ":")) + text[found.end(2):]
 text = re.sub(r'<link[^>]*href="index\.icon\.png"[^>]*>\n?', "", text)    # icona doppia, da 700 kB
-for name in ("index.js", "shell.js", "shell.css"):
+for name in ("index.js", "musica.js", "shell.js", "shell.css"):
 	text, n = re.subn(r'(src|href)="%s"' % re.escape(name), r'\1="%s?v=%s"' % (name, mark(read(name))), text)
 	assert n == 1, name
 open(page, "w", encoding="utf-8").write(text)

@@ -75,11 +75,10 @@ func _collega_pacchi() -> void:
 		pacchi.connect(&"mounted", func(_pacco: StringName) -> void: file_arrivati())
 
 
-## Cerca i suoni e i brani che prima mancavano. I suoni si caricano uno per fotogramma; se un brano
-## era stato chiesto e non c'era, parte adesso.
+## Cerca i suoni e i brani che prima mancavano. I suoni si caricano uno per fotogramma.
 func file_arrivati() -> void:
 	catalogo.cerca(radice)
-	lettore_musica.riprova()
+	riprova_musica()
 
 
 ## Cambia la cartella dei suoni (le prove usano toni finti). Ferma tutto.
@@ -144,8 +143,15 @@ func ferma_ciclo(chiave: StringName, sfumatura := 0.3) -> void:
 
 # --- Musica ----------------------------------------------------------------
 
-func musica(brano: StringName, transizione := &"battuta") -> void:
-	lettore_musica.suona(brano, transizione)
+## Il brano può non essere ancora arrivato (web): entra in dissolvenza quando arriva, e intanto c'è silenzio.
+## `riserva` è quello da suonare se tarda troppo, o subito se la musica non si può interrompere (vedi `Musica.suona`).
+func musica(brano: StringName, transizione := &"battuta", riserva: StringName = &"") -> void:
+	lettore_musica.suona(brano, transizione, riserva)
+
+
+## Da chiamare quando è arrivato un pacco con della musica: se si aspettava uno dei suoi brani, parte adesso.
+func riprova_musica() -> void:
+	lettore_musica.riprova()
 
 
 ## Carica un brano in anticipo, in secondo piano, per evitare attese al cambio.
