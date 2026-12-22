@@ -35,6 +35,9 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
   pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
 - `Screenplay._many(pochi, tanti)`: quante comparse porta un'azione, dal primo quadro all'ultimo. `lull` è il respiro: conviene metterlo prima di un debutto.
 - Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
+- Anche i boss crescono: la portaerei comincia con due postazioni e ne sveglia una ogni otto secondi, gli assi del quadro 2 non fanno raffiche
+  finché sono in due, la fila di bombe del bombardiere ha un varco che si sposta, fino al quadro 4 il boss porta sempre un POWER UP
+  (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, sei piloti e almeno quattro partite: con meno, oscilla troppo.
 - `tests/prova_progressione.gd` vola tutti i quadri e ferma le modifiche che rompono queste regole; stampa la tabella per regolarle.
 
 | Quadro | Novità | Andatura | Volo |
