@@ -62,7 +62,7 @@ MARE=dict(strange=True,crust=0.0,caustics=0.0,whitecaps=0.0)
 # 12 vulcano: basalto nero e lava, cenere e braci nell'aria
 tema('volcano',strange=True,molten=.92,crust=1.0,hot_color=(1.0,.27,.03),core_color=(1.0,.72,.20),crust_color=(.11,.08,.08),veins=.60,vein_color=(1.0,.28,.05),soils=['ash','basalt','rock_dark','ash','rock_dark','reef'],
   sun_tint=(1.0,.93,.92),shade_tint=(.34,.34,.46),haze_color=(.34,.28,.34),haze=.05,mist=.22,saturation=.86,shadow_strength=.55,beach_width=6.0,sand_tint=(.74,.74,.80),grass_tint=(.92,.94,1.04),grass_tint_b=(1.12,1.08,1.12),rock_tint=(.72,.72,.80),
-  clouds=.30,cloud_alpha=.5,high_clouds=.25,cloud_lit=(.55,.50,.54),cloud_dark=(.20,.17,.22),cloud_shadow=.25,veil=.08,veil_color=(.36,.29,.32),night_lights=1.0,glow_tints=[(1.0,.42,.10,.66),(1.0,.62,.22,.0),(1.0,.30,.08,1.0)],smoke_tint=(.95,.86,.86),weather='embers',actor_light=(1.03,.97,.95),
+  clouds=.30,cloud_alpha=.5,high_clouds=.25,cloud_lit=(.55,.50,.54),cloud_dark=(.20,.17,.22),cloud_shadow=.25,veil=.08,veil_color=(.36,.29,.32),night_lights=.75,glow_tints=[(1.0,.42,.10,.66),(1.0,.62,.22,.0),(1.0,.30,.08,1.0)],smoke_tint=(.95,.86,.86),weather='embers',actor_light=(1.03,.97,.95),
   later=dict(sun_tint=(.80,.70,.76),shade_tint=(.26,.24,.36),haze_color=(.36,.20,.22),molten=1.1,veins=1.0,weather='ash',actor_light=(1.0,.90,.88)))
 # 4 baia tossica: mare d'acido verde, terra marcia, foschia gialla
 tema('toxic_bay',**MARE,molten=.50,hot_color=(.26,.92,.10),core_color=(.80,1.0,.34),veins=.45,vein_color=(.40,1.0,.18),soils=['sand_grey','tundra','rock_dark','flesh','canopy','reef'],
@@ -77,22 +77,22 @@ tema('mutant_jungle',**MARE,molten=.60,hot_color=(.05,.78,.80),core_color=(.62,1
   night_lights=.46,glow_tints=[(.40,1.0,.86,.0),(1.0,.80,.40,.0),(1.0,.40,.86,.3)],smoke_tint=(.90,.80,.96),weather='spores',actor_light=(1.0,.97,1.02),
   later=dict(sun_tint=(.66,.62,.86),shade_tint=(.20,.19,.40),haze_color=(.30,.24,.50),molten=.8,veins=.6,night_lights=.75,actor_light=(.92,.90,1.02)))
 # 6 flotta morta: crepuscolo, mare color vino scuro con correnti rosa
-tema('dead_fleet',**MARE,molten=.46,hot_color=(.92,.16,.44),core_color=(1.0,.62,.72),veins=.5,vein_color=(1.0,.30,.55),soils=['sand_grey','tundra','rock_dark','flesh','canopy','reef'],
+tema('dead_fleet',**MARE,molten=.34,hot_color=(.92,.16,.44),core_color=(1.0,.62,.72),veins=.5,vein_color=(1.0,.30,.55),soils=['sand_grey','tundra','rock_dark','flesh','canopy','reef'],
   sun_tint=(1.02,.82,.80),shade_tint=(.26,.26,.44),haze_color=(.44,.32,.46),haze=.06,mist=.30,saturation=.92,beach_width=6.0,sand_tint=(.80,.72,.80),grass_tint=(.80,.70,.86),grass_tint_b=(.95,.72,.76),canopy_tint=(1.1,.6,.9),rock_tint=(.80,.76,.90),
-  water_absorb=V(.22,.24,.13),water_shallow=(.24,.14,.30),water_deep=(.052,.046,.125),sky_tint=(.70,.46,.60),glint=.7,glint_color=(1.0,.74,.72),waves=1.25,foam_color=(.86,.74,.84),clouds=.55,cloud_alpha=.7,high_clouds=.4,cloud_lit=(.92,.62,.62),cloud_dark=(.32,.24,.40),veil=.10,veil_color=(.46,.32,.46),
+  water_absorb=V(.22,.24,.13),water_shallow=(.24,.14,.30),water_deep=(.052,.046,.125),sky_tint=(.70,.46,.60),glint=.30,glint_color=(1.0,.74,.72),waves=1.1,foam_color=(.86,.74,.84),clouds=.55,cloud_alpha=.7,high_clouds=.4,cloud_lit=(.92,.62,.62),cloud_dark=(.32,.24,.40),veil=.10,veil_color=(.46,.32,.46),
   night_lights=.8,glow_tints=[(1.0,.52,.60,.0),(1.0,.80,.40,.0),(1.0,.34,.62,.3)],smoke_tint=(.70,.60,.70),weather='',actor_light=(1.0,.93,.96),
-  later=dict(sun_tint=(.60,.50,.66),shade_tint=(.16,.16,.32),haze_color=(.24,.17,.32),molten=.75,night_lights=1.2,lightning=.35,actor_light=(.90,.86,.98)))
+  later=dict(sun_tint=(.60,.50,.66),shade_tint=(.16,.16,.32),haze_color=(.24,.17,.32),molten=.5,night_lights=1.1,lightning=.35,actor_light=(.90,.86,.98)))
 # 13 ghiacci: luce bassa e fredda, acqua blu fra le lastre, vene verdi nel ghiaccio
 tema('glacier',strange=True,crust=0.0,molten=.18,hot_color=(.10,.80,.72),core_color=(.70,1.0,.92),veins=.42,vein_color=(.16,1.0,.62),soils=['ice','snow','rock_dark','ice','snow','reef'],
-  sun_tint=(.94,.90,.93),shade_tint=(.40,.52,.76),haze_color=(.70,.82,.94),haze=.05,mist=.26,saturation=1.0,beach_width=9.0,sand_tint=(.96,1.0,1.04),grass_tint=(.90,.94,1.0),grass_tint_b=(.98,.99,1.02),rock_tint=(.92,.96,1.10),
+  sun_tint=(.86,.84,.89),shade_tint=(.37,.48,.72),haze_color=(.70,.82,.94),haze=.05,mist=.26,saturation=1.0,beach_width=9.0,sand_tint=(.96,1.0,1.04),grass_tint=(.90,.94,1.0),grass_tint_b=(.98,.99,1.02),rock_tint=(.92,.96,1.10),
   water_absorb=V(.34,.10,.06),water_shallow=(.10,.44,.56),water_deep=(.015,.105,.205),sky_tint=(.62,.76,.90),glint=.5,waves=.6,whitecaps=0.0,caustics=0.0,clouds=.35,cloud_alpha=.6,high_clouds=.3,cloud_lit=(.96,.98,1.0),cloud_dark=(.62,.72,.86),veil=.10,veil_color=(.86,.92,.98),
   night_lights=.5,glow_tints=[(.40,1.0,.92,.0),(1.0,.76,.40,.0),(1.0,.30,.20,1.0)],weather='snow',actor_light=(.97,1.0,1.04),
   later=dict(sun_tint=(.66,.72,.98),shade_tint=(.22,.32,.60),haze_color=(.36,.50,.72),veins=1.0,molten=.5,night_lights=1.1,actor_light=(.88,.94,1.06)))
 # 7 deserto dei rottami: sole a picco, sabbia arancione
-tema('scrap_desert',soils=['cracked','desert','rock','rust','canopy','reef'],sun_tint=(1.10,1.0,.86),shade_tint=(.46,.38,.46),haze_color=(.92,.74,.52),haze=.06,mist=.10,saturation=.90,shadow_strength=.52,beach_width=30.0,sand_tint=(.86,.76,.70),grass_tint=(.92,.92,.95),grass_tint_b=(1.0,.90,.82),rock_tint=(1.20,.80,.60),
+tema('scrap_desert',soils=['cracked','desert','rock','rust','canopy','reef'],sun_tint=(1.0,.92,.84),shade_tint=(.38,.34,.46),haze_color=(.82,.68,.56),haze=.06,mist=.10,saturation=.70,shadow_strength=.52,beach_width=30.0,sand_tint=(.80,.72,.70),grass_tint=(.78,.76,.82),grass_tint_b=(.88,.80,.78),rock_tint=(1.05,.74,.60),
   water_absorb=V(.9,.9,.9),water_shallow=(.10,.085,.075),water_deep=(.030,.027,.030),sky_tint=(.62,.48,.36),glint=.9,glint_color=(1.0,.86,.62),waves=.25,whitecaps=0.0,caustics=0.0,foam_color=(.34,.26,.20),clouds=.20,cloud_alpha=.45,high_clouds=.2,cloud_lit=(1.0,.92,.80),cloud_dark=(.72,.58,.48),cloud_shadow=.22,veil=.06,veil_color=(.92,.76,.54),
   night_lights=.0,smoke_tint=(.62,.54,.50),weather='dust',actor_light=(1.04,1.0,.95),
-  later=dict(sun_tint=(1.06,.76,.58),shade_tint=(.34,.26,.42),haze_color=(.80,.48,.34),haze=.09,veil=.16,night_lights=.5,actor_light=(1.03,.92,.86)))
+  later=dict(sun_tint=(.92,.68,.60),shade_tint=(.28,.23,.40),haze_color=(.66,.44,.40),haze=.09,veil=.16,night_lights=.5,actor_light=(1.03,.92,.86)))
 # 8 citta' in rovina: sera blu e fumo, incendi arancioni
 tema('ruined_city',strange=False,soils=['rubble','rubble','rock_dark','asphalt','canopy','reef'],sun_tint=(.80,.84,.92),shade_tint=(.24,.29,.42),haze_color=(.42,.48,.58),haze=.07,mist=.30,saturation=.82,shadow_strength=.58,beach_width=4.0,sand_tint=(.74,.76,.80),grass_tint=(.66,.68,.74),grass_tint_b=(.82,.80,.78),rock_tint=(.8,.8,.86),
   clouds=.30,cloud_alpha=.5,high_clouds=.3,cloud_lit=(.70,.74,.82),cloud_dark=(.30,.34,.44),cloud_shadow=.25,veil=.12,veil_color=(.44,.48,.56),night_lights=1.0,glow_tints=[(1.0,.56,.20,.8),(1.0,.80,.46,.0),(1.0,.20,.12,.5)],smoke_tint=(.60,.58,.60),weather='ash',actor_light=(.97,.98,1.03),
@@ -100,8 +100,8 @@ tema('ruined_city',strange=False,soils=['rubble','rubble','rock_dark','asphalt',
 # 9 nucleo delle macchine: acciaio blu notte su un mare nero percorso da corrente rossa
 tema('machine_core',**MARE,molten=.80,hot_color=(1.0,.16,.06),core_color=(1.0,.66,.36),veins=0.0,soils=['steel','steel','steel','steel','canopy','reef'],sun_tint=(.72,.80,.98),shade_tint=(.22,.27,.44),haze_color=(.16,.18,.30),haze=.05,mist=.14,saturation=.86,shadow_strength=.6,beach_width=2.0,sand_tint=(.62,.66,.76),grass_tint=(.74,.78,.88),grass_tint_b=(.86,.88,.96),
   water_absorb=V(.8,.9,.9),water_shallow=(.050,.045,.060),water_deep=(.018,.018,.030),sky_tint=(.30,.30,.42),glint=.4,glint_color=(1.0,.60,.45),waves=.5,foam_color=(.26,.10,.08),clouds=.22,cloud_alpha=.4,high_clouds=.2,cloud_lit=(.40,.42,.56),cloud_dark=(.12,.12,.20),cloud_shadow=.2,veil=.05,veil_color=(.24,.20,.32),
-  night_lights=1.1,glow_tints=[(1.0,.24,.08,.25),(1.0,.52,.16,.2),(1.0,.14,.06,.6)],smoke_tint=(.40,.38,.46),actor_light=(.98,.98,1.04),
-  later=dict(sun_tint=(.58,.52,.72),shade_tint=(.18,.15,.28),haze_color=(.26,.10,.14),molten=1.2,night_lights=1.5,lightning=.3,weather='embers',actor_light=(1.0,.90,.94)))
+  night_lights=.75,glow_tints=[(1.0,.46,.12,.2),(1.0,.66,.24,.15),(.30,.75,1.0,.4)],smoke_tint=(.40,.38,.46),actor_light=(.98,.98,1.04),
+  later=dict(sun_tint=(.58,.52,.72),shade_tint=(.18,.15,.28),haze_color=(.26,.10,.14),molten=1.1,night_lights=1.0,lightning=.3,weather='embers',actor_light=(1.0,.90,.94)))
 # 14 Luna: niente aria, quindi niente nuvole ne' foschia; sole bianco e ombre quasi nere
 tema('moon',soils=['regolith','regolith','regolith','regolith','canopy','reef'],sun_tint=(1.12,1.10,1.06),shade_tint=(.13,.15,.24),haze=0.0,mist=0.0,saturation=.75,shadow_strength=.80,beach_width=2.0,grass_tint=(.72,.73,.78),grass_tint_b=(.96,.95,.92),rock_tint=(.86,.86,.90),clouds=0.0,high_clouds=0.0,cloud_shadow=0.0,veil=0.0,
   night_lights=.7,glow_tints=[(.74,.36,1.0,.0),(1.0,.80,.50,.0),(.20,.86,1.0,.0)],actor_light=(1.0,1.0,1.03),later=dict(sun_tint=(.62,.76,1.04),shade_tint=(.07,.09,.19),night_lights=1.2,actor_light=(.92,.97,1.08)))

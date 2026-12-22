@@ -166,7 +166,7 @@ def _fungaia(m, funghi, alberi):
     for x, y in _punti(m, int(46 * funghi), 74, lambda x, y: m.leggi(d, x, y) > 13): m.metti(m.r.choice(['fungo_01', 'fungo_02', 'fungo_03', 'fungo_04']), x, y, m.r.uniform(.75, 1.25), solido=True)
     m.semina(['rovo_01', 'rovo_02'], dentro * .14, 58, (.8, 1.2), .6); m.semina(['bulbi_01', 'bulbi_02'], dentro * .16 + riva * .10, 44, (.7, 1.2), .7); m.semina(['cristallo_tox_01', 'cristallo_tox_02'], m.roc * .22 + riva * .12, 40, (.7, 1.2), .7)
     m.semina([f'mutapalma_0{i}' for i in range(1, 5)], riva * .55 * alberi, 22, (1., 1.4), .35); m.semina([f'mutalbero_0{i}' for i in range(1, 5)], dentro * .30 * alberi * (1 - .7 * m.fo), 32, (.8, 1.2), .7); m.semina(['secco_01', 'secco_02', 'secco_03'], dentro * .10, 32, (1., 1.4), .6)
-    m.semina(['fungo_03'], dentro * .20, 26, (.35, .6), .8); _luci(m, 40, 0, 'fungo_01', 'fungo_02', 'fungo_03', 'fungo_04', 'bulbi_01'); _luci(m, 36, 2, 'cristallo_tox_01', 'cristallo_tox_02')
+    m.semina(['fungo_02', 'cristallo_tox_01'], dentro * .16, 28, (.32, .5), .8); _luci(m, 40, 0, 'fungo_01', 'fungo_02', 'fungo_03', 'fungo_04', 'bulbi_01'); _luci(m, 36, 2, 'cristallo_tox_01', 'cristallo_tox_02')
 def _tentacoli(m, n, nomi=('tentacolo_01', 'tentacolo_02', 'tentacolo_03')):
     for x, y in _punti(m, n, 190, lambda x, y: m.leggi(m.d, x, y) < -26): m.metti(m.r.choice(nomi), x, y, m.r.uniform(.9, 1.4))
 def giunglamut(M):
