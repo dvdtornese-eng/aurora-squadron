@@ -7,7 +7,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const [folder, shots, browser = 'chromium'] = process.argv.slice(2);
-const LIMIT = 25 * 60000;
+const LIMIT = 15 * 60000;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:";
 const SPY = `for (const kind of ['log', 'warn', 'error']) {
@@ -37,6 +37,14 @@ addEventListener('DOMContentLoaded', () => {
 	const paint = () => { gl.clearColor(1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); requestAnimationFrame(paint); };
 	paint();
 });
+// Ogni dieci secondi: quanti fotogrammi, a che punto sono i pacchi, che cosa dice la pagina. Se il giro si ferma, si vede dove.
+let beats = 0;
+(function count() { beats++; requestAnimationFrame(count); })();
+setInterval(() => {
+	const packs = window.auroraPacks && ['hangar', 'flight', 'charts', 'front', 'far_front'].map((n) => auroraPacks.status(n) + ':' + (auroraPacks.received(n) / 1e6).toFixed(1));
+	const note = document.getElementById('note');
+	navigator.sendBeacon('/spia', 'GIRO battito ' + [beats, document.visibilityState, packs, note && note.textContent].join(' '));
+}, 10000);
 addEventListener('error', (e) => navigator.sendBeacon('/spia', 'ERROR: ' + e.message));
 addEventListener('unhandledrejection', (e) => navigator.sendBeacon('/spia', 'ERROR: ' + e.reason));`;
 
@@ -51,7 +59,10 @@ function heard(text) {
 	const shot = text.match(/GIRO foto (\w+)/);
 	if (shot) work = work.then(() => shoot(path.join(shots, shot[1]))).catch((error) => console.log('foto: ' + error.message));
 	else if (text.startsWith('GIRO') || text.startsWith('OpenGL')) console.log(text);
-	else if (/SCRIPT ERROR|^ERROR|WARNING/.test(text) && !text.includes("can't grab focus")) errors.push(text);
+	else if (/SCRIPT ERROR|^ERROR|WARNING/.test(text) && !text.includes("can't grab focus")) {
+		if (!errors.includes(text)) console.log('  ! ' + text.slice(0, 300));
+		errors.push(text);
+	}
 	if (text.includes('GIRO finito')) finish(true);
 }
 
@@ -115,6 +126,9 @@ const OPEN = {
 fs.mkdirSync(shots, { recursive: true });
 server.listen(0, async () => {
 	const close = await OPEN[browser](`http://localhost:${server.address().port}/`);
+	for (let minute = 1; minute <= 4; minute++) {
+		setTimeout(() => { work = work.then(() => shoot(path.join(shots, 'minuto' + minute))).catch(() => {}); }, minute * 60000).unref();
+	}
 	const ended = await Promise.race([done, new Promise((resolve) => { setTimeout(resolve, LIMIT, false); })]);
 	await work;
 	if (!ended) {
