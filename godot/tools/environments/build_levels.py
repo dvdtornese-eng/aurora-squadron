@@ -24,7 +24,7 @@ class Mappa:
         s.w1 = fbm(LX, LY, CELLA, 512., 5, seme); s.w2 = fbm(LX, LY, CELLA, 512., 5, seme + 7); s.n1 = fbm(LX, LY, CELLA, 128., 5, seme + 13); s.n2 = fbm(LX, LY, CELLA, 256., 4, seme + 29)
         a = 88 * frastaglio; s.x = s.X + s.w1 * a; s.y = s.Y + s.w2 * a; s.fr = frastaglio
         s.F = np.full((LY, LX), -500., np.float32); s.P = s.F.copy(); s.K = np.zeros((LY, LX), np.float32); s.D = s.K.copy(); s.V = np.ones((LY, LX), np.float32); s.B = s.K.copy()
-        s.acqua = []; s.oggetti = []; s.strisce = []; s.luci = []; s.fumi = []; s.occ = np.zeros((LY, LX), bool); s.piane = []; s.dopo = []
+        s.acqua = []; s.oggetti = []; s.strisce = []; s.luci = []; s.fumi = []; s.occ = np.zeros((LY, LX), bool); s.piane = []; s.dopo = []; s.scafi = []
     # --- forme ---
     def isola(s, x, y, rx, ry, rot=0, monti=0., verde=1., piattaforma=None):
         c, k = math.cos(math.radians(rot)), math.sin(math.radians(rot)); u, v = s.x - x, dy(s.y, y); a, b = u * c + v * k, -u * k + v * c
@@ -147,10 +147,10 @@ class Mappa:
         for sd in (b, -b):                                                   # ripari per aerei ai due lati, collegati da raccordi
             for i, q in enumerate(np.arange(y - lung * .38, y + lung * .40, 118)):
                 if sd == b and abs(q - y) < 150: continue
-                px = x + sd * 92; s.striscia('road', [(x + sd * 34, q), (px - sd * 14, q)], 20); s.metti(f"terrapieno_01_r{'270' if sd > 0 else '090'}", px, q, 1, solido=True)
+                px = x + sd * 92; s.striscia('road', [(x + sd * 34, q), (px - sd * 14, q)], 20); s.metti(f"terrapieno_01_r{'270' if sd > 0 else '090'}", px, q, 1, True, solido=True)
         hx = x + b * 96; H = ['hangar_01', 'hangar_02'] if stile == 'usa' else ['hangar_02', 'hangar_02']
         for i, q in enumerate((y - 92, y, y + 92)):
-            n = H[i % 2]; v = f'{n}_r270' if n == 'hangar_01' and b > 0 else f'{n}_r090'; s.striscia('road', [(x + b * 34, q), (hx - b * 30, q)], 26); s.metti(v, hx, q, 1, solido=True)
+            n = H[i % 2]; v = f'{n}_r270' if n == 'hangar_01' and b > 0 else f'{n}_r090'; s.striscia('road', [(x + b * 34, q), (hx - b * 30, q)], 26); s.metti(v, hx, q, 1, True, solido=True)
         s.metti('torre_01_r090', x + b * 66, y + 150, solido=True); s.metti('manica_vento_01', x - b * 52, y + lung * .3); s.metti('antenna_01', x + b * 178, y + 60, m=.4)
         tx = x + b * 168
         for i in range(5): s.metti(r.choice(['quonset_01_r000', 'quonset_01_r000', 'baracca_01_r000', 'baracca_02_r000']), tx + b * r.uniform(-4, 4), y - 130 + i * 44, solido=True)
@@ -197,7 +197,29 @@ class Mappa:
         s.luci.append((x + u * e, (y + v * e) % L, 46, 0))
     def relitto(s, n, x, y, fumo=False, fuoco=False, sc=1.):
         s.metti(n, x, y, sc, True)
+        if n[:12] in ('relitto_nave', 'relitto_port', 'relitto_tras'): s.scafi.append((n, x, y))      # le navi del gioco ci girano intorno
         if fumo or fuoco: s.fumi.append((x, y % L, 1.0 if fuoco else .55, 1 if fuoco else 0))
+    def naufragio(s, n, x, y, fuochi=((0, 0),), olio=1, detriti=4):
+        """nave perduta in mare aperto: chiazza d'olio sottovento, rottami attorno, un incendio in ogni punto di `fuochi` (rispetto al centro)"""
+        for i in range(olio): s.metti(f'chiazza_olio_0{1 + (i + int(y)) % 2}', x + 34 + i * 70, y - 62 - i * 78, s.r.uniform(1.9, 2.5), True, False)
+        s.relitto(n, x, y); s.rottami(x, y, detriti)
+        for u, v in fuochi: s.fumi.append((x + u, (y + v) % L, 1.0, 1))
+    def rottami(s, x, y, n=4, largo=95):
+        for i in range(n * 5):
+            a = s.r.uniform(0, 6.28); d = s.r.uniform(.4, 1.35) * largo; n -= s.metti(f'detriti_mare_0{1 + i % 3}', x + math.cos(a) * d, y + math.sin(a) * d, s.r.uniform(.8, 1.1))
+            if n <= 0: break
+    def campo(s, x, y, r, nomi, tiri=40):
+        """alloggi, depositi e difese sparsi attorno a un punto, all'asciutto e fuori dalle piste"""
+        for n in nomi:
+            for i in range(tiri):
+                a, d = s.r.uniform(0, 6.28), math.sqrt(s.r.uniform(0, 1)) * r; u, v = x + math.cos(a) * d, y + math.sin(a) * d
+                if s.leggi(s.d, u, v) > 16 and s.metti(n, u, v, solido=True): break
+    def arenato(s, y, verso='r100', fumo=False):
+        """nave da carico spezzata, con la prua sulla prima riva che si incontra andando verso destra"""
+        u, v = dict(r100=(76, -22), r030=(47, 64))[verso]
+        x = next((q for q in range(-330, 430, 3) if s.leggi(s.d, q, y + v) > 1), None)
+        if x is None: raise SystemExit(f'nessuna riva a {y}')
+        s.relitto('relitto_trasporto_01_' + verso, x - u + 14, y, fumo); s.rottami(x - u - 40, y, 2, 70)
     def natura(s, palme=.5, alberi=.35, cespugli=.25, rocce=.0, scogli=.0, kunai=0., mangrovie=0., neve=0., secchi=0., coralli=1.):
         """vegetazione e sassi dove il terreno lo permette, per ultimi"""
         d, fo = s.d, s.fo; secco = (d > 3); bordo = ss(.03, .25, fo) * ss(.95, .5, fo); aperto = (1 - ss(.05, .3, fo)) * (1 - s.dirt) * (1 - s.roc) * secco
@@ -236,10 +258,14 @@ class Mappa:
         k = np.where(su, 3, np.where(s.prof < 9, 1, 0)); k = np.where(su & (s.d < s.bw * .9), 2, k); k = np.where(su & (s.fo > .45), 4, k); k = np.where(su & (s.roc > .5), 5, k); k = np.where(su & (s.B > .6), 6, k)
         for t, p, w in s.strisce:
             d, _ = polilinea(s.X, s.Y, np.array([q[0] for q in p], float), np.array([q[1] for q in p], float), L); k = np.where(d < w / 2 - 1, dict(road=7, rail=8).get(t, 6), k)
+        for n, x, y in s.scafi:
+            g = math.radians(int(n[-3:])); a = (s.X - x) * math.sin(g) + dy(s.Y, y) * math.cos(g); b = (s.X - x) * math.cos(g) - dy(s.Y, y) * math.sin(g)
+            k = np.where((np.abs(a) < SPR_LUNGO[n[:12]]) & (np.abs(b) < 17) & ~su, 5, k)
         Image.fromarray(k[::2, ::2].astype(np.uint8)[::-1]).save(f'{out}/kind.png')
         o = sorted(s.oggetti, key=lambda q: (q[5] == 0, SPR_ALT[q[0]] + q[4])); dati = dict(length=int(L), props=[v for q in o for v in (q[0], round(q[1] * 4), round(q[2] * 4), round(q[3] * 100), round(q[4] * 4), q[5])],
             rivers=[[v for q in c for v in q] for c in s.corso], strips=[[t, w, [c for q in p for c in q]] for t, p, w in s.strisce], lights=[[round(float(v), 1) for v in q] for q in s.luci], smokes=[[round(float(v), 2) for v in q] for q in s.fumi])
         json.dump(dati, open(f'{out}/layout.json', 'w'), separators=(',', ':')); print(f"{idl}: {len(o)} oggetti, terra {su.mean():.0%}, quota max {s.H.max():.0f}, {sum(os.path.getsize(out + '/' + f) for f in os.listdir(out)) // 1024} KB", flush=True)
+SPR_LUNGO = dict(relitto_nave=92, relitto_port=108, relitto_tras=72)     # mezza lunghezza degli scafi, in unita'
 SPR_ALT = {v[0]: v[13] for v in SPR.values()}
 sen = lambda a, p, f=0., b=0.: (lambda y: b + a * np.sin(y / p + f))
 

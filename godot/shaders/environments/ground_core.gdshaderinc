@@ -7,7 +7,7 @@ uniform sampler2DArray soil_tex : filter_linear_mipmap, repeat_enable;   // 0 sa
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D water_tex : filter_linear_mipmap, repeat_enable;
 uniform float map_length = 8192.0;
-uniform vec2 loop_shift;                // spostamento laterale del giro attuale e del successivo
+uniform vec4 loops = vec4(0.0, 1.0, 0.0, 1.0);     // spostamento e verso (-1 specchiato) del giro attuale e del successivo
 uniform float soil_lod = 0.5;
 uniform float wave_lod = 1.0;
 
@@ -29,14 +29,14 @@ uniform float waves = 1.0;
 uniform float whitecaps = 0.10;
 uniform float caustics = 0.55;
 uniform vec3 foam_color = vec3(0.95, 0.98, 0.97);
-uniform vec3 river_color = vec3(0.20, 0.25, 0.19);
+uniform vec3 river_color = vec3(0.11, 0.21, 0.20);
 
 varying vec2 v_world;
 
 vec2 map_uv(vec2 w) {
-	float y = w.y; float s = loop_shift.x;
-	if (y >= map_length) { y -= map_length; s = loop_shift.y; }
-	float u = (w.x + s) / 1024.0 + 0.5;
+	float y = w.y; vec2 turn = loops.xy;
+	if (y >= map_length) { y -= map_length; turn = loops.zw; }
+	float u = (w.x * turn.y + turn.x) / 1024.0 + 0.5;
 	return vec2(clamp(1.0 - abs(1.0 - mod(u, 2.0)), 0.001, 0.999), 1.0 - y / map_length);      // oltre il bordo la mappa si specchia
 }
 // Prima mappa, con la costa chiusa da open_sea: la terra scende a spiaggia, poi il fondale sprofonda.
@@ -116,13 +116,13 @@ vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float ligh
 	bed *= 1.0 + caustics * b.b * (ca * 2.0 - 0.28) * exp(-depth * 0.16) * smoothstep(0.1, 1.6, depth);
 #endif
 	float silt = 1.0 - b.b;                 // acqua dolce e torbida: nei fiumi e alla foce
-	vec3 T = exp(-mix(water_absorb, vec3(0.42, 0.36, 0.46), silt) * depth);
+	vec3 T = exp(-mix(water_absorb, vec3(0.62, 0.50, 0.52), silt) * depth);
 	vec3 body = mix(mix(water_shallow, water_deep, smoothstep(3.0, 34.0, depth)), river_color, silt) * (0.90 + 0.22 * n.r);
 	vec3 c = bed * T + body * (1.0 - T);
 	// superficie: cielo riflesso sulle facce opposte al sole, scintille nella zona del riflesso
 	float facing = dot(slope, SUN.xy);
 	c *= 1.0 + facing * 0.55;
-	c = mix(c, sky_tint, clamp(0.05 - facing * 0.22, 0.0, 0.30) * smoothstep(0.3, 9.0, depth + 2.0));
+	c = mix(c, sky_tint, clamp(0.05 + 0.13 * silt - facing * 0.22, 0.0, 0.34) * smoothstep(0.3, 9.0, depth + 2.0));   // l'acqua torbida si riconosce dal cielo che riflette
 	float g = clamp(-dot(slope, vec2(-0.638, 0.770)) * 0.72 - dot(p, vec2(-0.638, 0.770)) * 0.0004, 0.0, 1.0);
 	c += glint_color * glint * (g * g * g * 0.95 * smoothstep(0.30, 0.80, n.r + w3.a * 0.3) + g * 0.06);
 	// schiuma: risacca sulla riva, onde che rompono sulla barriera, creste bianche al largo
@@ -162,6 +162,7 @@ void fragment() {
 	}
 #endif
 	vec4 b = textureLod(map_b, map_uv(q), 0.0);
+	b.r = 0.5 + (b.r - 0.5) * (q.y >= map_length ? loops.w : loops.y);
 	if (q.y > open_sea.x && a.r <= 0.5) {
 		float keep = textureLod(map_a, map_uv(q), 0.0).r > 0.5 ? 0.0 : smoothstep(-40.0, 0.0, sea_margin(q));
 		b = vec4(0.5, 0.5, mix(1.0, b.b, keep), b.a * keep);          // al largo niente limo e niente frangenti
