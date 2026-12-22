@@ -75,6 +75,32 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
   (`prova_prestazioni`); immagini in memoria 140 MB al quadro 1 e 204 al 7, il più pesante (`platforms/prova_memoria`). La fluidità su un
   telefono vero è ancora da misurare.
 
+### Monete e potenziamenti
+Le monete raccolte in volo si spendono nell'hangar (`Upgrades`, `UpgradesScreen`): cannoni, missili, bombe e scudo, tre livelli ciascuno, per
+sempre e per tutti i piloti. `Upgrades.fitted` monta gli acquisti su una copia della scheda del pilota prima del decollo: `Sim` non sa che esistono.
+- Il borsellino è `Profile.wallet()`: monete raccolte da sempre meno `coins_spent`. Le monete si contano a fine quadro, alla sconfitta e quando si
+  mette in pausa, così uscendo non si perde niente; quelle dell'addestramento non valgono.
+- I prezzi seguono le monete che si raccolgono: da 85 al quadro 1 a 450-550 negli ultimi, circa 3.700 in una campagna senza sconfitte. Tutto costa
+  4.240: il primo acquisto arriva dopo il quadro 1, l'ultimo verso la fine. Chi perde raccoglie lo stesso, quindi riprova più forte.
+- La campagna resta in crescendo anche così. Chi cambia prezzi, forza o monete rifà la misura con
+  `tests/collaudo/prova_difficolta.gd -- potenziamenti=guns:2,shield:1` (24 partite per quadro, sei piloti; incertezza circa 10 punti).
+
+Quadri superati al primo tentativo, senza e con quello che ci si può permettere arrivando lì senza sconfitte (22/12/2026, %):
+
+| Quadro | Acquisti | Principiante | Medio | Esperto |
+|---|---|---|---|---|
+| 1 | nessuno | 100 → 100 | 100 → 100 | 100 → 100 |
+| 2 | scudo 1 | 92 → 92 | 100 → 100 | 96 → 96 |
+| 3 | cannoni 1, missili 1 | 62 → 67 | 100 → 100 | 100 → 100 |
+| 4 | cannoni 1, missili 1, scudo 1, bombe 1 | 38 → 62 | 88 → 96 | 67 → 83 |
+| 5 | cannoni 2, missili 1, scudo 1, bombe 1 | 17 → 58 | 96 → 92 | 92 → 92 |
+| 6 | cannoni 2, missili 2, scudo 1 | 0 → 4 | 71 → 83 | 92 → 92 |
+| 7 | cannoni 2, missili 2, scudo 2, bombe 1 | 29 → 46 | 83 → 92 | 38 → 83 |
+| 8 | cannoni 3, missili 2, scudo 1, bombe 1 | 4 → 0 | 58 → 79 | 88 → 100 |
+| 9 | cannoni 3, missili 2, scudo 2, bombe 2 | 0 → 8 | 46 → 79 | 71 → 92 |
+| 10 | cannoni 3, missili 3, scudo 1, bombe 1 | 4 → 12 | 54 → 88 | 92 → 92 |
+| 11 | cannoni 3, missili 3, scudo 2, bombe 2 | 0 → 0 | 33 → 54 | 62 → 67 |
+
 ## Risultati del 22 dicembre 2026
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
   10-14 (quadro 11), come nell'originale (misura di prima della campagna in crescendo e dei boss più corti). Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
@@ -96,6 +122,7 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 | Nemici: vita, punti, quadro d'esordio | `scripts/campaign/roster.gd`, `spawner.gd` |
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
 | Facile, normale, asso | `scripts/campaign/difficulty.gd` |
+| Potenziamenti: prezzi ed effetti | `scripts/campaign/upgrades.gd`; nomi e testi in `scripts/ui/upgrades_screen.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |
 

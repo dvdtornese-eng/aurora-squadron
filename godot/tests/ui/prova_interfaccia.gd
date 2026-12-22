@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"wait"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"wait"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -49,6 +49,7 @@ func _run() -> void:
 	profile.tutorial_done = true
 	profile.stage_reached = 11
 	profile.best_score = 1236480
+	profile.total_coins = 98765
 	profile.checkpoint = {"stage": 7, "points": 21000}
 	for i in 5:
 		profile.top_runs.append({"score": 1236480 - i * 7300, "pilot": Campaign.PILOT_IDS[i], "stage": 11 - i})
@@ -72,6 +73,7 @@ func _run() -> void:
 		await _fingers()
 		await _settings()
 		await _modes()
+		await _upgrades()
 		await _flight_signs()
 		await _packs()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
@@ -665,6 +667,68 @@ func _until_new(old: Sim) -> void:
 		if game.sim != old:
 			return
 		await process_frame
+
+
+# ================= potenziamenti =================
+
+func _shop_row(id: StringName) -> Control:
+	return ui.top()._rows[id]
+
+
+## Il pulsante con la moneta dice che nell'hangar c'è qualcosa che ci si può permettere.
+func _calls(id: StringName, args: Dictionary = {}) -> bool:
+	ui.show_menu()
+	var s: Control = ui.top() if id == &"main" else ui.open(id, args)
+	return s._shop.icon != null
+
+
+func _upgrades() -> void:
+	print("Potenziamenti")
+	var cost := Upgrades.price(&"guns", 0)
+	profile.load_from(SAVE)
+	profile.upgrades.clear()
+	profile.coins_spent = 0
+	profile.total_coins = 0
+	_check(not _calls(&"main") and not _calls(&"hangar") and not _calls(&"debrief", RUN), "senza monete nessun pulsante chiama nell'hangar")
+	profile.total_coins = cost
+	_check(_calls(&"main") and _calls(&"hangar") and _calls(&"debrief", RUN), "con le monete giuste lo fanno menu, hangar e rapporto")
+	ui.show_menu()
+	ui.open(&"hangar")
+	await _wait()
+	ui.top()._shop.grab_focus()
+	await _key(KEY_ENTER)
+	await _wait(4)
+	_check(_top() == "upgrades", "dall'hangar si aprono i potenziamenti")
+	var guns := _shop_row(&"guns")
+	_check(guns.buy.has_focus() and not guns.buy.disabled, "la scelta parte dal primo che ci si può permettere")
+	await _key(KEY_ENTER)
+	await _wait()
+	_check(profile.upgrades.get(&"guns", 0) == 1 and profile.wallet() == 0, "Invio compra e toglie le monete")
+	_check(Upgrades.IDS.all(func(id: StringName) -> bool: return _shop_row(id).buy.disabled), "finite le monete i prezzi si spengono")
+	await _key(KEY_ENTER)
+	_check(profile.upgrades.get(&"guns", 0) == 1, "e Invio non compra a debito")
+	await _key(KEY_ESCAPE)
+	_check(_top() == "hangar" and ui.top()._shop.icon == null, "Esc torna all'hangar, che non chiama più")
+	var hangar: Control = ui.top()
+	while hangar.pilot().id != &"kofi":
+		hangar._step(1)
+	hangar._shop.pressed.emit()
+	await _wait(4)
+	_check(profile.pilot != &"kofi" and _shop_row(&"missiles").now.text.contains(" 4 "), "i numeri sono dell'aereo che si sta guardando: %s" % _shop_row(&"missiles").now.text)
+	ui.back()
+	profile.total_coins = 1000000
+	ui.open(&"upgrades")
+	await _wait(4)
+	for i in Upgrades.MAX:
+		_shop_row(&"guns").buy.pressed.emit()
+	await _wait()
+	_check(profile.upgrades[&"guns"] == Upgrades.MAX and _shop_row(&"guns").buy.disabled and _shop_row(&"guns").buy.text == "MAX", "all'ultimo livello il pulsante dice MAX")
+	Input.emulate_touch_from_mouse = true
+	await _swipe(_rect(_shop_row(&"bombs").buy).get_center(), Vector2(3, 2), 2)
+	_check(profile.upgrades.get(&"bombs", 0) == 1, "si compra anche con il dito")
+	Input.emulate_touch_from_mouse = false
+	profile.load_from(SAVE)
+	ui.show_menu()
 
 
 # ================= strumenti in volo =================

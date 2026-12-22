@@ -21,7 +21,11 @@ var best_score := 0
 var best_distance := 0
 var best_combo := 0
 var runs_played := 0
+## Monete raccolte da sempre e quelle già spese nell'hangar: la differenza è il borsellino.
 var total_coins := 0
+var coins_spent := 0
+## Potenziamenti comprati: { nome in Upgrades.IDS: livello }.
+var upgrades: Dictionary[StringName, int] = {}
 ## Miglior punteggio fatto dentro ogni quadro: { quadro: punti }.
 var stage_best: Dictionary[int, int] = {}
 ## Migliori partite, dalla più alta: { score, distance, gun, stage, pilot, combo, mode, won }.
@@ -55,6 +59,14 @@ func load_from(path: String) -> void:
 	best_combo = _count(d, "best_combo")
 	runs_played = _count(d, "runs_played")
 	total_coins = _count(d, "total_coins")
+	coins_spent = mini(_count(d, "coins_spent"), total_coins)
+	upgrades.clear()
+	var bought: Variant = d.get("upgrades")
+	if bought is Dictionary:
+		for id in Upgrades.IDS:
+			var level := mini(_count(bought, id), Upgrades.MAX)
+			if level > 0:
+				upgrades[id] = level
 	stage_best.clear()
 	var per_stage: Variant = d.get("stage_best")
 	if per_stage is Dictionary and _count(d, "version") >= 2:
@@ -84,7 +96,8 @@ func save() -> void:
 	var text := JSON.stringify({
 		"version": VERSION, "pilot": String(pilot), "difficulty": String(difficulty), "stage_reached": stage_reached, "tutorial_done": tutorial_done,
 		"campaign_won": campaign_won, "best_score": best_score, "best_distance": best_distance, "best_combo": best_combo,
-		"runs_played": runs_played, "total_coins": total_coins, "stage_best": stage_best,
+		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
+		"upgrades": upgrades, "stage_best": stage_best,
 		"top_runs": top_runs, "checkpoint": checkpoint,
 	}, "\t")
 	var tmp := _path + ".tmp"
@@ -156,6 +169,30 @@ func reach_stage(n: int, state: Dictionary) -> void:
 
 func add_coins(n: int) -> void:
 	total_coins += n
+
+
+## Monete che si possono spendere.
+func wallet() -> int:
+	return total_coins - coins_spent
+
+
+func can_buy(id: StringName) -> bool:
+	var cost := Upgrades.price(id, upgrades.get(id, 0))
+	return cost > 0 and wallet() >= cost
+
+
+func can_upgrade() -> bool:
+	return Upgrades.IDS.any(can_buy)
+
+
+## Compra il prossimo livello. Falso se non bastano le monete o non c'è altro da comprare.
+func buy_upgrade(id: StringName) -> bool:
+	if not can_buy(id):
+		return false
+	coins_spent += Upgrades.price(id, upgrades.get(id, 0))
+	upgrades[id] = upgrades.get(id, 0) + 1
+	save()
+	return true
 
 
 func record_stage(n: int, points: int) -> void:

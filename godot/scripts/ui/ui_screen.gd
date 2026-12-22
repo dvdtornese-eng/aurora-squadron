@@ -164,6 +164,11 @@ func tall(c: Control) -> float:
 	return c.get_combined_minimum_size().y * big
 
 
+## Un pulsante che porta verso i potenziamenti mostra la moneta quando c'è qualcosa che ci si può permettere.
+func call_to_shop(b: UiButton) -> void:
+	b.icon = UiStyle.face(&"coin") if Profile.can_upgrade() else null
+
+
 ## Freccia «indietro» e titolo in alto, uguali in ogni pagina.
 func header(title: String) -> HBoxContainer:
 	var h := row(28)

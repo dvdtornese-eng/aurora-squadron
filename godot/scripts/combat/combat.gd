@@ -369,7 +369,7 @@ static func _take(s: Sim, it: Pickup) -> void:
 			s.bombs = mini(s.pilot.max_bombs, s.bombs + 1)
 			text = "+1 BOMB"
 		&"msl":
-			s.missile_stock = mini(K.MAX_MISSILES, s.missile_stock + 2)
+			s.missile_stock = mini(s.pilot.max_missiles, s.missile_stock + 2)
 			text = "+2 MISSILES"
 		&"pow":
 			var before := s.gun_level()

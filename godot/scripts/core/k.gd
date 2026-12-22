@@ -11,7 +11,6 @@ const BOOST_TIME := 20.0
 const SHIELD_TIME := 14.0
 const COMBO_TIME := 1.8
 const MAX_GUN := 6
-const MAX_MISSILES := 6
 ## Scostamento x e angolo di ogni proiettile, per livello del cannone (1..6).
 const PATTERNS: Array = [
 	[[0.0, 0.0]],
