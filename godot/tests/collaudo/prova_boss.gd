@@ -154,5 +154,7 @@ func _fight(type: StringName) -> void:
 	_check(jump < 9.0, "%s: si muove senza salti" % type, "%.1f per fotogramma" % jump)
 	_check(out <= 0.0, "%s: resta in campo" % type, "%.0f" % out)
 	var rate := fired / 60.0
-	_check(rate > 1.5 and rate < 11.0, "%s: quanti colpi manda" % type, "%.1f al secondo" % rate)
+	# gli ultimi quattro sono il culmine del crescendo: in partita fanno al più un'ottantina di colpi in campo, quanti ne aveva la campagna di prima
+	var most := 11.0 if _home(type) < 8 else 19.0
+	_check(rate > 1.5 and rate < most, "%s: quanti colpi manda" % type, "%.1f al secondo" % rate)
 	print("%-13s colpi/s %.1f, attacchi speciali %d, fermo al più %.1f s, passo più lungo %.1f" % [type, rate, strikes, stillest, jump])

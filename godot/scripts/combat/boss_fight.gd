@@ -15,7 +15,7 @@ static func begin(s: Sim) -> void:
 	var brain := BossBrain.for_type(b.type)
 	b.hover_y = brain.hover_y
 	b.place = brain.place
-	b.shot_speed = s.mode.shot_speed
+	b.shot_speed = s.mode.shot_speed * brain.haste
 	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health)
 	brain.setup(b)
 	var total := 0.0
@@ -70,7 +70,7 @@ static func _fight(s: Sim, b: Boss, dt: float) -> void:
 	s.boss_brain.move(s, b, dt)
 	_place_parts(b)
 	_burn(s, b, dt)
-	s.boss_brain.attack(s, b, dt * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate)
+	s.boss_brain.attack(s, b, dt * s.boss_brain.pace * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate)
 	if not s.playing or s.inv > 0.0:
 		return
 	var p := Vector2(s.player.x, s.player.y)

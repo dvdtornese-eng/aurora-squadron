@@ -7,6 +7,8 @@ extends BossBrain
 func _init() -> void:
 	place = Boss.Place.LAND
 	health = 1.35
+	pace = 1.15
+	crowd = 1
 	hover_y = 148.0
 	hint = "WATCH THE RED LINE!"
 

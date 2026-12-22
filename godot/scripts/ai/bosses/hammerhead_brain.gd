@@ -5,6 +5,8 @@ extends BossBrain
 
 func _init() -> void:
 	health = 1.45
+	pace = 1.25
+	crowd = 1
 	hover_y = 144.0
 	hint = "TAKE OUT THE ROTORS!"
 
