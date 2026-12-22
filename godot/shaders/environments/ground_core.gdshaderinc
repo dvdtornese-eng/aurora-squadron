@@ -95,24 +95,26 @@ vec3 land_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, vec4 n2, float 
 vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float light) {
 	float off = max(-d, 0.0);
 	float depth = min(a.g * a.g * 60.0, off * 0.34);
-	vec4 w1 = water(q, 128.0, vec2(5.0, 7.0)); vec4 w3 = water(q.yx * vec2(1.0, -1.0), 410.0, vec2(-9.0, 6.0));
+	// ogni strato scivola piano per conto suo e tutti insieme restano fermi sul fondo: le onde cambiano forma sul posto. Se vanno
+	// tutti dalla stessa parte l'acqua corre rispetto alla terra e sembra che si muova il mare, non l'aereo (lo misura prova_mare.gd)
+	vec4 w1 = water(q, 128.0, vec2(-2.1, 1.5)); vec4 w3 = water(q.yx * vec2(1.0, -1.0), 410.0, vec2(-2.0, 1.6));
 	vec2 slope = (w1.rg - 0.5) * 1.15 + (w3.rg - 0.5) * 1.5;
 #if QUALITY > 0
-	vec4 w2 = water(q + q.yx * vec2(0.35, -0.35), 47.0, vec2(-4.0, 6.5));
+	vec4 w2 = water(q + q.yx * vec2(0.35, -0.35), 47.0, vec2(1.3, -2.4));
 	slope += (w2.rg - 0.5) * 0.75;
 #else
 	vec4 w2 = w1;
 #endif
 	slope *= waves; slope.y = -slope.y;
 	// fondale: visto attraverso l'acqua, un po' piu' lontano e deformato dalle onde
-	vec2 s = q + p * (depth * persp * 0.8) + slope * min(depth, 7.0) * 1.1;
+	vec2 s = q + p * (depth * persp * 0.8) + slope * min(depth, 7.0) * 0.6;
 	vec3 bed = soil(0.0, s).rgb * sand_tint;
 	if (a.a > 0.02 && depth < 26.0) {
 		vec4 reef = soil(5.0, s);
 		bed = mix(bed, reef.rgb * 0.92, smoothstep(0.16, 0.44, a.a + (reef.a - 0.25) * 0.55));
 	}
 #if QUALITY > 1
-	float ca = min(water(s, 60.0, vec2(3.0, 2.0)).b, water(s.yx, 49.0, vec2(-2.5, 3.0)).b);
+	float ca = min(water(s, 60.0, vec2(1.8, 1.2)).b, water(s.yx, 49.0, vec2(1.6, 1.9)).b);
 	bed *= 1.0 + caustics * b.b * (ca * 2.0 - 0.28) * exp(-depth * 0.16) * smoothstep(0.1, 1.6, depth);
 #endif
 	float silt = 1.0 - b.b;                 // acqua dolce e torbida: nei fiumi e alla foce
@@ -136,7 +138,7 @@ vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float ligh
 #if QUALITY > 0
 	if (whitecaps > 0.0) {
 		// creste bianche: sul fronte ripido delle onde lunghe, a chiazze dove rinforza il vento; la trama le sfrangia in scia
-		vec4 swell = water(q, 300.0, vec2(8.0, 12.0));
+		vec4 swell = water(q, 300.0, vec2(1.2, -1.8));
 		float front = dot(swell.rg - 0.5, vec2(0.55, 0.83)) + dot(w1.rg - 0.5, vec2(0.55, 0.83)) * 0.45;
 		float crest = smoothstep(0.40 - whitecaps * 0.34, 0.92 - whitecaps * 0.42, front) * smoothstep(0.60 - whitecaps * 0.6, 0.90 - whitecaps * 0.45, n.r + n.g * 0.2);
 		foam = max(foam, crest * smoothstep(0.90 - crest, 1.75 - crest, tex + 0.15) * smoothstep(8.0, 20.0, depth));

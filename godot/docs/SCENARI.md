@@ -73,6 +73,10 @@ nell'Inspector vanno riportate lì, altrimenti si perdono).
 - `ground_*.gdshader`: un solo rettangolo disegna mare e terra leggendo due mappe (512 × 4096, una cella ogni 2 unità) e sei suoli ripetibili.
 - Oggetti: 157 immagini in un atlante di 2048 × 2048; `SceneryChunks` li riunisce in una maglia ogni 512 unità, quindi una chiamata di disegno per tratto.
   Ombre in uno strato a parte. Sono quattro tratti riusati: in volo non nasce e non muore nessun nodo.
+- L'acqua sta ferma sotto l'aereo: gli strati di onde scivolano piano in direzioni opposte e la somma cambia forma sul posto. Se vanno tutti
+  dalla stessa parte sembra che si muova il mare (successo fino al 22/12/2026: 10 unità al secondo contro le 34-50 del volo). Lo misura
+  `tests/environments/prova_mare.gd`, da lanciare con `xvfb-run` dopo ogni modifica alle onde. Sulla tela piccola il terreno avanza a pixel
+  interi (`SmallCanvas.hold`), altrimenti sabbia e onde tremolano.
 - Parallasse: ogni punto si allontana dal centro in proporzione alla quota (`PERSP`), dal fondale marino alle nuvole alte.
 - Bengala (`flares` nel tema): dipendono solo dalla distanza, uno ogni 1300 unità; illuminano davvero mare, coste e oggetti attorno.
 - Qualità: `LOW` suoli da 512 pixel, metà dei cespugli, niente onde fini; `MEDIUM` suoli da 512, rilievo in parallasse e ombra delle foreste;

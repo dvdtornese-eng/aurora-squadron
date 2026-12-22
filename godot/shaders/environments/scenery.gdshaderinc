@@ -34,7 +34,7 @@ float sea_margin(vec2 w) {
 }
 
 float cloud_cover(vec2 world) {
-	return textureLod(veil_tex, (world + vec2(clock * 9.0, -clock * 5.0)) / vec2(1150.0, -1150.0), 1.0).r;
+	return textureLod(veil_tex, (world + vec2(clock * 3.0, -clock * 1.7)) / vec2(1150.0, -1150.0), 1.0).r;
 }
 
 // Luce, nuvole, foschia e colore del teatro. light: 0 ombra piena, 1 sole pieno. low: quanto il punto e' in basso (nebbia).
