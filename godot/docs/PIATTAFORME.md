@@ -42,6 +42,7 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 | Windows | computer Windows di GitHub, senza scheda grafica | titolo, menu, hangar, volo, pausa, secondo avvio: a posto. Velocità non misurabile |
 | macOS | Mac di GitHub (disegna con ANGLE) | come Windows, 60 fotogrammi al secondo; «Esci» chiude il gioco |
 | macOS | MacBook Pro M3 Pro, 3456×2234 a 120 Hz, dall'editor | media 103-114 fotogrammi al secondo; circa 1 su 100 dura più di 25 ms: misura fatta prima di `ShaderWarmup`, da ripetere. ANGLE non li toglie e va più lento: si resta su OpenGL |
+| macOS | Mac virtuale di GitHub (ANGLE), quadro 11 prima e dopo `ShaderWarmup` | prima: un blocco di 0,7-1 s alla prima esplosione in 4 voli su 4. Dopo: in 6 voli su 7 il fotogramma peggiore va da 0,13 a 0,36 s; nel settimo uno da 0,67 s, momento non registrato. I fotogrammi lunghi rimasti cambiano punto a ogni volo, quasi sempre senza un evento del gioco accanto, su una macchina molto carica: da rimisurare su un Mac vero. Dare ai campioni lo stesso formato di vertici del volo non cambia niente |
 | Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
 | Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
 | Android Play (AAB) | – | costruito, non installato |
