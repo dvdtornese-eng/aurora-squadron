@@ -1,0 +1,66 @@
+# Gioca la versione web in Safari, sul Mac e nell'iPhone simulato: tutti i quadri e i boss, con foto e fotogrammi al secondo.
+# La scheda grafica dei Mac di GitHub è simulata: i fotogrammi dicono se funziona, non quanto è fluido su un telefono vero.
+name: Aurora 2D, Safari
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - '.github/workflows/aurora-2d-safari.yml'
+      - 'godot/platforms/web/**'
+      - 'godot/tests/platforms/giro_browser.*'
+      - 'godot/tools/esporta_web.sh'
+
+concurrency:
+  group: aurora-2d-safari-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-web
+      - name: Prepara Godot e il sito di prova
+        run: |
+          godot/tools/installa_godot.sh ~/godot web_nothreads_release.zip
+          export GODOT="$HOME/godot/godot"
+          "$GODOT" --headless --path godot --import > /tmp/importa.txt 2>&1
+          godot/tests/platforms/giro_browser.sh prepara "$GITHUB_WORKSPACE/sito"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sito-di-prova
+          path: sito
+          retention-days: 1
+
+  safari:
+    needs: sito
+    strategy:
+      fail-fast: false
+      matrix:
+        dove: [safari, iphone]
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: sito-di-prova
+          path: sito
+      - name: Gioca tutti i quadri
+        run: node godot/tests/platforms/giro_browser.cjs sito foto ${{ matrix.dove }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-${{ matrix.dove }}
+          path: foto
+          retention-days: 3
