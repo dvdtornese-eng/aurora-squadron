@@ -42,7 +42,7 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 | Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
 | Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
 | Android Play (AAB) | – | costruito, non installato |
-| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; avvio non ancora provato |
+| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone SE simulato parte e mostra il titolo |
 | Steam | – | `carica.sh` con `PROVA=1` prepara i tre depositi; nessun invio |
 
 Mai provati: telefono vero, controller vero, schermo con la tacca, gli eseguibili su un computer con scheda grafica diversa dal Mac.
