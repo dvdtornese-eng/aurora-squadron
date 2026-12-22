@@ -43,7 +43,9 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
   7-11 19. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in circa 20 secondi. I file sono divisi in pezzi da 1 MB,
   compressi; `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
   iOS 16.4 o dopo). `scripts/services/extra_pack.gd` li apre e fa aspettare chi arriva prima. Provata in Chromium con linea lenta, cadute,
-  ricarica a metà e accesso scaduto. Safari e telefono vero [DA VERIFICARE].
+  ricarica a metà, accesso scaduto, pezzi guasti e versione cambiata mentre si gioca (la pagina si ricarica da sola). Telefono vero [DA VERIFICARE].
+- Decollo: `scripts/services/stage_loader.gd` legge le immagini del quadro poco per fotogramma e `GameView.prepare` costruisce lo scenario e
+  fa disegnare una prima volta ogni effetto, tutto dietro alla schermata d'attesa. Prima lo schermo restava fermo 2,5 secondi (Chrome su Mac).
 
 ## Dove si cambia
 | Cosa | Dove |
