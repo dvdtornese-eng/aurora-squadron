@@ -114,7 +114,7 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
   - appena il file arriva il brano entra in dissolvenza (1,5 secondi), senza avvisi nel registro.
   `musica_web/musica.json` deve stare nel primo pacco. Che ogni quadro abbia la sua musica lo controlla `prova_pacchi.sh`.
 - Le musiche stanno nei pacchi `music` (quadro 1, hangar, esiti) e `music_late` (tutte le altre): per decollare non si aspettano.
-- I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `front`.
+- I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`.
 
 ## iPhone e iPad
 

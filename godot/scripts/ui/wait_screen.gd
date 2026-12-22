@@ -6,7 +6,8 @@ extends UiScreen
 const WORDS: Dictionary[StringName, String] = {
 	ExtraPack.HANGAR: "OPENING THE HANGAR", ExtraPack.FLIGHT: "PREPARING THE SQUADRON", ExtraPack.PLANES: "PREPARING THE SQUADRON",
 	ExtraPack.CHARTS: "UNROLLING THE CHARTS",
-	ExtraPack.FRONT: "MOVING TO THE NEXT THEATRE", ExtraPack.FAR_FRONT: "MOVING TO THE NEXT THEATRE",
+	ExtraPack.CHAPTERS[0]: "MOVING TO THE NEXT THEATRE", ExtraPack.CHAPTERS[1]: "MOVING TO THE NEXT THEATRE",
+	ExtraPack.CHAPTERS[2]: "MOVING TO THE NEXT THEATRE", ExtraPack.CHAPTERS[3]: "MOVING TO THE NEXT THEATRE",
 }
 ## Icona, titolo, testo. Ogni frase segue le regole in `scripts/combat`: se cambiano, vanno cambiate anche qui.
 const TIPS: Array = [

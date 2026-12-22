@@ -35,17 +35,25 @@ func _run() -> void:
 	await _menus(main.ui)
 	_open("flight")
 	missing.clear()
-	for stage in range(1, 12):
+	var campaign: GDScript = load("res://scripts/campaign/campaign.gd")
+	var chapter := 0
+	for stage: int in campaign.ORDER:
 		if stage == 2:
-			for pack: String in ["music", "planes", "charts", "front"]:
+			for pack: String in ["music", "planes", "charts", "chapter_1"]:
 				_open(pack)
-		elif stage == 7:
-			_open("music_late")
-			_open("far_front")
+		elif campaign.chapter_of(stage) > maxi(chapter, 1):
+			if campaign.chapter_of(stage) == 2:
+				_open("music_late")
+			_open("chapter_%d" % campaign.chapter_of(stage))
+		chapter = campaign.chapter_of(stage)
 		print("quadro ", stage)
 		_game.start(stage)
 		await _fly(FLIGHT_SECONDS)
 		var sim: Object = _game.sim
+		if sim.stage.bonus:      # finisce con la strada, e dopo comincerebbe il quadro di un altro pacco
+			_game.to_menu()
+			await process_frame
+			continue
 		sim.scroll = sim.stage_length - 20.0
 		sim.next_cue = sim.script_cues.size()
 		await _fly(BOSS_SECONDS)
@@ -88,6 +96,8 @@ func _menus(ui: Node) -> void:
 func _fly(seconds: float) -> void:
 	for i in int(seconds * 60.0):
 		var sim: Object = _game.sim
+		if sim.stage.bonus and sim.progress() > 0.95:
+			return
 		sim.lives = sim.max_lives
 		sim.shield = 5.0
 		if sim.boss == null:

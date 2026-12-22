@@ -1,7 +1,7 @@
 extends SceneTree
 ## Crea i pacchi che la versione web scarica a gioco avviato: tutto ciò che l'esportazione «Web» lascia fuori dalle
 ## cartelle assets/. Un file va nel primo pacco di platforms/web/pacchi.json che lo nomina, altrimenti in «flight».
-## «never» è l'elenco di ciò che sul web non serve proprio.
+## «never» è l'elenco di ciò che sul web non serve proprio. Una voce che non trova file è un errore, a meno che non cominci con «~».
 ## godot --headless --path . --script res://tools/pacchi_web.gd -- <cartella di arrivo>
 
 const REST := "flight"
@@ -41,7 +41,7 @@ func _initialize() -> void:
 				break
 	for id: String in plan:
 		for p: String in plan[id]:
-			if not used.has(p):
+			if not used.has(p) and not p.begins_with("~"):
 				ok = false
 				printerr("Nessun file per ", p)
 	for pack: PCKPacker in packs.values():
@@ -52,7 +52,7 @@ func _initialize() -> void:
 
 func _matches(file: String, patterns: Array, used: Dictionary) -> bool:
 	for p: String in patterns:
-		if file.match(p):
+		if file.match(p.trim_prefix("~")):
 			used[p] = true
 			return true
 	return false

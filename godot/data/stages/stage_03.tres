@@ -5,9 +5,10 @@
 [resource]
 script = ExtResource("1_ftwjy")
 number = 3
-title = "MIDWAY · JUNE 1942"
-brief = "The central Pacific. Find the Japanese carrier force and protect the American task force above the open sea."
+title = "MIDWAY · THE FLAGSHIP"
+brief = "Every raider has gathered around one ship, and nobody knows what is locked in its hold. Sink it."
 world = 2
+scenery = &"midway"
 boss_type = &"carrier"
-boss_name = "AKAGI CARRIER GROUP"
+boss_name = "BLACK TIDE FLAGSHIP"
 screenplay = "air:zig naval debut:wasp jets debut:torpedo_boat air:loop lull debut:gunship naval air:fan mix finale"

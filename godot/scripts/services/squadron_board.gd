@@ -48,7 +48,7 @@ func submit(run: Dictionary) -> void:
 		return
 	sending = true
 	var had := trophies
-	var answer := await _call(BOARD, {"punti": run.score, "dist": run.distance, "lvl": run.stage, "pilota": run.pilot, "combo": run.combo, "gun": run.gun})
+	var answer := await _call(BOARD, {"punti": run.score, "dist": run.distance, "lvl": mini(run.stage, Campaign.STAGE_COUNT), "pilota": run.pilot, "combo": run.combo, "gun": run.gun})
 	sending = false
 	_read(answer)
 	for t in trophies:

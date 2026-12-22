@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_nmcce")
 number = 2
-title = "PORT MORESBY · MAY 1942"
-brief = "New Guinea. Fly low over the Owen Stanley Range and break the Japanese air offensive against Port Moresby."
+title = "PORT MORESBY · THE JUNGLE ROAD"
+brief = "The raiders have put guns and armour ashore. Fly low over the jungle and cut the road they came by."
 world = 1
-look = &"jungle"
+scenery = &"port_moresby"
 boss_type = &"reapers"
-boss_name = "ZERO FIGHTER ESCORT"
+boss_name = "BLACK TIDE ACES"
 screenplay = "air:snake jets debut:truck air:zig debut:tank ground lull debut:flak air:split column finale"

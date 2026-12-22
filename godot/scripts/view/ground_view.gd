@@ -80,7 +80,7 @@ static func _camo(id: StringName) -> StringName:
 func setup(e: Enemy) -> GroundView:
 	enemy = e
 	if Game.sim != null:
-		set_stage(Game.sim.level)
+		set_stage(Game.sim.stage.number)
 	_hull = SpriteLibrary.get_entry(_camo(BASE.get(e.id, look_of(e))))
 	if LAMPS.has(e.id):
 		_add_lamps(LAMPS[e.id])
