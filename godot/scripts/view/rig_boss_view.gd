@@ -1,0 +1,340 @@
+class_name RigBossView
+extends BossView
+## Un boss fatto di pezzi: corpo, parti che si muovono (Rig), arti lunghi che seguono le parti libere, sportelli e raggi.
+## Le immagini hanno il nome del tipo del boss, o quello scelto dal quadro (`boss_look`).
+
+## Arti delle parti libere: braccio (vuoto se non c'è), punta, e quanto è spesso il braccio.
+const LIMBS := {
+	&"kraken": [&"kraken_arm", &"kraken_club", 0.9],
+	&"drowned_king": [&"king_arm", &"king_claw", 1.0],
+	&"harvester": [&"", &"harvester_node", 1.0],
+}
+## Colore dei raggi, per capitolo del boss che li usa.
+const BEAMS := {&"harvester": Color(0.55, 0.6, 1.0), &"hive_mind": Color(0.45, 0.95, 1.0)}
+const BEAM_RED := Color(1.0, 0.24, 0.14)
+const LIMB_POINTS := 14
+## Ombra di chi vola e di chi cammina.
+const HIGH := Vector2(22.0, 36.0)
+const LOW := Vector2(5.0, 7.0)
+## Quanto resta visibile un boss che va in pezzi o che si inabissa.
+const DIVE_TIME := 2.6
+
+
+class Limb extends RefCounted:
+	var part: Boss.Part
+	var arm: Line2D
+	var tip: Sprite2D
+	var phase := 0.0
+
+
+## Un raggio disegnato: alone largo e anima chiara.
+class Ray extends RefCounted:
+	var halo: Line2D
+	var core: Line2D
+	var column: Sprite2D
+
+
+var _rig: Rig
+var _limbs: Array[Limb] = []
+var _rays: Dictionary[Boss.Beam, Ray] = {}
+var _shadow: Sprite2D
+var _marks: Node2D
+var _t := 0.0
+var _walked := 0.0
+var _last := Vector2.ZERO
+var _aims := PackedFloat32Array()
+
+
+static func fits(type: StringName, look: StringName) -> bool:
+	return SpriteLibrary.info_of(look if look != &"" else type).has("nucleo")
+
+
+static func images(type: StringName, look: StringName) -> Array[StringName]:
+	var id := look if look != &"" else type
+	var out: Array[StringName] = [id]
+	for extra: StringName in LIMBS.get(type, []).slice(0, 2):
+		if extra != &"":
+			out.append(extra)
+	for extra: StringName in [StringName(id + "_beam"), StringName(id + "_dead")]:
+		if SpriteLibrary.has(extra):
+			out.append(extra)
+	for tip: Array in LIMBS.values():
+		var dead := StringName(tip[1] + "_dead")
+		if tip[1] in out and SpriteLibrary.has(dead):
+			out.append(dead)
+	return SpriteLibrary.with_pieces(out)
+
+
+func setup(b: Boss, shadow_layer: Node2D) -> BossView:
+	boss = b
+	_look = b.look if b.look != &"" else b.type
+	_shadow_layer = shadow_layer
+	_entry = SpriteLibrary.get_entry(_look)
+	var material := ActorView.fx_material() if b.place == Boss.Place.AIR else ActorView.surface_material()
+	_hull = ActorView.make_sprite(_entry, self)
+	_hull.material = material
+	_rig = Rig.build(_entry, self, _hull, material)
+	if b.place == Boss.Place.SEA:
+		if ShipWake.HULL.has(_look):
+			_wake = ShipWake.new().setup(_look, 62.0)
+			add_child(_wake)
+	else:
+		_shadow = ActorView.make_sprite(_entry, shadow_layer, false)
+		_shadow.material = ActorView.shadow_material()
+		if _rig != null:
+			_rig.shade(_shadow)
+	if LIMBS.has(b.type):
+		_grow_limbs(LIMBS[b.type], material)
+	_marks = Node2D.new()
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
+	_aims.resize(b.parts.size())
+	_last = Vector2(b.x, b.y)
+	return self
+
+
+func _grow_limbs(look: Array, material: ShaderMaterial) -> void:
+	for i in boss.parts.size():
+		var p := boss.parts[i]
+		if not p.free:
+			continue
+		var l := Limb.new()
+		l.part = p
+		l.phase = i * 1.7
+		if look[0] != &"":
+			l.arm = Rig.strip(SpriteLibrary.get_entry(look[0]), look[2])
+			l.arm.material = material
+			add_child(l.arm)
+			move_child(l.arm, _hull.get_index())      # le radici stanno sotto il corpo
+		var tip := SpriteLibrary.get_entry(look[1])
+		l.tip = ActorView.make_sprite(tip, self)
+		l.tip.material = material
+		l.tip.offset = -tip.point("pivot") / tip.scale
+		_limbs.append(l)
+
+
+func update(delta: float) -> void:
+	_t += delta
+	var at := Vector2(boss.x, boss.y)
+	var moved := at - _last
+	_last = at
+	position = at
+	if boss.place == Boss.Place.LAND:
+		# a terra il suolo scorre: i passi e i cingoli seguono anche quello
+		_walked += moved.length() * 0.8 + delta * 9.0
+	elif delta > 0.0:
+		_lean = lerpf(_lean, clampf(-moved.x / delta * 0.0011, -0.13, 0.13), 1.0 - exp(-delta * 4.0))
+		rotation = _lean if boss.place == Boss.Place.AIR else _lean * 0.3
+	if _shadow != null:
+		_shadow.position = at + (HIGH if boss.place == Boss.Place.AIR else LOW)
+		_shadow.rotation = rotation
+	for i in boss.parts.size():
+		_aims[i] = boss.parts[i].aim
+	if _rig != null:
+		_rig.update(delta, 0.0, rotation, boss.aim, _walked, 0.0, 0.0, _aims)
+		_rig.open(boss.open)
+	for l in _limbs:
+		_move_limb(l)
+	_show_hits()
+	var worn := clampf((1.0 - boss.hp / boss.max_hp) * 0.7, 0.0, 0.7)
+	_hull.set_instance_shader_parameter(&"damage", worn)
+	_update_rays()
+	_marks.queue_redraw()
+
+
+## Il braccio parte dallo scafo, si gonfia di lato e arriva alla punta: quando colpisce si tende.
+func _move_limb(l: Limb) -> void:
+	var p := l.part
+	if not p.alive:
+		return
+	var tip := (Vector2(p.x, p.y) - position).rotated(-rotation)
+	if l.arm == null:
+		l.tip.position = tip
+		l.tip.rotation = p.aim + PI / 2.0
+		return
+	var way := tip - p.root
+	var slack := clampf(1.0 - way.length() / 260.0, 0.15, 1.0)
+	var bow := way.orthogonal().normalized() * signf(p.root.x) * 34.0 * slack
+	var points := PackedVector2Array()
+	for i in LIMB_POINTS:
+		var u := i / float(LIMB_POINTS - 1)
+		var wave := sin(_t * 2.4 + l.phase - u * 5.0) * 9.0 * slack * u
+		points.append(p.root + way * u + (bow * sin(u * PI)) + way.orthogonal().normalized() * wave)
+	l.arm.points = points
+	l.tip.position = points[LIMB_POINTS - 1]
+	var along := (points[LIMB_POINTS - 1] - points[LIMB_POINTS - 3]).angle()
+	l.tip.rotation = (p.aim - rotation if p.aim != PI / 2.0 else along) + PI / 2.0
+	# prima di colpire si accende
+	var warm := 1.0 + 0.55 * (0.5 + 0.5 * sin(_t * 26.0)) if p.strike >= 0.0 and p.strike < BossBrain.WINDUP else 1.0
+	l.tip.self_modulate = Color(warm, warm, warm)
+
+
+## Il cerchio rosso dice dove cadrà un arto.
+func _draw_marks() -> void:
+	for l in _limbs:
+		var p := l.part
+		if not p.alive or p.strike < 0.0 or p.strike > BossBrain.WINDUP + BossBrain.STRIKE:
+			continue
+		var k := clampf(p.strike / BossBrain.WINDUP, 0.0, 1.0)
+		var at := (p.to - position).rotated(-rotation)
+		var r := lerpf(p.r * 2.4, p.r + 4.0, k)
+		var c := Color(BEAM_RED, 0.35 + 0.5 * k)
+		_marks.draw_arc(at, r, 0.0, TAU, 28, c, 1.6, true)
+		for i in 4:
+			var d := Vector2.from_angle(i * PI / 2.0 + _t * 2.0)
+			_marks.draw_line(at + d * r * 0.72, at + d * r * 1.25, c, 1.6, true)
+
+
+# ================= raggi =================
+
+func _update_rays() -> void:
+	for m: Boss.Beam in _rays.keys():
+		if m not in boss.beams:
+			_drop_ray(m)
+	for m in boss.beams:
+		if not _rays.has(m):
+			_rays[m] = _make_ray(m)
+		var ray := _rays[m]
+		var from := m.at.rotated(-rotation)
+		var to := from + Vector2.from_angle(m.angle - rotation) * m.length
+		var burning := m.warn <= 0.0
+		var flicker := 0.85 + 0.15 * sin(_t * 61.0)
+		var fade := clampf(m.live * 5.0, 0.0, 1.0) if burning else 1.0
+		ray.halo.points = PackedVector2Array([from, to])
+		ray.core.points = PackedVector2Array([from, to])
+		if ray.column != null:
+			ray.column.visible = burning
+			ray.column.position = from + Vector2(0.0, ray.column.texture.get_height() * ray.column.scale.y * 0.5)
+			ray.column.modulate.a = fade * (0.8 + 0.2 * sin(_t * 9.0))
+			ray.halo.visible = not burning
+			ray.core.visible = not burning
+		if burning:
+			ray.halo.width = m.width * 2.3 * flicker
+			ray.core.width = m.width * 0.8 * flicker
+			ray.halo.modulate.a = 0.6 * fade
+			ray.core.modulate.a = fade
+		else:
+			var on := 0.35 + 0.3 * sin(_t * 24.0)
+			ray.halo.width = m.width if m.pull else 5.0
+			ray.core.width = 1.2
+			ray.halo.modulate.a = 0.22 * on
+			ray.core.modulate.a = on + 0.25
+
+
+func _make_ray(m: Boss.Beam) -> Ray:
+	var color: Color = BEAMS.get(boss.type, BEAM_RED)
+	var ray := Ray.new()
+	ray.halo = _line(color)
+	ray.core = _line(color.lerp(Color.WHITE, 0.65))
+	var id := StringName(_look + "_beam")
+	if m.pull and SpriteLibrary.has(id):
+		var e := SpriteLibrary.get_entry(id)
+		ray.column = Sprite2D.new()
+		ray.column.texture = e.texture
+		ray.column.material = Rig.light()
+		var wide := m.width * 1.6 / float(e.info.get("span", e.size.x)) * e.scale
+		ray.column.scale = Vector2(wide, 560.0 / e.texture.get_height())
+		add_child(ray.column)
+	return ray
+
+
+func _line(color: Color) -> Line2D:
+	var l := Line2D.new()
+	l.default_color = color
+	l.material = Rig.light()
+	add_child(l)
+	return l
+
+
+func _drop_ray(m: Boss.Beam) -> void:
+	var ray := _rays[m]
+	for n: Node in [ray.halo, ray.core, ray.column]:
+		if n != null:
+			n.queue_free()
+	_rays.erase(m)
+
+
+# ================= colpi e fine =================
+
+func _show_hits() -> void:
+	# Su un boss tutto d'un pezzo il lampo pieno abbaglierebbe: basta un accenno.
+	_hull.set_instance_shader_parameter(&"hit_flash", 0.16 if boss.flash > 0.0 else 0.0)
+	for i in boss.parts.size():
+		if boss.parts[i].flash > 0.0 and boss.parts[i].alive and _rig != null:
+			_rig.flash(i)
+	for l in _limbs:
+		if l.part.flash > 0.0 and l.part.alive:
+			Vfx.hit_flash(l.tip)
+
+
+func enrage() -> void:
+	if _rig != null:
+		_rig.pace = 1.45
+	for k: Vector2 in [Vector2(-0.4, -0.35), Vector2(0.45, 0.2)]:
+		_burn(self, Vector2(boss.half_w * k.x, boss.half_h * k.y), 1.1)
+
+
+func body() -> Node2D:
+	return _hull
+
+
+func break_part(p: Boss.Part) -> void:
+	if _rig != null:
+		_rig.break_part(boss.parts.find(p))
+	for l in _limbs:
+		if l.part != p:
+			continue
+		var dead := StringName(LIMBS[boss.type][1] + "_dead")
+		if SpriteLibrary.has(dead):
+			l.tip.texture = SpriteLibrary.get_entry(dead).texture
+		else:
+			l.tip.visible = false
+		if l.arm != null:      # il moncherino si ritira
+			var stump := l.arm
+			var points := stump.points.slice(0, 5)
+			stump.points = points
+			stump.modulate = Color(0.55, 0.5, 0.5)
+			_burn(self, points[4], 0.7)
+			return
+	if not p.free:
+		_burn(self, Vector2(p.ox, p.oy), 0.9)
+
+
+## In mare affonda o si inabissa, a terra resta la carcassa, in volo va in pezzi.
+func sink(wrecks: WrecksLayer, falling: FallingLayer) -> void:
+	for m: Boss.Beam in _rays.keys():
+		_drop_ray(m)
+	var dead := StringName(_look + "_dead")
+	if boss.place == Boss.Place.LAND and SpriteLibrary.has(dead):
+		wrecks.lay(SpriteLibrary.get_entry(dead), position, rotation)
+	elif boss.place != Boss.Place.SEA:
+		falling.scatter(_entry, position, rotation, Vector2(0.0, 45.0))
+	elif ShipWake.HULL.has(_look):
+		var ship := SinkingShip.new().setup(SpriteLibrary.get_entry(dead) if SpriteLibrary.has(dead) else _entry, ShipWake.HULL[_look], SINK_TIME)
+		ship.position = position
+		ship.add_wake(_wake)
+		wrecks.add_sinking(ship)
+	else:
+		_go_under()
+		return
+	remove()
+
+
+## Una bestia di mare non si spezza: si ritira sott'acqua.
+func _go_under() -> void:
+	for e in _fires:
+		e.stop()
+	_fires.clear()
+	Vfx.play(&"splash_large", position, 1.4)
+	var t := create_tween()
+	t.set_parallel(true)
+	t.tween_property(self, ^"modulate", Color(0.12, 0.3, 0.34, 0.0), DIVE_TIME).set_ease(Tween.EASE_IN)
+	t.tween_property(self, ^"scale", Vector2.ONE * 0.72, DIVE_TIME)
+	t.chain().tween_callback(remove)
+
+
+func remove() -> void:
+	if _shadow != null:
+		_shadow.queue_free()
+		_shadow = null
+	super()

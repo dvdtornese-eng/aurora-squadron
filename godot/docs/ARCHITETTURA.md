@@ -44,16 +44,17 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 
 | Quadro | Novità | Andatura | Volo |
 |---|---|---|---|
-| 1 | ricognitori E7K, caccia A6M2, motovedetta | 34-50 | 1:45 |
-| 2 | camion, carro leggero, contraerea | 37-57 | 1:55 |
-| 3 | A6M3, torpediniera, idrovolante F1M | 39-64 | 2:04 |
-| 4 | Ki-43, aerosilurante B5N, burrasca | 42-71 | 2:14 |
-| 5 | cacciatorpediniere, bombardiere G4M, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
-| 6 | H6K, sommergibile, idrovolante pesante E13A | 47-85 | 2:33 |
-| 7 | carro medio, treno corazzato | 50-92 | 2:42 |
-| 8 | A6M5 | 52-99 | 2:52 |
-| 9 | la notte, l'incrociatore | 55-106 | 3:01 |
-| 10, 11 | tutto insieme | 57-120 | 3:11, 3:20 |
+| 1 | ricognitori, caccia, motovedetta | 34-50 | 1:45 |
+| 2 | camion, carro, contraerea | 37-57 | 1:55 |
+| 3 | seconda squadriglia, motosilurante, idrovolante | 39-64 | 2:04 |
+| 4 | seme volante, vespa, serpente di mare | 42-71 | 2:14 |
+| 5 | razza volante, granchio, fiore acido, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
+| 6 | cacciatorpediniere, bestia alata, sommergibile | 47-85 | 2:33 |
+| 7 | quadricottero, elicottero robot, treno | 50-92 | 2:42 |
+| 8 | drone a reazione, robot a quattro zampe, torre laser | 52-99 | 2:52 |
+| 9 | hovercraft, elicottero a due rotori, fabbrica di droni | 55-106 | 3:01 |
+| 10 | scheggia di luce, treppiede, disco, monolite | 57-113 | 3:11 |
+| 11 | sfera con gli anelli, lancia, incrociatore alieno | 60-120 | 3:20 |
 
 ### Le missioni
 Obiettivi diversi dal solo sparare (richiesta del 22/12/2026). Scorta di un convoglio ai quadri 5 e 11, difesa di una base al 7 e al 10; i
@@ -70,7 +71,7 @@ primi quattro quadri restano senza. Chi fallisce perde solo il premio: il quadro
   quadro 7 il 36% delle volte invece del 56%. Con la cassa, prima e dopo le missioni (60-80 partite): 88 e 97% al quadro 5, 55 e 53% al 7,
   48 e 48% al 10, 20 e 23% all'11.
 - Per regolarle: `tests/collaudo/prova_missioni.gd -- misura=5` dice quanti alleati salva ogni giocatore simulato partendo dal decollo.
-  Misura del 22/12, giocatore medio: 2,5 di 3 al quadro 5, 4,4 di 5 al 7, 4,2 di 5 al 10, 2,6 di 4 all'11. Mai verificato con persone vere.
+  Misura del 22/12 con i nemici nuovi, giocatore medio: 3,0 di 3 al quadro 5, 4,6 di 5 al 7, 3,5 di 5 al 10, 3,1 di 4 all'11. Mai verificato con persone vere.
 - Immagini: la nave è `transport`, già pronta tra i boss; gli edifici sono ritagli dell'atlante dello scenario. Nessuna immagine nuova.
 
 ### Tre difficoltà

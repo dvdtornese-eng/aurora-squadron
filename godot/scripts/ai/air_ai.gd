@@ -15,7 +15,8 @@ static func step(s: Sim, dt: float) -> void:
 				if not _squad(s, e, dt):
 					continue
 			Kind.HELI:
-				_floatplane(s, e, dt)
+				if not Species.fly(s, e, dt):
+					_floatplane(s, e, dt)
 			Kind.ROCK:
 				_rock(e, dt, s.field_h)
 			Kind.ZOMBIE:
@@ -23,9 +24,10 @@ static func step(s: Sim, dt: float) -> void:
 			_:
 				if e.payload > 0 or e.prey != null:
 					_raider(s, e, dt)
-				else:
+				elif not Species.fly(s, e, dt):
 					_single(s, e, dt)
-		Flight.update_attitude(e, dt)
+		if not Species.attitude(s, e, dt):
+			Flight.update_attitude(e, dt)
 		if s.playing and not e.dead and not e.under and s.inv <= 0.0 \
 				and Vector2(e.x - s.player.x, e.y - s.player.y).length() < e.r + s.pilot.hit_radius + 3.0:
 			if e.kind != Kind.BOMBER and e.kind != Kind.HELI:
@@ -39,7 +41,7 @@ static func _squad(s: Sim, e: Enemy, dt: float) -> bool:
 	e.t += dt
 	if e.t < 0.0:
 		return false
-	var p := Flight.path_position(e, e.t)
+	var p := Species.path(e, e.t)
 	if e.x < -500.0:
 		e.x = p.x
 		e.y = p.y
@@ -55,7 +57,8 @@ static func _squad(s: Sim, e: Enemy, dt: float) -> bool:
 		if e.cd <= 0.0:
 			e.volley += 1
 			e.cd = (2.2 + fmod(e.form_index * 0.37 + e.volley * 0.618, 1.0) * 2.6) * s.fire_pause
-			s.aimed_shot(e, e.x, e.y, s.shot_speed * 0.9)
+			var shot: Vector2 = Species.SQUAD_SHOT.get(e.id, Vector2(0.9, 4.0))
+			s.aimed_shot(e, e.x, e.y, s.shot_speed * shot.x, shot.y)
 	return true
 
 

@@ -27,12 +27,19 @@ var _kick := PackedFloat32Array()
 var _lean := 0.0
 
 
+## La vista giusta per questo boss.
+static func make(b: Boss) -> BossView:
+	return RigBossView.new() if RigBossView.fits(b.type, b.look) else BossView.new()
+
+
 static func look_of(type: StringName, look: StringName) -> StringName:
 	return look if look != &"" else LOOKS[type]
 
 
 ## Immagini che servono a un boss, per averle pronte prima che arrivi.
 static func sprites(type: StringName, look: StringName) -> Array[StringName]:
+	if RigBossView.fits(type, look):
+		return RigBossView.images(type, look)
 	var id := look_of(type, look)
 	if type == &"reapers":
 		return [id]

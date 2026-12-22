@@ -25,11 +25,16 @@ func add(e: Enemy) -> void:
 	if e.is_ship() and ShipWake.HULL.has(e.id):
 		sink(e.id, entry, at, e.dir, e.wy)
 		return
+	lay(entry, at, e.dir + PI / 2.0)
+
+
+## Una carcassa che resta sul terreno dove è caduta.
+func lay(entry: SpriteLibrary.Entry, at: Vector2, angle: float) -> void:
 	var w := Wreck.new()
 	w.node = ActorView.make_sprite(entry, self, false)
 	w.node.position = at
-	w.node.rotation = e.dir + PI / 2.0
-	w.wy = e.wy
+	w.node.rotation = angle
+	w.wy = _scroll + K.H - at.y
 	_wrecks.append(w)
 	if _wrecks.size() > MAX:
 		_wrecks[0].node.queue_free()
