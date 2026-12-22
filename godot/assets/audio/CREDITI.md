@@ -206,9 +206,9 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### SSE_Library_MECHANICAL — CC0 1.0 (https://archive.org/details/SSE_Library_MECHANICAL)
 
-- `CLICK/MECHClik_Metal clicks; several takes_CS_USC.wav` → arma_mitragliatrice, arma_pesante, bomba_sgancio, sparo_macchina, ui_avvia, ui_sposta
-- `LOCK/MECHLock_Lock opens; could be door; gun or other small_CS_USC.wav` → arma_siluro, bomba_sgancio, ui_conferma, ui_pausa
-- `SWITCH/MECHSwtch_Footsteps; turning off several light switches_CS_USC.wav` → potenza_fine, raccolta_moneta, scudo_attivo, scudo_fine, ui_avvia, ui_conferma, ui_indietro, ui_pausa, ui_radio_apri, ui_radio_chiudi, ui_sposta
+- `CLICK/MECHClik_Metal clicks; several takes_CS_USC.wav` → arma_mitragliatrice, arma_pesante, bomba_sgancio, prigioniero_libero, sparo_macchina, ui_avvia, ui_sposta
+- `LOCK/MECHLock_Lock opens; could be door; gun or other small_CS_USC.wav` → arma_siluro, bomba_sgancio, prigioniero_libero, ui_conferma, ui_pausa
+- `SWITCH/MECHSwtch_Footsteps; turning off several light switches_CS_USC.wav` → potenza_fine, raccolta_moneta, radio_bolt, record, scudo_attivo, scudo_fine, ui_avvia, ui_conferma, ui_indietro, ui_pausa, ui_radio_apri, ui_radio_chiudi, ui_sposta
 
 ### SSE_Library_METAL — CC0 1.0 (https://archive.org/details/SSE_Library_METAL)
 
@@ -255,7 +255,37 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ## Musica
 
-Tutti i brani sono generati con **ACE-Step 1.5 XL turbo** (modello con licenza MIT, https://github.com/ace-step/ACE-Step-1.5; gli autori
-dichiarano consentito l'uso commerciale) da descrizioni scritte per questo gioco (`tools/audio/musica/brani.py`), poi tagliati, chiusi in ciclo
-e portati alla stessa sonorità. Nessuna melodia, registrazione o voce di altri è stata data al modello.
-Musica realizzata con intelligenza artificiale: Steam chiede di dichiararlo nel questionario dei contenuti `[DA VERIFICARE]` al momento della scheda.
+I brani sono stati accorciati, chiusi in ciclo e portati alla stessa sonorità: gli originali interi sono alle pagine indicate.
+Testo delle licenze: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+| Nel gioco | Titolo | Autore | Licenza | Pagina |
+|---|---|---|---|---|
+| `teatro_01` | «Surf Shimmy» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700018 |
+| `boss_predoni` | «District Four» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600039 |
+| `menu` | «Aces High» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100763 |
+| `hangar` | «Funk Game Loop» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100839 |
+| `teatro_02` | «Hotrock» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100201 |
+| `teatro_03` | «Marathon Man» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/rock |
+| `teatro_12` | «Bustin Loose» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/rock |
+| `boss_mutanti` | «Mistake the Getaway» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100699 |
+| `teatro_04` | «Ectoplasm» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/pop-funk |
+| `teatro_05` | «World Vice» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100649 |
+| `teatro_06` | «Spy Groove» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100372 |
+| `teatro_13` | «Laser Groove» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700017 |
+| `boss_macchine` | «Hard Bounce» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/rock |
+| `teatro_07` | «Robo-Western» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100675 |
+| `teatro_08` | «Hot Pursuit» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700084 |
+| `teatro_09` | «Brute Force» | vitalezzz (opengameart.org) | CC0 1.0 | https://opengameart.org/content/brute-force |
+| `teatro_14` | «Fantasia Fantasia» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800006 |
+| `boss_alieni` | «Hi Fi Brutality» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/hard-rock |
+| `teatro_10` | «Alien Shore» | Generato con ACE-Step 1.5 (licenza MIT) da una descrizione del progetto | del progetto | https://github.com/ace-step/ACE-Step-1.5 |
+| `teatro_11` | «Obliteration» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700042 |
+| `teatro_15` | «Disco con Tutti» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200091 |
+| `boss_octopus` | «Clash Defiant» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600003 |
+| `teatro_20` | «Curse of the Scarab» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600014 |
+| `finale` | «Groovy Baby» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/pop-funk |
+| `allarme` | «Gustav Sting» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100529 |
+| `vittoria` | «The Curtain Rises» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500011 |
+| `sconfitta` | «Greta Sting» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100530 |
+
+I brani generati sono contenuto realizzato con intelligenza artificiale: Steam chiede di dichiararlo nel questionario dei contenuti `[DA VERIFICARE]` al momento della scheda.

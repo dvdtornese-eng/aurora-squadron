@@ -72,13 +72,18 @@ static func ramp(n: int) -> float:
 	return (n - 1) / float(STAGE_COUNT - 1)
 
 
-## Scorrimento all'inizio e alla fine del quadro. Il primo si vola con calma; l'andatura piena arriva solo negli ultimi.
+## Scorrimento all'inizio e alla fine del quadro. Il primo ha già un passo vivace; l'andatura piena arriva solo negli ultimi.
 static func speed_min(n: int) -> float:
-	return 34.0 + 26.0 * ramp(n)
+	return 40.0 + 23.0 * ramp(n)
 
 
 static func speed_max(n: int) -> float:
-	return 50.0 + 70.0 * ramp(n)
+	return 59.0 + 67.0 * ramp(n)
+
+
+## Quanto vanno più in fretta gli aerei nemici rispetto alla loro andatura di base: si sente soprattutto all'inizio.
+static func briskness(n: int) -> float:
+	return 1.14 - 0.10 * ramp(n)
 
 
 ## Da 0 a 1: velocità e fuoco dei nemici, aerei per squadriglia. Ogni quadro riparte un po' sotto la fine del precedente.
@@ -92,7 +97,7 @@ static func difficulty_max(n: int) -> float:
 
 ## Secondi di volo prima del boss.
 static func flight_time(n: int) -> float:
-	return 105.0 + 95.0 * ramp(n)
+	return 98.0 + 90.0 * ramp(n)
 
 
 ## Lunghezza del quadro in unità di scorrimento: quanta strada si fa in `seconds`, o in `flight_time`, mentre l'andatura sale.

@@ -10,7 +10,7 @@ const VERSION := 2
 const NO_SURVIVAL := {"wave": 0, "score": 0, "kills": 0, "runs": 0}
 const RUN_NUMBERS: Array[String] = ["score", "distance", "gun", "stage", "combo", "coins"]
 const CHECKPOINT_NUMBERS: Array[String] = ["points", "distance", "bombs", "missiles", "coins", "combo"]
-const BOSS_NUMBERS: Array[String] = ["points", "bombs", "missiles", "coins", "combo", "gun"]
+const BOSS_NUMBERS: Array[String] = ["points", "bombs", "missiles", "coins", "combo", "gun", "second"]
 
 var pilot: StringName = &"vega"
 var difficulty: StringName = &"normal"

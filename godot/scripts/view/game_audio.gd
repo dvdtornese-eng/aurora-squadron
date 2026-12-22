@@ -7,7 +7,9 @@ const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.
 ## bisogno: per loro ci sono le armi e i motori di sempre.
 const KIN: Array[StringName] = [&"", &"", &"mutante", &"macchina", &"alieno"]
 const ZOMBIE := &"zombie"
-const BOSS_MUSIC := {&"": &"boss_predoni", &"mutante": &"boss_mutanti", &"macchina": &"boss_macchine", &"alieno": &"boss_alieni", ZOMBIE: &"boss_zombie"}
+const BOSS_MUSIC := {&"": &"boss_predoni", &"mutante": &"boss_mutanti", &"macchina": &"boss_macchine", &"alieno": &"boss_alieni"}
+## L'ultimo, dopo l'Hive Mind, ha la sua.
+const OCTOPUS_MUSIC := &"boss_octopus"
 
 ## Rumore di fondo per ogni tempo dello scenario (`SceneryTheme.weather`): cicli e volume.
 const WEATHER := {
@@ -88,6 +90,7 @@ func bind(s: Sim) -> void:
 	s.bomb_released.connect(func(at: Vector2) -> void: Audio.suona(&"bomba_sgancio", at))
 	s.ally_hit.connect(func(_a: Ally, at: Vector2) -> void: Audio.suona(&"esplosione_media", at))
 	s.ally_lost.connect(_on_ally_lost)
+	s.prisoners_freed.connect(func(_c: Captive) -> void: Audio.suona(&"prigioniero_libero"))
 
 
 func menu() -> void:
@@ -108,7 +111,7 @@ func update(_delta: float) -> void:
 	Audio.pericolo(sim.playing and sim.lives <= 1)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
-		Audio.musica(BOSS_MUSIC[_kin], &"battuta", &"boss_predoni")
+		Audio.musica(_boss_song(), &"battuta", BOSS_MUSIC[_kin])
 	if sim.boss != null:
 		_boss_attacks()
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
@@ -138,6 +141,10 @@ func _boss_attacks() -> void:
 	_lashes = lashes
 	if not sim.enemy_shots.is_empty() and sim.enemy_shots[-1].boss and sim.enemy_shots[-1].age < NEWBORN:
 		Audio.suona(_of(&"sparo", _kin) if _kin else &"nemico_cannone", Vector2(sim.enemy_shots[-1].x, sim.enemy_shots[-1].y))
+
+
+func _boss_song() -> StringName:
+	return OCTOPUS_MUSIC if sim.boss_type() == &"octopus" else BOSS_MUSIC[_kin]
 
 
 ## Il ronzio delle squadriglie: cresce con gli aerei in vista, e c'è sempre se il boss vola.
@@ -184,17 +191,17 @@ func _on_stage(_n: int) -> void:
 	# Si preparano adesso, a schermo nero: nei browser che non sanno farlo da soli la decodifica ferma il gioco per un attimo.
 	Audio.prepara_musica(&"allarme")
 	if sim.stage.has_boss():
-		Audio.prepara_musica(BOSS_MUSIC[_kin])
+		Audio.prepara_musica(_boss_song())
 
 
 func _on_phase(p: Sim.Phase) -> void:
 	match p:
-		Sim.Phase.RUN when _boss_music:      # a ondate: caduto il boss si ricomincia
-			_boss_music = false
-			Audio.musica(sim.stage.song(), &"sfuma", &"teatro_01")
 		Sim.Phase.WARN:
+			_boss_music = false
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
+			if sim.second_boss:
+				Audio.prepara_musica(_boss_song())
 		Sim.Phase.CLEAR:
 			if sim.stage.number == Campaign.STAGE_COUNT:
 				Audio.musica(&"finale", &"subito", &"vittoria")

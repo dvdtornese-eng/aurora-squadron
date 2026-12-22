@@ -151,6 +151,8 @@ class Corpo(A.Materiali):
         s.osso_scuro = B.materiale('osso_scuro', '#8f8361', .6)
         s.carne = B.materiale('carne', '#7c2f2b', .32, 0, .7)
         s.gola = B.materiale('gola', '#160a0a', .6)
+        s.benda = vernice_ossa('benda', '#d8c995', '#6b5c3a', 5.0)
+        s.benda_scura = vernice_ossa('benda_scura', '#b3a271', '#4f4228', 6.0)
         s.luce = B.materiale('luce', luce, .3, luce_propria=2.6 if luce == ROSSO else 5.5)
         s.alone = B.materiale('alone', luce, .3, luce_propria=1.6)
         s.sacca = B.materiale('sacca', '#7f9a2c', .16, 0, 1.0, luce_propria=.16)
@@ -216,6 +218,50 @@ def centine(M, stazioni, xs, r=.055, mat=None, k=(.06, .97)):
             A._nastro([(s * x, le - (le - te) * t, z + .05 * np.sin(np.pi * t)) for t in np.linspace(*k, 8)], r * 2 * (1.1 - .4 * x / q[-1, 0]), mat or M.osso)
         for f, rr in ((.3, 1.5), (.62, 1.1)):
             A._nastro([(s * x, p(x)[0] - (p(x)[0] - p(x)[1]) * f, p(x)[2] + .03) for x in np.linspace(xs[0] * .5, xs[-1] * 1.04, 10)], r * 2 * rr, mat or M.osso)
+
+
+# ---------- bende e corde ----------
+def striscia(pts, largo, mat, seme=0, nome='benda'):
+    """Benda piatta lungo i punti: larghezza irregolare, ruotata verso chi guarda dall'alto."""
+    rng = np.random.default_rng(seme)
+    p = np.array(pts, float)
+    d = np.gradient(p, axis=0)
+    lato = np.cross(d, (0, 0, 1.0))
+    lato /= np.maximum(np.linalg.norm(lato, axis=1, keepdims=True), 1e-9)
+    w = largo / 2 * rng.uniform(.55, 1.15, len(p))[:, None]
+    p = p + lato * rng.uniform(-.25, .25, len(p))[:, None] * largo      # la tela e' allentata e fa le grinze
+    righe = [[tuple(a), tuple(b)] for a, b in zip(p + lato * w, p - lato * w)]
+    v, f = F._griglia(righe, chiudi_giro=False)
+    return F._maglia(nome, v, f, mat, liscio=False)
+
+
+def fascia_ala(M, stazioni, a, b, largo, seme=0, n=14, alto=.12):
+    """Benda stesa di traverso sull'ala, dal punto a al punto b (x, y), con un capo che penzola oltre il bordo."""
+    q = np.array([s[:5] for s in stazioni], float)
+    rng = np.random.default_rng(seme)
+    pts = []
+    for t in np.linspace(0, 1, n):
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        le, te, z, tc = (np.interp(abs(x), q[:, 0], q[:, i]) for i in (1, 2, 3, 4))
+        pts.append((x + rng.uniform(-.05, .05), y, z + tc * (le - te) * .5 + alto))
+    x, y, z = pts[-1]
+    pts += [(x + rng.uniform(-.2, .2), y - .35, z - .1), (x + rng.uniform(-.35, .35), y - .8, z - .3)]
+    striscia(pts, largo * .72, M.benda, seme)
+    # accanto, un secondo giro piu' stretto e sfasato: sembra fasciato, non un cerotto
+    d = largo * (.75 if seme % 2 else -.75)
+    striscia([(px + d + rng.uniform(-.1, .1), py - .12, pz - .03) for px, py, pz in pts[1:-1]], largo * .34, M.benda_scura, seme + 100)
+
+
+def avvolgi(M, sezione, y0, y1, giri, largo, seme=0, x0=0.0):
+    """Benda a spirale attorno a un corpo; sezione = [(y, mezza_larghezza, mezza_altezza, centro_z)]."""
+    q = np.array(sorted(sezione), float)
+    pts = []
+    for t in np.linspace(0, 1, int(26 * giri)):
+        y = y0 + (y1 - y0) * t
+        w, h, z = (np.interp(y, q[:, 0], q[:, i]) for i in (1, 2, 3))
+        a = 2 * np.pi * giri * t + seme
+        pts.append((x0 + np.cos(a) * w * 1.08, y, z + np.sin(a) * h * 1.08))
+    striscia(pts, largo, M.benda, seme)
 
 
 # ---------- husk e wraith ----------
@@ -297,6 +343,11 @@ def caccia(ossa=False, stato=None):
     A.abitacolo(M, 1.75, -.55, .40, .60)
     F.sfera(0, .72, .74, .26, M.osso, (1, 1.15, .9), 'teschio', 18)
     occhi(M, .15, 1.0, .86, .17)
+    corpo = [(4.2, .70, .66, 0), (2.6, .66, .66, 0), (1.4, .62, .64, -.02), (-1.0, .44, .46, -.02), (-2.2, .32, .38, .03), (-4.6, .10, .15, .1)]
+    avvolgi(M, corpo, 3.45, 2.75, 1.6, .34, 3)
+    avvolgi(M, corpo, -.9, -3.6, 3.2, .30, 5)
+    for i, (a, b) in enumerate((((-4.3, 1.9), (-3.0, -.2)), ((-3.2, 1.7), (-4.0, -.4)), ((1.6, 2.0), (2.7, -.3)), ((4.2, 1.6), (4.7, .1)), ((-1.3, 2.3), (-.9, -.2)))):
+        fascia_ala(M, ALA_HUSK, a, b, .46, 11 + i)
     tel = B.materiale('telaio', '#4a4638', .7, .4)
     for y, h in ((1.6, .82), (.1, 1.0), (-.5, .86)):
         A._nastro([(np.cos(a) * .40, y, .52 + np.sin(a) * (h - .52)) for a in np.linspace(0, np.pi * (.55 if y == .1 else 1), 14)], .06, tel)
@@ -340,6 +391,12 @@ def shrieker(stato=None):
     spina(M, 2.3, -4.3, 15, .22, .24)
     costole(M, 2.1, -.6, 7, .62, .44, .05, .06)
     F.sfera(0, 1.0, .0, .36, M.carne, (.9, 2.2, .8), 'viscere')
+    corpo = [(2.3, .62, .48, .05), (.8, .60, .44, .05), (-.6, .42, .34, .05), (-4.3, .16, .14, .1)]
+    avvolgi(M, corpo, 2.0, -.4, 2.6, .30, 1)
+    avvolgi(M, corpo, -1.4, -3.4, 2.4, .22, 4)
+    for s in (-1, 1):
+        for i, (x, y) in enumerate(((1.4, 2.2), (2.9, 2.0), (1.4, 1.2), (3.0, .2))):
+            striscia([(s * (x + .18 * k), y - .42 * k, .34 - .04 * k) for k in range(4)], .34, M.benda, 20 + i)
     f = pelle('coda', t, None, None, ROSSO)
     F.ala(F.pianta_trapezia(1.7, 1.0, .5, -3.3, freccia=.9, diedro=0, z0=.15, spess=(.10, .07), punta=.2, forma='retta'), f, camber=0)
     # teschio lungo, con le mascelle aperte
@@ -408,6 +465,11 @@ def bloater(stato=None):
         for _ in range(5):
             a = rng.uniform(0, 6.28)
             A._nastro([(x + np.cos(a) * r * k, y + np.sin(a) * r * k, z + .16 + r * h * .74 * np.sqrt(max(0, 1 - (k * .98) ** 2))) for k in np.linspace(.25, 1.0, 7)], .07, M.carne)
+    corpo = [(6.6, 1.10, 1.0, 0), (4.2, 2.0, 1.56, 0), (2.2, 2.5, 1.8, 0), (0, 2.55, 1.75, 0), (-2.2, 2.05, 1.45, 0), (-4.0, 1.15, 1.05, .1), (-7.4, .2, .3, .35)]
+    avvolgi(M, corpo, 6.0, 4.6, 1.3, .55, 2)
+    avvolgi(M, corpo, -3.7, -6.4, 2.4, .50, 6)
+    for i, (a, b) in enumerate((((-7.6, 1.9), (-6.0, -.6)), ((-5.8, 1.9), (-7.2, -.5)), ((3.0, 2.6), (4.0, -.9)), ((6.8, 1.6), (7.9, -.1)))):
+        fascia_ala(M, ALA_BLOATER, a, b, .80, 31 + i, alto=.2)
     fauci(M, 6.7, -.05, .92, 11, .8)
     occhi(M, .62, 5.75, 1.16, .20)
     return META_BLOATER
@@ -458,6 +520,11 @@ def spitter(stato=None):
         F.sfera(x, y, .72, r * 1.08, M.carne, (1, 1, .72), 'bordo_sacca', 22)
         F.sfera(x, y, .80, r * .95, M.sacca, (1, 1, .80), 'sacca', 22)
         F.sfera(x, y, .92, r * .60, M.sacca_viva, (1, 1, .85), 'cuore_sacca', 16)
+    for i, (a, b) in enumerate((((-5.9, 1.0), (-4.4, -.4)), ((-4.6, 1.1), (-5.6, -.3)), ((1.0, 1.6), (2.0, -.8)), ((3.6, 1.3), (4.0, -.3)), ((5.6, .9), (6.3, -.1)))):
+        fascia_ala(M, ALA_SPITTER, a, b, .52, 41 + i)
+    for s in (-1, 1):
+        avvolgi(M, [(2.9, .38, .46, .07), (.6, .48, .56, .07), (-2.2, .22, .26, .11)], 1.8, -1.6, 2.6, .28, 7 + s, x0=s * 2.7)
+    avvolgi(M, [(3.6, .96, .84, 0), (.2, .90, .84, 0), (-2.2, .14, .24, 0)], -.1, -1.9, 2.0, .36, 9)
     fauci(M, 3.75, 0, .95, 13, .85, apri=.6)
     for s in (-1, 1):      # mandibole che si aprono di lato
         A._nastro([(s * .95, 3.2, .1), (s * 1.45, 4.0, .1), (s * 1.25, 4.9, .05), (s * .7, 5.35, 0)], .26, M.osso)
@@ -466,188 +533,13 @@ def spitter(stato=None):
     return META_SPITTER
 
 
-# ---------- MOTHER ROT ----------
-META_MADRE = dict(id='mother_rot', cartella='zombies', nome='MOTHER ROT', apertura_m=46, apertura_u=216, riquadro_u=(232, 204), verso=-1, tonneau=False, pxu=2.5,
-                  virate=[-16, -8, 0, 8, 16], centro_u=(0, 0), eliche=[], bocche=[(0, 19.5)], punte_ala=[(-22.6, 1), (22.6, 1)],
-                  scarichi=[(-17, 1, 1), (-10.5, 2.5, 1), (10.5, 2.5, 1), (17, 1, 1)], fumo=[(-10.5, 5, 1), (10.5, 5, 1)])
-ALA_MADRE = F.pianta_trapezia(23, 11, 4.6, 8.2, freccia=2.6, diedro=3, z0=.4, spess=(.16, .10), punta=.10)
-NIDI = [(-8.2, 3.4), (8.2, 3.4), (-14.4, 1.4), (14.4, 1.4)]          # le sacche che si rompono: pezzi del boss
-CUORE = (0, 3.2)
-
-
-def _nido(M, x, y, z, r, viva=True, seme=0):
-    rng = np.random.default_rng(seme)
-    F.sfera(x, y, z, r * 1.12, M.carne, (1, 1, .55), 'bordo_nido', 28)
-    if viva:
-        F.sfera(x, y, z + .25, r, M.sacca, (1, 1, .72), 'nido', 28)
-        F.sfera(x - r * .1, y - r * .05, z + .5, r * .62, M.sacca_viva, (1, 1, .98), 'larva', 22)
-        F.sfera(x - r * .15, y + r * .1, z + r * .62, r * .26, M.luce, (1, 1.5, .8), 'pupilla', 14)
-    else:
-        F.sfera(x, y, z + .25, r * .92, M.gola, (1, 1, .62), 'vuoto', 28)
-        for i in range(9):
-            a = i * .7 + rng.uniform(-.15, .15)
-            F.cilindro((x + np.cos(a) * r, y + np.sin(a) * r, z + .3), (x + np.cos(a) * r * 1.25, y + np.sin(a) * r * 1.25, z + 1.2), r * .16, M.carne, r2=.05, lati=8)
-    for _ in range(8 if viva else 4):
-        a = rng.uniform(0, 6.28)
-        A._nastro([(x + np.cos(a + .25 * k) * r * k, y + np.sin(a + .25 * k) * r * k, z + .3 + r * .72 * np.sqrt(max(0, 1 - (k * .97) ** 2))) for k in np.linspace(.3, 1.02, 9)], .26, M.carne)
-
-
-def madre(stato=None):
-    """Idrovolante gigante diventato un alveare: scafo gonfio, quattro sacche sulle ali, un cuore in mezzo."""
-    M = Corpo(VERDE, .55)
-    t = Pelle(-24, 24, -21.5, 19, 30, '#66704f', seme=31)
-    t.marcio(310, 3.6)
-    t.macchie('#8f9a48', 5.5, .60, .3, seme=314, alfa=.6)
-    for s in (-1, 1):
-        for x in (4.5, 6.2, 11.2, 12.8, 17.2, 19, 20.6, 22):
-            t.pannello([(s * x, 9), (s * x, -4)], larghezza=.12, forza=.55)
-        t.pannello([(s * 3, 4.6), (s * 22.5, 3)], larghezza=.12)
-        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_MADRE], [q[2] for q in ALA_MADRE])) for x in np.linspace(3.4, 22.6, 24)], 1.9, 1.9, 32 + s)
-        t.fuliggine(s * 10.8, 5, 9, .9, .8)
-        t.fuliggine(s * 17.2, 3.6, 7, .8, .8)
-        t.buco(s * 19.6, 2.1, 1.3, 35 + s, 1.6)
-        t.buco(s * 5.6, -.4, .9, 38 + s, 1.1)
-    t.buco(11.4, -.6, 1.0, 41, .8)
-    t.buco(-21.4, 1.2, .9, 42, 1.0)
-    t.buco(1.3, -11.2, .8, 43, 1.7)
-    t.vene(60, 44, '#2f1218', .2, 6)
-    t.vene(34, 45, '#101a08', .24, 6, brilla=215)
-    t.invecchia(1.2)
-    l = Pelle(-21.5, 19, -6, 9, 26, '#66704f', seme=46)
-    l.marcio(460, 3.2)
-    l.vene(20, 461, '#2f1218', .2, 5)
-    l.invecchia(1.2)
-    v = pelle('pelle', t, None, l)
-    F.fusoliera([(17.6, 2.6, 2.2, -2.4, 2.0), (15.5, 3.5, 3.0, -3.2, 2.1), (12, 4.5, 3.6, -4.0, 2.2), (7, 5.5, 4.0, -4.4, 2.2), (2, 5.7, 4.0, -4.2, 2.2), (-3, 4.6, 3.4, -3.2, 2.1),
-                 (-8, 3.0, 2.7, -1.8, 2.0), (-13, 1.7, 2.3, -.4, 2.0), (-18.5, .5, 1.7, .6, 2.0)], v)
-    F.ala(ALA_MADRE, v)
-    centine(M, ALA_MADRE, (5.0, 6.8, 8.6, 11.0, 12.6, 16.4, 18.0, 19.6, 21.2), .24)
-    F.ala(F.pianta_trapezia(9.6, 5.2, 2.6, -12.4, freccia=2.4, diedro=6, z0=1.8, spess=(.11, .08), punta=.25), v, camber=0)
-    for s in (-1, 1):
-        d = F.ala([(z, le, te, 0, .10) for z, le, te in ((1.4, -13.2, -18.6), (3.4, -14, -19.4), (5.4, -15.6, -19.8), (6.4, -17, -19.4))], v, specchia=False, verticale=True, nome='deriva')[0]
-        d.location.x = s * 6.6
-        for x, y in ((10.8, 7.2), (17.2, 5.0)):
-            A.motore_radiale(M, y + 1.3, 1.7, 2.6, v, x=s * x, z=.8, ogiva=None, cilindri=9)
-            F.fusoliera([(y - 1, 1.7, 2.4, -.8, 2), (y - 4, 1.2, 1.9, -.4, 2), (y - 7, .2, 1.0, .3, 2)], v, x0=s * x, nome='gondola')
-            for i in range(4):
-                a = .5 + i * np.pi / 2 + x
-                q = (3.4, 1.9, 2.7, 1.4)[i]
-                F.cilindro((s * x, y + 1.7, .8), (s * x + np.cos(a) * q, y + 1.6, .8 + np.sin(a) * q), .22, M.brunito, r2=.1, lati=8)
-        for i, y in enumerate((9.5, 6.4, 3.2, 0)):           # costole che bucano lo scafo ai lati del cuore
-            A._nastro([(s * (1.9 + 4.0 * np.sin(k)), y - .5 * k, 3.4 + 1.5 * np.cos(k)) for k in np.linspace(.1, 1.75, 10)], .62, M.osso)
-    spina(M, -3.2, -17.6, 13, 3.0, .75)
-    # il cuore: la sacca piu' grande, tra le costole
-    F.sfera(*CUORE, 2.9, 3.9, M.carne, (.95, 1.25, .5), 'bordo_cuore', 32)
-    F.sfera(*CUORE, 3.3, 3.3, M.sacca, (.95, 1.25, .75), 'cuore', 32)
-    F.sfera(CUORE[0], CUORE[1] - .2, 4.0, 2.1, M.sacca_viva, (.95, 1.3, .95), 'nucleo', 24)
-    rng = np.random.default_rng(5)
-    for _ in range(12):
-        a = rng.uniform(0, 6.28)
-        A._nastro([(CUORE[0] + np.cos(a + .3 * k) * 3.2 * k, CUORE[1] + np.sin(a + .3 * k) * 4.1 * k, 3.4 + 2.5 * np.sqrt(max(0, 1 - (k * .97) ** 2))) for k in np.linspace(.3, 1.05, 10)], .3, M.carne)
-    for i, (x, y) in enumerate(NIDI):
-        _nido(M, x, y, 1.9 if abs(x) < 10 else 1.5, 2.15 if abs(x) < 10 else 1.95, True, 50 + i)
-    for x, y, r in ((2.9, 12.2, 1.0), (-2.7, 13.0, 1.2), (-3.6, 10.2, .8), (1.5, -6.2, 1.0), (-1.9, -5.0, 1.3), (3.2, -3.0, .9)):
-        F.sfera(x, y, 3.0 if y > 0 else 2.6, r * 1.1, M.carne, (1, 1, .8), 'bordo_sacca', 20)
-        F.sfera(x, y, 3.2 if y > 0 else 2.8, r, M.sacca, (1, 1, .95), 'sacca', 20)
-        F.sfera(x, y, 3.5 if y > 0 else 3.1, r * .5, M.sacca_viva, (1, 1, 1.1), 'cuore_sacca', 14)
-    # muso: una bocca larga con sei occhi sopra
-    F.anello(0, 17.7, -.1, 2.7, .5, M.carne, 'y')
-    fauci(M, 17.8, -.1, 2.5, 15, 2.6)
-    for x, y, r in ((.9, 15.6, .55), (2.0, 14.9, .42), (2.7, 13.9, .32)):
-        occhi(M, x, y, 2.75 - x * .12, r)
-    return META_MADRE
-
-
-META_NIDO = dict(id='mother_rot_sac_dead', cartella='zombies', nome='sacca di Mother Rot scoppiata', apertura_m=5.6, apertura_u=26.3, riquadro_u=(34, 34), verso=-1, tonneau=False, pxu=2.5,
-                 virate=[0], eliche=[], bocche=[], punte_ala=[], scarichi=[], fumo=[])
-
-
-def nido_rotto(stato=None):
-    M = Corpo(VERDE)
-    _nido(M, 0, 0, 0, 2.15, False, 60)
-    return META_NIDO
-
-
-# ---------- CARRION KING ----------
-META_RE = dict(id='carrion_king', cartella='zombies', nome='CARRION KING', apertura_m=40, apertura_u=196, riquadro_u=(212, 176), verso=-1, tonneau=False, pxu=2.5,
-               virate=[-24, -12, 0, 12, 24], centro_u=(0, 0), eliche=[], bocche=[(0, 15.8)], punte_ala=[(-19.4, -4), (19.4, -4)],
-               scarichi=[(-3.4, -3.5, .8), (3.4, -3.5, .8)], fumo=[(-6, 4, .5), (6, 4, .5)])
-BRACCIO = [(1.8, 4.6), (9.4, 9.4), (19.2, 1.2)]
-PENNE = [(3.0, 5.2, 3.4, -7.4), (4.8, 6.4, 5.8, -8.4), (6.6, 7.6, 8.2, -8.8), (8.3, 8.8, 10.6, -8.6), (10.2, 8.9, 13.0, -7.6), (12.1, 7.2, 15.2, -6.0), (14.0, 5.6, 17.0, -4.2), (15.9, 4.0, 18.4, -2.2), (17.6, 2.6, 19.4, -.4)]
-
-
-def re_carogna(stato=None):
-    """Uccello d'ossa grande come un bombardiere: le penne sono pale d'elica e lame d'ala, la corona e' un cerchio di bombe."""
-    M = Corpo(ROSSO, .55)
-    t = Pelle(-20.5, 20.5, -16, 17, 30, '#54524a', seme=21)
-    t.marcio(210, 2.4)
-    t.macchie('#8a8a80', 2.2, .66, .2, seme=214, alfa=.6)
-    t.vene(50, 22, '#1d0d10', .16, 4)
-    t.vene(26, 23, '#1a0806', .2, 4, brilla=220)
-    for s in (-1, 1):
-        t.buco(s * 6.4, -1.5, .7, 24 + s, 1.3)
-        t.buco(s * 11.6, .5, .6, 27 + s, 1.0)
-    t.invecchia(1.2)
-    v = pelle('lame', t, None, None, ROSSO)
-    for s in (-1, 1):
-        for i, (x0, y0, x1, y1) in enumerate(PENNE):         # penne: lame con la punta spezzata
-            d = np.array([x1 - x0, y1 - y0])
-            n = np.array([-d[1], d[0]]) / np.hypot(*d)
-            w = .95 - .035 * i
-            p = [np.array([x0, y0]) + d * k + n * q * w for k, q in ((0, -.55), (.55, -1.0), (.9, -.72), (1.0, -.1), (.93, .25), (.86, .85), (.5, .95), (0, .55))]
-            z = .1 + .10 * i
-            F.prisma([(s * q[0], q[1]) for q in (p if s > 0 else p[::-1])], z - .08, z + .10, v, .05, 'penna')
-            A._nastro([(s * x0, y0, z + .22), (s * (x0 + d[0] * .82), y0 + d[1] * .82, z + .16)], .34, M.osso)
-        a, b, c = BRACCIO
-        for (p, q, r) in ((a, b, .62), (b, c, .48)):
-            osso(M, (s * p[0], p[1], 1.5), (s * q[0], q[1], 1.5), r)
-        osso(M, (s * 9.6, 8.6, 1.3), (s * 17.6, 1.6, 1.3), .30)
-        for k, (dx, dy) in enumerate(((.6, 4.4), (-1.0, 3.9), (2.2, 3.7))):    # artigli
-            A._nastro([(s * 9.4, 9.4, 1.6), (s * (9.4 + dx * .7), 9.4 + dy * .65, 1.9), (s * (9.4 + dx * .8), 9.4 + dy, 1.4)], .5 - .08 * k, M.osso)
-        # due motori ancora accesi tra le costole
-        A.motore_radiale(M, 5.6, 1.35, 2.6, v, x=s * 3.7, z=.5, ogiva=None, cilindri=7)
-        F.fusoliera([(3.4, 1.3, 1.6, -.8, 2), (-.5, .95, 1.4, -.4, 2), (-3.4, .55, .9, 0, 2)], v, x0=s * 3.7, nome='gondola')
-        F.sfera(s * 3.7, -3.5, .5, .6, M.luce, (1, 1.6, 1), 'scarico', 14)
-    spina(M, 6.2, -13.4, 21, 1.6, .85)
-    costole(M, 6.0, -3.2, 9, 2.7, 1.9, .5, .24)
-    F.sfera(0, 2.4, .3, 1.35, M.luce, (.9, 1.7, .8), 'cuore', 24)
-    F.sfera(0, 2.0, 0, 1.75, M.carne, (.95, 2.0, .7), 'viscere', 24)
-    # coda a ventaglio
-    for s in (-1, 1):
-        for i, a in enumerate((.12, .42, .74)):
-            q = 5.6 - .5 * i
-            p0 = np.array([s * .3, -11.2])
-            e = p0 + np.array([s * np.sin(a), -np.cos(a)]) * q
-            n = np.array([np.cos(a), s * np.sin(a)]) * .72
-            F.prisma([tuple(p0 - n * .5), tuple(e - n), tuple(e + n), tuple(p0 + n * .5)], .5 + .12 * i, .7 + .12 * i, v, .04, 'timoniera')
-            A._nastro([(*p0, 1.0 + .1 * i), (*e, .8 + .1 * i)], .26, M.osso)
-    # collo e teschio col becco
-    F.fusoliera([(16.4, .14, .1, -.5, 2), (14.6, .8, .75, -.4, 2.1), (12.6, 1.5, 1.5, -.5, 2.2), (10.6, 2.15, 2.2, -.8, 2.2), (8.6, 1.9, 2.0, -.7, 2.1), (7.2, .9, 1.4, -.2, 2)], M.osso, nome='teschio')
-    F.fusoliera([(15.2, .35, -.7, -1.2, 2), (12, 1.1, -.8, -1.6, 2), (8.6, 1.2, -.6, -1.4, 2)], M.osso_scuro, nome='mandibola')
-    for s in (-1, 1):
-        F.sfera(s * 1.25, 11.2, 1.45, .98, M.gola, (1, 1.35, 1), 'orbita', 20)
-        F.sfera(s * 1.34, 11.5, 2.0, .60, M.luce, (.85, 1.2, .8), 'occhio', 18)
-        A._nastro([(s * .42, 12.9, 1.75), (s * .95, 11.75, 2.55), (s * 1.6, 10.7, 2.75), (s * 2.25, 10.0, 2.2)], .62, M.osso)       # arcata che scende verso il becco
-        F.sfera(s * .42, 13.6, .85, .22, M.gola, (1, 2, 1), 'narice', 10)
-    for i in range(7):                                     # corona di bombe arrugginite
-        a = np.pi + np.pi * i / 6
-        x, y = np.cos(a) * 2.0, 8.8 + np.sin(a) * 1.5
-        F.cilindro((x, y, 2.0), (x * 1.75, y + np.sin(a) * 1.6 + .2, 3.7), .30, M.brunito, r2=.24, lati=12)
-        F.cilindro((x * 1.75, y + np.sin(a) * 1.6 + .2, 3.7), (x * 2.0, y + np.sin(a) * 2.2 + .2, 4.4), .24, M.luce if i % 2 else M.osso, r2=.03, lati=12)
-    return META_RE
-
-
-
 PEZZI = {
     'husk': (META, caccia),
     'wraith': (META_WRAITH, lambda stato=None: caccia(True)),
     'shrieker': (META_SHRIEKER, shrieker),
     'bloater': (META_BLOATER, bloater),
     'spitter': (META_SPITTER, spitter),
-    'mother_rot': (META_MADRE, madre),
-    'mother_rot_sac_dead': (META_NIDO, nido_rotto),
-    'carrion_king': (META_RE, re_carogna),
 }
 for _m, _ in PEZZI.values():
-    _m['fiamma'] = 'ff4a30' if _m['id'] == 'carrion_king' else 'a6f04d'
+    _m['fiamma'] = 'a6f04d'
 META, costruisci = PEZZI.get(os.environ.get('SOLO'), PEZZI['husk'])      # prova.py guarda META e costruisci

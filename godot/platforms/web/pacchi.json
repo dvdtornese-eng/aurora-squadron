@@ -108,7 +108,9 @@
 		"assets/ui/art/chapter_*",
 		"assets/ui/art/flash_*",
 		"assets/ui/art/defeat_*",
-		"assets/ui/art/victory_*"
+		"assets/ui/art/victory_*",
+		"assets/ui/art/radio/bolt*",
+		"assets/ui/art/radio/octopus*"
 	],
 	"chapter_1": [
 		"assets/audio/effetti/impatto_roccia_*",
@@ -155,6 +157,7 @@
 		"assets/audio/musica_web/teatro_12_*"
 	],
 	"chapter_2": [
+		"assets/audio/effetti_web/raggio_*",
 		"assets/audio/effetti_web/sferzata_*",
 		"assets/audio/effetti/*_mutante_*",
 		"assets/audio/effetti_web/*_mutante_*",
@@ -184,7 +187,6 @@
 		"assets/audio/musica_web/boss_mutanti_*"
 	],
 	"chapter_3": [
-		"assets/audio/effetti_web/raggio_*",
 		"assets/audio/effetti/*_macchina_*",
 		"assets/audio/effetti_web/*_macchina_*",
 		"assets/audio/effetti_web/fabbrica_*",
@@ -233,6 +235,7 @@
 		"assets/audio/musica_web/teatro_11_*",
 		"assets/audio/musica_web/teatro_15_*",
 		"assets/audio/musica_web/boss_alieni_*",
+		"assets/audio/musica_web/boss_octopus_*",
 		"assets/audio/musica_web/finale_*"
 	],
 	"zombies": [
@@ -242,7 +245,6 @@
 		"assets/zombies/*"
 	],
 	"music_zombies": [
-		"assets/audio/musica_web/teatro_20_*",
-		"assets/audio/musica_web/boss_zombie_*"
+		"assets/audio/musica_web/teatro_20_*"
 	]
 }

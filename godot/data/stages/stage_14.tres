@@ -6,7 +6,8 @@
 script = ExtResource("1_bonus")
 number = 14
 title = "SEA OF DUST · THE MOON"
-brief = "The machines were digging here long before the war. Grab what they left and get out."
+brief = "Octopus was digging here long before the war. Grab what the machines left and get out."
+calls = PackedStringArray("start bolt The Moon! No air, no enemies, many coins. Beep!")
 world = 4
 scenery = &"moon"
 bonus = true

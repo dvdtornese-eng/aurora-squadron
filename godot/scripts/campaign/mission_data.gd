@@ -6,9 +6,8 @@ extends Resource
 enum Kind { ESCORT, DEFEND }
 
 @export var kind := Kind.ESCORT
-## Titolo e ordini mostrati all'inizio.
+## Titolo mostrato all'inizio. A dire che cosa fare è un personaggio (`mission` in `StageData.calls`).
 @export var title: String
-@export_multiline var orders: String
 ## Tratto di strada: dove comincia, quanto è lungo, a che andatura si percorre.
 @export var start := 0.0
 @export var length := 1200.0

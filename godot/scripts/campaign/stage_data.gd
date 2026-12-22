@@ -7,7 +7,10 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 
 @export var number := 1
 @export var title: String
+## Due righe per la mappa e per l'attesa prima del volo.
 @export_multiline var brief: String
+## Chi parla in volo e quando: «momento personaggio parole» (vedi `Speaker`). Poche e brevi, non in ogni quadro.
+@export var calls := PackedStringArray()
 @export var world := World.ISLANDS
 ## Cartella dello scenario in assets/environments/levels/.
 @export var scenery: StringName
@@ -26,6 +29,9 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 @export var boss_name: String
 ## Quale nave o aereo si vede (nome nel manifest). Vuoto: quello di base del suo tipo.
 @export var boss_look: StringName
+## Un secondo boss, che arriva appena cade il primo (il finale). Vuoto: nessuno.
+@export var boss_after: StringName
+@export var boss_after_name: String
 @export_group("Copione")
 ## Sequenza delle azioni del quadro (vedi scripts/campaign/screenplay.gd). Ogni nemico nuovo ha la sua azione `debut:<nome>`.
 @export_multiline var screenplay: String

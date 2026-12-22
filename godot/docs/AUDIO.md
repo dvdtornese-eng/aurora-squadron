@@ -33,7 +33,7 @@ Audio.prepara_musica(&"boss_macchine")         # carica in anticipo (schermata d
 Audio.musica(&"teatro_01", &"sfuma")           # &"subito", &"battuta" (predefinito), &"sfuma"
 Audio.musica(&"teatro_05", &"sfuma", &"teatro_01")  # l'ultimo è la riserva, se il file non è ancora arrivato (web)
 Audio.riprova_musica()                         # è arrivato un pacco: se si aspettava un brano, entra in dissolvenza
-Audio.tensione(nemici_vivi / 20.0)             # i brani dei quadri sono velati sotto 0.2 e aperti da 0.5
+Audio.tensione(nemici_vivi / 20.0)             # i brani dei quadri sono velati a 0 e aperti da 0.1
 Audio.musica_finita.connect(_su_fine_brano)    # allarme, vittoria, sconfitta
 Audio.ferma_musica()
 
@@ -62,42 +62,51 @@ Da sapere:
 
 ## I brani
 
-Una colonna sonora sola: funky da sala giochi anni Novanta, basso slap, fiati e chitarra. Ogni capitolo ha il suo colore, ogni famiglia di
-nemici la sua musica da boss (`BOSS_MUSIC`). Il carattere è quello chiesto al modello (`tools/audio/musica/brani.py`).
-I brani dei quadri hanno `calma` in `musica.json`: finché non ci sono nemici intorno un passa-basso a 3000 Hz li vela, poi si aprono
-(tensione da 0,2 a 0,5). `musica.gd` sa anche suonare un brano a strati (`base`, `ritmo` da 0,2, `eroico` da 0,55); oggi nessuno li usa.
+Brani veri di musicisti che li offrono con licenza CC BY 4.0 o CC0 (Kevin MacLeod, Jason Shaw, vitalezzz), tagliati e chiusi in ciclo; uno,
+`teatro_10`, è generato. Funk e rock pieni di energia, con un colore per capitolo; ogni famiglia di nemici ha la sua musica da boss
+(`BOSS_MUSIC`) e Octopus la sua (`OCTOPUS_MUSIC`). Autori, licenze e pagine: `assets/audio/CREDITI.md`. **I nomi degli autori devono restare nei
+crediti del gioco**: lo controlla `tests/audio/controlla_crediti.py`. Come cambiarne uno: `tools/audio/LEGGIMI.md`.
+I brani dei quadri hanno `calma` in `musica.json`: a cielo vuoto un passa-basso a 3000 Hz li vela, e coi primi nemici si aprono (tensione
+da 0,02 a 0,1): per quasi tutto il volo si sentono interi. `musica.gd` sa anche suonare un brano a strati (`base`, `ritmo` da 0,2, `eroico` da 0,55); oggi nessuno li usa.
 Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita `game_audio.gd`.
 
-| Nome | Carattere | bpm | Durata | Ciclo |
-|---|---|---|---|---|
-| `menu` | maestoso, corni e archi | 88 | 65 s | sì |
-| `hangar` | swing da big band anni Quaranta | 124 | 31 s | sì |
-| `teatro_01` | avventura sul mare, corni e oboe | 132 | 73 s | sì |
-| `teatro_02` | flauti di legno, marimba, tamburi di giungla | 122 | 79 s | sì |
-| `teatro_03` | marcia militare prima dell'alba | 126 | 76 s | sì |
-| `teatro_04` | nebbia del nord: celesta, violoncello, archi gelidi | 116 | 66 s | sì |
-| `teatro_05` | sbarco all'alba: archi al galoppo, tromba | 128 | 60 s | sì |
-| `teatro_06` | caccia alla flotta: pizzicati, archi velocissimi | 142 | 54 s | sì |
-| `teatro_07` | difesa dell'aeroporto, tamburi e corni | 134 | 57 s | sì |
-| `teatro_08` | tempesta: archi vorticosi, corno inglese, coro | 144 | 53 s | sì |
-| `teatro_09` | missione di notte: bassi scuri, clarinetto basso | 108 | 71 s | sì |
-| `teatro_10` | fiume nella giungla: oboe frigio, percussioni a mano | 130 | 59 s | sì |
-| `teatro_11` | battaglia finale: coro maschile, campana, ottoni enormi | 138 | 56 s | sì |
-| `allarme` | 10 secondi prima del boss | 120 | 10 s | no |
-| `boss_portaerei` | rullante e ottoni bassi | 150 | 51 s | sì |
-| `boss_caccia` | duello, archi velocissimi | 164 | 47 s | sì |
-| `boss_bombardieri` | cromatico, coro minaccioso | 124 | 62 s | sì |
-| `boss_corazzata` | lento e pesante, incudine e taiko | 112 | 69 s | sì |
-| `vittoria` | fanfara breve, lunga quanto la scena di fine quadro | 112 | 7 s | no |
-| `sconfitta` | corale basso | 66 | 18 s | no |
-| `finale` | vittoria dell'ultimo livello | 96 | 80 s | sì |
+| Nome | Titolo | Carattere | bpm | Durata | Ciclo |
+|---|---|---|---|---|---|
+| `menu` | Aces High | titolo: funk con organo e chitarra | 102 | 56 s | sì |
+| `hangar` | Funk Game Loop | scelta del pilota: funk leggero | 105 | 46 s | sì |
+| `teatro_01` | Surf Shimmy | mare aperto: surf rock veloce | 170 | 56 s | sì |
+| `teatro_02` | Hotrock | isole: chitarre rock e fiati | 128 | 52 s | sì |
+| `teatro_03` | Marathon Man | battaglia di flotte: rock che spinge | 96 | 40 s | sì |
+| `teatro_12` | Bustin Loose | vulcano: rock veloce | 145 | 53 s | sì |
+| `teatro_04` | Ectoplasm | acqua velenosa: funk scuro | 112 | 43 s | sì |
+| `teatro_05` | World Vice | giungla mutante: azione ritmata | 134 | 43 s | sì |
+| `teatro_06` | Spy Groove | cimitero di navi: groove da spie, organo e conga | 115 | 50 s | sì |
+| `teatro_13` | Laser Groove | ghiacci: anni Ottanta, brillante | 140 | 55 s | sì |
+| `teatro_07` | Robo-Western | deserto di rottami: western elettronico | 122 | 39 s | sì |
+| `teatro_08` | Hot Pursuit | città in rovina: inseguimento | 122 | 56 s | sì |
+| `teatro_09` | Brute Force | fabbrica: elettronica | 110 | 52 s | sì |
+| `teatro_14` | Fantasia Fantasia | Luna: sintetizzatori da viaggio | 118 | 57 s | sì |
+| `teatro_10` | Alien Shore | riva aliena: funk cosmico (generato) | 129 | 52 s | sì |
+| `teatro_11` | Obliteration | dentro l'alveare: azione piena | 140 | 55 s | sì |
+| `teatro_15` | Disco con Tutti | spazio profondo, si torna a casa: disco con fiati | 115 | 42 s | sì |
+| `teatro_20` | Curse of the Scarab | ondate di zombie e mummie: battaglia dal sapore egiziano | 190 | 55 s | sì |
+| `boss_predoni` | District Four | boss dei predoni: percussioni pesanti e veloci | 176 | 55 s | sì |
+| `boss_mutanti` | Mistake the Getaway | boss mutanti: fiati e bassi da fuga | 141 | 54 s | sì |
+| `boss_macchine` | Hard Bounce | boss macchine: rock duro e secco | 145 | 53 s | sì |
+| `boss_alieni` | Hi Fi Brutality | boss alieni: metal | 140 | 54 s | sì |
+| `boss_octopus` | Clash Defiant | Octopus, l'ultimo: la battaglia più grande | 170 | 51 s | sì |
+| `allarme` | Gustav Sting | 10 secondi prima del boss: archi e percussioni | 132 | 10 s | no |
+| `vittoria` | The Curtain Rises | fanfara breve, lunga quanto la scena di fine quadro | 112 | 7 s | no |
+| `sconfitta` | Greta Sting | archi lenti | 66 | 14 s | no |
+| `finale` | Groovy Baby | vittoria dell'ultimo quadro: funk allegro | 120 | 56 s | sì |
 
 ## In partita (`scripts/view/game_audio.gd`)
 
-- **Tensione:** minaccia del direttore diviso 9, più un aiuto che cresce lungo il quadro. In volo la calma occupa circa un quinto del tempo.
+- **Tensione:** minaccia del direttore diviso 9, più un aiuto che cresce lungo il quadro.
 - **Tempo dello scenario** (`SceneryTheme.weather`): pioggia, tempesta, polvere, cenere e braci hanno il loro rumore di fondo (`WEATHER`).
 - **Boss:** `allarme` parte subito all'avviso; la musica del boss attacca sulla battuta in cui il boss prende posizione (`BOSS_MUSIC_AT`).
   `esplosione_boss` parte quando comincia l'agonia: il suo colpo finale cade a 2,8 secondi, quando il boss sparisce e parte la fanfara.
+- **Radio:** Nova, Doc Fizz, Bolt e Octopus hanno ognuno il suo segnale (`Speaker.sound()`, suoni `radio_…`). Una gabbia aperta suona `prigioniero_libero`.
 - Bomba o missili finiti: `ui_errore` (segnale `Sim.weapon_empty`).
 - **Famiglie:** mutanti, macchine, alieni e zombie hanno i loro suoni, con lo stesso nome e la famiglia in fondo: `sparo_`, `morte_`,
   `passaggio_`, `verso_` (il boss che arriva o si infuria, e il gigante della famiglia), `sciame_…_ciclo` (il ronzio di fondo). La famiglia la
@@ -113,10 +122,10 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 ## Peso e pacchi del web
 
 - I suoni fino a 0,6 secondi sono WAV (importati in QOA), quelli più lunghi e i cicli Ogg. Le musiche sono Ogg qualità 2
-  (`tools/audio/musica/monta.py`). In tutto PESO_PIENO MB di musica e 5,4 di effetti.
-- **Il web ha i suoi file**, rifatti dagli originali e non da questi Ogg: `musica_web/` (PESO_WEB MB: menu PESO_MENU, quadro 1 PESO_UNO) e
+  (`tools/audio/musica/monta.py`). In tutto 15 MB di musica e 5,4 di effetti.
+- **Il web ha i suoi file**, rifatti dagli originali e non da questi Ogg: `musica_web/` (8,6 MB: menu 0,37, quadro 1 0,35) e
   `effetti_web/` (solo i suoni lunghi, 2,3 MB). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
-  `tools/audio/effetti/lib.py`: 32 kHz (i cicli dei suoni 44,1), qualità intorno a zero, al massimo 32 battute. Il disturbo della
+  `tools/audio/effetti/lib.py`: 32 kHz (i cicli dei suoni 44,1), qualità intorno a zero, le stesse durate. Il disturbo della
   compressione, pesato sull'orecchio, sale da 0,6 a circa 2,5 dB sulle musiche: dal telefono non dovrebbe notarsi `[DA VERIFICARE]`.
   Le altre versioni del gioco usano `musica/` ed `effetti/`; ogni profilo di esportazione lascia fuori i file che non usa.
 - Sul web i file arrivano a pacchi mentre si guarda il menu o si vola. Quando `ExtraPack` ne apre uno, `Audio.file_arrivati()` cerca i
@@ -167,6 +176,7 @@ il codice se ne accorge da solo (`Audio.campioni`) e compensa. Su PC e telefono 
 ```bash
 python3 tests/audio/genera_finti.py        # toni finti in tests/audio/finti/ (non si consegnano)
 python3 tests/audio/controlla_effetti.py  # formato, durata, sonorità, picchi, cicli
+python3 tests/audio/controlla_crediti.py  # ogni brano ha titolo e autore nei crediti
 godot --headless --import
 godot --headless --audio-driver Dummy --path . --script res://tests/audio/prova_audio.gd   # esce con 0 o 1
 godot --headless --audio-driver Dummy --path . --script res://tests/audio/prova_versi.gd   # ogni nemico, boss, posto e pilota ha il suo suono

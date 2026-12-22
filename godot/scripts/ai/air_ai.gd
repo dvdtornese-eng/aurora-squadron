@@ -5,6 +5,8 @@ extends RefCounted
 const Kind := Enemy.Kind
 ## Distanza a cui un assalitore sgancia.
 const TORPEDO_RANGE := 150.0
+## Quanto sotto il centro dell'aereo si stacca il siluro.
+const RELEASE := 10.0
 const BOMB_RANGE := 78.0
 
 
@@ -126,17 +128,17 @@ static func _raider(s: Sim, e: Enemy, dt: float) -> void:
 	var far := to.length()
 	if e.torpedo and far < TORPEDO_RANGE and _water_ahead(s, e):
 		e.payload -= 1
-		Mission.launch_torpedo(s, e.x, e.y + 10.0, e.prey)
+		Mission.launch_torpedo(s, e.x, e.y + RELEASE, e.prey)
 	elif far < BOMB_RANGE:
 		e.payload -= 1
 		e.cd = 0.3
 		Mission.drop_bomb(s, e.x, e.y, e.prey, Vector2(0.0, e.prey.half.y * 0.5 * (1.0 if e.payload % 2 == 0 else -1.0)))
 
 
-## Tra l'aereo e la nave c'è solo acqua. Altrimenti il siluro resta a bordo e si sgancia da vicino, come una bomba.
+## Tra il punto di sgancio, poco sotto l'aereo, e la nave c'è solo acqua. Altrimenti il siluro resta a bordo e si sgancia da vicino, come una bomba.
 static func _water_ahead(s: Sim, e: Enemy) -> bool:
 	for i in 8:
-		var p := Vector2(e.x, e.y).lerp(Vector2(e.prey.x, e.prey.y), i / 8.0)
+		var p := Vector2(e.x, e.y + RELEASE).lerp(Vector2(e.prey.x, e.prey.y), i / 8.0)
 		if not s.terrain.is_water(p.x, s.scroll + K.H - p.y):
 			return false
 	return true

@@ -79,7 +79,7 @@ def controlla(cartella, q):
     corsa = [r["tensione"] for r in stato if r["t"] < next((t for t, n, _ in fasi if n == "WARN"), durata)]
     if corsa:
         c = np.array(corsa)
-        print(f"musica in volo: velata {100 * np.mean(c < 0.2):.0f}%  a metà {100 * np.mean((c >= 0.2) & (c < 0.5)):.0f}%  aperta {100 * np.mean(c >= 0.5):.0f}%  (cambi {int(np.abs(np.diff((c > 0.5).astype(int))).sum())})")
+        print(f"musica in volo: velata {100 * np.mean(c <= 0.02):.0f}%  a metà {100 * np.mean((c > 0.02) & (c < 0.1)):.0f}%  aperta {100 * np.mean(c >= 0.1):.0f}%  (cambi {int(np.abs(np.diff((c >= 0.1).astype(int))).sum())})")
 
     # Suoni
     suoni = Counter(r["suono"] for r in righe if "suono" in r)

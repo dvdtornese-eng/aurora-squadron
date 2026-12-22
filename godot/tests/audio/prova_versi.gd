@@ -64,6 +64,7 @@ func _run() -> void:
 		_stage(n)
 	_boss_attacks()
 	_pilots()
+	_voices()
 	_songs()
 	_packs()
 	print("%s: %d difetti su %d regole" % ["ERRORI" if _errors else "TUTTO BENE", _errors, _rules])
@@ -161,7 +162,7 @@ func _stage(n: int) -> void:
 	var want: Array = STAGES[n]
 	_check(audio.cicli._per_chiave.has(&"nemici") and audio.cicli._per_chiave[&"nemici"].evento == want[1], "quadro %d: il ronzio è della sua gente" % n)
 	_check(audio.cicli._per_chiave.has(&"ambiente") and audio.cicli._per_chiave[&"ambiente"].evento == want[2], "quadro %d: il posto ha il suo rumore" % n)
-	if not s.stage.has_boss() and n != Survival.STAGE:
+	if not s.stage.has_boss():
 		return
 	var b := _boss()
 	var arrival := _heard(func() -> void: s.boss_arrived.emit(b))
@@ -213,6 +214,20 @@ func _pilots() -> void:
 		_check(audio.cicli._per_chiave[&"motore"].evento == turn[2], "%s: il suo motore" % turn[0], audio.cicli._per_chiave[&"motore"].evento)
 
 
+## Chi parla alla radio si riconosce già dal suono che lo annuncia; una gabbia aperta si sente.
+func _voices() -> void:
+	var used: Array[StringName] = []
+	for who: StringName in Speaker.CAST:
+		var call_sign := Speaker.sound(who)
+		_check(_heard(func() -> void: audio.suona(call_sign)) == [call_sign], "%s: il suo suono alla radio" % who, call_sign)
+		_check(who == &"shadow" or call_sign not in used, "%s: è solo suo" % who, call_sign)
+		used.append(call_sign)
+	_check(Speaker.sound(&"shadow") == Speaker.sound(&"octopus"), "la voce sconosciuta si riconosce: è Octopus")
+	var s := _game(2)
+	var free := _heard(func() -> void: s.prisoners_freed.emit(Captive.new(AT.x, 0.0)))
+	_check(free == [&"prigioniero_libero"], "gabbia: si sente aprire", free)
+
+
 ## Ogni quadro ha un brano tutto suo e ogni famiglia di boss il proprio. Sul web stanno nel pacco delle prime musiche o in quello del capitolo.
 func _songs() -> void:
 	var known: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/musica_web/musica.json"))
@@ -222,7 +237,11 @@ func _songs() -> void:
 		var s := _game(n)
 		var songs: Array[StringName] = [s.stage.song()]
 		if s.stage.has_boss():
-			songs.append(ear.BOSS_MUSIC[ear._kin])
+			songs.append(ear._boss_song())
+		if s.stage.boss_after != &"":
+			s.second_boss = true
+			_check(ear._boss_song() not in songs, "quadro %d: il secondo boss ha la sua musica" % n, songs)
+			songs.append(ear._boss_song())
 		_check(not used.has(songs[0]), "quadro %d: la sua musica è solo sua" % n, songs[0])
 		used[songs[0]] = n
 		for song in songs:
@@ -244,7 +263,7 @@ func _packs() -> void:
 	for turn: Array in [[&"arma_energia", "crescent"], [&"motore_alieno_ciclo", "crescent"], [&"arma_onde", "flyingfish"]]:
 		var where := _packs_of(turn[0], plan)
 		_check(where == [turn[1]], "%s: sul web sta col suo aereo" % turn[0], where)
-	for turn: Array in [[&"roccia", 12], [&"impatto_roccia", 12], [&"sferzata", 4], [&"raggio_carica", 9], [&"raggio_fuoco", 9],
+	for turn: Array in [[&"roccia", 12], [&"impatto_roccia", 12], [&"sferzata", 4], [&"raggio_carica", 4], [&"raggio_fuoco", 4],
 			[&"impatto_scudo", 10], [&"impatto_carne", 4], [&"impatto_carne", Survival.STAGE]]:
 		for pack in _packs_of(turn[0], plan):
 			_check(StringName(pack) in downloads.packs_for(turn[1]), "quadro %d: %s è già arrivato" % [turn[1], turn[0]], pack)

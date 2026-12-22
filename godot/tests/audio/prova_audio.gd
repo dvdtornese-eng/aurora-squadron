@@ -397,12 +397,12 @@ func _musica_strati() -> void:
 	await _aspetta(1.0)
 	_ok(absf(m.taglio() - m.TAGLIO_CALMA) < 40.0 and AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"Musica"), 0),
 			"brano di un quadro senza nemici: musica velata (%.0f Hz)" % m.taglio())
-	audio.tensione(1.0)
+	audio.tensione(0.15)
 	await _aspetta(3.0)
-	_ok(m.taglio() == m.TAGLIO_APERTO, "arrivano i nemici: la musica si apre (%.0f Hz)" % m.taglio())
+	_ok(m.taglio() == m.TAGLIO_APERTO, "bastano i primi nemici, e la musica si apre (%.0f Hz)" % m.taglio())
 	audio.tensione(0.0)
 	audio.musica(&"menu", &"subito")
-	await _aspetta(1.0)
+	await _aspetta(1.3)
 	_ok(m.taglio() == m.TAGLIO_APERTO, "il menu non si vela mai")
 
 

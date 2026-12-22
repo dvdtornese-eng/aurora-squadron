@@ -8,8 +8,8 @@ extends RefCounted
 
 ## Nome mostrato, tipo, quadro del debutto e, per gli attori, le parti che prendono.
 const INFO := {
-	&"hornet": ["HORNET", "Raider autogyro", 1],
-	&"raptor": ["RAPTOR", "Twin-fan fighter", 1],
+	&"hornet": ["HORNET", "Raider fighter", 1],
+	&"raptor": ["RAPTOR", "Twin-engine fighter", 1],
 	&"tank": ["SCRAPPER", "Light tank", 2],
 	&"truck": ["SUPPLY TRUCK", "Loot on wheels", 2],
 	&"gunboat": ["GUNBOAT", "Raider patrol craft", 1],
@@ -29,6 +29,9 @@ const INFO := {
 	&"crawler": ["CRAWLER", "Armoured crab", 5, [&"tank"]],
 	&"bloom": ["ACID BLOOM", "Do not fly over it", 5, [&"flak"]],
 	&"maw": ["THE MAW", "Winged beast", 6, [&"titan"]],
+	# gli aerei del capitolo 1 rifatti a macchina, da quando la mutazione lascia il posto a chi la comanda
+	&"hornet_mk2": ["HORNET REBUILT", "No pilot. Only wires", 6, [&"hornet"]],
+	&"raptor_mk2": ["RAPTOR REBUILT", "No crew. It still shoots", 6, [&"raptor", &"viper"]],
 	# ---- capitolo 3, Machines ----
 	&"drone": ["SWARM DRONE", "Four rotors, one mind", 7, [&"hornet", &"wasp", &"ghost", &"reaper"]],
 	&"gyro": ["GYRO", "Robot helicopter", 7, [&"gunship"]],

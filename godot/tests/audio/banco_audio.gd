@@ -11,7 +11,7 @@ const ALTEZZA: float = 48.0
 const BRANI: Array[StringName] = [&"menu", &"hangar", &"teatro_01", &"teatro_02", &"teatro_03",
 	&"teatro_04", &"teatro_05", &"teatro_06", &"teatro_07", &"teatro_08", &"teatro_09", &"teatro_10",
 	&"teatro_11", &"teatro_12", &"teatro_13", &"teatro_14", &"teatro_15", &"teatro_20", &"boss_predoni", &"boss_mutanti",
-	&"boss_macchine", &"boss_alieni", &"boss_zombie", &"allarme", &"vittoria", &"sconfitta", &"finale"]
+	&"boss_macchine", &"boss_alieni", &"boss_octopus", &"allarme", &"vittoria", &"sconfitta", &"finale"]
 
 @onready var _audio: Autoload = get_node("/root/Audio")
 

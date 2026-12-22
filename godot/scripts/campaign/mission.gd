@@ -88,9 +88,7 @@ func _begin(s: Sim) -> void:
 	_move_allies(s, 0.0)
 	# Chi difende parte almeno con un potenziamento: durante la missione i nemici ne lasciano pochi.
 	s.add_pickup(&"pow", K.W / 2.0, -10.0)
-	s.show_banner(data.title, "ESCORT MISSION" if data.kind == MissionData.Kind.ESCORT else "DEFENCE MISSION", 3.6)
-	s.orders = data.orders
-	s.brief_t = 5.0
+	s.show_banner(data.title, "ESCORT MISSION" if data.kind == MissionData.Kind.ESCORT else "DEFENCE MISSION", 2.6)
 	s.mission_started.emit(self)
 
 

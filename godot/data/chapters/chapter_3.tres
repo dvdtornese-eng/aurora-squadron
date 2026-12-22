@@ -6,13 +6,15 @@
 script = ExtResource("1_chapter")
 number = 3
 title = "MACHINES"
-tagline = "Built to clean the world. Of us."
+tagline = "The planes are back. Nobody is inside."
 stages = PackedInt32Array(7, 8, 9)
 bonus = 14
 tint = Color(0.93, 0.55, 0.2, 1)
-opening = "Drones, walkers, factories that fly. No pilots to scare and no one to surrender. Only an order that nobody can take back."
-turn_title = "SOMEBODY SAW IT"
-turn_text = "The core is down and every machine has stopped. A minute later, so has every radio.
+opening = "Beep! I am Bolt. I was made in that factory, and I ran away. Every machine there obeys one voice in the dark. It never says its name."
+opening_by = &"bolt"
+turn_title = "OCTOPUS"
+turn_text = "So you broke my toys. The Black Tide was mine. The bomb was mine. The machines were mine.
 
-The flash was seen from very far away. Now they have come to look."
+Now look up, little pilots. I have called some friends."
+turn_by = &"octopus"
 turn_art = &"chapter_4"

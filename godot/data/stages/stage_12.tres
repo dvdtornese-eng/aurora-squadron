@@ -7,6 +7,7 @@ script = ExtResource("1_bonus")
 number = 12
 title = "RING OF FIRE · VOLCANO"
 brief = "No raiders here, only the mountain. Dodge the lava bombs and take every coin you can."
+calls = PackedStringArray("start nova No raiders here, only the mountain. Grab the coins!")
 world = 4
 scenery = &"volcano"
 bonus = true

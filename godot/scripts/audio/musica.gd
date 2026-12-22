@@ -19,8 +19,10 @@ const PAUSA_DB: float = -8.0
 const TAGLIO_APERTO: float = 20500.0
 const TAGLIO_PAUSA: float = 900.0
 const TAGLIO_PERICOLO: float = 2200.0
-## I brani con «calma» in musica.json: senza nemici intorno la musica è velata, e si apre quando arriva la battaglia.
+## I brani con «calma» in musica.json: a cielo vuoto la musica è velata, e si apre appena arrivano i primi nemici.
 const TAGLIO_CALMA: float = 3000.0
+const CALMA_VUOTA: float = 0.02
+const CALMA_FINITA: float = 0.1
 const SFUMATURA: float = 1.5
 const SFUMATURA_BATTUTA: float = 0.25
 ## Secondi per passare da tensione 0 a 1 e da 1 a 0: si sale in fretta, si torna alla calma piano.
@@ -655,7 +657,7 @@ func _volume_voluto(b: Brano, i: int) -> float:
 		&"eroico":
 			return sin(lotta * PI * 0.5)
 		&"ritmo":
-			return smoothstep(0.2, 0.5, b.tensione) * cos(lotta * PI * 0.5)
+			return smoothstep(CALMA_VUOTA, CALMA_FINITA, b.tensione) * cos(lotta * PI * 0.5)
 		_:
 			return cos(lotta * PI * 0.5)
 
@@ -754,7 +756,7 @@ func _cambia(b: Brano, transizione: StringName) -> void:
 
 func _taglio_brano() -> float:
 	var b: Brano = _lettori[_attivo].brano
-	if b == null or not b.calma or b.tensione >= 0.5:
+	if b == null or not b.calma or b.tensione >= CALMA_FINITA:
 		return TAGLIO_APERTO
 	return exp(lerpf(log(TAGLIO_CALMA), log(TAGLIO_APERTO), smoothstep(0.2, 0.5, b.tensione)))
 

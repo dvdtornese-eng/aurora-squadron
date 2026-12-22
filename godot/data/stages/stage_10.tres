@@ -7,7 +7,6 @@
 script = ExtResource("2_15lu1")
 kind = 1
 title = "DEFEND THE BASE"
-orders = "Every bomber on this coast is heading for our base. Keep the buildings with the blue bars standing."
 start = 4030.0
 length = 880.0
 speed = 22.0
@@ -19,7 +18,8 @@ site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel
 script = ExtResource("1_15lu1")
 number = 10
 title = "ALIEN SHORE · FIRST CONTACT"
-brief = "They came down along the coast and the coast changed colour. Hold the last base on this side of the river."
+brief = "Octopus called, and they came. Hold the last base on this side of the river."
+calls = PackedStringArray("start nova New colours on the coast. Nobody on Earth paints like that.", "mission nova Every bomber is heading for our base. Hold on!", "freed nova Everyone is out. Octopus has nobody left to hide behind.")
 world = 3
 scenery = &"alien_shore"
 boss_type = &"harvester"

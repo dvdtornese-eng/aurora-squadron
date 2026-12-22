@@ -6,7 +6,8 @@
 script = ExtResource("1_bonus")
 number = 13
 title = "WHITE SILENCE · GLACIER"
-brief = "The cold kept the mutation out. It did not keep the ice up. Mind the falling blocks."
+brief = "The cold kept the mutants out. It did not keep the ice up. Mind the falling blocks."
+calls = PackedStringArray("start doc Falling ice! Cold, slippery, and full of coins.")
 world = 4
 scenery = &"glacier"
 bonus = true

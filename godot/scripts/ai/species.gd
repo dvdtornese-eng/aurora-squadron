@@ -7,7 +7,7 @@ extends RefCounted
 const Kind := Enemy.Kind
 ## Mezzo lato del riquadro di collisione, secondo il disegno.
 const RADIUS: Dictionary[StringName, float] = {
-	&"hornet": 12.0, &"raptor": 14.0, &"wasp": 13.0, &"gunship": 18.0,
+	&"hornet": 12.0, &"raptor": 14.0, &"hornet_mk2": 12.0, &"raptor_mk2": 14.0, &"wasp": 13.0, &"gunship": 18.0,
 	&"spore": 11.0, &"stinger": 14.0, &"serpent": 13.0, &"manta": 15.0, &"crawler": 15.0, &"maw": 31.0, &"bloom": 14.0,
 	&"drone": 13.0, &"gyro": 17.0, &"razor": 13.0, &"walker": 15.0, &"pylon": 14.0, &"gyro_heavy": 21.0, &"foundry": 34.0, &"skimmer": 14.0,
 	&"wisp": 10.0, &"saucer": 15.0, &"lance": 11.0, &"strider": 14.0, &"orbiter": 17.0, &"obelisk": 14.0, &"reaver": 34.0,

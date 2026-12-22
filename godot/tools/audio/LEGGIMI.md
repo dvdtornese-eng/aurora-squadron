@@ -12,17 +12,22 @@ Cartella di lavoro (registrazioni, modelli, prove): variabile `AURORA_AUDIO`, al
 
 Servono numpy, scipy, soundfile, numba, pyloudnorm, matplotlib.
 
-## `musica/` — musiche generate in locale con ACE-Step 1.5
+## `musica/` — brani veri, adattati
 
-Il metodo è quello della skill ufficiale `acestep-songwriting` (nel repository di ACE-Step 1.5, licenza MIT): una descrizione ricca e senza
-stili in conflitto, le sezioni scritte nel testo, tempo e tonalità a parte. Nessun servizio a pagamento e nessuna registrazione di altri.
+Quasi tutta la colonna sonora è fatta di brani già pubblicati dai loro autori (Kevin MacLeod, Jason Shaw, vitalezzz), con licenze che
+permettono di venderli dentro un gioco, modificarli e ripubblicarli. L'elenco, con titolo, autore, licenza e pagina, è in `brani.py`.
 
-1. `python3 brani.py [seme…]` scrive `lavori.json`. Lo stile di tutta la colonna sonora è in `STILE` e `FINE`; ogni brano ha il suo tempo, la sua
-   tonalità, il suo colore e le sue sezioni in `BRANI`. **Per cambiare genere si cambia qui.**
-2. `python3 genera.py lavori.json` suona i brani con ACE-Step 1.5 XL turbo (licenza MIT, via diffusers): senza scheda grafica circa 5 minuti
-   l'uno e 12 GB di memoria. Salta i file già fatti; un altro seme è un'altra esecuzione. Il convertitore dei pesi che mancano in diffusers è
-   `converti_tok.py`.
-3. `python3 giudizio.py file…` dà un voto a ogni esecuzione: aiuta a scartare quelle rotte, non sostituisce l'orecchio.
-4. `python3 monta.py [brano…]` trova le battute, sceglie il giro che si richiude meglio (al massimo 32), lo cuce, lo porta alla sonorità giusta,
-   esporta in Ogg e scrive `musica.json`. Se di un brano si tiene un altro seme lo si scrive in `SCELTI`.
-5. `python3 leggera.py [brano…]` rifà dagli stessi FLAC la versione del web in `assets/audio/musica_web/`. Serve `oggenc` (vorbis-tools).
+1. `python3 brani.py scarica` prende gli originali dai siti degli autori.
+2. `python3 monta.py [brano…]` trova le battute, sceglie il giro che si richiude meglio (da 36 a 58 secondi), lo cuce, lo porta alla
+   sonorità giusta, esporta in Ogg e scrive `musica.json`.
+3. `python3 leggera.py [brano…]` rifà dagli stessi originali la versione del web in `assets/audio/musica_web/`. Serve `oggenc` (vorbis-tools).
+4. `python3 brani.py crediti` riscrive la tabella dei brani in `assets/audio/CREDITI.md`.
+
+**Per cambiare un brano:** si legge la licenza sulla sua pagina (vanno bene CC0 e CC BY; no NC, ND, SA e licenze che vietano di ridistribuire
+il file, perché il repository è pubblico), si cambia la sua riga in `brani.py`, si rifanno i passi da 1 a 4 e si aggiorna il titolo in
+`scripts/ui/credits_screen.gd` e in `docs/CREDITI.md`. `da` e `a` nella riga dicono da che secondo a che secondo cercare il giro.
+`python3 giudizio.py file…` dà un voto alla qualità della registrazione: aiuta a scartare, non sostituisce l'orecchio.
+
+Un brano solo è generato (`GENERATI` in `brani.py`): `python3 brani.py lavori` e `python3 genera.py lavori.json` lo suonano con ACE-Step 1.5 XL
+turbo (licenza MIT, via diffusers), senza scheda grafica in circa 5 minuti e con 12 GB di memoria. Il convertitore dei pesi che mancano in
+diffusers è `converti_tok.py`.
