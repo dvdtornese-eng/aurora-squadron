@@ -14,9 +14,9 @@ canvas { display: block; outline: none; touch-action: none; }
 #sky::after { content: ""; position: absolute; inset: 0;
 	background: linear-gradient(#0b162259, #0b162200 26%, #0b162200 42%, #0b1622b3); }
 #logo, #meter { position: absolute; left: 50%; transform: translateX(-50%); }
-#logo { width: calc(960 * var(--u)); height: auto; bottom: calc(570 * var(--u) + var(--hint) + env(safe-area-inset-bottom)); }
+#logo { width: calc(960 * var(--u)); height: auto; bottom: calc(752 * var(--u) + var(--hint) + env(safe-area-inset-bottom)); }
 #meter { display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: calc(18 * var(--u)); width: calc(860 * var(--u));
-	bottom: calc(300 * var(--u) + var(--hint) + env(safe-area-inset-bottom)); color: #d2ab5c; }
+	bottom: calc(482 * var(--u) + var(--hint) + env(safe-area-inset-bottom)); color: #d2ab5c; }
 #track { position: relative; width: 100%; height: calc(34 * var(--u)); }
 #track, #bar { --step: calc(100% / 27.8); background: repeating-linear-gradient(90deg, #20303d 0 calc(var(--step) * .8), #0000 0 var(--step)); }
 #bar { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, #f8bd3d 0 calc(var(--step) * .8), #0000 0 var(--step));
@@ -28,7 +28,7 @@ canvas { display: block; outline: none; touch-action: none; }
 @media (pointer: coarse) { #loading { --hint: 0px; } }
 @media (min-aspect-ratio: 105/100) {
 	#loading { --u: calc(100vh / 1920); --wide: min(1080 * var(--u), 40vw);
-		--top: calc((100vh - 922 * var(--u) + 460 * var(--u) - clamp(460 * var(--u), 17.7vw, 598 * var(--u)) - var(--hint)) / 2); }
+		--top: calc((100vh - 1104 * var(--u) + 642 * var(--u) - clamp(642 * var(--u), 24.7vw, 835 * var(--u)) - var(--hint)) / 2); }
 	#sky { background-image: url(avvio/cielo_h.webp); }
 	#logo, #meter { left: auto; right: calc(5.5vw + var(--wide) / 2); transform: translateX(50%); bottom: auto; }
 	#logo { width: min(960 * var(--u), var(--wide)); top: var(--top); }

@@ -1,0 +1,34 @@
+{
+	"rock_lava": {
+		"file": "rock_lava.webp",
+		"w": 58.0,
+		"h": 58.0,
+		"scale": 3.034,
+		"frames": 16,
+		"note": "masso dei quadri bonus: 16 pose di un giro completo"
+	},
+	"rock_ice": {
+		"file": "rock_ice.webp",
+		"w": 58.0,
+		"h": 58.0,
+		"scale": 3.034,
+		"frames": 16,
+		"note": "masso dei quadri bonus: 16 pose di un giro completo"
+	},
+	"rock_moon": {
+		"file": "rock_moon.webp",
+		"w": 58.0,
+		"h": 58.0,
+		"scale": 3.034,
+		"frames": 16,
+		"note": "masso dei quadri bonus: 16 pose di un giro completo"
+	},
+	"rock_space": {
+		"file": "rock_space.webp",
+		"w": 58.0,
+		"h": 58.0,
+		"scale": 3.034,
+		"frames": 16,
+		"note": "masso dei quadri bonus: 16 pose di un giro completo"
+	}
+}

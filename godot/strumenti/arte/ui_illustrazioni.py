@@ -83,8 +83,35 @@ SFONDI = {
         "and four small plain grey escort ships, all leaving long white wakes across the shining water. Broad "
         "sunbeams break through majestic golden cumulus clouds. Triumphant, hopeful. Empty sky.",
 }
+# I quattro capitoli della campagna (sfondo della mappa) e il lampo che chiude il primo: stessa vista dall'alto, il mondo cambia.
+ALTO = ("Seen from an aeroplane very high up, camera tilted steeply down, the horizon close to the top edge. ")
+CAPITOLI = {
+    "chapter_1": ALTO + "A chain of lush green tropical islands with white beaches and bright turquoise lagoons, scattered "
+        "across a deep blue ocean. Small puffy white clouds cast soft shadows on the water. Tiny as specks, a few grey warships "
+        "draw thin white wakes. Far away on the horizon thin columns of black smoke rise. Clear warm morning light, inviting, "
+        "adventurous.",
+    "chapter_2": ALTO + "The same tropical islands months after a catastrophe. The sea glows a sickly luminous green. The "
+        "islands are overgrown with giant violet and orange mushrooms and huge twisted thorny vines. The colossal tentacles of a "
+        "giant sea creature rise out of the water around a rusted shipwreck wrapped in roots. Poisonous yellow-green haze, drifting "
+        "glowing spores, a dark towering cloud on the horizon. Eerie, colourful, dangerous.",
+    "chapter_3": ALTO + "A vast rust-orange desert of scrap metal. The skeletons of ruined skyscrapers stick out of the dunes. In "
+        "the middle distance a colossal black robot factory with glowing red furnaces, chimneys, conveyor bridges and tall steel "
+        "pylons linked by cables. A swarm of tiny dark drones in the dusty air. Low orange sunset light, long shadows, industrial, "
+        "menacing.",
+    "chapter_4": ALTO + "Night on an alien occupied coast. The land has turned violet and teal, covered with tall glowing crystal "
+        "spires and round organic domes, beside a dark sea with luminous turquoise shallows. A gigantic smooth dark alien mother "
+        "ship shaped like a ring hangs in the sky near the horizon and sends one beam of pale light down to the water. A starry "
+        "sky with green aurora. Awe-inspiring, mysterious.",
+    "flash": "A gigantic nuclear explosion far out on the open ocean at dawn, seen from a great height: a blinding white and gold "
+        "fireball under an immense towering mushroom cloud lit orange and pink from within, a perfect ring shaped shock wave "
+        "racing outwards over the sea and blowing the clouds away. In the foreground the dark water reflects the glare. Tiny black "
+        "silhouettes of warships against the light. Terrible and beautiful.",
+}
 TAGLI = {"v": ((768, 1360), (1440, 2560), "Tall vertical composition. "),
          "h": ((1360, 768), (2880, 1620), "Very wide horizontal panoramic composition. ")}
+
+# Meno grandi degli altri sfondi: sul telefono si vedono a metà coperti dalla scheda, e sul web ogni immagine si scarica.
+CAPITOLO = {"v": (1080, 1920), "h": (1920, 1080)}
 
 NUVOLA = ("Digital matte painting with visible brushwork of one single isolated cumulus cloud, {forma}, centred on a "
     "completely flat, even, pure black studio backdrop with a wide black margin on every side. The cloud has soft "
@@ -97,13 +124,19 @@ FORME = {"cloud_a": "a wide majestic heap with tall rounded towers",
 SEMI = {"menu_sky_v": 7}
 # ritocchi: riquadri (in pixel della bozza) dove il modello ha lasciato un segno che pare una scritta
 RITOCCHI = {("vega", 1942): [(350, 1009, 381, 1028)], ("kofi", 1942): [(668, 458, 696, 498)],
-             ("hangar_v", 1942): [(204, 790, 234, 812), (560, 790, 590, 812), (460, 781, 488, 799)]}
+             ("hangar_v", 1942): [(204, 790, 234, 812), (560, 790, 590, 812), (460, 781, 488, 799)],
+             ("chapter_2_v", 1942): [(652, 1316, 754, 1360)], ("chapter_2_h", 1942): [(1262, 716, 1352, 768)],
+             ("chapter_3_h", 1942): [(1276, 714, 1352, 764)]}
 # toppe: (riquadro, asse) ricopre il riquadro con il suo riflesso rispetto alla verticale «asse» (scene simmetriche).
 # Nell'hangar verticale toglie un aereo dipinto sull'acqua e una finta firma sul ponte.
 CLONI = {("hangar_v", 1942): [((462, 700, 596, 840), 396), ((606, 1248, 748, 1320), 393)],
          # finte firme del pittore sul mare
          ("defeat_v", 1942): [((580, 1250, 760, 1354), (-200, 0))],
-         ("defeat_h", 1942): [((74, 706, 164, 764), (110, 0)), ((1286, 710, 1340, 760), (-80, 0))]}
+         ("defeat_h", 1942): [((74, 706, 164, 764), (110, 0)), ((1286, 710, 1340, 760), (-80, 0))],
+         ("chapter_1_v", 1942): [((590, 1244, 752, 1356), (-200, 0))],
+         ("flash_v", 1942): [((604, 1266, 756, 1356), (-598, 0))],
+         ("chapter_4_h", 1942): [((1256, 704, 1352, 764), (-120, 0))],
+         ("flash_h", 1942): [((80, 708, 154, 762), (-72, 0)), ((1296, 702, 1354, 760), (-72, 0))]}
 # correzioni fatte dal modello stesso su un ritaglio della bozza (modifica con immagine di riferimento):
 # (riquadro nella bozza, misura di lavoro, seme)
 PORTAEREI = ("Repaint the aircraft carrier in this picture as a 1942 United States Navy aircraft carrier: a long, "
@@ -125,6 +158,9 @@ def lavori():
         for t, (bozza, finale, inizio) in TAGLI.items():
             stile = PITTURA if base == "defeat" else STILE
             d[f"{base}_{t}"] = dict(tipo="sfondo", testo=stile + inizio + testo, dim=bozza, finale=finale)
+    for base, testo in CAPITOLI.items():
+        for t, (bozza, _, inizio) in TAGLI.items():
+            d[f"{base}_{t}"] = dict(tipo="sfondo", testo=PITTURA + inizio + testo, dim=bozza, finale=CAPITOLO[t])
     for k, forma in FORME.items():
         d[k] = dict(tipo="nuvola", testo=NUVOLA.format(forma=forma), dim=(1408, 704), finale=(1400, 700))
     for n, l in d.items():

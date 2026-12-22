@@ -19,6 +19,8 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 ## Grado di difficoltà da 1 a 11 e secondi di volo. Zero: lo decide il numero del quadro.
 @export var rank := 0
 @export var seconds := 0.0
+## Che massi cadono (`rock_lava`, `rock_ice`, `rock_moon`, `rock_space`). Vuoto: nessuno, e le azioni `rocks` non fanno niente.
+@export var rocks: StringName
 @export_group("Boss")
 @export var boss_type: StringName
 @export var boss_name: String
@@ -49,6 +51,8 @@ func has_boss() -> bool:
 
 ## Che quadro è, per i titoli: «STAGE 4 OF 11».
 func heading() -> String:
+	if number == Survival.STAGE:
+		return "ZOMBIE WAVES"
 	return "BONUS STAGE" if bonus else "STAGE %d OF %d" % [number, Campaign.STAGE_COUNT]
 
 

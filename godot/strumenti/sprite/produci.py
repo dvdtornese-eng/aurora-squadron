@@ -37,7 +37,7 @@ CAMP = int(os.environ.get('CAMP', 18))
 VIRATA = list(range(-40, 41, 10))
 GIRO = list(range(60, 301, 20))
 LIMITE = 4096                      # lato massimo di un'immagine: oltre, molti telefoni non la caricano
-CARTELLE = dict(aircraft='aircraft', enemies='enemies/air', bosses='enemies/air')
+CARTELLE = dict(aircraft='aircraft', enemies='enemies/air', bosses='enemies/air', zombies='zombies')
 # pixel per unita' di gioco: chi e' piccolo in campo si cuoce piu' fitto, cosi' resta nitido anche su schermi grandi
 FITTO = dict(hornet=5, raptor=5, wasp=5, reaper=5, lancer=5, ghost=5.5, gunship=3.6, hammer=3.6, reaper_ace=3, reaper_ace_lunga=3, reaper_ace_ki43=3,
              raptor_verde=5, wasp_grigio=5, hornet_grigio=5, lancer_metallo=5)   # seconde livree (mezzi/livree2.py)
@@ -48,6 +48,8 @@ def punti(meta, u):
     P = lambda c: [[round(p[0] * u, 1), round(-p[1] * u, 1), round((p[2] if len(p) > 2 else 0) * u, 1)] for p in meta.get(c, ())]
     d = dict(props=[dict(x=round(e['x'] * u, 1), y=round(-e['y'] * u, 1), z=round(e['z'] * u, 1), d=round(2 * e['r'] * u, 1)) for e in meta.get('eliche', ())],
              guns=P('bocche'), exhausts=P('scarichi'), wingtips=P('punte_ala'), smoke=P('fumo'))
+    if meta.get('fiamma'):      # colore delle fiammate di notte, se non e' quello di un motore vero
+        d['flame'] = meta['fiamma']
     return d
 
 
