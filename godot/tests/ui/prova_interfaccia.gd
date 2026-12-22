@@ -70,6 +70,8 @@ func _run() -> void:
 		await _rebind()
 		await _back()
 		await _fingers()
+		await _settings()
+		await _flight_signs()
 		await _packs()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
 	quit(mini(_errors, 1))
@@ -476,6 +478,146 @@ func _fingers() -> void:
 	_touch(0, Vector2.ZERO, false)
 	await _wait()
 	_check(_heard == [&"tutorial_skipped"], "SKIP salta l'addestramento: %s" % [_heard])
+
+
+# ================= impostazioni =================
+
+## Un dito vero: Godot ne ricava anche gli eventi del mouse, ed è da quelli che leggono i pulsanti e le liste.
+func _swipe(from: Vector2, by: Vector2, steps := 12) -> void:
+	for i in steps + 2:
+		var e: InputEvent
+		if i == 0 or i > steps:
+			e = InputEventScreenTouch.new()
+			e.pressed = i == 0
+			e.position = from if i == 0 else from + by
+		else:
+			e = InputEventScreenDrag.new()
+			e.relative = by / steps
+			e.position = from + by * i / steps
+		Input.parse_input_event(e)
+		await _wait(1)
+
+
+func _row(s: Control, title: String) -> Control:
+	for c in s.find_children("*", "Control", true, false):
+		if c.get("title") == title or c.get("text") == title:
+			return c
+	return null
+
+
+func _settings() -> void:
+	print("Impostazioni")
+	Input.emulate_touch_from_mouse = true      # senza schermo tattile Godot non fa scorrere le liste con il dito
+	game.to_menu()
+	await _wait()
+	var s: Control = ui.open(&"settings")
+	await _wait(4)
+	var scroll: ScrollContainer = s._scroll
+	for title: String in ["Music", "Show frame rate", "SHOW AND CHANGE CONTROLS"]:
+		scroll.scroll_vertical = 0
+		await _wait()
+		var r := _row(s, title)
+		var was: Variant = r.get("value")
+		await _swipe(_rect(r).get_center() + Vector2(200, 0), Vector2(0, -300))
+		_check(scroll.scroll_vertical > 150 and r.get("value") == was and _top() == "settings",
+				"dito su «%s» verso l'alto: la lista scorre (%d) e non cambia niente" % [title, scroll.scroll_vertical])
+		await _wait(60)
+	scroll.scroll_vertical = 0
+	await _wait()
+	var music := _row(s, "Music")
+	music._set_value(1.0)
+	await _swipe(_rect(music).end - Vector2(40, 48), Vector2(-250, 10))
+	_check(music.value < 0.6 and scroll.scroll_vertical == 0, "dito di lato sul cursore: cambia il volume (%s) e la lista sta ferma" % music.value)
+	var fps := _row(s, "Show frame rate")
+	var on: float = fps.value
+	await _swipe(_rect(fps).get_center(), Vector2(6, 4), 2)
+	_check(fps.value != on, "un tocco cambia l'interruttore")
+	await _swipe(_rect(fps).get_center(), Vector2(6, 4), 2)
+	_check(fps.value == on, "e un altro lo rimette com'era")
+	Input.emulate_touch_from_mouse = false
+
+	var audio := root.get_node("Audio")
+	audio.muto(false)
+	await _key(KEY_M)
+	await _wait()
+	_check(audio.e_muto() and _row(s, "Sound").value == 0.0, "M toglie l'audio e «Sound» lo mostra")
+	music._set_value(0.0)
+	_check(audio.e_muto(), "abbassare un volume non riaccende l'audio")
+	music._set_value(0.8)
+	await _wait()
+	_check(not audio.e_muto() and _row(s, "Sound").value == 1.0, "alzarne uno sì")
+	music._set_value(1.0)
+	var full: bool = root.get_node("Settings").fullscreen
+	await _key(KEY_F)
+	_check(root.get_node("Settings").fullscreen != full and _row(s, "Full screen").value == (0.0 if full else 1.0), "F cambia anche l'interruttore")
+	await _key(KEY_F)
+
+	profile.checkpoint = {"points": 21000}
+	ui.show_menu()
+	await _wait()
+	_check(ui.top()._play != null and ui.top()._play.text == "SCRAMBLE", "punto di ripresa senza quadro: il menu c'è e riparte dal primo")
+	profile.checkpoint = {}
+	for i in 4:
+		var by_data := Campaign.PILOT_IDS.map(func(id: StringName) -> PilotData: return Campaign.pilot(id))
+		var field: String = ["speed", "fire_rate", "damage", "armor"][i]
+		by_data.sort_custom(func(a: PilotData, b: PilotData) -> bool: return a.get(field) < b.get(field))
+		var marks := by_data.map(func(p: PilotData) -> int: return p.stats[i])
+		var sorted := marks.duplicate()
+		sorted.sort()
+		_check(marks == sorted, "hangar: le tacche di %s seguono i dati %s" % [field, marks])
+
+
+# ================= strumenti in volo =================
+
+func _flight_signs() -> void:
+	print("Strumenti in volo")
+	for how: String in ["VIEW", "TAB", "pausa"]:
+		profile.tutorial_done = false
+		game.start_training()
+		await _wait(60)
+		_heard.clear()
+		match how:
+			"TAB": await _key(KEY_TAB)
+			"VIEW": await _button(JOY_BUTTON_BACK)
+			"pausa":
+				game.pause()
+				await _wait()
+				await _button(JOY_BUTTON_DPAD_DOWN)
+				await _button(JOY_BUTTON_A)
+		await _wait()
+		_check(_heard.count(&"tutorial_skipped") == 1 and game.sim.tutorial == null and not paused, "SKIP con %s %s" % [how, _heard])
+		await _key(KEY_TAB)
+		_check(_heard.count(&"tutorial_skipped") == 1, "in volo quel comando non fa altro")
+		game.to_menu()
+		await _wait(40)
+	var gauges: Control = ui.hud.gauges
+	var w: float = gauges._digits.get_string_size("8,888,888", HORIZONTAL_ALIGNMENT_LEFT, -1, 88).x / 2.0
+	_check(w <= gauges.SCORE_HALF, "le icone degli aerei si fermano prima di un punteggio di sette cifre (%d)" % w)
+	game.start(9)
+	await _wait(10)
+	var s: Sim = game.sim
+	s.new_threat.emit(&"titan")
+	var early := false
+	while s.banner_t > 0.0 or s.brief_t > 0.0:
+		s.inv = 9.0
+		early = early or ui.hud.cards._card != &""
+		await process_frame
+	await _wait(30)
+	_check(not early and ui.hud.cards._card != &"", "la scheda del nemico aspetta il titolo del quadro")
+	for b: Control in [ui.hud.bomb_button, ui.hud.missile_button]:
+		var at := _rect(b).get_center()
+		s.input_target = root.get_canvas_transform().affine_inverse() * at
+		for i in 90:
+			s.inv = 9.0
+			await process_frame
+		_check(b.modulate.a < 0.5, "l'aereo nell'angolo si vede sotto il pulsante (%.2f)" % b.modulate.a)
+	s.input_target = Vector2(K.W / 2.0, 300)
+	for i in 60:
+		s.inv = 9.0
+		await process_frame
+	_check(ui.hud.bomb_button.modulate.a == 1.0 and ui.hud.missile_button.modulate.a == 1.0, "e poi il pulsante torna pieno")
+	game.to_menu()
+	await _wait(40)
 
 
 # ================= pacchi del web =================

@@ -97,6 +97,7 @@ func update_hints() -> void:
 	tutorial.device = ui.device
 	bomb_button.hint = [Glyph.MOUSE_RIGHT, null, Bindings.key_name(&"bomb"), Bindings.button(&"bomb")][ui.device]
 	missile_button.hint = [Glyph.MOUSE_LEFT, null, Bindings.key_name(&"missiles"), Bindings.button(&"missiles")][ui.device]
+	tutorial.skip.hint = [null, null, "TAB", JOY_BUTTON_BACK][ui.device]
 
 
 func _process(delta: float) -> void:
@@ -110,9 +111,23 @@ func _process(delta: float) -> void:
 	var step := tutorial.step()
 	bomb_button.pulse = step == &"bomb"
 	missile_button.pulse = step == &"missiles"
+	_uncover_plane(delta)
 	if fps.visible:
 		fps.text = "%d FPS" % Engine.get_frames_per_second()
 	_update_tint(delta)
+
+
+## L'aereo può volare anche negli angoli: il pulsante che lo coprirebbe diventa trasparente.
+func _uncover_plane(delta: float) -> void:
+	var at := get_viewport().get_canvas_transform() * Vector2(sim.player.x, sim.player.y)
+	for b: HudButton in [pause_button, bomb_button, missile_button, tutorial.skip]:
+		var over := sim.playing and b.get_global_rect().grow(50.0).has_point(at)
+		b.modulate.a = move_toward(b.modulate.a, 0.3 if over else 1.0, delta * 5.0)
+
+
+## Fin dove arrivano, dall'alto, gli strumenti a tutta larghezza.
+func strip_end() -> float:
+	return gauges.top + HudGauges.BOSS_END if sim != null and sim.boss != null else 0.0
 
 
 func _update_tint(delta: float) -> void:

@@ -13,7 +13,7 @@ func _init(fill := false) -> void:
 	add_child(_sound)
 	# Safari su iPhone non ha lo schermo intero per le pagine.
 	if not OS.has_feature("mobile") and not OS.has_feature("web_ios"):
-		var full := UiButton.symbol(&"ui_fullscreen", func() -> void: Settings.fullscreen = not Settings.fullscreen)
+		var full := UiButton.symbol(&"ui_fullscreen", Settings.toggle_fullscreen)
 		full.tooltip_text = "Full screen"
 		add_child(full)
 	if fill:

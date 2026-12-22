@@ -32,7 +32,9 @@ func _ready() -> void:
 	ui.menu_requested.connect(Game.to_menu)
 	ui.bomb_pressed.connect(func() -> void: Game.sim.use_bomb())
 	ui.missiles_pressed.connect(func() -> void: Game.sim.use_missiles())
-	Game.run_started.connect(func() -> void: ui.bind_sim(Game.sim))
+	Game.run_started.connect(func() -> void:
+		ui.bind_sim(Game.sim)
+		view.bars.strip_end = ui.hud.strip_end)
 	Game.state_changed.connect(_on_state)
 	Game.run_ended.connect(func(run: Dictionary) -> void: ui.show_victory(run) if run.won else ui.show_game_over(run))
 	_on_state(Game.State.MENU)

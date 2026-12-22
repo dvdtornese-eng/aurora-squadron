@@ -14,7 +14,7 @@ func setup(b: Boss) -> void:
 	b.half_w = 1.0
 	b.half_h = 1.0
 	for side: int in [-1, 1]:
-		var p := b.add_part(0.0, 0.0, 30.0, roundf((100 + b.level * 24) * 1.1))
+		var p := b.add_part(0.0, 0.0, 30.0, 165.0)
 		p.side = side
 		p.free = true
 

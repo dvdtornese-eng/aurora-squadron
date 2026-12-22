@@ -21,4 +21,4 @@ armor = 2
 hit_radius = 5.0
 start_bombs = 3
 max_bombs = 4
-stats = PackedInt32Array(5, 4, 2, 2)
+stats = PackedInt32Array(5, 5, 2, 2)

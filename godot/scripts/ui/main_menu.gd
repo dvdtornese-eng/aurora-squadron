@@ -67,14 +67,14 @@ func build() -> void:
 func _build_menu() -> void:
 	_menu = column(18)
 	add_child(_menu)
-	var ck := Profile.checkpoint
-	if ck.is_empty():
+	# Un salvataggio rovinato può non dire il quadro: allora si riparte dal primo.
+	var stage := int(Profile.checkpoint.get("stage", 0))
+	if stage < 1 or stage > Campaign.STAGE_COUNT:
 		_play = UiButton.create("SCRAMBLE", ui.open.bind(&"hangar", {"stage": 1}), true, &"", 176)
 		_play.add_theme_font_size_override(&"font_size", 78)
 	else:
 		_play = UiButton.create("", func() -> void: ui.continue_requested.emit(), true, &"", 176)
-		var s := Campaign.stage(int(ck.stage))
-		_play.two_lines("CONTINUE", "STAGE %d · %s" % [int(ck.stage), s.title.get_slice(" · ", 0)])
+		_play.two_lines("CONTINUE", "STAGE %d · %s" % [stage, Campaign.stage(stage).title.get_slice(" · ", 0)])
 	_play.sound = &"ui_avvia"
 	_menu.add_child(_play)
 	var two := row(18)

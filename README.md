@@ -44,4 +44,4 @@ La storia di `js/` arriva dal repository del sito, senza le parti del gioco 3D. 
 
 Il codice e la grafica di questo progetto non hanno ancora una licenza: si possono guardare, ma tutti i diritti sono riservati. Risorse di
 altri, con le loro licenze: [`godot/docs/CREDITI.md`](godot/docs/CREDITI.md), [`godot/assets/audio/CREDITI.md`](godot/assets/audio/CREDITI.md),
-`js/public/LICENZA-three.txt` e `js/public/font/`.
+`js/public/LICENZA-three.txt`, `js/public/font/` e [`.claude/superpowers/LICENSE`](.claude/superpowers/LICENSE).

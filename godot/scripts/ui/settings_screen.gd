@@ -6,6 +6,8 @@ var _head: HBoxContainer
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _first: OptionRow
+## Gli interruttori, per nome dell'impostazione: tasti come F le cambiano anche a schermata aperta.
+var _switches: Dictionary[StringName, OptionRow] = {}
 
 
 func build() -> void:
@@ -17,8 +19,7 @@ func build() -> void:
 	add_child(_head)
 	_panel = panel()
 	add_child(_panel)
-	_scroll = ScrollContainer.new()
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll = scroller()
 	_scroll.follow_focus = true
 	_panel.add_child(_scroll)
 	var pad := MarginContainer.new()
@@ -29,11 +30,10 @@ func build() -> void:
 	var c := column(4)
 	pad.add_child(c)
 	_section(c, "SOUND")
+	_first = OptionRow.create(OptionRow.Kind.SWITCH, "Sound", 0.0 if Audio.e_muto() else 1.0, func(v: float) -> void: Audio.muto(v < 0.5))
+	c.add_child(_first)
 	for bus: Array in [["Music", &"Musica"], ["Effects", &"Effetti"], ["Interface", &"Interfaccia"]]:
-		var r := OptionRow.create(OptionRow.Kind.SLIDER, bus[0], Audio.leggi_volume(bus[1]), func(v: float) -> void: Audio.volume(bus[1], v))
-		c.add_child(r)
-		if _first == null:
-			_first = r
+		c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, bus[0], Audio.leggi_volume(bus[1]), _on_volume.bind(bus[1])))
 	_section(c, "PICTURE")
 	c.add_child(OptionRow.create(OptionRow.Kind.CHOICE, "Quality", Settings.quality, func(v: float) -> void: Settings.quality = roundi(v),
 			["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]))
@@ -42,7 +42,7 @@ func build() -> void:
 		c.add_child(_switch("Full screen", &"fullscreen"))
 	c.add_child(_switch("Show frame rate", &"show_fps"))
 	_section(c, "CONTROLS")
-	c.add_child(UiButton.create("SHOW AND CHANGE CONTROLS", ui.open.bind(&"controls")))
+	c.add_child(_button("SHOW AND CHANGE CONTROLS", ui.open.bind(&"controls")))
 	var sens := OptionRow.create(OptionRow.Kind.SLIDER, "Touch sensitivity", Settings.touch_sensitivity, func(v: float) -> void: Settings.touch_sensitivity = v)
 	sens.low = 0.6
 	sens.high = 2.0
@@ -54,14 +54,31 @@ func build() -> void:
 	c.add_child(_switch("Reduce flashes", &"reduced_flashes"))
 	c.add_child(_switch("Reduce motion", &"reduced_motion"))
 	_section(c, "ABOUT")
-	c.add_child(UiButton.create("CREDITS AND LICENSES", ui.open.bind(&"credits")))
+	c.add_child(_button("CREDITS AND LICENSES", ui.open.bind(&"credits")))
 	if Game.state == Game.State.MENU:
-		c.add_child(UiButton.create("ERASE PROGRESS", ui.open.bind(&"confirm", {
+		c.add_child(_button("ERASE PROGRESS", ui.open.bind(&"confirm", {
 			"title": "ERASE ALL PROGRESS?", "text": "Stages, records and the flight log on this device go back to zero. This cannot be undone.",
 			"yes": "ERASE", "action": _erase})))
 	var end := Control.new()
 	end.custom_minimum_size.y = 20
 	c.add_child(end)
+	Settings.changed.connect(_on_setting)
+
+
+func _process(_delta: float) -> void:
+	_first.show_value(0.0 if Audio.e_muto() else 1.0)
+
+
+func _on_setting(key: StringName) -> void:
+	if _switches.has(key):
+		_switches[key].show_value(1.0 if Settings.get(key) else 0.0)
+
+
+## Chi alza un volume vuole sentire: il muto si toglie da solo.
+func _on_volume(v: float, bus: StringName) -> void:
+	Audio.volume(bus, v)
+	if v > 0.0:
+		Audio.muto(false)
 
 
 func _erase() -> void:
@@ -77,7 +94,16 @@ func _section(c: VBoxContainer, words: String) -> void:
 
 
 func _switch(words: String, key: StringName) -> OptionRow:
-	return OptionRow.create(OptionRow.Kind.SWITCH, words, 1.0 if Settings.get(key) else 0.0, func(v: float) -> void: Settings.set(key, v > 0.5))
+	var r := OptionRow.create(OptionRow.Kind.SWITCH, words, 1.0 if Settings.get(key) else 0.0, func(v: float) -> void: Settings.set(key, v > 0.5))
+	_switches[key] = r
+	return r
+
+
+## Un pulsante dentro la lista: chi ci trascina sopra il dito la fa scorrere.
+func _button(words: String, action: Callable) -> UiButton:
+	var b := UiButton.create(words, action)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	return b
 
 
 func arrange() -> void:

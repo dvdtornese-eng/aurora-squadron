@@ -55,9 +55,13 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		hit = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	if hit:
-		_press = 1.0
-		pressed.emit()
-		queue_redraw()
+		press()
+
+
+func press() -> void:
+	_press = 1.0
+	pressed.emit()
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -76,7 +80,11 @@ func _draw() -> void:
 	if plate:
 		draw_set_transform(c, 0.0, Vector2(k, k))
 		draw_style_box(UiStyle.box("btn_steel", 44, 12), Rect2(-c, size))
-		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(0, 13), caption, 36, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
+		var x := 0.0
+		if hint != null:
+			x = Glyph.width(hint, 46.0) / 2.0 + 8.0
+			Glyph.draw(self, Vector2(-c.x + 22.0 + x, 0), hint, 46.0)
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(x, 13), caption, 36, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
 		draw_set_transform(Vector2.ZERO)
 		return
 	var r := minf(size.x, size.y) / 2.0
