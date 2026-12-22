@@ -26,7 +26,8 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT) and state == State.PLAY:
+	# Telefonata, altra app, altra finestra o altra scheda del browser.
+	if state == State.PLAY and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		pause()
 
 

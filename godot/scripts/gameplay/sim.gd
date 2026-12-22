@@ -180,7 +180,7 @@ func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
 	if not from.is_empty():
 		points = int(from.get("points", 0))
 		_distance_before = float(from.get("distance", 0.0))
-		bombs = maxi(bombs, int(from.get("bombs", 0)))
+		bombs = clampi(int(from.get("bombs", 0)), bombs, pilot.max_bombs)
 		missile_stock = maxi(missile_stock, int(from.get("missiles", 0)))
 		coin_count = int(from.get("coins", 0))
 		best_combo = int(from.get("combo", 0))
@@ -211,6 +211,7 @@ func _end_tutorial() -> void:
 	best_combo = 0
 	multiplier = 1.0
 	stage_origin = scroll
+	_distance_before = -scroll      # la strada dell'addestramento non fa punti
 	inv = 2.5
 	_seen.clear()
 	set_phase(Phase.RUN)
@@ -291,7 +292,7 @@ func step(dt: float) -> void:
 	fire_pause = lerpf(1.4, 0.8, minf(1.0, difficulty))
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
-		player.move(dt, input_axis.limit_length(1.0), input_target, pilot.speed, field_h)
+		player.move(dt, input_axis.clamp(-Vector2.ONE, Vector2.ONE), input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
 		director.step(self, dt)
 		_run_script()

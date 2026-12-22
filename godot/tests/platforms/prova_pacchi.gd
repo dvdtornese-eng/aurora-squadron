@@ -1,9 +1,7 @@
 extends SceneTree
 ## Ogni quadro deve trovare tutto nei pacchi che la versione web ha già scaricato quando lo si gioca (tools/pacchi_web.gd).
 ## Vola un pezzo di ogni quadro e il suo boss aprendo i pacchi nell'ordine vero: un file nel pacco sbagliato dà un errore «ERROR» o «WARNING».
-## godot --headless --path . --export-pack Web <cartella>/index.pck
-## godot --headless --path . --script res://tools/pacchi_web.gd -- <cartella>
-## godot --headless --main-pack <cartella>/index.pck --fixed-fps 60 --script <percorso completo di questo file> -- <cartella>
+## Si lancia con tests/platforms/prova_pacchi.sh, che prepara i pacchi.
 
 const FLIGHT_SECONDS := 25.0
 const BOSS_SECONDS := 20.0

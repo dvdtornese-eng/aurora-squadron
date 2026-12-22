@@ -71,6 +71,20 @@ func _run() -> void:
 	for i in 10:
 		await process_frame
 	_check(game.sim.time > t and not paused, "e riparte")
+	game.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	_check(paused, "cambiando finestra o scheda si ferma da solo")
+	game.resume()
+
+	print("Impostazioni")
+	var settings: Node = root.get_node("Settings")
+	var vfx: Node = root.get_node("Vfx")
+	var before: float = settings.screen_shake
+	settings.screen_shake = 0.5
+	_check(is_equal_approx(vfx.shake_state.strength, 0.5), "la forza delle scosse si regola")
+	settings.screen_shake = before
+	settings.reduced_flashes = true
+	_check(vfx._screen.flash_strength == 0.0, "senza lampi lo schermo non lampeggia")
+	settings.reduced_flashes = false
 
 	print("Boss e quadro dopo")
 	_to_boss()

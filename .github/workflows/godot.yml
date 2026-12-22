@@ -2,7 +2,7 @@
 # nella sola cartella del gioco (_privato/apps/aurora-squadron-2d/gioco/ di www.tornil.it).
 # Le credenziali stanno nei Secrets del repository (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD): non compaiono mai nel codice e
 # le pull request che arrivano da fork non le ricevono. Finché mancano, qui si controlla soltanto.
-# I file esportati (circa 130 MB) non stanno nel repository: si rifanno qui.
+# I file esportati (circa 85 MB) non stanno nel repository: si rifanno qui.
 name: Aurora 2D, Godot
 
 on:
@@ -62,6 +62,8 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot --script res://tests/prova_confronto_js.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
+      - name: Prova ogni quadro con i soli pacchi della versione web
+        run: godot/tests/platforms/prova_pacchi.sh
       - name: Esporta per il web
         run: godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
 

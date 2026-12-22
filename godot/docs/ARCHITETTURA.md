@@ -36,10 +36,11 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
   10-14 (quadro 11), come nell'originale. Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
 - Calcolo per fotogramma, senza disegno: medio 1,1-1,6 ms con l'interfaccia, 99% sotto 5,5 ms, peggiore 7-11 ms. Fluidità su un telefono vero [DA VERIFICARE].
-- Versione web: 67 MB per menu, hangar e quadro 1, poi 66 MB per gli altri quadri, scaricati mentre si gioca. Motore e dati sono compressi
-  e li apre `platforms/web/shell.js` (serve `DecompressionStream`: su iPhone iOS 16.4 o dopo). Che cosa va nel secondo pacco lo dice
-  `exclude_filter` dell'esportazione «Web»; lo aspetta `scripts/services/extra_pack.gd`. Provata in Chromium dietro il cancello PHP del
-  sito con la sua CSP. Safari e telefono vero [DA VERIFICARE].
+- Versione web: 9,9 MB prima del menu (motore 5,4), poi in quest'ordine hangar 5,4, volo e quadro 1 18,6, carta 3,6, quadri 2-6 29,3 e quadri
+  7-11 18,6. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in 21 secondi. I file sono divisi in pezzi da 1 MB,
+  compressi; `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
+  iOS 16.4 o dopo). `scripts/services/extra_pack.gd` li apre e fa aspettare chi arriva prima. Provata in Chromium con linea lenta, cadute,
+  ricarica a metà e accesso scaduto. Safari e telefono vero [DA VERIFICARE].
 
 ## Dove si cambia
 | Cosa | Dove |

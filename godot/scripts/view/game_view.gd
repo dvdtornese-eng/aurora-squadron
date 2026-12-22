@@ -100,6 +100,7 @@ func _on_setting(key: StringName) -> void:
 func _apply_settings() -> void:
 	Vfx.set_quality(auto_quality.effects())
 	Vfx.set_reduced_motion(Settings.reduced_motion)
+	Vfx.set_comfort(Settings.screen_shake, Settings.reduced_flashes)
 	scenery.reduced_flashes = Settings.reduced_flashes
 
 

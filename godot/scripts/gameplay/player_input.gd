@@ -34,7 +34,8 @@ func release() -> void:
 func _process(_delta: float) -> void:
 	if sim == null:
 		return
-	var axis := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	# Un asse alla volta: in diagonale si va veloci quanto in orizzontale e in verticale insieme.
+	var axis := Vector2(Input.get_axis(&"move_left", &"move_right"), Input.get_axis(&"move_up", &"move_down"))
 	sim.input_axis = axis
 	if axis != Vector2.ZERO:
 		_finger = -1
@@ -73,8 +74,7 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		_touch = to_field.call(event.position)
 		_grab = Vector2(sim.player.x, sim.player.y) - _touch
 	elif not event.pressed and event.index == _finger:
-		_finger = -1
-		sim.input_target = Vector2.INF
+		_finger = -1      # l'aereo finisce il movimento già chiesto
 
 
 func _on_mouse(event: InputEventMouse) -> void:

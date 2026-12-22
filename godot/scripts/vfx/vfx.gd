@@ -50,6 +50,8 @@ var _flashing: Dictionary[int, float] = {}
 var _now: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _reduced_motion: bool = false
+var _reduced_flashes: bool = false
+var _shake_level: float = 1.0
 var _sun := Vector3(1.25, 1.15, 1.0)
 var _ambient_color := Vector3(0.32, 0.38, 0.46)
 
@@ -232,6 +234,13 @@ func set_quality(value: Quality) -> void:
 
 
 ## Riduce scossa, lampi e fermo immagine per chi è sensibile al movimento.
+## Scelte del giocatore: forza delle scosse (0..1) e niente lampi a tutto schermo.
+func set_comfort(shake_level: float, reduced_flashes: bool) -> void:
+	_shake_level = shake_level
+	_reduced_flashes = reduced_flashes
+	_apply_settings()
+
+
 func set_reduced_motion(value: bool) -> void:
 	_reduced_motion = value
 	_apply_settings()
@@ -476,12 +485,12 @@ func _tick_hit_flashes(delta: float) -> void:
 
 func _apply_settings() -> void:
 	density = DENSITY[quality]
-	shake_state.strength = 0.0 if _reduced_motion else 1.0
+	shake_state.strength = 0.0 if _reduced_motion else _shake_level
 	_hit_stop.enabled = not _reduced_motion
 	if not is_bound():
 		return
 	_screen.warp_enabled = quality >= Quality.HIGH and not _reduced_motion
-	_screen.flash_strength = 0.25 if _reduced_motion else 1.0
+	_screen.flash_strength = 0.0 if _reduced_flashes else (0.25 if _reduced_motion else 1.0)
 	var hdr: float = 1.5 if get_viewport().use_hdr_2d and RenderingServer.get_current_rendering_method() != "gl_compatibility" else 1.0
 	for s: VfxStage in [_ground, _air]:
 		s.set_param(&"sun_color", _sun)

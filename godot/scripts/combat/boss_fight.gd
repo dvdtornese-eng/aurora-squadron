@@ -2,6 +2,9 @@ class_name BossFight
 extends RefCounted
 ## Vita di un boss, uguale per tutti: arrivo, scontro, furia, distruzione.
 
+## Quanta vita del boss se ne va distruggendo tutte le sue parti.
+const PARTS_SHARE := 0.4
+
 
 static func begin(s: Sim) -> void:
 	var b := Boss.new()
@@ -121,17 +124,21 @@ static func _damage_hull(s: Sim, b: Boss, amount: float) -> void:
 
 
 static func _damage_part(s: Sim, b: Boss, p: Boss.Part, amount: float) -> void:
-	p.hp -= amount
+	# Quello che avanza oltre la vita della parte non si toglie anche alle altre.
+	var dealt := minf(amount, p.hp)
+	p.hp -= dealt
 	p.flash = 0.05
 	if b.sum_parts:
-		b.hp -= amount
+		b.hp -= dealt
 	if p.hp <= 0.0:
 		p.alive = false
 		var v := 600 * s.level
 		s.points += v
 		s.pop(p.x, p.y, "+" + K.fmt_int(v), Color("ffd36b"), 16, 0.9)
 		s.boss_part_destroyed.emit(b, p)
-	if b.sum_parts and b.hp <= 0.0:
+		if not b.sum_parts:
+			b.hp -= b.max_hp * PARTS_SHARE / b.parts.size()
+	if b.hp <= 0.0:
 		kill(s, b)
 
 
@@ -150,6 +157,9 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 	if b.core_r > 0.0 and Vector2(x - b.x, y - b.y - b.core_y).length() < b.core_r:
 		_damage_hull(s, b, damage)
 		return true
+	# Si spara dal basso: lungo la colonna centrale i colpi passano sullo scafo e arrivano al punto debole.
+	if b.core_r > 0.0 and absf(x - b.x) < b.core_r and y > b.y + b.core_y:
+		return false
 	if s.boss_brain.hull_hit(b, x, y):
 		_damage_hull(s, b, damage * 0.5)
 		return true
