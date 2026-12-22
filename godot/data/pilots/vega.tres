@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_prb4p"]
+
+[resource]
+script = ExtResource("1_prb4p")
+id = &"vega"
+pilot_name = "VEGA MORETTI"
+tag = "Allied Carrier Air Group · Pacific"
+bio = "A disciplined carrier pilot who keeps her section together when the sky fills with flak."
+perk = "MAGNET — pulls power-ups in from far away"
+plane_name = "F4F WILDCAT"
+role = "Carrier fighter"
+sprite = &"wildcat"
+accent = Color(1, 0.3529412, 0.28235295, 1)
+bolt_color = Color(1, 0.2901961, 0.22745098, 1)
+speed = 1.05
+fire_rate = 1.05
+magnet = 150.0
+stats = PackedInt32Array(3, 3, 3, 3)

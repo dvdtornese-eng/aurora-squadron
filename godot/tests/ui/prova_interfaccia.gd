@@ -1,0 +1,329 @@
+extends SceneTree
+## L'interfaccia nella scena vera: impaginazione su sei formati di schermo, tastiera e controller, tasto indietro, più dita insieme.
+## godot --headless --fixed-fps 60 --path . --script res://tests/ui/prova_interfaccia.gd [-- misure=1080x1920,1080x2400 comandi=0]
+
+const SAVE := "user://prova_interfaccia.json"
+## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
+const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"credits", &"records", &"debrief", &"pause", &"confirm"]
+const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "won": false, "record": true}
+## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
+const TOUCH := 120.0
+
+var _errors := 0
+var _sizes := SIZES
+var _controls := true
+var _heard: Array[StringName] = []
+var main: Node
+var ui: CanvasLayer
+var game: Node
+var profile: Node
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("misure="):
+			_sizes = a.trim_prefix("misure=")
+		elif a == "comandi=0":
+			_controls = false
+	for f in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + f))
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_errors += 1
+	print("  ok  " if ok else "  NO  ", what)
+
+
+func _wait(frames := 3) -> void:
+	for i in frames:
+		await process_frame
+
+
+func _run() -> void:
+	game = root.get_node("Game")
+	profile = root.get_node("Profile")
+	profile.load_from(SAVE)
+	profile.tutorial_done = true
+	profile.stage_reached = 11
+	profile.best_score = 1236480
+	profile.checkpoint = {"stage": 7, "points": 21000}
+	for i in 5:
+		profile.top_runs.append({"score": 1236480 - i * 7300, "pilot": Campaign.PILOT_IDS[i], "stage": 11 - i})
+	for n in 11:
+		profile.stage_best[n + 1] = 912500 + n
+	main = (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	ui = main.ui
+	ui.greeted = true
+	game.start(3)          # la pausa parla della partita in corso: ce ne vuole una
+	await _wait()
+	game.to_menu()
+	await _wait(40)
+	for m: String in _sizes.split(",", false):
+		await _layout(m)
+	if _controls:
+		await _keys()
+		await _back()
+		await _fingers()
+	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
+	quit(mini(_errors, 1))
+
+
+# ================= impaginazione =================
+
+func _layout(m: String) -> void:
+	print("Schermo ", m)
+	var wh := m.split("x")
+	root.size = Vector2i(int(wh[0]), int(wh[1]))
+	await _wait()
+	var view := root.get_visible_rect().size
+	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
+	for id in SCREENS:
+		var bad: Array[String] = []
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else [0])
+		for v: Variant in variants:
+			if v is StringName or v is String:
+				profile.pilot = StringName(v)
+			ui.show_menu()
+			var s: Control = _open(id, v)
+			await _wait(2)
+			_measure(s, view, bad)
+			if id == &"campaign":
+				var free: Rect2 = s._chart.clear_area
+				if not free.grow(-60.0).has_point(s._chart.pin_at(v)):
+					bad.append("bandierina %d nascosta (%s, zona %s)" % [v, s._chart.pin_at(v), free])
+		_check(bad.is_empty(), "%s%s" % [id, "" if bad.is_empty() else ": " + "; ".join(bad.slice(0, 4))])
+	game.start(3)
+	await _wait()
+	var bad: Array[String] = []
+	_measure(ui.hud, view, bad)
+	_check(bad.is_empty(), "volo%s" % ("" if bad.is_empty() else ": " + "; ".join(bad)))
+	game.to_menu()
+	await _wait(40)
+
+
+func _open(id: StringName, v: Variant) -> Control:
+	match id:
+		&"main":
+			return ui.top()
+		&"campaign":
+			return ui.open(id, {"stage": v})
+		&"debrief":
+			return ui.open(id, RUN)
+		&"confirm":
+			return ui.open(id, {"title": "ERASE ALL PROGRESS?", "text": "Stages, records and medals go back to zero. This cannot be undone.", "yes": "ERASE", "action": func() -> void: pass})
+	return ui.open(id)
+
+
+## Nome della schermata in cima. Qui non si nominano le classi dell'interfaccia: usano gli autoload, che in una prova nascono dopo.
+func _top() -> String:
+	return ui.top().scene_file_path.get_file().get_basename() if ui.top() != null else ""
+
+
+## Pulsanti e scritte dentro lo schermo, abbastanza grandi e non uno sopra l'altro.
+func _measure(s: Control, view: Vector2, bad: Array[String]) -> void:
+	var screen := Rect2(Vector2.ZERO, view).grow(1.0)
+	var taps: Array[Control] = []
+	for c: Control in _visible_controls(s):
+		var words: String = c.text if c is Label or c is Button else ""
+		var r := _rect(c)
+		var tap := c is BaseButton or c.has_signal(&"pressed")
+		if not tap and words == "":
+			continue
+		var who := "%s «%s»" % [c.name, words.left(24).replace("\n", " ")]
+		# In una lista che scorre conta solo la larghezza: il resto si raggiunge scorrendo.
+		if not screen.encloses(Rect2(r.position.x, 0.0, r.size.x, 1.0) if _scrolls(c) else r):
+			bad.append("%s esce dallo schermo %s" % [who, r])
+		if c.size.x + 1.0 < c.get_combined_minimum_size().x or c.size.y + 1.0 < c.get_combined_minimum_size().y:
+			bad.append("%s non ci sta %s < %s" % [who, c.size, c.get_combined_minimum_size()])
+		if tap:
+			if minf(r.size.x, r.size.y) < TOUCH - 1.0:
+				bad.append("%s è piccolo %s" % [who, r.size])
+			for other in taps:
+				if _rect(other).grow(-1.0).intersects(r):
+					bad.append("%s sta sopra a %s" % [who, other.name])
+			taps.append(c)
+
+
+func _scrolls(c: Node) -> bool:
+	while c != null and not c is ScrollContainer:
+		c = c.get_parent()
+	return c != null
+
+
+func _visible_controls(from: Node) -> Array[Control]:
+	var out: Array[Control] = []
+	for c in from.get_children():
+		if c is Control and not c.visible:
+			continue
+		if c is Control:
+			out.append(c)
+		out.append_array(_visible_controls(c))
+	return out
+
+
+func _rect(c: Control) -> Rect2:
+	return c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+
+
+# ================= tastiera e controller =================
+
+func _press(action: StringName) -> void:
+	for down in [true, false]:
+		var e := InputEventAction.new()
+		e.action = action
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _wait(1)
+
+
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _wait(1)
+
+
+## Da `first_focus`, con le sole quattro frecce, si deve arrivare a ogni pulsante acceso.
+func _keys() -> void:
+	print("Tastiera e controller")
+	root.size = Vector2i(1080, 1920)
+	for id in SCREENS:
+		ui.show_menu()
+		var s: Control = _open(id, 3)
+		await _wait(4)
+		var start := root.gui_get_focus_owner()
+		if start == null or not s.is_ancestor_of(start):
+			_check(false, "%s: nessun pulsante scelto all'apertura" % id)
+			continue
+		var seen: Array[Control] = [start]
+		var next: Array[Control] = [start]
+		while not next.is_empty():
+			var c: Control = next.pop_back()
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				var n := c.find_valid_focus_neighbor(side)
+				if n != null and n not in seen:
+					seen.append(n)
+					next.append(n)
+		var lost: Array[String] = []
+		for c in _visible_controls(s):
+			if c is BaseButton and not c.disabled and c.focus_mode == Control.FOCUS_ALL and c not in seen:
+				lost.append(String(c.name) + " " + c.text)
+		_check(lost.is_empty(), "%s: %d pulsanti raggiunti%s" % [id, seen.size(), "" if lost.is_empty() else ", persi: " + ", ".join(lost)])
+	ui.show_menu()
+	await _wait()
+	var before := root.gui_get_focus_owner()
+	await _press(&"ui_down")
+	_check(root.gui_get_focus_owner() != before, "la freccia giù sposta la scelta")
+	before.grab_focus()
+	profile.checkpoint = {}
+	ui.show_menu()
+	await _wait()
+	await _press(&"ui_accept")
+	_check(_top() == "hangar", "Invio su SCRAMBLE apre l'hangar")
+
+
+# ================= indietro e pausa =================
+
+func _listen(id: StringName) -> void:
+	ui.connect(id, func() -> void: _heard.append(id))
+
+
+## Vero quando il brano suona davvero (al massimo due secondi: si carica in secondo piano).
+func _music(track: StringName) -> bool:
+	for i in 120:
+		if root.get_node("Audio").musica_corrente() == track:
+			return true
+		await process_frame
+	return false
+
+
+func _back() -> void:
+	print("Indietro e pausa")
+	for id: StringName in [&"pause_requested", &"resume_requested", &"bomb_pressed", &"missiles_pressed", &"tutorial_skipped"]:
+		_listen(id)
+	ui.show_menu()
+	ui.open(&"campaign")
+	ui.open(&"hangar", {"stage": 2})
+	await _wait()
+	_check(await _music(&"hangar"), "l'hangar ha la sua musica")
+	await _key(KEY_ESCAPE)
+	_check(ui._stack.size() == 2, "Esc dall'hangar torna alla campagna")
+	await _press(&"ui_cancel")
+	_check(ui._stack.size() == 1, "il tasto B del controller torna al menu")
+	_check(await _music(&"menu"), "e torna la musica del menu")
+	await _key(KEY_ESCAPE)
+	_check(ui._stack.size() == 1, "Esc sul menu non chiude niente")
+	game.start(1)
+	await _wait(60)
+	await _key(KEY_ESCAPE)
+	_check(paused and _top() == "pause", "Esc in volo mette in pausa")
+	ui.open(&"settings")
+	await _wait()
+	await _key(KEY_ESCAPE)
+	_check(paused and _top() == "pause", "Esc dalle impostazioni torna alla pausa")
+	await _key(KEY_ESCAPE)
+	await _wait(5)
+	_check(not paused and _top() == "", "Esc dalla pausa riprende il volo")
+	_check(_heard.count(&"pause_requested") == 1 and _heard.count(&"resume_requested") == 1, "una pausa e una ripresa, senza doppioni")
+
+
+# ================= più dita =================
+
+func _touch(finger: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = finger
+	e.position = at
+	e.pressed = down
+	root.push_input(e, true)
+
+
+func _drag(finger: int, at: Vector2, by: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = finger
+	e.position = at
+	e.relative = by
+	root.push_input(e, true)
+
+
+func _fingers() -> void:
+	print("Più dita")
+	_heard.clear()
+	var s: Sim = game.sim
+	s.missile_stock = 3
+	s.bombs = 2
+	var at := Vector2(540, 1200)
+	_touch(0, at, true)
+	for i in 10:
+		at.x += 12.0
+		_drag(0, at, Vector2(12, 0))
+		await process_frame
+	var x: float = s.player.x if "player" in s else 0.0
+	_touch(1, _rect(ui.hud.bomb_button).get_center(), true)
+	_touch(2, _rect(ui.hud.missile_button).get_center(), true)
+	_check(_heard.has(&"bomb_pressed") and _heard.has(&"missiles_pressed"), "bomba e missili con il secondo e il terzo dito, mentre il primo guida")
+	_touch(1, Vector2.ZERO, false)
+	_touch(2, Vector2.ZERO, false)
+	for i in 10:
+		at.x -= 12.0
+		_drag(0, at, Vector2(-12, 0))
+		await process_frame
+	_check(_heard.count(&"bomb_pressed") == 1 and _heard.count(&"missiles_pressed") == 1, "un tocco, un lancio")
+	_check(x > 0.0, "l'aereo risponde ancora al primo dito")
+	_touch(0, at, false)
+	game.to_menu()
+	await _wait(40)
+	profile.tutorial_done = false
+	game.start_training()
+	await _wait(90)
+	_heard.clear()
+	_touch(0, _rect(ui.hud.tutorial.skip).get_center(), true)
+	_touch(0, Vector2.ZERO, false)
+	await _wait()
+	_check(_heard == [&"tutorial_skipped"], "SKIP salta l'addestramento: %s" % [_heard])

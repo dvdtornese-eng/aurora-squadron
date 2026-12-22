@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_cjmfg"]
+
+[resource]
+script = ExtResource("1_cjmfg")
+title = "CORAL SEA · MAY 1942"
+brief = "Coral Sea, May 1942. Intercept the Imperial Japanese carrier strike before it reaches the Allied fleet."
+boss_type = &"carrier"
+boss_name = "JAPANESE CARRIER AIR GROUP"
+boss_look = &"carrier_shoho"
+screenplay = "air:snake lull ground air:zig naval jets lull convoy air:split mix naval air:swoop lull jets ground air:fan finale"

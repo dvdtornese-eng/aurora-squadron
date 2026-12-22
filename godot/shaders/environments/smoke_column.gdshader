@@ -1,0 +1,23 @@
+shader_type canvas_item;
+// Colonna di fumo di un relitto, piegata dal vento. UV.y: 0 base, 1 cima.
+#include "scenery.gdshaderinc"
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform vec2 origin;
+varying vec2 v_world;
+
+void vertex() {
+	v_world = origin + VERTEX;
+	VERTEX = project(v_world, UV.y * UV.y * 150.0);
+}
+
+void fragment() {
+	float t = UV.y; float seed = COLOR.r * 7.0;
+	vec2 uv = vec2(UV.x * 0.55 + seed, t * 0.9 - clock * 0.075);
+	float n = texture(noise_tex, uv).r * 0.65 + texture(noise_tex, uv * 2.3 + 0.37 + vec2(0.0, -clock * 0.05)).g * 0.35;
+	float width = mix(0.13, 0.80, pow(t, 0.75)); float x = abs(UV.x * 2.0 - 1.0 + (texture(noise_tex, vec2(seed, t * 0.4 - clock * 0.04)).r - 0.5) * 0.5 * t);
+	float body = smoothstep(width, width * 0.25, x + (0.5 - n) * width * 1.3);
+	float a = body * smoothstep(0.0, 0.05, t) * pow(1.0 - t, 1.2) * smoothstep(0.18, 0.6, n + 0.25) * COLOR.a;
+	vec3 c = mix(vec3(0.10, 0.10, 0.11), vec3(0.40, 0.41, 0.43), t * 0.8 + (n - 0.5) * 0.7);
+	c = mix(c, vec3(1.0, 0.42, 0.10), COLOR.g * smoothstep(0.16, 0.0, t) * 0.9);
+	COLOR = vec4(finish(c, 1.0, v_world, 0.0), a);
+}

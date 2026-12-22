@@ -1,0 +1,109 @@
+class_name AirAI
+extends RefCounted
+## Decisioni degli aerei nemici: rotta, ritmo di fuoco, contatto con il giocatore.
+
+const Kind := Enemy.Kind
+
+
+static func step(s: Sim, dt: float) -> void:
+	for e in s.air:
+		match e.kind:
+			Kind.PROP:
+				if not _squad(s, e, dt):
+					continue
+			Kind.HELI:
+				_floatplane(s, e, dt)
+			_:
+				_single(s, e, dt)
+		Flight.update_attitude(e, dt)
+		if s.playing and not e.dead and s.inv <= 0.0 \
+				and Vector2(e.x - s.player.x, e.y - s.player.y).length() < e.r + s.pilot.hit_radius + 3.0:
+			if e.kind != Kind.BOMBER and e.kind != Kind.HELI:
+				e.dead = true
+				s.enemy_destroyed.emit(e)
+			Combat.hurt_player(s)
+
+
+## Aereo di squadriglia. Falso se non è ancora entrato in campo o è uscito.
+static func _squad(s: Sim, e: Enemy, dt: float) -> bool:
+	e.t += dt
+	if e.t < 0.0:
+		return false
+	var p := Flight.path_position(e, e.t)
+	if e.x < -500.0:
+		e.x = p.x
+		e.y = p.y
+	else:
+		var k := 1.0 - exp(-dt * 9.0)
+		e.x += (p.x - e.x) * k
+		e.y += (p.y - e.y) * k
+	if e.y > s.field_h + 40.0 or e.t > 40.0:
+		e.gone = true
+		return false
+	if s.enemies_may_fire and e.y > 30.0 and e.y < K.H * 0.55:
+		e.cd -= dt
+		if e.cd <= 0.0:
+			e.volley += 1
+			e.cd = (2.2 + fmod(e.form_index * 0.37 + e.volley * 0.618, 1.0) * 2.6) * s.fire_pause
+			s.aimed_shot(e, e.x, e.y, s.shot_speed * 0.9)
+	return true
+
+
+## Gli idrovolanti non si fermano mai: larghi otto lenti, poi se ne vanno verso il basso.
+static func _floatplane(s: Sim, e: Enemy, dt: float) -> void:
+	e.t += dt
+	var leaving := e.t > e.stay
+	var want_x := (K.W / 2.0 - e.x) * 0.1 if leaving else cos(e.t * 0.55 + e.phase) * 46.0 + (K.W / 2.0 - e.x) * 0.15
+	var want_y := 85.0 if leaving else (60.0 if e.y < e.target_y else sin(e.t * 0.8 + e.phase) * 16.0 + 5.0)
+	var k := 1.0 - exp(-dt * 1.1)
+	e.vx += (want_x - e.vx) * k
+	e.vy += (want_y - e.vy) * k
+	e.x += e.vx * dt
+	e.y += e.vy * dt
+	if e.y > s.field_h + 60.0:
+		e.gone = true
+	if not s.enemies_may_fire or e.y <= 20.0:
+		return
+	e.cd -= dt
+	if e.cd <= 0.0:
+		e.cd = 2.3 * s.fire_pause
+		e.burst = 5 if e.heavy else 3
+		e.burst_t = 0.0
+	if e.burst > 0:
+		e.burst_t -= dt
+		if e.burst_t <= 0.0:
+			e.burst_t = 0.13
+			e.burst -= 1
+			if e.heavy:
+				for spread: float in [-0.25, 0.0, 0.25]:
+					s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed, 4.0, spread)
+			else:
+				s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed)
+
+
+static func _single(s: Sim, e: Enemy, dt: float) -> void:
+	Flight.fly(e, dt, s.field_h)
+	match e.kind:
+		Kind.JET:
+			if s.enemies_may_fire and e.y > 50.0 and e.y < K.H * 0.5:
+				e.cd -= dt
+				if e.cd <= 0.0:
+					e.cd = 2.0 * s.fire_pause
+					s.aimed_shot(e, e.x, e.y + 10.0, s.shot_speed * 0.95)
+		Kind.FIGHTER, Kind.BOMBER:
+			e.cd -= dt
+			if e.cd > 0.0 or e.y <= 20.0 or e.y >= K.H * 0.62 or not s.enemies_may_fire:
+				return
+			if e.kind == Kind.FIGHTER:
+				e.cd = 1.5 * s.fire_pause
+				for spread: float in [-0.2, 0.0, 0.2]:
+					s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed, 4.0, spread)
+				return
+			e.cd = 1.3 * s.fire_pause
+			for ox: float in [-24.0, 24.0]:
+				s.aimed_shot(e, e.x + ox, e.y + 8.0, s.shot_speed * 0.9, 5.0)
+			e.volley += 1
+			if e.volley % 3 == 0:
+				for i in 8:
+					var a := i / 8.0 * 6.28
+					s.add_enemy_shot(e.x, e.y, cos(a) * 100.0, sin(a) * 100.0, 4.0)

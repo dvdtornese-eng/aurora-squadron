@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_doorv"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_imt0f"]
+
+[sub_resource type="Resource" id="Resource_eeo1j"]
+script = ExtResource("1_doorv")
+field = 4
+life = Vector2(0.24, 0.28)
+can_thin = false
+size = Vector2(9, 11)
+growth = 2.3
+color = Color(0.45, 0.85, 1, 0.9)
+color_b = Color(0.45, 0.85, 1, 0.9)
+param = 0.18
+
+[sub_resource type="Resource" id="Resource_t3ae3"]
+script = ExtResource("1_doorv")
+field = 3
+life = Vector2(0.14, 0.16)
+can_thin = false
+size = Vector2(20, 22)
+color = Color(0.25, 0.6, 0.85, 1)
+color_b = Color(0.25, 0.6, 0.85, 1)
+
+[sub_resource type="Resource" id="Resource_ehayv"]
+script = ExtResource("1_doorv")
+field = 1
+count = 8
+life = Vector2(0.15, 0.35)
+size = Vector2(0.5, 0.8)
+speed = Vector2(60, 190)
+drag = 5.0
+color = Color(0.6, 0.92, 1, 1)
+color_b = Color(0.8, 1, 1, 1)
+param = 0.03
+
+[resource]
+script = ExtResource("2_imt0f")
+id = &"impact_shield"
+layers = Array[ExtResource("1_doorv")]([SubResource("Resource_eeo1j"), SubResource("Resource_t3ae3"), SubResource("Resource_ehayv")])
+priority = 0.4

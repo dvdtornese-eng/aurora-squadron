@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_tanw7"]
+
+[resource]
+script = ExtResource("1_tanw7")
+number = 5
+title = "GUADALCANAL · AUGUST 1942"
+brief = "The first days of the Guadalcanal campaign. Cover the landing force and keep the airfield in Allied hands."
+look = &"atoll"
+boss_type = &"reapers"
+boss_name = "LUNGA AIR STRIKE"
+boss_look = &"reaper_ace_lunga"
+screenplay = "naval air:swoop fleet jets subs bomber air:fan flotilla heli naval darts air:twin fleet subs fighters bomber mix finale"

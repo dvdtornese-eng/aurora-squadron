@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxTracerStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_tracer_style.gd" id="1_u1533"]
+
+[resource]
+script = ExtResource("1_u1533")
+id = &"ally"
+color = Color(0.55, 0.9, 1, 1)
+width = 4.2
+stretch = 4.4

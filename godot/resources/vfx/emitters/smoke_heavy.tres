@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VfxEmitterPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_urxay"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_emitter_preset.gd" id="2_1ioar"]
+
+[sub_resource type="Resource" id="Resource_0n4ai"]
+script = ExtResource("1_urxay")
+kind = 4
+life = Vector2(1, 1.6)
+size = Vector2(6.5, 9)
+growth = 2.0
+speed = Vector2(3, 14)
+drag = 2.0
+inherit = 0.12
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.09, 0.085, 0.08, 1)
+param = 0.0
+opacity = 0.82
+
+[resource]
+script = ExtResource("2_1ioar")
+id = &"smoke_heavy"
+layers = Array[ExtResource("1_urxay")]([SubResource("Resource_0n4ai")])
+rates = PackedFloat32Array(24)

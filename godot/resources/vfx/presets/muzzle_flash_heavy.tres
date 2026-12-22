@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_fffw7"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_7516o"]
+
+[sub_resource type="Resource" id="Resource_3m4o1"]
+script = ExtResource("1_fffw7")
+field = 3
+kind = 2
+life = Vector2(0.08, 0.1)
+can_thin = false
+size = Vector2(15, 19)
+growth = 1.2
+color = Color(1, 0.66, 0.25, 1)
+color_b = Color(1, 0.66, 0.25, 1)
+spin = 0.05
+
+[sub_resource type="Resource" id="Resource_mmsg7"]
+script = ExtResource("1_fffw7")
+field = 3
+life = Vector2(0.1, 0.12)
+can_thin = false
+size = Vector2(30, 34)
+color = Color(0.9, 0.45, 0.16, 1)
+color_b = Color(0.9, 0.45, 0.16, 1)
+
+[sub_resource type="Resource" id="Resource_rm1sm"]
+script = ExtResource("1_fffw7")
+kind = 4
+count = 3
+life = Vector2(0.5, 0.9)
+size = Vector2(5.5, 8)
+speed = Vector2(40, 130)
+drag = 5.0
+cone = 26.0
+color = Color(0.4, 0.38, 0.36, 1)
+color_b = Color(0.3, 0.29, 0.28, 1)
+param = 0.0
+opacity = 0.55
+
+[sub_resource type="Resource" id="Resource_1f4p8"]
+script = ExtResource("1_fffw7")
+field = 1
+count = 5
+life = Vector2(0.12, 0.25)
+size = Vector2(0.5, 0.8)
+speed = Vector2(140, 320)
+drag = 5.0
+cone = 30.0
+color = Color(1, 0.82, 0.42, 1)
+color_b = Color(1, 0.82, 0.42, 1)
+param = 0.03
+
+[resource]
+script = ExtResource("2_7516o")
+id = &"muzzle_flash_heavy"
+layers = Array[ExtResource("1_fffw7")]([SubResource("Resource_3m4o1"), SubResource("Resource_mmsg7"), SubResource("Resource_rm1sm"), SubResource("Resource_1f4p8")])
+priority = 0.2
+light_radius = 60.0
+light_energy = 0.8
+light_time = 0.1

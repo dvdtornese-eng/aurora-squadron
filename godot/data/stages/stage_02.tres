@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_nmcce"]
+
+[resource]
+script = ExtResource("1_nmcce")
+number = 2
+title = "PORT MORESBY · MAY 1942"
+brief = "New Guinea. Fly low over the Owen Stanley Range and break the Japanese air offensive against Port Moresby."
+world = 1
+look = &"jungle"
+boss_type = &"reapers"
+boss_name = "ZERO FIGHTER ESCORT"
+screenplay = "column air:zig lull train jets flak air:swoop lull heli convoy air:split train lull jets column air:loop mix finale"

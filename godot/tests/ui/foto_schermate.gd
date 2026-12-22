@@ -1,0 +1,120 @@
+extends SceneTree
+## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
+## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
+## Viste: cover main campaign hangar settings credits records pause confirm lost won title alarm clear card fight boss tutorial
+
+const SAVE := "user://foto_profilo.json"
+
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6"}
+var _main: Node
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=")
+		_opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	DirAccess.make_dir_recursive_absolute(_opt.cartella)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var m: PackedStringArray = _opt.misura.split("x")
+	root.size = Vector2i(int(m[0]), int(m[1]))
+	var profile := root.get_node("Profile")
+	for f in ["", ".bak"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + f))
+	profile.load_from(SAVE)
+	profile.pilot = StringName(_opt.pilota)
+	profile.tutorial_done = true
+	profile.stage_reached = int(_opt.quadro)
+	profile.best_score = 48250
+	profile.best_distance = 41200
+	profile.best_combo = 37
+	profile.runs_played = 6
+	profile.total_coins = 512
+	for n in int(_opt.quadro):
+		profile.stage_best[n + 1] = 12500 + n * 4200
+	for i in 4:
+		profile.top_runs.append({"score": 48250 - i * 7300, "pilot": Campaign.PILOT_IDS[i], "stage": 4 - i})
+	if int(_opt.quadro) > 1:
+		profile.checkpoint = {"stage": int(_opt.quadro), "points": 21000}
+	_main = (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	await process_frame
+	for v: String in _opt.viste.split(","):
+		await _show(v)
+		await create_timer(float(_opt.attesa)).timeout
+		root.get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [_opt.cartella, v, _opt.misura], 0.92)
+		print("foto ", v)
+	quit()
+
+
+func _show(v: String) -> void:
+	var ui: CanvasLayer = _main.ui
+	var game := root.get_node("Game")
+	ui.greeted = v != "cover"
+	var run := {"score": 36480, "distance": 18250, "gun": 4, "stage": int(_opt.quadro), "pilot": _opt.pilota, "combo": 31, "coins": 84, "won": v == "won", "record": true}
+	match v:
+		"cover", "main":
+			ui.show_menu()
+		"campaign", "settings", "records", "credits":
+			ui.show_menu()
+			ui.open(StringName(v))
+		"hangar":
+			ui.show_menu()
+			ui.open(&"hangar", {"stage": 1})
+		"lost", "won":
+			ui.show_game_over(run)
+		_:
+			if v == "tutorial":
+				game.start_training()
+			else:
+				game.start(int(_opt.quadro))
+			var s: Sim = game.sim
+			s.rng.seed = 7
+			await _fly(0.4)
+			s.fade = 0.0
+			s.fade_dir = 0
+			match v:
+				"title", "tutorial":
+					pass
+				"pause", "confirm":
+					game.pause()
+					if v == "confirm":
+						ui.open(&"confirm", {"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.", "yes": "RESTART", "action": func() -> void: pass})
+				_:
+					s.banner_t = 0.0
+					s.brief_t = 0.0
+					s.scroll = s.stage_length * (0.35 if v != "boss" and v != "alarm" else 0.995)
+					while s.next_cue < s.script_cues.size() and s.script_cues[s.next_cue].at < 0.33:
+						s.next_cue += 1
+					await _fly(3.0 if v != "boss" else 9.0)
+					s.boost = 3
+					s.boost_t = 9.0
+					s.combo = 23
+					s.combo_t = 1.5
+					s.multiplier = 2.5
+					s.lives = 2
+					s.shield = 7.0
+					s.coin_count = 64
+					s.points = 26480
+					if v == "alarm":
+						s.scroll = s.stage_length * 1.001
+					elif v == "card":
+						s.new_threat.emit(&"titan")
+					elif v == "clear":
+						s.show_banner("STAGE CLEAR", "+5,000 POINTS", 4.2)
+						s.set_phase(Sim.Phase.CLEAR)
+
+
+## Lascia andare avanti la partita senza disegnare: senza scheda grafica disegnare è lento.
+func _fly(seconds: float) -> void:
+	RenderingServer.render_loop_enabled = false
+	var s: Sim = root.get_node("Game").sim
+	var until := s.time + seconds
+	while s.time < until and s.playing:
+		s.lives = s.max_lives
+		s.inv = 1.0
+		s.input_target = Vector2(180.0 + 120.0 * sin(s.time * 1.3), s.field_h - 150.0)
+		await process_frame
+	RenderingServer.render_loop_enabled = true

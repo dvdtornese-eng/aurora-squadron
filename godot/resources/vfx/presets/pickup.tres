@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_k84ts"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_sbatu"]
+
+[sub_resource type="Resource" id="Resource_4cg8f"]
+script = ExtResource("1_k84ts")
+field = 4
+life = Vector2(0.32, 0.36)
+can_thin = false
+size = Vector2(6, 7)
+growth = 3.4
+color = Color(1, 0.86, 0.45, 0.9)
+color_b = Color(1, 0.86, 0.45, 0.9)
+param = 0.16
+
+[sub_resource type="Resource" id="Resource_15e4d"]
+script = ExtResource("1_k84ts")
+field = 3
+life = Vector2(0.2, 0.24)
+can_thin = false
+size = Vector2(18, 20)
+color = Color(0.8, 0.6, 0.2, 1)
+color_b = Color(0.8, 0.6, 0.2, 1)
+
+[sub_resource type="Resource" id="Resource_ocwrw"]
+script = ExtResource("1_k84ts")
+field = 1
+count = 10
+life = Vector2(0.3, 0.55)
+size = Vector2(0.6, 0.9)
+speed = Vector2(40, 130)
+drag = 4.0
+even = true
+color = Color(1, 0.9, 0.55, 1)
+color_b = Color(1, 1, 0.85, 1)
+param = 0.03
+
+[resource]
+script = ExtResource("2_sbatu")
+id = &"pickup"
+layers = Array[ExtResource("1_k84ts")]([SubResource("Resource_4cg8f"), SubResource("Resource_15e4d"), SubResource("Resource_ocwrw")])

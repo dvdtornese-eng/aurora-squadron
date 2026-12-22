@@ -1,0 +1,401 @@
+class_name GameView
+extends Node2D
+## Disegna la partita: tiene uno sprite per ogni attore della simulazione e trasforma i segnali in effetti.
+## Il mondo usa le unità logiche (360 di larghezza); la Camera2D le ingrandisce per riempire lo schermo.
+## Non contiene regole di gioco: toglierlo non cambia una partita.
+
+const SCENERY := preload("res://scenes/environments/world_scenery.tscn")
+const MENU_SPEED := 55.0
+## Passo massimo della simulazione: un fotogramma lento si divide in più passi.
+const MAX_STEP := 1.0 / 30.0
+const WARM_FRAMES := 3
+
+@onready var camera: Camera2D = $Camera
+@onready var ground: Node2D = $Ground
+@onready var wrecks: WrecksLayer = $Ground/Wrecks
+@onready var ground_actors: Node2D = $Ground/Actors
+@onready var shadows: Node2D = $Shadows
+@onready var air: Node2D = $Air
+@onready var air_actors: Node2D = $Air/Actors
+@onready var falling: FallingLayer = $Air/Falling
+@onready var items: ItemsLayer = $Air/Items
+@onready var bars: BarsLayer = $Air/Bars
+@onready var side_shade: Node2D = $SideShade
+@onready var black: ColorRect = $Fade/Black
+@onready var input: PlayerInput = $Input
+@onready var sound: GameAudio = $Sound
+@onready var auto_quality: AutoQuality = $AutoQuality
+
+var sim: Sim
+var scenery: WorldScenery
+var player: PlayerView
+var boss: BossView
+var _views: Dictionary[int, ActorView] = {}
+var _menu_scroll := 0.0
+var _style := {}
+var _weather: StringName
+var _hit_t := 0.0
+var _light := Color(0, 0, 0, 0)
+## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
+var _warm_up := WARM_FRAMES
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	scenery = SCENERY.instantiate()
+	add_child(scenery)
+	move_child(scenery, 0)
+	Vfx.bind(ground, air, camera)
+	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss"]:
+		_style[id] = Vfx.tracers.style(id)
+	input.to_field = screen_to_field
+	get_viewport().size_changed.connect(_fit)
+	Settings.changed.connect(_on_setting)
+	auto_quality.level_changed.connect(_apply_settings)
+	Game.run_started.connect(_on_run_started)
+	Game.state_changed.connect(_on_state)
+	_apply_settings()
+	scenery.lightning_struck.connect(func(force: float) -> void: Audio.suona(&"tuono", Vector2.INF, force))
+	show_menu()
+
+
+# ================= schermo e impostazioni =================
+
+## Quanto mondo si vede, in unità logiche.
+func visible_field() -> Vector2:
+	return get_viewport().get_visible_rect().size / camera.zoom.x
+
+
+func _fit() -> void:
+	var size := get_viewport().get_visible_rect().size
+	# In verticale comanda la larghezza (360 unità), in orizzontale l'altezza (640).
+	var zoom := minf(size.x / K.W, size.y / K.H)
+	camera.zoom = Vector2.ONE * zoom
+	camera.position = Vector2(K.W / 2.0, maxf(K.H, Game.field_h) / 2.0)
+	var view := visible_field()
+	# Lo scenario si centra su metà del campo di riferimento: se la camera è più in basso gli si chiede di più.
+	var extra := (camera.position.y - K.H / 2.0) * 2.0
+	if scenery.map != null:
+		scenery.set_view(view + Vector2(0.0, extra))
+	side_shade.visible = view.x > K.W + 8.0
+	side_shade.queue_redraw()
+
+
+func _scenery_view() -> Vector2:
+	return visible_field() + Vector2(0.0, (camera.position.y - K.H / 2.0) * 2.0)
+
+
+## Punto dello schermo in coordinate del campo. Non risente delle scosse della camera.
+func screen_to_field(at: Vector2) -> Vector2:
+	return (at - get_viewport().get_visible_rect().size / 2.0) / camera.zoom.x + camera.position
+
+
+func _on_setting(key: StringName) -> void:
+	if key == &"quality":
+		auto_quality.level = Settings.auto_level
+		auto_quality.apply()
+	_apply_settings()
+
+
+func _apply_settings() -> void:
+	Vfx.set_quality(auto_quality.effects())
+	Vfx.set_reduced_motion(Settings.reduced_motion)
+	scenery.reduced_flashes = Settings.reduced_flashes
+
+
+# ================= partita =================
+
+func show_menu() -> void:
+	_clear_actors()
+	sim = null
+	input.sim = null
+	items.sim = null
+	bars.sim = null
+	black.color.a = 0.0
+	_load_scenery(Campaign.stage(1))
+	sound.menu()
+
+
+func _on_state(state: Game.State) -> void:
+	if state == Game.State.MENU:
+		show_menu()
+	elif state == Game.State.PAUSE:
+		input.release()
+
+
+func _on_run_started() -> void:
+	_clear_actors()
+	sim = Game.sim
+	sim.terrain_factory = _load_scenery
+	input.sim = sim
+	items.sim = sim
+	bars.sim = sim
+	sim.stage_started.connect(_on_stage_started)
+	sim.enemy_added.connect(_on_enemy_added)
+	sim.enemy_removed.connect(_on_enemy_removed)
+	sim.enemy_destroyed.connect(_on_enemy_destroyed)
+	sim.enemy_fired.connect(_on_enemy_fired)
+	sim.impact.connect(_on_impact)
+	sim.explosion.connect(_on_explosion)
+	sim.boss_arrived.connect(_on_boss_arrived)
+	sim.boss_enraged.connect(func(_b: Boss) -> void: boss.enrage(); Vfx.shake(0.5))
+	sim.boss_part_destroyed.connect(_on_part_destroyed)
+	sim.boss_dying.connect(func(b: Boss) -> void: Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss))
+	sim.boss_destroyed.connect(_on_boss_destroyed)
+	sim.player_fired.connect(func(gun: int) -> void: player.muzzle_flash(gun))
+	sim.player_hurt.connect(_on_player_hurt)
+	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy(); _vibrate(420))
+	sim.shield_broken.connect(func() -> void: Vfx.play(&"impact_shield", player.plane.position, 2.2))
+	sim.pickup_taken.connect(func(it: Pickup) -> void: Vfx.play(&"pickup", Vector2(it.x, it.y)))
+	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)); _vibrate(200))
+	sim.tutorial_changed.connect(func(step: StringName) -> void: if step == &"": _open_sea())
+	sound.bind(sim)
+
+
+func _load_scenery(stage: StageData) -> TerrainMap:
+	_fit()
+	scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery())
+	_open_sea()
+	return SceneryTerrain.new(scenery.map)
+
+
+## Una nave come boss vuole mare aperto dove arriva. Dopo l'addestramento il quadro riparte da più avanti.
+func _open_sea() -> void:
+	if sim != null and sim.stage.has_naval_boss():
+		scenery.set_open_sea_from(sim.stage_origin + sim.stage_length + 500.0)
+
+
+func _on_stage_started(_n: int) -> void:
+	_clear_actors()
+	SpriteLibrary.prepare(_stage_sprites())
+	player = PlayerView.new().setup(sim, shadows)
+	player.z_index = 1      # il giocatore si vede sempre, anche dentro al fumo
+	air_actors.add_child(player)
+	_weather = &""
+	auto_quality.restart()
+
+
+## Gli aerei nemici sono fogli grandi: si tengono solo quelli già in servizio in questo quadro. Il resto pesa poco.
+func _stage_sprites() -> Array[StringName]:
+	var ids: Array[StringName] = [sim.pilot.sprite, &"prop_us", &"prop_jp"]
+	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
+		ids.append_array(SpriteLibrary.ids_in(folder))
+	ids.append_array(ItemsLayer.sprites())
+	for id: StringName in Roster.INFO:
+		if Roster.available(id, sim.level) and SpriteLibrary.has(id) and id not in ids:
+			ids.append(id)
+	ids.append_array(BossView.sprites(sim.stage.boss_type, sim.stage.boss_look))
+	return ids
+
+
+## Vero finché gli effetti si stanno preparando; il gioco intanto aspetta.
+func _warming() -> bool:
+	if _warm_up <= 0:
+		return false
+	if _warm_up == WARM_FRAMES:
+		for id in Vfx.effect_ids():
+			Vfx.play(id, camera.position)
+	black.color.a = 1.0
+	_warm_up -= 1
+	if _warm_up == 0:
+		Vfx.clear()
+		_weather = &""
+	return true
+
+
+func _clear_actors() -> void:
+	Vfx.clear()
+	for uid in _views:
+		_views[uid].remove()
+	_views.clear()
+	if is_instance_valid(boss):
+		boss.remove()
+	boss = null
+	if is_instance_valid(player):
+		player.remove()
+		player.queue_free()
+	player = null
+	wrecks.clear()
+	falling.clear()
+	items.clear()
+
+
+func _process(delta: float) -> void:
+	if sim == null:
+		_menu_scroll += MENU_SPEED * delta
+		scenery.set_scroll(_menu_scroll, 0.0, delta)
+		Vfx.set_world_motion(Vector2(0.0, MENU_SPEED), Vector2(0.0, MENU_SPEED * 0.4))
+		return
+	if _warming():
+		return
+	# solo sul web: alla fine di un quadro si aspetta, a schermo nero, il resto del gioco
+	if sim.fade_dir > 0 and sim.fade > 0.95 and ExtraPack.missing_for(sim.level + 1):
+		black.color.a = 1.0
+		ExtraPack.wait()
+		return
+	var dt := minf(delta, 0.1) * Vfx.time_scale
+	var steps := maxi(1, ceili(dt / MAX_STEP))
+	for i in steps:
+		sim.step(dt / steps)
+	if sim.playing:
+		auto_quality.measure(delta)
+	_hit_t -= dt
+	_draw_world(dt)
+	sound.update(delta)
+
+
+func _draw_world(dt: float) -> void:
+	scenery.set_progress(clampf(sim.progress(), 0.0, 1.0))
+	scenery.set_scroll(sim.scroll, 0.0, dt)
+	if scenery.theme.weather != _weather:
+		_weather = scenery.theme.weather
+		Vfx.ambient(_weather)
+	_set_light(scenery.theme.actor_light)
+	Vfx.set_world_motion(Vector2(0.0, sim.speed), Vector2(0.0, sim.speed * 0.4))
+	for list: Array[Enemy] in [sim.air, sim.ground]:
+		for e in list:
+			_update_enemy(e, dt)
+	if player != null and player.plane != null and sim.playing:
+		player.update(dt)
+		scenery.clear_around(player.plane.global_position)
+	if boss != null and sim.boss != null:
+		boss.update(dt)
+	wrecks.update(sim.scroll, sim.field_h, dt)
+	falling.update(dt, sim.speed)
+	items.update()
+	bars.queue_redraw()
+	_draw_shots()
+	black.color.a = clampf(sim.fade, 0.0, 1.0)
+
+
+## Luce dello scenario sugli attori e su fumo e polvere. Il fuoco non si tinge: la luce la fa lui.
+func _set_light(light: Color) -> void:
+	air_actors.modulate = light
+	ground_actors.modulate = light
+	wrecks.modulate = light
+	if absf(light.r - _light.r) + absf(light.g - _light.g) + absf(light.b - _light.b) > 0.02:
+		_light = light
+		# più la scena è buia, più la luna segna i bordi di aerei e navi
+		ActorView.fx_material().set_shader_parameter(&"rim", Color(0.62, 0.80, 1.0, smoothstep(0.96, 0.80, light.get_luminance())))
+		Vfx.set_lighting(Color(1.25, 1.15, 1.0) * light, Color(0.32, 0.38, 0.46) * light)
+
+
+func _update_enemy(e: Enemy, dt: float) -> void:
+	var v := _views.get(e.uid) as ActorView
+	if v == null:
+		return
+	if v is AircraftView:
+		var angle := (PI / 2.0 if is_nan(e.heading) else e.heading) + PI / 2.0
+		(v as AircraftView).place(Vector2(e.x, e.y), angle, rad_to_deg(e.bank) * 1.5, dt)
+	else:
+		(v as GroundView).update()
+	if e.max_hp >= 4.0 and e.hp < e.max_hp * 0.75:
+		v.show_damage(e.hp / e.max_hp, e.r)
+
+
+func _draw_shots() -> void:
+	var t := Vfx.tracers
+	t.begin()
+	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
+	for b in sim.player_shots:
+		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, 1.0, sim.player.y - 8.0 - b.y)
+	for b in sim.enemy_shots:
+		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else _style[&"enemy"], b.r / 4.0 if not b.boss else b.r / 5.0)
+	t.commit(sim.time)
+
+
+# ================= segnali della simulazione =================
+
+func _on_enemy_added(e: Enemy) -> void:
+	var v: ActorView
+	if e.is_ground():
+		v = GroundView.new().setup(e)
+		ground_actors.add_child(v)
+	else:
+		v = AircraftView.new().setup(e.id, shadows, 1.35 if e.kind == Enemy.Kind.BOMBER else 1.0)
+		air_actors.add_child(v)
+	v.position = Vector2(e.x, e.y)
+	_views[e.uid] = v
+
+
+func _on_enemy_removed(e: Enemy) -> void:
+	var v := _views.get(e.uid) as ActorView
+	if v != null:
+		v.remove()
+		_views.erase(e.uid)
+
+
+func _on_enemy_destroyed(e: Enemy) -> void:
+	var at := Vector2(e.x, e.y)
+	var v := Vector2(cos(e.heading), sin(e.heading)) * 60.0 if not e.is_ground() and not is_nan(e.heading) else Vector2.ZERO
+	var plane := _views.get(e.uid) as AircraftView
+	if plane != null:
+		falling.add(plane, v)
+	match e.kind:
+		Enemy.Kind.PROP, Enemy.Kind.JET, Enemy.Kind.DART, Enemy.Kind.FIGHTER, Enemy.Kind.HELI:
+			# Lo scoppio è circa il doppio dell'aereo: un ricognitore e un caccia pesante si distinguono anche quando esplodono.
+			Vfx.play(&"explosion_fighter", at, clampf(SpriteLibrary.get_entry(e.id).size.x / 42.0, 0.6, 1.4), 0.0, v)
+		Enemy.Kind.BOMBER:
+			Vfx.play(&"explosion_bomber", at, 1.0, 0.0, v)
+			_vibrate(80)
+		Enemy.Kind.SHIP:
+			Vfx.play(&"explosion_ship", at, clampf(e.r / 24.0, 0.5, 1.2))
+			wrecks.add(e)
+		_:
+			Vfx.play(&"explosion_ground" if e.heavy or e.kind == Enemy.Kind.RAIL else &"explosion_ground_small", at)
+			wrecks.add(e)
+
+
+func _on_enemy_fired(at: Vector2, angle: float, e: Enemy) -> void:
+	if e.is_ground():
+		Vfx.play(&"muzzle_flash", at, 0.9, angle + PI / 2.0)
+
+
+func _on_impact(at: Vector2, e: Enemy) -> void:
+	if e != null:
+		var v := _views.get(e.uid) as ActorView
+		if v != null:
+			v.flash()
+		if e.hp > 0.0:
+			Vfx.play(&"impact_metal", at, 1.0, PI)
+	elif _hit_t <= 0.0:
+		_hit_t = 0.03
+		Vfx.play(&"impact_metal", at, 1.5, PI)
+
+
+func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
+	# Durante la fine del boss gli scoppi li fa già la catena «boss_death».
+	if kind == Sim.Blast.MISSILE:
+		Vfx.play(&"explosion_small", at, size)
+
+
+func _on_boss_arrived(b: Boss) -> void:
+	boss = BossView.new().setup(b, shadows)
+	(ground_actors if b.type == &"carrier" or b.type == &"dread" else air_actors).add_child(boss)
+
+
+func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
+	Vfx.play(&"explosion_bomber", Vector2(p.x, p.y), 0.8)
+	var ace := boss.wingman(p)
+	if ace != null:
+		falling.add(ace, Vector2(0.0, 70.0), true)
+	boss.break_part(p)
+
+
+func _on_boss_destroyed(b: Boss) -> void:
+	Vfx.play(&"explosion_boss", Vector2(b.x, b.y))
+	boss.remove()
+	boss = null
+	_vibrate(500)
+
+
+func _on_player_hurt() -> void:
+	Vfx.play(&"explosion_small", player.plane.position, 1.3)
+	Vfx.shake(0.6)
+	Vfx.hit_stop(0.08)
+	_vibrate(120)
+
+
+func _vibrate(ms: int) -> void:
+	if Settings.haptics:
+		Input.vibrate_handheld(ms)

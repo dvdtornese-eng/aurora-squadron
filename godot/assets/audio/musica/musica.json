@@ -1,0 +1,213 @@
+{
+	"teatro_01": {
+		"bpm": 132,
+		"battute": 40,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 72.727279
+	},
+	"boss_portaerei": {
+		"bpm": 150,
+		"battute": 32,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 51.2
+	},
+	"vittoria": {
+		"bpm": 112,
+		"battute": 6.674,
+		"strati": [
+			"base"
+		],
+		"ciclo": false,
+		"durata": 14.300907
+	},
+	"allarme": {
+		"bpm": 120,
+		"battute": 5.0,
+		"strati": [
+			"base"
+		],
+		"ciclo": false,
+		"durata": 10.0
+	},
+	"sconfitta": {
+		"bpm": 66,
+		"battute": 4.904,
+		"strati": [
+			"base"
+		],
+		"ciclo": false,
+		"durata": 17.832449
+	},
+	"menu": {
+		"bpm": 88,
+		"battute": 24,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 65.454535
+	},
+	"teatro_02": {
+		"bpm": 122,
+		"battute": 40,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 78.688526
+	},
+	"teatro_03": {
+		"bpm": 126,
+		"battute": 40,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 76.190476
+	},
+	"teatro_04": {
+		"bpm": 116,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 66.206893
+	},
+	"teatro_05": {
+		"bpm": 128,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 60.0
+	},
+	"teatro_06": {
+		"bpm": 142,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 54.084512
+	},
+	"teatro_07": {
+		"bpm": 134,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 57.313424
+	},
+	"teatro_08": {
+		"bpm": 144,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 53.333333
+	},
+	"teatro_09": {
+		"bpm": 108,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 71.111111
+	},
+	"teatro_10": {
+		"bpm": 130,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 59.076916
+	},
+	"teatro_11": {
+		"bpm": 138,
+		"battute": 32,
+		"strati": [
+			"base",
+			"ritmo",
+			"eroico"
+		],
+		"ciclo": true,
+		"durata": 55.652177
+	},
+	"boss_caccia": {
+		"bpm": 164,
+		"battute": 32,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 46.829274
+	},
+	"boss_bombardieri": {
+		"bpm": 124,
+		"battute": 32,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 61.935488
+	},
+	"boss_corazzata": {
+		"bpm": 112,
+		"battute": 32,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 68.571429
+	},
+	"hangar": {
+		"bpm": 124,
+		"battute": 16,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 30.967732
+	},
+	"finale": {
+		"bpm": 96,
+		"battute": 32,
+		"strati": [
+			"base"
+		],
+		"ciclo": true,
+		"durata": 80.0
+	}
+}

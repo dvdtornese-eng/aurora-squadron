@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cq34b8j0amduw"
+path="res://.godot/imported/dirt.webp-a7c134db162b571b0368d500aca28f35.image"
+
+[deps]
+
+source_file="res://assets/environments/ground/dirt.webp"
+dest_files=["res://.godot/imported/dirt.webp-a7c134db162b571b0368d500aca28f35.image"]
+
+[params]
+

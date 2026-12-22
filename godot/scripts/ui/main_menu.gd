@@ -1,0 +1,127 @@
+class_name MainMenu
+extends UiScreen
+## Copertina e menu principale: la portaerei all'alba, l'aereo del pilota scelto e il pulsante per decollare.
+
+var _back: Backdrop
+var _plane: FlightView
+var _logo: Logo
+var _menu: VBoxContainer
+var _play: UiButton
+var _touch: Label
+var _t := 0.0
+
+
+## Il titolo del gioco, disegnato a mano per avere le righe strette.
+class Logo extends Control:
+	const HEIGHT := 372.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := size.x / 2.0
+		var big := UiStyle.spaced(UiStyle.TITLE, 4)
+		var small := UiStyle.spaced(UiStyle.TITLE, 16)
+		var fs := UiStyle.fit(big, "AURORA", minf(size.x, 900.0), 260)
+		var k := fs / 236.0
+		UiStyle.band(self, Rect2(c - 480.0, 40.0, 960.0, HEIGHT - 40.0), Color(UiStyle.NAVY, 0.5))
+		for line: Array in [[big, "AURORA", fs, 226.0 * k, UiStyle.CREAM], [small, "SQUADRON", roundi(118.0 * k), 344.0 * k, UiStyle.YELLOW]]:
+			var w: float = line[0].get_string_size(line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, line[2]).x
+			var at := Vector2(c - w / 2.0, line[3])
+			# Lettere in lamiera: ombra portata, spessore scuro, faccia chiara.
+			draw_string_outline(line[0], at + Vector2(6, 14), line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, line[2], 16, Color(UiStyle.NAVY, 0.35))
+			for i in 4:
+				draw_string(line[0], at + Vector2(1.2 * i + 1.2, 2.0 * i + 2.0), line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, line[2], (line[4] as Color).darkened(0.62))
+			draw_string(line[0], at, line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, line[2], line[4])
+		var f := UiStyle.spaced(UiStyle.BOLD, 8)
+		UiStyle.text(self, f, Vector2(c + 4.0, 38.0), "PACIFIC 1942", 40, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 12)
+		for side: float in [-1.0, 1.0]:
+			draw_line(Vector2(c + side * 160.0, 25.0), Vector2(c + side * 400.0, 25.0), Color(UiStyle.BRASS, 0.9), 4.0)
+
+
+func build() -> void:
+	_back = Backdrop.create(&"menu_sky", 3)
+	add_child(_back)
+	_plane = FlightView.create(Campaign.pilot(Profile.pilot).sprite)
+	add_child(_plane)
+	_logo = Logo.new()
+	add_child(_logo)
+	_build_menu()
+	_touch = label("TAP TO START", &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_touch.add_theme_font_size_override(&"font_size", 46)
+	_touch.add_theme_color_override(&"font_color", UiStyle.CREAM)
+	add_child(_touch)
+	_touch.visible = not ui.greeted
+	_menu.visible = ui.greeted
+
+
+func _build_menu() -> void:
+	_menu = column(18)
+	add_child(_menu)
+	var ck := Profile.checkpoint
+	if ck.is_empty():
+		_play = UiButton.create("SCRAMBLE", ui.open.bind(&"hangar", {"stage": 1}), true, &"", 176)
+		_play.add_theme_font_size_override(&"font_size", 78)
+	else:
+		_play = UiButton.create("", func() -> void: ui.continue_requested.emit(), true, &"", 176)
+		var s := Campaign.stage(int(ck.stage))
+		_play.two_lines("CONTINUE", "STAGE %d · %s" % [int(ck.stage), s.title.get_slice(" · ", 0)])
+	_play.sound = &"ui_avvia"
+	_menu.add_child(_play)
+	var two := row(18)
+	two.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
+	two.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar")))
+	_menu.add_child(two)
+	var last := row(18)
+	last.add_child(UiButton.create("TRAINING", func() -> void: ui.training_requested.emit(), false, &"", 124))
+	last.add_child(UiButton.create("RECORDS", ui.open.bind(&"records"), false, &"", 124))
+	last.add_child(UiButton.symbol(&"ui_settings", ui.open.bind(&"settings"), 124))
+	_menu.add_child(last)
+
+
+func arrange() -> void:
+	var menu_h := tall(_menu)
+	var logo_h := Logo.HEIGHT
+	if wide:
+		var w := minf(1080.0, area.size.x * 0.40)
+		var x := area.end.x - w - area.size.x * 0.055
+		var y := area.position.y + (area.size.y - logo_h - menu_h - 90.0) / 2.0
+		place(_logo, Rect2(x, y, w, logo_h))
+		place_big(_menu, Rect2(x, y + logo_h + 90.0, w, menu_h))
+		place(_touch, Rect2(x, y + logo_h + 200.0, w, 60))
+		place(_plane, Rect2(area.position.x + area.size.x * 0.03, area.position.y + area.size.y * 0.06, area.size.x * 0.5, area.size.y * 0.5))
+	else:
+		var w := minf(960.0, area.size.x - 96.0)
+		var x := size.x / 2.0 - w / 2.0
+		var y := area.end.y - menu_h - 56.0
+		place_big(_menu, Rect2(x, y, w, menu_h))
+		place(_logo, Rect2(x, y - logo_h - 54.0, w, logo_h))
+		place(_touch, Rect2(x, y + 150.0, w, 60))
+		var top := area.position.y + 30.0
+		place(_plane, Rect2(0, top, size.x, _logo.position.y - top + 30.0))
+
+
+func first_focus() -> Control:
+	return _play if _menu.visible else null
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _touch.visible:
+		_touch.modulate.a = 1.0 if Settings.reduced_motion else 0.74 + 0.26 * sin(_t * 3.2)
+
+
+## Il primo tocco sblocca anche l'audio nel browser.
+func _input(event: InputEvent) -> void:
+	if ui.greeted or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventJoypadButton:
+		get_viewport().set_input_as_handled()
+		ui.greeted = true
+		Audio.suona(&"ui_conferma")
+		_touch.hide()
+		_menu.show()
+		var parts: Array[Control] = []
+		parts.assign(_menu.get_children())
+		enter(parts)
+		ui._focus.call_deferred(self)

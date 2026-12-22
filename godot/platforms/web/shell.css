@@ -1,0 +1,15 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #050d14; color: #dfeaf0;
+	font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+canvas { display: block; outline: none; touch-action: none; }
+#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+	padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+	background: radial-gradient(120% 80% at 50% 30%, #12384a 0%, #071822 55%, #050d14 100%); transition: opacity .5s; }
+#loading.done { opacity: 0; pointer-events: none; }
+#loading img { border-radius: 28px; box-shadow: 0 18px 50px #0009; }
+#loading h1 { margin: 6px 0 4px; font-size: 21px; letter-spacing: .22em; text-indent: .22em; font-weight: 800; }
+#track { width: min(260px, 70vw); height: 4px; border-radius: 2px; background: #ffffff1f; overflow: hidden; }
+#bar { width: 100%; height: 100%; background: #f0b545; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+#note { margin: 0; min-height: 1.4em; color: #9fb6c2; text-align: center; max-width: 34ch; font-weight: 500; }
+#loading.failed #track { display: none; }
+#loading.failed #note { color: #ffd9a0; }

@@ -1,0 +1,92 @@
+{
+ "airacobra": {
+  "files": [
+   "airacobra_a.webp",
+   "airacobra_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "dauntless": {
+  "files": [
+   "dauntless_a.webp",
+   "dauntless_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "devastator": {
+  "files": [
+   "devastator_a.webp",
+   "devastator_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "lightning": {
+  "files": [
+   "lightning_a.webp",
+   "lightning_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "warhawk": {
+  "files": [
+   "warhawk_a.webp",
+   "warhawk_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "wildcat": {
+  "files": [
+   "wildcat_a.webp",
+   "wildcat_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ }
+}

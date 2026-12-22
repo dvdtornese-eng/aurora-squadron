@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://csmma73dv2e2g"
+path="res://.godot/imported/grass_dry.webp-4c43aea3662b32200fab04875e2a2338.image"
+
+[deps]
+
+source_file="res://assets/environments/ground/grass_dry.webp"
+dest_files=["res://.godot/imported/grass_dry.webp-4c43aea3662b32200fab04875e2a2338.image"]
+
+[params]
+

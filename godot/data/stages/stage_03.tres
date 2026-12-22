@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_ftwjy"]
+
+[resource]
+script = ExtResource("1_ftwjy")
+number = 3
+title = "MIDWAY · JUNE 1942"
+brief = "The central Pacific. Find the Japanese carrier force and protect the American task force above the open sea."
+world = 2
+boss_type = &"carrier"
+boss_name = "AKAGI CARRIER GROUP"
+screenplay = "air:snake jets lull fighters ground air:loop train lull heli air:cross flak fighters lull convoy air:fan jets mix finale"

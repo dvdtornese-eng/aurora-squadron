@@ -1,5 +1,9 @@
 # Istruzioni per AI — Aurora Squadron
 
+> Dal 22 dicembre 2026 Davide ha scelto Godot 4.8 come motore del gioco 2D. Lo sviluppo continua in `../aurora-squadron-godot/`.
+> Questa cartella resta com'è, come riferimento, finché la versione Godot non è approvata: qui solo correzioni. Il vincolo
+> «non migrare motore o renderer» vale per questa versione JavaScript, non per quella nuova.
+
 Prima di intervenire su questa webapp leggere obbligatoriamente:
 
 1. `docs/README.md`

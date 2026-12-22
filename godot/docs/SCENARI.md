@@ -1,0 +1,78 @@
+# Scenari 2D
+
+Undici teatri del Pacifico con mare animato, terreno, vegetazione, basi, nuvole, luce e tempo. Tutto 2D: in Godot entrano solo immagini,
+la profondità nasce dalla parallasse per quota. Renderer Compatibility.
+
+## Come si usa
+
+```gdscript
+const SCENERY := preload("res://scenes/environments/world_scenery.tscn")
+
+var scenery: WorldScenery = SCENERY.instantiate()
+world.add_child(scenery)                                             # stesso spazio del gioco: x 0..360, y 0..640 verso il basso
+scenery.setup(&"stage_01", Vector2(360, 640), WorldScenery.Quality.HIGH)   # nella schermata di caricamento, circa mezzo secondo
+
+func _process(delta: float) -> void:
+	scenery.set_progress(scroll / level_length)                      # luce e tempo passano dall'inizio alla fine del livello
+	scenery.set_scroll(scroll, camera_side, delta)                   # delta 0 = pausa: si fermano anche le onde
+```
+
+- **Misura visibile**: il secondo argomento di `setup` è quanto campo si vede, in unità (360 × 640, 360 × 800, 1140 × 640...). Lo scenario si
+  centra da solo su (180, 320). Se la finestra cambia, `set_view(nuova_misura)`.
+- **`camera_side`**: spostamento orizzontale della Camera2D. Il terreno resta agganciato al mondo, le cose alte si spostano in parallasse.
+- **Ordine**: terreno a z −200; carri, treni e navi fra −190 e −20; fumo e nuvole basse a −10; aerei da 0 in su; nuvole alte a +100.
+- **Lampi**: `lightning_struck(strength)` per il tuono; `reduced_flashes = true` toglie il lampo e lascia il segnale.
+- **Tempo e luce per gli altri**: `scenery.theme.weather` è il nome da passare a `Vfx.ambient()`; `scenery.theme.actor_light` è la tinta
+  consigliata per aerei e navi (bianca di giorno, azzurra di notte).
+- **`ground_kind_at(punto)`**: suolo sotto un punto del campo, per scegliere schizzo, polvere o cratere.
+- **`set_open_sea_from(wy)`**: da `wy` in avanti la terra finisce. L'ultima costa sta entro 170 unità, poi solo mare profondo senza
+  oggetti, strade, ombre né barriera, e con nuvole basse velate che non coprono la nave; vale anche per `SceneryMap`, fino al prossimo `setup()`. Serve ai boss navali: si chiama dopo `setup()` con
+  `wy = inizio del quadro + lunghezza + 500`, così la nave arriva quando la costa è già passata, oppure in volo finché `wy` è oltre il bordo alto dello schermo. Costa circa mezzo millisecondo.
+
+## La mappa per la simulazione
+
+`SceneryMap` contiene solo dati e funziona senza scena. `wy` è la distanza del gioco storico (`scroll + 640 - y`).
+
+```gdscript
+var map := SceneryMap.open(&"stage_01")      # oppure scenery.map
+map.type_at(x, wy)                           # 0 mare profondo, 1 acqua bassa, 2 spiaggia, 3 aperto, 6 roccia, 8 base o villaggio, 9 foresta
+map.is_open_water(x, wy, 30.0)               # posto per una nave
+map.road_on(wy); map.road_x(wy)              # anche rail_ e river_, più river_width; x è NAN dove non c'è
+map.next_path(&"road", wy, 300.0, 1500.0)    # prossimo punto da cui la strada prosegue per 300 unità, cercando per 1500
+```
+
+La mappa è lunga 8192 unità e si ripete; a ogni giro si sposta di lato, così il secondo passaggio inquadra altre isole.
+
+## I teatri
+
+| Quadro | Id | Luce e tempo |
+|---|---|---|
+| 1 | `coral_sea` | mattina limpida, poi nuvole |
+| 2 | `port_moresby` | foschia nella valle, poi pioggia |
+| 3 | `midway` | mezzogiorno in mare aperto |
+| 4 | `aleutians` | nebbia fredda, neve sulle cime |
+| 5 | `guadalcanal` | pomeriggio dorato |
+| 6 | `eastern_solomons` | tramonto |
+| 7 | `henderson_field` | dopo la pioggia |
+| 8 | `santa_cruz` | burrasca con lampi |
+| 9 | `cape_esperance` | notte di luna, fuochi nei villaggi |
+| 10 | `buna_gona` | alba sul delta |
+| 11 | `ironbottom_sound` | notte di tempesta, navi in fiamme |
+
+Colori, foschia, nuvole, onde e suoli si cambiano dall'Inspector in `resources/environments/<id>.tres` (`SceneryTheme`). `later` è lo stesso
+teatro alla fine del livello.
+
+## Com'è fatto
+
+- `ground_*.gdshader`: un solo rettangolo disegna mare e terra leggendo due mappe (512 × 4096, una cella ogni 2 unità) e sei suoli ripetibili.
+- Oggetti: 197 immagini in un atlante; `SceneryChunks` li riunisce in una maglia ogni 512 unità, quindi una chiamata di disegno per tratto.
+  Ombre in uno strato a parte. Sono quattro tratti riusati: in volo non nasce e non muore nessun nodo.
+- Parallasse: ogni punto si allontana dal centro in proporzione alla quota (`PERSP`), dal fondale marino alle nuvole alte.
+- Qualità: `LOW` suoli dimezzati, metà dei cespugli, niente onde fini; `MEDIUM` rilievo in parallasse e ombra delle foreste; `HIGH` anche i
+  riflessi sul fondale.
+- Nel progetto serve `rendering/textures/vram_compression/import_etc2_astc=true` per i telefoni (atlanti e nuvole sono compressi).
+
+## Rifare o cambiare gli scenari
+
+Istruzioni in `tools/environments/LEGGIMI.md`. Prove: `godot --headless -s res://tests/environments/test_environments.gd`.
+Fluidità su telefono e su scheda grafica vera: `[DA VERIFICARE]`, finora provato solo con il disegno via processore.

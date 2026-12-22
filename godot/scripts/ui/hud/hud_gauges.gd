@@ -1,0 +1,206 @@
+class_name HudGauges
+extends Control
+## Strumenti in alto: aerei rimasti, scudo, mitragliatrici, punteggio, rotta verso il boss, barra del boss, combo.
+## Tutto disegnato qui, in un solo nodo: poche istruzioni alla scheda grafica.
+
+const LIFE := 58.0
+const ROUTE_W := 470.0
+
+var sim: Sim
+## Posizioni decise da Hud.arrange.
+var left := 36.0
+var right := 1044.0
+var centre := 540.0
+var top := 20.0
+var _score := 0.0
+var _boss_ghost := 1.0
+var _boss_in := 0.0
+var _hit := 0.0
+var _last_hp := 1.0
+var _combo_pop := 0.0
+var _last_mult := 1.0
+var _life_t := 0.0
+var _last_lives := 0
+var _t := 0.0
+var _digits: Font
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_digits = UiStyle.spaced(UiStyle.BOLD, 1, true)
+
+
+func bind(s: Sim) -> void:
+	sim = s
+	_score = 0.0
+	_boss_ghost = 1.0
+	_boss_in = 0.0
+	_last_lives = s.lives
+	_last_mult = 1.0
+
+
+func _process(delta: float) -> void:
+	if sim == null or not is_visible_in_tree():
+		return
+	_t += delta
+	_score = lerpf(_score, sim.score, 1.0 - exp(-12.0 * delta))
+	if absf(_score - sim.score) < 1.0:
+		_score = sim.score
+	if sim.lives != _last_lives:
+		_life_t = 1.0
+		_last_lives = sim.lives
+	_life_t = maxf(0.0, _life_t - delta * 1.6)
+	if sim.multiplier > _last_mult:
+		_combo_pop = 1.0
+	_last_mult = sim.multiplier
+	_combo_pop = maxf(0.0, _combo_pop - delta * 4.0)
+	if sim.boss != null:
+		var hp := clampf(sim.boss.hp / maxf(1.0, sim.boss.max_hp), 0.0, 1.0)
+		_boss_in = minf(1.0, _boss_in + delta * 1.4)
+		if hp < _last_hp:
+			_hit = 1.0
+		_last_hp = hp
+		_hit = maxf(0.0, _hit - delta * 5.0)
+		_boss_ghost = maxf(hp, _boss_ghost - delta * 0.16)
+	else:
+		_boss_in = 0.0
+		_boss_ghost = 1.0
+		_last_hp = 1.0
+	queue_redraw()
+
+
+func _draw() -> void:
+	if sim == null:
+		return
+	var field := Rect2(centre - 540.0, 0, 1080.0, top + 210.0)
+	UiStyle.shade(self, field, Color(UiStyle.NAVY, 0.55), Color(UiStyle.NAVY, 0.0))
+	_draw_lives()
+	_draw_guns()
+	_draw_score()
+	if sim.boss != null:
+		_draw_boss()
+	elif sim.phase != Sim.Phase.TUTORIAL:
+		_draw_route()
+	if sim.combo > 1:
+		_draw_combo()
+	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN:
+		var a := clampf(sim.message_t * 4.0, 0.0, 1.0)
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(centre, top + 268.0), sim.message, 42, Color(UiStyle.YELLOW, a), HORIZONTAL_ALIGNMENT_CENTER, 12)
+
+
+func _draw_lives() -> void:
+	var e := SpriteLibrary.get_entry(sim.pilot.sprite)
+	var fw := e.texture.get_width() / float(e.frames)
+	var src := Rect2(e.level * fw, 0, fw, e.texture.get_height())
+	var s := Vector2(LIFE, LIFE * src.size.y / src.size.x) * 1.06
+	for i in sim.max_lives:
+		var on := i < sim.lives
+		var at := Vector2(left + i * (LIFE + 4.0), top + 6.0)
+		if on:
+			draw_texture_rect_region(e.texture, Rect2(at + Vector2(3, 5), s), src, Color(0, 0, 0, 0.4))
+		var blink := i == sim.lives and _life_t > 0.0 and fposmod(_life_t * 8.0, 1.0) > 0.5
+		draw_texture_rect_region(e.texture, Rect2(at, s), src, Color.WHITE if on else (UiStyle.RED if blink else Color(0.05, 0.09, 0.14, 0.5)))
+	if sim.shield > 0.0:
+		var k := clampf(sim.shield / sim.shield_time, 0.0, 1.0)
+		var w := sim.max_lives * (LIFE + 4.0) - 4.0
+		var low := sim.shield < 3.0 and fposmod(_t * 4.0, 1.0) > 0.5
+		draw_rect(Rect2(left, top + 62.0, w, 10.0), Color(UiStyle.NAVY, 0.6))
+		draw_rect(Rect2(left + 2.0, top + 64.0, (w - 4.0) * k, 6.0), Color.WHITE if low else UiStyle.SKY)
+
+
+## Sei cartucce: quante mitragliatrici sparano adesso. La riga sotto è il tempo del potenziamento.
+func _draw_guns() -> void:
+	var y := top + 86.0
+	var gun := sim.gun_level()
+	for i in K.MAX_GUN:
+		_cartridge(Vector2(left + 4.0 + i * 27.0, y), i < gun)
+	if sim.boost > 0:
+		var k := clampf(sim.boost_t / sim.boost_time, 0.0, 1.0)
+		var low := sim.boost_t < 4.0 and fposmod(_t * 4.0, 1.0) > 0.5
+		draw_rect(Rect2(left, y + 58.0, 162.0, 9.0), Color(UiStyle.NAVY, 0.6))
+		draw_rect(Rect2(left + 2.0, y + 60.0, 158.0 * k, 5.0), UiStyle.RED if low else UiStyle.YELLOW)
+
+
+func _cartridge(at: Vector2, on: bool) -> void:
+	var tip := PackedVector2Array([at + Vector2(3, 18), at + Vector2(5, 7), at + Vector2(9, 0), at + Vector2(13, 7), at + Vector2(15, 18)])
+	if on:
+		draw_rect(Rect2(at + Vector2(2, 3), Vector2(18, 50)), Color(UiStyle.NAVY, 0.45))
+		draw_colored_polygon(tip, Color("c0683c"))
+		draw_rect(Rect2(at + Vector2(1, 18), Vector2(16, 27)), Color("d9a83f"))
+		draw_rect(Rect2(at + Vector2(4, 18), Vector2(4, 27)), Color("ffe9a6"))
+		draw_rect(Rect2(at + Vector2(0, 46), Vector2(18, 5)), Color("a97a26"))
+	else:
+		draw_colored_polygon(tip, Color(UiStyle.NAVY, 0.5))
+		draw_rect(Rect2(at + Vector2(1, 18), Vector2(16, 33)), Color(UiStyle.NAVY, 0.5))
+
+
+func _draw_score() -> void:
+	# Spiagge e nuvole sono chiare: dietro alla riga piccola ci vuole un fondo scuro.
+	UiStyle.band(self, Rect2(centre - 260.0, top + 74.0, 520.0, 56.0), Color(UiStyle.NAVY, 0.78))
+	UiStyle.text(self, _digits, Vector2(centre, top + 72.0), K.fmt_int(_score), 88, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 14)
+	var km := K.fmt_km(sim.total_distance())
+	UiStyle.text(self, _digits, Vector2(centre - 18.0, top + 116.0), km, 38, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_RIGHT, 12)
+	var coin := UiStyle.icon(&"coin")
+	draw_texture_rect_region(coin, Rect2(centre + 14.0, top + 86.0, 34, 34), Rect2(0, 0, coin.get_width() / 8.0, coin.get_height()))
+	UiStyle.text(self, _digits, Vector2(centre + 56.0, top + 116.0), str(sim.coin_count), 38, UiStyle.YELLOW, HORIZONTAL_ALIGNMENT_LEFT, 12)
+
+
+func _draw_route() -> void:
+	var y := top + 146.0
+	var a := centre - ROUTE_W / 2.0
+	var k := clampf(sim.progress(), 0.0, 1.0)
+	draw_line(Vector2(a, y), Vector2(a + ROUTE_W, y), Color(UiStyle.NAVY, 0.6), 12.0, true)
+	for i in 24:
+		if (i + 0.5) / 24.0 > k:
+			var x := a + (i + 0.25) * ROUTE_W / 24.0
+			draw_line(Vector2(x, y), Vector2(x + ROUTE_W / 48.0, y), Color(UiStyle.CREAM, 0.55), 4.0)
+	draw_line(Vector2(a, y), Vector2(a + ROUTE_W * k, y), UiStyle.BRASS, 6.0, true)
+	# Il bersaglio in fondo alla rotta.
+	var e := Vector2(a + ROUTE_W + 24.0, y)
+	var hot := UiStyle.RED if sim.phase != Sim.Phase.WARN or fposmod(_t * 3.0, 1.0) > 0.5 else UiStyle.YELLOW
+	draw_circle(e, 15.0, Color(UiStyle.NAVY, 0.6), true, -1.0, true)
+	draw_arc(e, 11.0, 0, TAU, 24, hot, 4.0, true)
+	draw_circle(e, 4.0, hot, true, -1.0, true)
+	var p := Vector2(a + ROUTE_W * k, y)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(20, 0), p + Vector2(-10, -13), p + Vector2(-4, 0), p + Vector2(-10, 13)]), UiStyle.YELLOW)
+
+
+func _draw_boss() -> void:
+	var b := sim.boss
+	var w := 640.0
+	var y := top + 166.0
+	var a := centre - w / 2.0
+	var hp := clampf(b.hp / maxf(1.0, b.max_hp), 0.0, 1.0)
+	var fade := _boss_in
+	var title := b.name
+	var room := w - (150.0 if b.enraged else 0.0)
+	var fs := UiStyle.fit(UiStyle.spaced(UiStyle.BOLD, 2), title, room, 34)
+	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 2), Vector2(a, y - 6.0), title, fs, Color(UiStyle.CREAM, fade), HORIZONTAL_ALIGNMENT_LEFT, 10)
+	if b.enraged:
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 2), Vector2(a + w, y - 6.0), "ENRAGED", 30, UiStyle.ORANGE if fposmod(_t * 2.0, 1.0) > 0.4 else UiStyle.YELLOW, HORIZONTAL_ALIGNMENT_RIGHT, 10)
+	var r := Rect2(a, y + 4.0, w * fade, 30.0)
+	draw_rect(r.grow(4.0), Color(UiStyle.NAVY, 0.82))
+	draw_rect(r.grow(4.0), Color("8fa3b0"), false, 3.0)
+	var shown := minf(hp, fade)
+	draw_rect(Rect2(r.position, Vector2(w * minf(_boss_ghost, fade), 30.0)), Color(UiStyle.CREAM, 0.65))
+	var fill := UiStyle.ORANGE if b.enraged else UiStyle.RED
+	draw_rect(Rect2(r.position, Vector2(w * shown, 30.0)), fill.lerp(Color.WHITE, _hit * 0.35))
+	draw_rect(Rect2(r.position, Vector2(w * shown, 9.0)), Color(1, 1, 1, 0.22))
+	for i in range(1, 4):
+		var x := a + w * i / 4.0
+		if x < r.end.x:
+			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiStyle.NAVY, 0.7), 4.0)
+
+
+func _draw_combo() -> void:
+	var y := top + 208.0
+	var hot := UiStyle.YELLOW.lerp(UiStyle.ORANGE, clampf((sim.multiplier - 1.0) / 3.0, 0.0, 1.0))
+	if sim.multiplier > 1.0:
+		# Il corpo resta fermo e si ingrandisce il disegno: ogni corpo nuovo farebbe rifare il carattere, con uno scatto.
+		draw_set_transform(Vector2(right, y), 0.0, Vector2.ONE * (1.0 + 0.4 * _combo_pop))
+		UiStyle.text(self, UiStyle.TITLE, Vector2.ZERO, "×%s" % String.num(sim.multiplier, 1).trim_suffix(".0"), 74, hot, HORIZONTAL_ALIGNMENT_RIGHT, 14)
+		draw_set_transform(Vector2.ZERO)
+	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 2), Vector2(right, y + 40.0), "COMBO %d" % sim.combo, 34, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_RIGHT, 10)
+	var k := clampf(sim.combo_t / K.COMBO_TIME, 0.0, 1.0)
+	draw_rect(Rect2(right - 170.0, y + 52.0, 170.0, 9.0), Color(UiStyle.NAVY, 0.6))
+	draw_rect(Rect2(right - 168.0 + 166.0 * (1.0 - k), y + 54.0, 166.0 * k, 5.0), hot)

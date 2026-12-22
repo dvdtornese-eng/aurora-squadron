@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bm43tnsghb580"
+path="res://.godot/imported/map_b.webp-339e8d81f6ba18a9198a0328721a1345.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/ironbottom_sound/map_b.webp"
+dest_files=["res://.godot/imported/map_b.webp-339e8d81f6ba18a9198a0328721a1345.image"]
+
+[params]
+

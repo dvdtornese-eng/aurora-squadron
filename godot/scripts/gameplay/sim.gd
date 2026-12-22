@@ -1,0 +1,555 @@
+class_name Sim
+extends RefCounted
+## La partita, senza grafica né suoni: si avanza con step(dt) e si guarda da fuori.
+## Tiene lo stato e l'ordine dei sistemi; le regole stanno in scripts/combat, scripts/ai e scripts/campaign.
+## Chi disegna legge i campi e ascolta i segnali; nessuno da fuori modifica lo stato, se non con i comandi in fondo.
+## Coordinate: campo largo 360, y verso il basso, 640 di altezza di riferimento (field_h quella visibile).
+
+# ---- svolgimento ----
+signal stage_started(number: int)
+signal stage_cleared(number: int)
+signal phase_changed(phase: Phase)
+signal tutorial_changed(step: StringName)
+## Fine partita, un istante dopo l'abbattimento o alla fine della dissolvenza dell'ultimo quadro.
+signal finished(won: bool)
+# ---- nemici ----
+signal enemy_added(e: Enemy)
+signal enemy_removed(e: Enemy)
+signal enemy_destroyed(e: Enemy)
+signal enemy_fired(at: Vector2, angle: float, e: Enemy)
+signal new_threat(id: StringName)
+## Squadriglia intera o treno intero.
+signal group_destroyed(last: Enemy)
+signal boss_arrived(b: Boss)
+signal boss_enraged(b: Boss)
+signal boss_part_destroyed(b: Boss, p: Boss.Part)
+signal boss_dying(b: Boss)
+signal boss_destroyed(b: Boss)
+# ---- giocatore ----
+signal player_fired(gun: int)
+signal player_hurt
+signal player_destroyed
+signal shield_broken
+signal boost_ended
+signal combo_raised(multiplier: float)
+signal pickup_taken(it: Pickup)
+signal coin_picked(at: Vector2)
+signal bomb_dropped(at: Vector2)
+signal missiles_launched
+# ---- effetti ----
+## Un colpo del giocatore a segno su un nemico, o sul boss se `e` è nullo.
+signal impact(at: Vector2, e: Enemy)
+signal explosion(at: Vector2, size: float, kind: Blast)
+
+enum Phase { TUTORIAL, RUN, WARN, BOSS, CLEAR }
+enum Blast { MISSILE, BOSS_CHAIN }
+
+const MAX_STEP := 0.033
+const OVER_DELAY := 1.1
+
+# ---- impostazione ----
+var pilot: PilotData
+var stage: StageData
+var terrain := TerrainMap.new()
+## Chi crea la mappa del terreno per un quadro: (StageData) -> TerrainMap. Senza, è mare aperto.
+var terrain_factory := Callable()
+var field_h := K.H
+var rng := RandomNumberGenerator.new()
+
+# ---- comandi del giocatore, aggiornati da chi legge tastiera, dito o controller ----
+var input_axis := Vector2.ZERO
+var input_target := Vector2.INF
+
+# ---- quadro ----
+var level := 1
+var phase := Phase.RUN
+var phase_t := 0.0
+var playing := false
+var time := 0.0
+var scroll := 0.0
+var speed := 48.0
+var stage_length := 1.0
+var stage_origin := 0.0
+## Quanto il quadro è avanzato verso il boss, come tensione da 0 a 1.
+var intensity := 0.0
+var difficulty := 0.0
+var enemies_may_fire := false
+var shot_speed := 95.0
+var fire_pause := 1.4
+var script_cues: Array[Screenplay.Cue] = []
+var next_cue := 0
+var tutorial: Tutorial
+## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
+var fade := 1.0
+var fade_dir := -1
+var checkpoint: Dictionary = {}
+
+# ---- in campo ----
+var player := Player.new()
+var air: Array[Enemy] = []
+var ground: Array[Enemy] = []
+var trains: Array[Enemy.Train] = []
+var player_shots: Array[Shot] = []
+var enemy_shots: Array[Shot] = []
+var missiles: Array[Missile] = []
+var pickups: Array[Pickup] = []
+var coins: Array[Coin] = []
+var boss: Boss
+var boss_brain: BossBrain
+var director := Director.new()
+
+# ---- giocatore ----
+var lives := 3
+var max_lives := 5
+## Secondi di invulnerabilità rimasti.
+var inv := 2.0
+var shield := 0.0
+var shield_time := K.SHIELD_TIME
+var boost := 0
+var boost_t := 0.0
+var boost_time := K.BOOST_TIME
+var bombs := 2
+var missile_stock := 3
+var gun_cd := 0.0
+var auto_missile_cd := 0.0
+var salvo_left := 0
+var salvo_t := 0.0
+var bomb_t := 0.0
+
+# ---- punteggio ----
+var score := 0
+var points := 0
+var kills := 0
+var coin_count := 0
+var combo := 0
+var combo_t := 0.0
+var best_combo := 0
+var multiplier := 1.0
+var recent_kills: Array[float] = []
+var _distance_before := 0.0
+var _stage_points := 0
+
+# ---- testi e lampi per l'interfaccia ----
+var pops: Array[Pop] = []
+var banner := ""
+var banner_sub := ""
+var banner_t := 0.0
+var message := ""
+var message_t := 0.0
+var brief_t := 0.0
+var multiplier_flash := 0.0
+var flash_t := 0.0
+var hurt_t := 0.0
+
+var supply_cd := 10.0
+var medic_cd := 0.0
+var _supply_check := 1.0
+var _over_t := 0.0
+var _over := false
+var _seen: Dictionary[StringName, bool] = {}
+var _next_uid := 1
+
+
+## Scritta che sale dal punto in cui è successo qualcosa («+120», «COMBO x2»).
+class Pop extends RefCounted:
+	var x: float
+	var y: float
+	var text: String
+	var color: Color
+	var size: int
+	var life: float
+	var t := 0.0
+
+
+func _init(pilot_data: PilotData) -> void:
+	pilot = pilot_data
+	lives = pilot.armor
+	max_lives = pilot.armor + 2
+	bombs = pilot.start_bombs
+	missile_stock = pilot.start_missiles
+	shield_time = K.SHIELD_TIME * pilot.shield_mult
+	boost_time = K.BOOST_TIME * pilot.boost_mult
+
+
+# ================= inizio e quadri =================
+
+func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
+	playing = true
+	if not from.is_empty():
+		points = int(from.get("points", 0))
+		_distance_before = float(from.get("distance", 0.0))
+		bombs = maxi(bombs, int(from.get("bombs", 0)))
+		missile_stock = maxi(missile_stock, int(from.get("missiles", 0)))
+		coin_count = int(from.get("coins", 0))
+		best_combo = int(from.get("combo", 0))
+	_enter_stage(number)
+	if with_tutorial and number == 1:
+		tutorial = Tutorial.new()
+		brief_t = 0.0
+		banner_t = 0.0
+		set_phase(Phase.TUTORIAL)
+		tutorial_changed.emit(tutorial.current())
+
+
+func skip_tutorial() -> void:
+	if tutorial != null:
+		_end_tutorial()
+
+
+func _end_tutorial() -> void:
+	tutorial = null
+	_clear_field()
+	bombs = pilot.start_bombs
+	missile_stock = pilot.start_missiles
+	boost = 0
+	points = 0
+	kills = 0
+	coin_count = 0
+	combo = 0
+	best_combo = 0
+	multiplier = 1.0
+	stage_origin = scroll
+	inv = 2.5
+	_seen.clear()
+	set_phase(Phase.RUN)
+	_introduce()
+	tutorial_changed.emit(&"")
+
+
+func _enter_stage(number: int) -> void:
+	_distance_before += scroll
+	level = clampi(number, 1, Campaign.STAGE_COUNT)
+	stage = Campaign.stage(level)
+	scroll = 0.0
+	stage_origin = 0.0
+	stage_length = Campaign.stage_length(level)
+	intensity = 0.0
+	difficulty = Campaign.difficulty_min(level)
+	speed = Campaign.speed_min(level)
+	_clear_field()
+	if terrain_factory.is_valid():
+		terrain = terrain_factory.call(stage)
+	player.x = K.W / 2.0
+	player.y = field_h - 120.0
+	player.bank = 0.0
+	input_target = Vector2.INF
+	inv = 2.5
+	supply_cd = 8.0
+	fade = 1.0
+	fade_dir = -1
+	script_cues = Screenplay.build(stage)
+	next_cue = 0
+	_stage_points = points
+	checkpoint = {
+		"stage": level, "points": points, "distance": _distance_before, "bombs": bombs,
+		"missiles": missile_stock, "coins": coin_count, "combo": best_combo,
+	}
+	set_phase(Phase.RUN)
+	_introduce()
+	stage_started.emit(level)
+
+
+func _introduce() -> void:
+	show_banner(stage.title, "STAGE %d OF %d" % [level, Campaign.STAGE_COUNT], 4.5)
+	brief_t = 6.0
+
+
+func _clear_field() -> void:
+	for e in air:
+		enemy_removed.emit(e)
+	for e in ground:
+		enemy_removed.emit(e)
+	air.clear()
+	ground.clear()
+	trains.clear()
+	player_shots.clear()
+	enemy_shots.clear()
+	missiles.clear()
+	pickups.clear()
+	coins.clear()
+	pops.clear()
+	boss = null
+	boss_brain = null
+	salvo_left = 0
+	recent_kills.clear()
+
+
+# ================= avanzamento =================
+
+func step(dt: float) -> void:
+	dt = minf(dt, MAX_STEP)
+	time += dt
+	_step_phase(dt)
+	if _step_fade(dt):
+		return
+	_step_scroll(dt)
+	_step_timers(dt)
+	enemies_may_fire = playing and (phase == Phase.RUN or phase == Phase.BOSS)
+	shot_speed = 95.0 + 95.0 * minf(1.0, difficulty)
+	fire_pause = lerpf(1.4, 0.8, minf(1.0, difficulty))
+	if playing:
+		score = points + int((_distance_before + scroll) / 10.0)
+		player.move(dt, input_axis.limit_length(1.0), input_target, pilot.speed, field_h)
+		Combat.fire_guns(self, dt)
+		director.step(self, dt)
+		_run_script()
+		if boss != null:
+			BossFight.step(self, dt)
+	_step_shots(player_shots, dt)
+	_step_shots(enemy_shots, dt)
+	AirAI.step(self, dt)
+	GroundAI.step(self, dt)
+	Combat.resolve_player_shots(self)
+	if playing:
+		Combat.step_missiles(self, dt)
+	Combat.step_coins(self, dt)
+	if bomb_t > 0.7:
+		enemy_shots.clear()
+	_sweep()
+	Combat.resolve_enemy_shots(self)
+	Combat.step_pickups(self, dt)
+
+
+func _step_phase(dt: float) -> void:
+	if _over:
+		_over_t += dt
+		if _over_t >= OVER_DELAY:
+			_over = false
+			finished.emit(false)
+	if not playing:
+		return
+	match phase:
+		Phase.TUTORIAL:
+			if not tutorial.step(self, dt):
+				_end_tutorial()
+		Phase.RUN:
+			var p := progress()
+			intensity = clampf(p / 0.92, 0.0, 1.0)
+			difficulty = lerpf(Campaign.difficulty_min(level), Campaign.difficulty_max(level), intensity)
+			if p >= 1.0:
+				set_phase(Phase.WARN)
+				show_banner("WARNING", "GIANT ENEMY INBOUND", 3.2)
+		Phase.WARN:
+			phase_t += dt
+			if phase_t > 3.4:
+				BossFight.begin(self)
+				set_phase(Phase.BOSS)
+		Phase.CLEAR:
+			phase_t += dt
+			intensity = maxf(0.0, intensity - dt * 0.4)
+			if phase_t > 4.8 and fade_dir == 0 and fade <= 0.0:
+				fade_dir = 1
+	supply_cd -= dt
+	medic_cd -= dt
+	_supply_check -= dt
+	if _supply_check <= 0.0:
+		_supply_check = 1.0
+		Loot.support_check(self)
+
+
+## Vero se la partita è finita con la dissolvenza dell'ultimo quadro.
+func _step_fade(dt: float) -> bool:
+	if fade_dir == 0:
+		return false
+	fade = clampf(fade + fade_dir * dt / 0.9, 0.0, 1.0)
+	if fade_dir > 0 and fade >= 1.0:
+		if level >= Campaign.STAGE_COUNT:
+			fade_dir = 0
+			playing = false
+			finished.emit(true)
+			return true
+		_enter_stage(level + 1)
+	elif fade_dir < 0 and fade <= 0.0:
+		fade_dir = 0
+	return false
+
+
+func _step_scroll(dt: float) -> void:
+	var target := 60.0
+	if phase == Phase.RUN:
+		target = lerpf(Campaign.speed_min(level), Campaign.speed_max(level), intensity)
+	elif phase == Phase.CLEAR:
+		target = Campaign.speed_min(mini(level + 1, Campaign.STAGE_COUNT))
+	speed += (target - speed) * minf(1.0, dt * (2.0 if phase == Phase.RUN else 0.8))
+	scroll += speed * dt
+
+
+func _step_timers(dt: float) -> void:
+	inv = maxf(0.0, inv - dt)
+	shield = maxf(0.0, shield - dt)
+	message_t = maxf(0.0, message_t - dt)
+	banner_t = maxf(0.0, banner_t - dt)
+	brief_t = maxf(0.0, brief_t - dt)
+	hurt_t = maxf(0.0, hurt_t - dt)
+	flash_t = maxf(0.0, flash_t - dt)
+	multiplier_flash = maxf(0.0, multiplier_flash - dt)
+	bomb_t = maxf(0.0, bomb_t - dt)
+	if combo_t > 0.0:
+		combo_t -= dt
+		if combo_t <= 0.0:
+			combo = 0
+			multiplier = 1.0
+	if playing and boost > 0:
+		boost_t -= dt
+		if boost_t <= 0.0:
+			boost = 0
+			boost_t = 0.0
+			pop(player.x, player.y - 34.0, "POWER DOWN", Color("ff9f6b"), 13, 0.8)
+			boost_ended.emit()
+	var kept := 0
+	for q in pops:
+		q.t += dt
+		q.y -= 34.0 * dt
+		if q.t < q.life:
+			pops[kept] = q
+			kept += 1
+	pops.resize(kept)
+
+
+func _run_script() -> void:
+	if phase != Phase.RUN:
+		return
+	var p := progress()
+	while next_cue < script_cues.size() and script_cues[next_cue].at <= p:
+		Spawner.run_cue(self, script_cues[next_cue])
+		next_cue += 1
+
+
+func _step_shots(list: Array[Shot], dt: float) -> void:
+	var kept := 0
+	for b in list:
+		b.x += b.vx * dt
+		b.y += b.vy * dt
+		if b.y > -20.0 and b.y < field_h + 20.0 and b.x > -20.0 and b.x < K.W + 20.0:
+			list[kept] = b
+			kept += 1
+	list.resize(kept)
+
+
+## Toglie chi è distrutto o uscito dal campo.
+func _sweep() -> void:
+	for list: Array[Enemy] in [air, ground]:
+		var top := -INF if list == air else -260.0
+		var kept := 0
+		for i in list.size():
+			var e := list[i]
+			e.flash = maxf(0.0, e.flash - 1.0 / 60.0)
+			if e.dead or e.gone or e.y >= field_h + 60.0 or e.y <= top:
+				enemy_removed.emit(e)
+			else:
+				list[kept] = e
+				kept += 1
+		list.resize(kept)
+
+
+# ================= per i sistemi =================
+
+func gun_level() -> int:
+	return mini(K.MAX_GUN, 1 + boost)
+
+
+## Avanzamento del quadro verso il boss, da 0 a 1 (oltre 1 durante il boss).
+func progress() -> float:
+	return (scroll - stage_origin) / stage_length
+
+
+func total_distance() -> int:
+	return roundi(_distance_before + scroll)
+
+
+## Punti fatti dall'inizio di questo quadro.
+func stage_points() -> int:
+	return points - _stage_points
+
+
+## Riga del terreno, appena sopra lo schermo, su cui compaiono mezzi e navi.
+func spawn_line() -> float:
+	return scroll + K.H + 40.0
+
+
+func set_phase(p: Phase) -> void:
+	phase = p
+	phase_t = 0.0
+	phase_changed.emit(p)
+
+
+func add_air(e: Enemy) -> void:
+	e.uid = _next_uid
+	_next_uid += 1
+	air.append(e)
+	enemy_added.emit(e)
+
+
+func add_ground(e: Enemy) -> void:
+	e.uid = _next_uid
+	_next_uid += 1
+	ground.append(e)
+	enemy_added.emit(e)
+
+
+func add_enemy_shot(x: float, y: float, vx: float, vy: float, r := 4.0, from_boss := false) -> void:
+	var b := Shot.new(x, y, vx, vy, r)
+	b.boss = from_boss
+	enemy_shots.append(b)
+
+
+## Colpo di un nemico verso il giocatore.
+func aimed_shot(e: Enemy, x: float, y: float, v: float, r := 4.0, spread := 0.0) -> void:
+	var a := atan2(player.y - y, player.x - x) + spread
+	add_enemy_shot(x, y, cos(a) * v, sin(a) * v, r)
+	enemy_fired.emit(Vector2(x, y), a, e)
+
+
+func add_pickup(kind: StringName, x: float, y: float, supply := false) -> void:
+	pickups.append(Pickup.new(kind, x, y, rng.randf() * 6.0, supply))
+
+
+## Primo incontro con un tipo di nemico in questa partita. Quelli del primo quadro non si annunciano.
+func announce(id: StringName) -> void:
+	if _seen.has(id) or tutorial != null:
+		return
+	_seen[id] = true
+	if not (level == 1 and Roster.first_stage(id) == 1):
+		new_threat.emit(id)
+
+
+func pop(x: float, y: float, text: String, color := Color.WHITE, size := 13, life := 0.72) -> void:
+	var q := Pop.new()
+	q.x = clampf(x, 24.0, K.W - 24.0)
+	q.y = y
+	q.text = text
+	q.color = color
+	q.size = size
+	q.life = life
+	pops.append(q)
+	if pops.size() > 28:
+		pops.remove_at(0)
+
+
+func say(text: String, seconds: float) -> void:
+	message = text
+	message_t = seconds
+
+
+func show_banner(title: String, sub: String, seconds: float) -> void:
+	banner = title
+	banner_sub = sub
+	banner_t = seconds
+
+
+func lose() -> void:
+	playing = false
+	player.dead = true
+	_over = true
+	_over_t = 0.0
+	player_destroyed.emit()
+
+
+# ================= comandi del giocatore =================
+
+func use_bomb() -> bool:
+	return Combat.use_bomb(self)
+
+
+func use_missiles() -> bool:
+	return Combat.use_missiles(self)

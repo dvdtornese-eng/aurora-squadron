@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_wy708"]
+
+[resource]
+script = ExtResource("1_wy708")
+number = 11
+title = "IRONBOTTOM SOUND · NOVEMBER 1942"
+brief = "The decisive night struggle off Guadalcanal. Break the enemy formation and secure the sea lanes for the Allied advance."
+world = 2
+look = &"storm"
+boss_type = &"dread"
+boss_name = "IJN KIRISHIMA BATTLESHIP"
+screenplay = "flak air:spiral lull train fighters column air:dloop lull bomber heli darts air:twin lull flak train fighters air:cross mix finale"

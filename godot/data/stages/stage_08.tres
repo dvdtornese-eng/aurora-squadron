@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_xl6q5"]
+
+[resource]
+script = ExtResource("1_xl6q5")
+number = 8
+title = "SANTA CRUZ · OCTOBER 1942"
+brief = "A stormy carrier battle east of the Solomon Islands. Fight through squalls, flak and successive attack waves."
+world = 2
+look = &"storm"
+boss_type = &"carrier"
+boss_name = "ZUIKAKU CARRIER AIR GROUP"
+boss_look = &"carrier_zuikaku"
+screenplay = "column air:dloop lull train heli flak air:spiral lull bomber darts column air:twin lull train fighters air:fan mix finale"

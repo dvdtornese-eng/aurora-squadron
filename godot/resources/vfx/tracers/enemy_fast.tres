@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxTracerStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_tracer_style.gd" id="1_rm8ux"]
+
+[resource]
+script = ExtResource("1_rm8ux")
+id = &"enemy_fast"
+color = Color(1, 0.22, 0.12, 1)
+width = 5.4
+stretch = 3.4

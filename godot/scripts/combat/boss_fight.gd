@@ -1,0 +1,167 @@
+class_name BossFight
+extends RefCounted
+## Vita di un boss, uguale per tutti: arrivo, scontro, furia, distruzione.
+
+
+static func begin(s: Sim) -> void:
+	var b := Boss.new()
+	b.type = s.stage.boss_type
+	b.name = s.stage.boss_name
+	b.look = s.stage.boss_look
+	b.level = s.level
+	var brain := BossBrain.for_type(b.type)
+	b.hover_y = brain.hover_y
+	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 60))
+	brain.setup(b)
+	var total := 0.0
+	for p in b.parts:
+		p.hp = roundf(p.hp * 1.4)
+		p.max_hp = p.hp
+		total += p.hp
+	if b.sum_parts:
+		b.max_hp = total
+	b.hp = b.max_hp
+	s.boss = b
+	s.boss_brain = brain
+	s.boss_arrived.emit(b)
+
+
+static func step(s: Sim, dt: float) -> void:
+	var b := s.boss
+	b.t += dt
+	b.flash = maxf(0.0, b.flash - dt)
+	for p in b.parts:
+		p.flash = maxf(0.0, p.flash - dt)
+	match b.phase:
+		Boss.Phase.ENTER:
+			var stop := b.hover_y
+			var k := clampf(b.t / 3.0, 0.0, 1.0)
+			b.hover_y = -200.0 + (stop + 200.0) * (1.0 - pow(1.0 - k, 3.0))
+			s.boss_brain.move(s, b, dt)
+			b.hover_y = stop
+			_place_parts(b)
+			if b.t > 3.0:
+				b.phase = Boss.Phase.FIGHT
+				s.say(s.boss_brain.hint, 2.2)
+				Loot.boss_supply(s)
+		Boss.Phase.DYING:
+			_die(s, b, dt)
+		Boss.Phase.FIGHT:
+			_fight(s, b, dt)
+
+
+static func _place_parts(b: Boss) -> void:
+	for p in b.parts:
+		if not p.free:
+			p.x = b.x + p.ox
+			p.y = b.y + p.oy
+
+
+static func _fight(s: Sim, b: Boss, dt: float) -> void:
+	if not b.enraged and b.hp < b.max_hp * 0.45:
+		b.enraged = true
+		s.say("IT IS ENRAGED!", 1.8)
+		s.boss_enraged.emit(b)
+	s.boss_brain.move(s, b, dt)
+	_place_parts(b)
+	s.boss_brain.attack(s, b, dt * (1.15 + 0.025 * b.level) * (1.35 if b.enraged else 1.0))
+	if not s.playing or s.inv > 0.0:
+		return
+	var p := Vector2(s.player.x, s.player.y)
+	var touch := b.core_r > 0.0 and p.distance_to(Vector2(b.x, b.y + b.core_y)) < b.core_r + 10.0
+	for part in b.parts:
+		touch = touch or (part.alive and p.distance_to(Vector2(part.x, part.y)) < part.r + 8.0)
+	if touch:
+		Combat.hurt_player(s)
+
+
+static func _die(s: Sim, b: Boss, dt: float) -> void:
+	b.death_t += dt
+	b.x += (s.rng.randf() - 0.5) * 2.0
+	var r := clampf(b.half_w, 40.0, 110.0)
+	if s.rng.randf() < dt * 16.0:
+		var at := Vector2(b.x + (s.rng.randf() - 0.5) * r * 2.0, b.y + (s.rng.randf() - 0.5) * minf(r, b.half_h) * 2.0)
+		s.explosion.emit(at, 0.8 + s.rng.randf() * 0.7, Sim.Blast.BOSS_CHAIN)
+	if b.death_t > 2.8:
+		s.boss = null
+		s.boss_brain = null
+		s.boss_destroyed.emit(b)
+		_reward(s)
+
+
+static func _reward(s: Sim) -> void:
+	var bonus := 5000 * s.level
+	s.points += bonus
+	s.enemy_shots.clear()
+	s.set_phase(Sim.Phase.CLEAR)
+	s.show_banner("STAGE %d CLEAR" % s.level, "+%s POINTS" % K.fmt_int(bonus), 4.2)
+	if s.lives < s.max_lives:
+		s.add_pickup(&"med", K.W / 2.0, -10.0)
+	s.add_pickup(&"bomb", K.W / 2.0 - 40.0, -30.0)
+	s.stage_cleared.emit(s.level)
+
+
+static func kill(s: Sim, b: Boss) -> void:
+	if b.phase == Boss.Phase.DYING:
+		return
+	b.phase = Boss.Phase.DYING
+	b.death_t = 0.0
+	s.enemy_shots.clear()
+	var v := 2000 * s.level
+	s.points += v
+	s.pop(b.x, b.y, "+" + K.fmt_int(v), Color("ffd36b"), 20, 1.2)
+	s.boss_dying.emit(b)
+
+
+static func _damage_hull(s: Sim, b: Boss, amount: float) -> void:
+	b.hp -= amount
+	b.flash = 0.05
+	if b.hp <= 0.0:
+		kill(s, b)
+
+
+static func _damage_part(s: Sim, b: Boss, p: Boss.Part, amount: float) -> void:
+	p.hp -= amount
+	p.flash = 0.05
+	if b.sum_parts:
+		b.hp -= amount
+	if p.hp <= 0.0:
+		p.alive = false
+		var v := 600 * s.level
+		s.points += v
+		s.pop(p.x, p.y, "+" + K.fmt_int(v), Color("ffd36b"), 16, 0.9)
+		s.boss_part_destroyed.emit(b, p)
+	if b.sum_parts and b.hp <= 0.0:
+		kill(s, b)
+
+
+## Un colpo del giocatore in (x, y): vero se ha preso il boss. Contro armi più potenti il boss resiste di più.
+static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
+	var b := s.boss
+	if b == null or b.phase != Boss.Phase.FIGHT:
+		return false
+	damage /= 1.0 + 0.12 * (s.gun_level() - 1)
+	for p in b.parts:
+		if p.alive and Vector2(x - p.x, y - p.y).length() < p.r:
+			_damage_part(s, b, p, damage)
+			return true
+	if b.sum_parts:
+		return false
+	if b.core_r > 0.0 and Vector2(x - b.x, y - b.y - b.core_y).length() < b.core_r:
+		_damage_hull(s, b, damage)
+		return true
+	if s.boss_brain.hull_hit(b, x, y):
+		_damage_hull(s, b, damage * 0.5)
+		return true
+	return false
+
+
+static func bomb(s: Sim) -> void:
+	var b := s.boss
+	if b == null or b.phase != Boss.Phase.FIGHT:
+		return
+	for p in b.parts:
+		if p.alive and b.phase == Boss.Phase.FIGHT:
+			_damage_part(s, b, p, 20.0)
+	if not b.sum_parts and b.phase == Boss.Phase.FIGHT:
+		_damage_hull(s, b, 40.0)
