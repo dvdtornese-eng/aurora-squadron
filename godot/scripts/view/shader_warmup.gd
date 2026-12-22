@@ -81,11 +81,21 @@ func _sprite(mat: Material) -> void:
 
 func _mesh(shader: Shader) -> void:
 	var m := MeshInstance2D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(SIDE, SIDE)
-	m.mesh = quad
+	m.mesh = _quad()
 	m.material = _material(shader)
 	add_child(m)
+
+
+## Fatto a mano: il motore ridotto del web non ha le forme già pronte.
+func _quad() -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2.ZERO, Vector2(SIDE, 0.0), Vector2(SIDE, SIDE), Vector2(0.0, SIDE)])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _multimesh(shader: Shader) -> void:
@@ -93,7 +103,7 @@ func _multimesh(shader: Shader) -> void:
 	m.multimesh = MultiMesh.new()
 	m.multimesh.use_colors = true
 	m.multimesh.use_custom_data = true
-	m.multimesh.mesh = QuadMesh.new()
+	m.multimesh.mesh = _quad()
 	m.multimesh.instance_count = 1
 	m.multimesh.set_instance_transform_2d(0, Transform2D.IDENTITY)
 	m.material = _material(shader)
