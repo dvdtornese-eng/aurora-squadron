@@ -21,7 +21,7 @@ Il gioco non è contro nessun popolo: il nemico della campagna non ha bandiera (
 | Sora | Giappone | J7W Shinden | `cannon` | ogni colpo attraversa due bersagli |
 | Mei | Cina | P-40 Warhawk | `fangs` | da vicino fa più male |
 | Marsh | mezzo umano e mezzo creatura marina | EXO-1 Flying Fish (inventato) | `waves` | un punto di corazza ricresce dopo 20 secondi senza colpi |
-| Ooma | aliena che ha disertato | The Crescent (inventato) | `seekers` | ogni 18 secondi un colpo le passa attraverso |
+| Ooma | aliena che ha disertato | The Crescent (inventato) | `seekers` | ogni 25 secondi un colpo le passa attraverso |
 | Greta | Germania | Do 335 Pfeil | `rail` | quattordici razzi per lancio, un lancio in più ogni 40 secondi |
 | Misha | Russia | Il-2 Sturmovik | `standard` | corazza da cinque, danno doppio a carri, cannoni e barche |
 | Arjan | India | Hurricane Mk II | `fan` | ogni bomba colpisce due volte |
@@ -54,29 +54,31 @@ Un aereo nuovo va scritto in quattro posti: `ExtraPack.ON_DEMAND`, un gruppo in 
 `exclude_filter` del profilo «Web» non lo copre già, `export_presets.cfg`.
 
 ## Equilibrio
-Misura del 22/12/2026: giocatore simulato medio, quadri 7 e 11 al primo tentativo, difficoltà normale, nessun potenziamento.
+Misura del 22/12/2026, con i nemici e i boss nuovi di tutti i capitoli: giocatore simulato medio, primo tentativo, difficoltà normale, nessun potenziamento.
 
-| Pilota | Partite | Passate | Colpi presi | Corazza | Durata del boss |
-|---|---|---|---|---|---|
-| Vega | 39 | 20% | 6.4 | 3 | 87 s |
-| Marco | 20 | 20% | 4.2 | 2 | 71 s |
-| Kofi | 20 | 45% | 4.5 | 4 | 63 s |
-| Jack (`zyx`) | 20 | 20% | 3.5 | 2 | 68 s |
-| Aiko | 20 | 10% | 4.2 | 2 | 69 s |
-| Rafael | 16 | 44% | 4.2 | 4 | 54 s |
-| Archie | 20 | 30% | 4.7 | 3 | 73 s |
-| Sora | 20 | 20% | 5.0 | 2 | 76 s |
-| Mei | 20 | 20% | 5.4 | 3 | 77 s |
-| Marsh | 20 | 20% | 5.1 | 3 | 76 s |
-| Ooma | 20 | 45% | 1.7 | 2 | 58 s |
-| Greta | 16 | 38% | 4.4 | 3 | 62 s |
-| Misha | 20 | 20% | 6.5 | 5 | 90 s |
-| Arjan | 20 | 25% | 5.0 | 3 | 77 s |
-| Colette | 20 | 15% | 6.2 | 3 | 86 s |
+| Pilota | Partite | Quadro 7 | Quadro 11 | Colpi presi | Corazza | Durata del boss |
+|---|---|---|---|---|---|---|
+| Vega | 20 | 100% | 30% | 2.2 | 3 | 61 s |
+| Marco | 20 | 80% | 10% | 2.1 | 2 | 53 s |
+| Kofi | 20 | 90% | 60% | 2.2 | 4 | 49 s |
+| Jack (`zyx`) | 20 | 70% | 10% | 2.2 | 2 | 42 s |
+| Aiko | 32 | 44% | 19% | 2.3 | 2 | 46 s |
+| Rafael | 20 | 100% | 40% | 2.4 | 4 | 43 s |
+| Archie | 20 | 80% | 40% | 2.4 | 3 | 49 s |
+| Sora | 32 | 50% | 6% | 2.7 | 2 | 51 s |
+| Mei | 20 | 70% | 30% | 2.4 | 3 | 50 s |
+| Marsh | 20 | 100% | 20% | 2.4 | 3 | 54 s |
+| Ooma | 32 | 94% | 44% | 1.0 | 2 | 55 s |
+| Greta | 20 | 90% | 10% | 2.8 | 3 | 47 s |
+| Misha | 20 | 90% | 60% | 3.0 | 5 | 58 s |
+| Arjan | 20 | 90% | 20% | 2.7 | 3 | 52 s |
+| Colette | 20 | 90% | 40% | 2.0 | 3 | 59 s |
 
-Con una ventina di partite a testa l'incertezza è di circa 10 punti: serve a scoprire chi è fuori scala, non a fare una classifica.
+Con dieci partite per quadro l'incertezza è di circa 10 punti sulla media dei due: serve a scoprire chi è fuori scala, non a fare una classifica.
+Chi ha più corazza (Kofi, Rafael, Misha) perdona di più: sono gli aerei per cominciare. Chi ne ha due (Marco, Jack, Aiko, Sora) chiede mano ferma.
 Il giocatore simulato non sfrutta apposta velocità e abilità, quindi chi vive di quelle in mano a una persona rende probabilmente di più (non misurato).
-Chi sta sotto il 5% o sopra il 60% si ritocca: prima cadenza e danno, poi il raggio del bersaglio, per ultima la corazza, che pesa più di tutto.
+Chi si allontana di oltre 30 punti dalla media di tutti si ritocca: prima cadenza e danno, poi il raggio del bersaglio, per ultima la corazza, che pesa
+più di tutto.
 
     godot --headless --path . --script res://tests/collaudo/prova_difficolta.gd -- pilota=mei quadro=7 livello=medio partite=10 immortale=1
 
