@@ -88,5 +88,50 @@
   "rows": 5,
   "yaw_step": 10,
   "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "spitfire": {
+  "files": [
+   "spitfire_a.webp",
+   "spitfire_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "folgore": {
+  "files": [
+   "folgore_a.webp",
+   "folgore_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
+ },
+ "shinden": {
+  "files": [
+   "shinden_a.webp",
+   "shinden_b.webp"
+  ],
+  "w": 320.0,
+  "h": 213.5,
+  "scale": 2,
+  "frames": 36,
+  "per_file": 18,
+  "cols": 4,
+  "rows": 5,
+  "yaw_step": 10,
+  "note": "giostra dell'hangar: 18 viste per foglio, riga per riga; il fotogramma 0 e' il tre quarti, poi 10 gradi per fotogramma"
  }
 }

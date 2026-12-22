@@ -48,7 +48,7 @@ static func of(name: StringName) -> Gun:
 		&"fangs":
 			g.id = name
 			g.near = 1.6
-			g.far = 0.8
+			g.far = 0.9
 	return g
 
 
