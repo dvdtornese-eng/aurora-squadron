@@ -1,6 +1,7 @@
 """Regole di importazione di aerei, nemici, boss e hangar. Dopo il primo import di file nuovi:
     godot --headless --import && python3 strumenti/sprite/importa.py && godot --headless --import
 Mipmap su tutto (gli sprite si vedono rimpiccioliti e girati); le normali non si comprimono e non si convertono.
+Nemici e boss in WebP con perdita, come gli aerei: senza, i pacchi della versione web crescono di molti MB.
 L'hangar si vede quasi a misura piena: niente mipmap e WebP con perdita, per non appesantire la versione web."""
 import pathlib
 import re
@@ -12,6 +13,10 @@ for c in ('aircraft', 'enemies/air', 'enemies/ground', 'enemies/sea', 'bosses', 
         regole = {'mipmaps/generate': 'true'}
         if c == 'hangar':
             regole = {'mipmaps/generate': 'false', 'compress/mode': 1, 'compress/lossy_quality': 0.85}
+        elif c.startswith('enemies') and not f.name.endswith('_n.webp.import') and not f.name.startswith('wake_noise'):
+            regole.update({'compress/mode': 1, 'compress/lossy_quality': 0.85})
+        elif c == 'bosses':
+            regole.update({'compress/mode': 1, 'compress/lossy_quality': 0.9})
         if f.name.endswith('_n.webp.import'):
             regole.update({'compress/normal_map': 2, 'process/fix_alpha_border': 'false'})
         for k, x in regole.items():

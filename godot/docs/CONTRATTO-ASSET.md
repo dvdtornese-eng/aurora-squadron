@@ -25,7 +25,7 @@ cenere con hinomaru rosso bordato di bianco.
   `{"nome": {"file": "...", "w": 52, "h": 52, "scale": 4, "frames": 9, "note": "..."}}`.
 - Nessuna immagine oltre **4096 px per lato** (limite di molti telefoni).
 - Campi in più per aerei e boss, tutti facoltativi: `normal` (normali per le luci), `roll` (giro completo, 60°…300°), `debris`
-  (pezzi che si staccano), `damaged` (stesso foglio, danneggiato), `turret` (la torretta di una nave; quella distrutta è `<nome>_dead`),
+  (pezzi che si staccano), `damaged` (stesso foglio, danneggiato), `turret` (la torretta di una nave; per i boss quella distrutta è `<nome>_dead`),
   `engines` (dove mettere la gondola bruciata), `exhausts` (fiamme di notte), `smoke` (fumaiolo della locomotiva). Li legge `SpriteLibrary`; regole di stile in `docs/ART-BIBLE-2D.md`.
 - Gli script che cuociono stanno in `strumenti/arte/` e `strumenti/sprite/` (aerei) e si possono rilanciare; ogni risorsa esterna si scrive in `docs/CREDITI.md`
   (autore, licenza, link, modifica), copiando la riga da `CREDITS.md` del repository `dvdtornese-eng/aurora-pacific` se arriva dal gioco 3D. Mai licenze NC o ND.
