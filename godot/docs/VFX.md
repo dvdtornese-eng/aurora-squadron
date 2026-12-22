@@ -91,13 +91,12 @@ limitato a 0,16 s per ogni secondo di tempo reale (più la riserva iniziale), i 
 
 ### Texture su telefono
 
-`flipbook_light.webp` è alto 9216 pixel solo come file: è importato come `Texture2DArray` a 6 strati, quindi la scheda grafica
-riceve riquadri da 1536×1536 e il limite di 4096 o 8192 pixel dei telefoni non lo tocca. Non va importato come texture semplice.
+`flipbook_light.webp` contiene 6 sequenze da 36 fotogrammi di 128 pixel. È importato come `Texture2DArray` a 6 strati di 768×768 con
+compressione Basis Universal: un solo file per tutte le piattaforme, che all'apertura diventa ASTC, ETC2, BC7 o DXT5 secondo la scheda
+grafica. Pesa 1,5 MB da scaricare e 4,7 MB in memoria video. Non va importato come texture semplice.
 
-I flipbook sono importati in formato compatto: circa 3 MB nel pacchetto, 75 MB nella memoria della scheda grafica, e funzionano
-ovunque senza impostazioni. Per scendere a circa 19 MB con lo stesso aspetto servono
-`rendering/textures/vram_compression/import_etc2_astc=true` in `project.godot` e, nell'importazione di `flipbook_light.webp`,
-`compress/mode=2` con `compress/high_quality=true`. Il pacchetto cresce di circa 16 MB: conviene deciderlo con le esportazioni mobili.
+Con fotogrammi da 256 pixel senza compressione erano 4,1 MB e 75 MB, e a grandezza di gioco la differenza non si nota (39 dB sul fumo, 32 sul
+fuoco). `bake_flipbooks.py` rende i fotogrammi un poco più nitidi per compensare la lettura bilineare della scheda grafica.
 
 ### Costo misurato
 
