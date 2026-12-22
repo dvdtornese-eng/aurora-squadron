@@ -6,6 +6,8 @@ const CHANCE := {
 	Enemy.Kind.JET: 0.07, Enemy.Kind.DART: 0.12, Enemy.Kind.FIGHTER: 0.32, Enemy.Kind.BOMBER: 1.0, Enemy.Kind.HELI: 0.35,
 	Enemy.Kind.TANK: 0.14, Enemy.Kind.TRUCK: 0.2, Enemy.Kind.TURRET: 0.18, Enemy.Kind.SHIP: 0.22,
 }
+## Fino a questo quadro il boss arriva con un POWER UP anche per chi è ferito: nei primi quadri si raccoglie poco.
+const EARLY_STAGES := 4
 
 
 static func enemy_chance(e: Enemy) -> float:
@@ -98,7 +100,11 @@ static func boss_supply(s: Sim) -> void:
 	if s.lives >= s.max_lives and s.boost > 1:
 		s.supply_cd = 20.0
 		return
-	_supply(s, &"med" if s.lives < s.max_lives else &"pow", K.W / 2.0)
+	var hurt := s.lives < s.max_lives
+	if hurt:
+		_supply(s, &"med", K.W / 2.0)
+	if not hurt or (s.level <= EARLY_STAGES and s.boost < 2):
+		_supply(s, &"pow", K.W / 2.0 + (60.0 if hurt else 0.0))
 	s.supply_cd = 25.0
 
 
