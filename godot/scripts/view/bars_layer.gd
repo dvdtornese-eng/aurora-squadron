@@ -2,10 +2,14 @@ class_name BarsLayer
 extends Node2D
 ## Vita dei bersagli robusti e delle parti dei boss: una linea sottile, solo dopo il primo colpo.
 ## Sotto l'aereo, nel colore del pilota, la carica della sua abilità, quando ne ha una che si ricarica.
+## Attorno alla gabbia dei prigionieri, il cerchio del tempo che passa mentre l'aereo resta vicino.
 ## In missione gli alleati hanno sempre la loro, azzurra, e chi sta per colpirli è chiuso in una cornice rossa.
 
 const FRIEND := Color("6fd3ff")
 const THREAT := Color("ff4a3a")
+const HOPE := Color("8dffb0")
+## Raggio del cerchio e altezza della scritta sopra la gabbia.
+const DIAL := 27.0
 
 var sim: Sim
 ## Fin dove arriva, in punti dello schermo, la barra del boss: lì sopra le linee si confonderebbero con quella. Lo dice l'HUD.
@@ -29,6 +33,9 @@ func _draw() -> void:
 		for a in sim.mission.allies:
 			if not a.dead:
 				_bar(Vector2(a.x, a.y - a.half.y - 8.0), 34.0, a.hp / a.max_hp, Color.WHITE if a.hit_t < 0.15 else FRIEND)
+	if sim.rescue != null:
+		for c in sim.rescue.captives:
+			_cage(c)
 	var charge := Perks.charge(sim)
 	if charge >= 0.0:
 		_bar(Vector2(sim.player.x, sim.player.y + 31.0), 26.0, charge, Color(sim.pilot.accent, 1.0 if charge < 1.0 else 0.55))
@@ -37,6 +44,20 @@ func _draw() -> void:
 		for p in b.parts:
 			if p.alive and p.hp < p.max_hp:
 				_bar(Vector2(p.x, p.y - p.r - 8.0), clampf(p.r * 2.0, 20.0, 60.0), p.hp / p.max_hp)
+
+
+## «HELP!» sopra la gabbia; avvicinandosi si apre il cerchio e si riempie in senso orario.
+func _cage(c: Captive) -> void:
+	if c.freed or not c.seen:
+		return
+	var at := Vector2(c.x, c.y)
+	if c.charge <= 0.0:
+		draw_set_transform(at + Vector2(0.0, -DIAL - sin(c.t * 4.0) * 2.0), 0.0, Vector2.ONE / 3.0)
+		UiStyle.text(self, UiStyle.BOLD, Vector2.ZERO, "HELP!", 40, Color("ffe27a"), HORIZONTAL_ALIGNMENT_CENTER, 12)
+		draw_set_transform(Vector2.ZERO)
+		return
+	draw_arc(at, DIAL, 0.0, TAU, 48, Color(0.02, 0.04, 0.06, 0.7), 6.5, true)
+	draw_arc(at, DIAL, -PI / 2.0, -PI / 2.0 + TAU * c.charge, 48, HOPE if c.near else Color(HOPE, 0.55), 4.0, true)
 
 
 func _brackets(at: Vector2, r: float) -> void:
