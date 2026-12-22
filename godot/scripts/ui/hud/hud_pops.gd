@@ -20,7 +20,7 @@ func _draw() -> void:
 		return
 	var world := get_viewport().get_canvas_transform()
 	var zoom := world.get_scale().x
-	var highest := top + (300.0 if sim.boss != null else 190.0)
+	var highest := top + (326.0 if sim.boss != null else 190.0)
 	var wide := get_viewport_rect().size.x
 	var stack: Array[Rect2] = []
 	for q in sim.pops:
