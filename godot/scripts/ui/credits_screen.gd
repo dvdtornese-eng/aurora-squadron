@@ -62,6 +62,10 @@ func arrange() -> void:
 	place_big(_paper, Rect2(size.x / 2.0 - w / 2.0, top, w, area.end.y - top - 30.0))
 
 
+func hints() -> Array:
+	return [["SCROLL", [Glyph.STICK_LEFT], ["UP", "DOWN"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+
+
 func first_focus() -> Control:
 	return _head.get_child(0) as Control
 

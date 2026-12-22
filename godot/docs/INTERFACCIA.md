@@ -1,6 +1,6 @@
 # Interfaccia
 
-Menu, campagna, hangar, impostazioni, crediti, record, pausa, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
+Menu, campagna, hangar, impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
 regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `Game`.
 
 ## Dove sta
@@ -12,6 +12,9 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar, carta | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd`, `chart_view.gd` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
+| Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
+| Disegno di tasti, pulsanti del controller e mouse; riga dei suggerimenti in basso | `scripts/ui/glyph.gd`, `scripts/ui/hint_bar.gd` |
+| Classifica condivisa e trofei del sito | `scripts/services/squadron_board.gd` |
 
 ## Segnali e metodi di `GameUI`
 `play_requested(quadro, pilota)`, `continue_requested`, `training_requested`, `tutorial_skipped`, `retry_requested`, `pause_requested`,
@@ -22,7 +25,8 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 1. Una classe che estende `UiScreen`: i nodi nascono in `build()`, si mettono a posto in `arrange()`, che si ripete a ogni cambio di misura.
 2. Una scena in `scenes/menus/` e una voce in `GameUI.SCREENS`.
 3. `first_focus()` torna il pulsante da cui parte chi usa tastiera o controller. I vicini li calcola `UiScreen` da solo.
-4. Una voce in `SCREENS` di `tests/ui/prova_interfaccia.gd`.
+4. `hints()` se i tasti da suggerire non sono solo «scegli» e «indietro».
+5. Una voce in `SCREENS` di `tests/ui/prova_interfaccia.gd`.
 
 ## Regole
 - Misura di progetto 1080×1920, che si allarga: telefono 1080×2400, iPad 1440×1920 e 2560×1920, monitor 3413×1920. `wide` sceglie
@@ -35,6 +39,18 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - Una risorsa nuova con attribuzione obbligatoria va scritta anche in `credits_screen.gd`, oltre che in `CREDITI.md`.
 - Illustrazioni in `assets/ui/art` e `map`: importazione con perdita, qualità 0,92 (`compress/mode=1`). Caratteri e lamiere senza perdita.
 - Un mare nuovo negli sfondi va descritto in `Backdrop.WATER`, con le navi fuori dalla fascia.
+
+## Comandi
+- `Bindings.start()` riparte dai comandi di `project.godot`, aggiunge quelli del controller nei menu (Godot di suo dà solo le direzioni:
+  senza A e B non si conferma niente) e applica le scelte salvate in `user://controls.cfg`.
+- Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
+- Grilletti e levette mandano molti eventi per una spinta sola: si usa `Input.is_action_just_pressed_by_event`, mai `event.is_action_pressed`.
+- I nomi dei pulsanti seguono il controller collegato (Xbox, PlayStation, Nintendo): sempre con `Glyph`, mai scritti nel testo.
+- Controller scollegato in volo: pausa. In volo la freccia del mouse si vede solo sopra i pulsanti dell'HUD.
+
+## Classifica del sito
+Solo nella versione web dentro Tornil: `SquadronBoard` legge e scrive `/apps/aurora-squadron/classifica.php`, la stessa del gioco JavaScript, con
+l'accesso già fatto. Se il sito non risponde o si è fuori dal sito, `online` è falso e restano i primati sul dispositivo. I trofei li assegna il sito.
 
 ## Rifare le immagini
 | Immagini | Strumento |
@@ -50,5 +66,8 @@ godot --headless --audio-driver Dummy --fixed-fps 60 --path . --script res://tes
 xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ```
 La prima controlla tutto da sola; `misure=1080x2400 comandi=0` ne fa una parte. La seconda scatta le immagini da guardare (l'elenco delle viste è in testa al file).
+
+Provato nel browser il 22/12/2026 con la versione esportata: Chromium (telefono, tablet in piedi e di lato, computer, controller simulato) e
+WebKitGTK 2.52, il motore di Safari (computer e telefono).
 
 [DA VERIFICARE] su dispositivi veri: tacche e barre di sistema, leggibilità al sole, controller collegato a un telefono.

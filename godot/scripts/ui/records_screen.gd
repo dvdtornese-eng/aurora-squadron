@@ -1,12 +1,16 @@
 class_name RecordsScreen
 extends UiScreen
 ## Registro di volo: grado, primati e migliori partite, battuti a macchina su carta.
+## Sul sito c'è anche la classifica condivisa, con i trofei vinti.
 
 const RANKS := [[11, "SQUADRON LEGEND"], [8, "ACE COMMANDER"], [5, "FLIGHT ACE"]]
 
 var _head: HBoxContainer
 var _rank: PanelContainer
 var _log: PanelContainer
+var _lines: VBoxContainer
+var _tabs: HBoxContainer
+var _shared := false
 
 
 func build() -> void:
@@ -38,8 +42,20 @@ func build() -> void:
 		v.add_child(small)
 		v.add_child(label(s[1], &"ValueLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		g.add_child(v)
-	_build_log()
-	enter([_rank, _log])
+	_tabs = row(18)
+	add_child(_tabs)
+	for t: Array in [["MY SORTIES", false], ["SQUADRON BOARD", true]]:
+		var b := UiButton.create(t[0], _switch.bind(t[1]), false, &"", 120)
+		b.toggle_mode = true
+		_tabs.add_child(b)
+	_log = panel(&"PaperPanel")
+	add_child(_log)
+	_lines = column(12)
+	_log.add_child(_lines)
+	_fill()
+	ui.board.updated.connect(_on_board)
+	ui.board.refresh()
+	enter([_rank, _tabs, _log])
 
 
 static func rank_name() -> String:
@@ -49,40 +65,91 @@ static func rank_name() -> String:
 	return "VETERAN" if Profile.runs_played >= 5 else "ROOKIE"
 
 
-func _build_log() -> void:
-	_log = panel(&"PaperPanel")
-	add_child(_log)
-	var c := column(12)
-	_log.add_child(c)
-	c.add_child(label("TOP SORTIES", &"InkLabel"))
+func _switch(shared: bool) -> void:
+	_shared = shared
+	_fill()
+	_relayout()
+
+
+func _on_board() -> void:
+	_fill()
+	_relayout()
+
+
+func _fill() -> void:
+	_tabs.visible = ui.board.online
+	_shared = _shared and ui.board.online
+	(_tabs.get_child(0) as UiButton).set_pressed_no_signal(not _shared)
+	(_tabs.get_child(1) as UiButton).set_pressed_no_signal(_shared)
+	for c in _lines.get_children():
+		_lines.remove_child(c)
+		c.queue_free()
+	if _shared:
+		_fill_board()
+		return
+	_lines.add_child(label("TOP SORTIES", &"InkLabel"))
 	if Profile.top_runs.is_empty():
-		c.add_child(label("No sorties on record.\nYour first flight goes here.", &"TypedLabel"))
+		_lines.add_child(label("No sorties on record.\nYour first flight goes here.", &"TypedLabel"))
 	for i in Profile.top_runs.size():
 		var r: Dictionary = Profile.top_runs[i]
-		var h := row(16)
-		for part: Array in [["%d." % (i + 1), 50, HORIZONTAL_ALIGNMENT_RIGHT], [K.fmt_int(r.score), 190, HORIZONTAL_ALIGNMENT_RIGHT],
-				[Campaign.pilot(StringName(str(r.get("pilot", "")))).plane_name, 0, HORIZONTAL_ALIGNMENT_LEFT], ["S%d" % int(r.get("stage", 1)), 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
-			var l := label(part[0], &"TypedLabel", part[2])
-			l.add_theme_font_size_override(&"font_size", 32)
-			if part[1] == 0:
-				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			l.custom_minimum_size.x = part[1]
-			h.add_child(l)
-		c.add_child(h)
+		_line(i + 1, int(r.score), Campaign.pilot(StringName(str(r.get("pilot", "")))).plane_name, int(r.get("stage", 1)), false)
+
+
+func _fill_board() -> void:
+	var b := ui.board
+	_lines.add_child(label("SQUADRON BOARD", &"InkLabel"))
+	if b.rows.is_empty():
+		_lines.add_child(label("No pilots on the board yet.\nThe first record is yours.", &"TypedLabel"))
+	for i in b.rows.size():
+		var r: Dictionary = b.rows[i]
+		var who := str(r.get("nome", ""))
+		_line(i + 1, int(r.get("best", 0)), "PILOT" if who == "" else who.left(16), int(r.get("lvl", 1)), i + 1 == b.place)
+	var honors := label("", &"TypedLabel")
+	honors.add_theme_font_size_override(&"font_size", 28)
+	honors.add_theme_color_override(&"font_color", UiStyle.GREASE)
+	_lines.add_child(honors)
+	var words := "Finish a flight to get on the board." if b.place == 0 else ""
+	if b.me == 0:
+		words = "Sign in to Tornil to get on the board."
+	elif not b.trophies.is_empty():
+		words = "Tornil trophies: %s." % ", ".join(b.trophies)
+	write(honors, words, _paper_width() / big - 100.0)
+
+
+func _line(n: int, score: int, who: String, stage: int, mine: bool) -> void:
+	var h := row(16)
+	for part: Array in [["%d." % n, 62, HORIZONTAL_ALIGNMENT_RIGHT], [K.fmt_int(score), 200, HORIZONTAL_ALIGNMENT_RIGHT],
+			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], ["S%d" % stage, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
+		var l := label(part[0], &"TypedLabel", part[2])
+		l.add_theme_font_size_override(&"font_size", 32)
+		if mine:
+			l.add_theme_color_override(&"font_color", UiStyle.GREASE)
+		if part[1] == 0:
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l.clip_text = true
+		l.custom_minimum_size.x = part[1]
+		h.add_child(l)
+	_lines.add_child(h)
 
 
 func arrange() -> void:
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
 	var top := area.position.y + 190.0
-	var w := minf(1000.0, area.size.x - 60.0)
+	var w := _paper_width()
 	var rh := tall(_rank)
+	var th := tall(_tabs) + 24.0 if _tabs.visible else 0.0
 	if wide:
-		w = minf(1150.0 * big, area.size.x * 0.44)
 		place_big(_rank, Rect2(size.x / 2.0 - w - 30.0, top + 80.0, w, rh))
-		place_big(_log, Rect2(size.x / 2.0 + 30.0, top + 80.0, w, maxf(rh, tall(_log))))
+		place_big(_tabs, Rect2(size.x / 2.0 + 30.0, top + 80.0, w, tall(_tabs)))
+		place_big(_log, Rect2(size.x / 2.0 + 30.0, top + 80.0 + th, w, maxf(rh - th, tall(_log))))
 	else:
 		place_big(_rank, Rect2(size.x / 2.0 - w / 2.0, top, w, rh))
-		place_big(_log, Rect2(size.x / 2.0 - w / 2.0, top + rh + 40.0, w, maxf(360.0, tall(_log))))
+		place_big(_tabs, Rect2(size.x / 2.0 - w / 2.0, top + rh + 34.0, w, tall(_tabs)))
+		place_big(_log, Rect2(size.x / 2.0 - w / 2.0, top + rh + 34.0 + th, w, maxf(360.0, tall(_log))))
+
+
+func _paper_width() -> float:
+	return minf(1150.0 * big, area.size.x * 0.44) if wide else minf(1000.0, area.size.x - 60.0)
 
 
 func first_focus() -> Control:

@@ -54,7 +54,10 @@ func _pick() -> void:
 	var w := size.x > size.y
 	if _tex == null or w != _wide:
 		_wide = w
-		var file := "%s_%s" % [art, "h" if w else "v"]
+		var side := "h" if w else "v"
+		var file := "%s_%s" % [art, side]
+		if not ResourceLoader.exists("res://assets/ui/art/%s.webp" % file):
+			file = "menu_sky_" + side      # sul web gli altri quadri arrivano dopo il menu (ExtraPack)
 		_tex = load("res://assets/ui/art/%s.webp" % file)
 		_picture.texture = _tex
 		_picture.material = null

@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"credits", &"records", &"debrief", &"pause", &"confirm"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -66,6 +66,8 @@ func _run() -> void:
 		await _layout(m)
 	if _controls:
 		await _keys()
+		await _pad()
+		await _rebind()
 		await _back()
 		await _fingers()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
@@ -83,12 +85,14 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else [0])
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else (range(4) if id == &"controls" else [0]))
 		for v: Variant in variants:
 			if v is StringName or v is String:
 				profile.pilot = StringName(v)
 			ui.show_menu()
 			var s: Control = _open(id, v)
+			if id == &"controls":
+				s._show(v)
 			await _wait(2)
 			_measure(s, view, bad)
 			if id == &"campaign":
@@ -111,7 +115,7 @@ func _open(id: StringName, v: Variant) -> Control:
 			return ui.top()
 		&"campaign":
 			return ui.open(id, {"stage": v})
-		&"debrief":
+		&"debrief", &"finale":
 			return ui.open(id, RUN)
 		&"confirm":
 			return ui.open(id, {"title": "ERASE ALL PROGRESS?", "text": "Stages, records and medals go back to zero. This cannot be undone.", "yes": "ERASE", "action": func() -> void: pass})
@@ -190,6 +194,24 @@ func _key(code: Key) -> void:
 		await _wait(1)
 
 
+## Un pulsante vero del controller, non l'azione: così si scopre se nessuno glielo ha assegnato.
+func _button(b: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = b
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _wait(2)
+
+
+func _axis(a: JoyAxis, v: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = a
+	e.axis_value = v
+	Input.parse_input_event(e)
+	await _wait(1)
+
+
 ## Da `first_focus`, con le sole quattro frecce, si deve arrivare a ogni pulsante acceso.
 func _keys() -> void:
 	print("Tastiera e controller")
@@ -229,6 +251,91 @@ func _keys() -> void:
 	_check(_top() == "hangar", "Invio su SCRAMBLE apre l'hangar")
 
 
+## Tutto il giro con il controller: menu, hangar, volo, pausa, uscita.
+func _pad() -> void:
+	print("Controller")
+	profile.checkpoint = {}
+	profile.tutorial_done = true
+	ui.show_menu()
+	await _wait()
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	_check(ui.hints.visible, "con il controller compaiono i suggerimenti in basso")
+	await _button(JOY_BUTTON_DPAD_UP)
+	await _button(JOY_BUTTON_A)
+	_check(_top() == "hangar", "A su SCRAMBLE apre l'hangar")
+	var plane: StringName = ui.top().pilot().id
+	await _button(JOY_BUTTON_RIGHT_SHOULDER)
+	_check(ui.top().pilot().id != plane, "RB cambia aereo")
+	await _button(JOY_BUTTON_B)
+	_check(_top() == "main_menu", "B torna al menu")
+	ui.open(&"settings")
+	await _wait()
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	var row := root.gui_get_focus_owner()
+	var was: float = row.value
+	for v: float in [0.4, 0.7, 0.72, 0.9, 1.0, 0.98, 0.0]:
+		await _axis(JOY_AXIS_LEFT_X, -v)
+	_check(is_equal_approx(was - row.value, 0.1), "una spinta della levetta sposta il cursore di un passo solo (%s, %s)" % [was, row.value])
+	game.start(3)
+	await _wait(30)
+	var s: Sim = game.sim
+	s.playing = true
+	s.bombs = 3
+	s.missile_stock = 3
+	s.lives = 99
+	for v: float in [0.2, 0.4, 0.6, 0.8, 1.0]:
+		await _axis(JOY_AXIS_TRIGGER_LEFT, v)
+	s.bomb_t = 0.0
+	for v: float in [0.97, 0.99, 1.0]:
+		await _axis(JOY_AXIS_TRIGGER_LEFT, v)
+	_check(s.bombs == 2, "un grilletto tirato lancia una bomba sola (ne restano %d su 3)" % s.bombs)
+	await _axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _button(JOY_BUTTON_A)
+	_check(s.missile_stock == 2, "A lancia i missili")
+	await _button(JOY_BUTTON_START)
+	_check(paused and _top() == "pause", "MENU mette in pausa")
+	await _button(JOY_BUTTON_A)
+	await _wait()
+	_check(not paused and s.missile_stock == 2, "A su RESUME riprende senza lanciare niente")
+	Input.joy_connection_changed.emit(0, false)
+	await _wait()
+	_check(paused and _top() == "pause", "controller scollegato: pausa")
+	game.to_menu()
+	await _wait(40)
+
+
+## Un tasto nuovo per la bomba, lo scambio, i tasti occupati e il ritorno ai comandi di partenza.
+func _rebind() -> void:
+	print("Comandi da cambiare")
+	await _key(KEY_DOWN)
+	var s: Control = ui.open(&"controls")
+	s._show(2)
+	await _wait()
+	var bomb: Control = s._list.get_children().filter(func(c: Node) -> bool: return c.get("action") == &"bomb")[0]
+	bomb.grab_focus()
+	await _key(KEY_ENTER)
+	_check(bomb.waiting, "Invio su una riga aspetta il tasto nuovo")
+	await _key(KEY_M)
+	_check(bomb.waiting and Bindings.key(&"bomb") == KEY_SPACE, "M ha già un compito: non si prende")
+	await _key(KEY_X)
+	_check(Bindings.key(&"bomb") == KEY_X and Bindings.key(&"missiles") == KEY_SPACE, "X alla bomba: i missili prendono il tasto lasciato libero")
+	_check(ui.hud.bomb_button.hint == "X", "l'HUD mostra il tasto nuovo")
+	Bindings.start()
+	_check(Bindings.key(&"bomb") == KEY_X, "il tasto nuovo resta salvato")
+	Bindings.set_button(&"bomb", -1 - JOY_AXIS_TRIGGER_RIGHT)
+	_check(Bindings.button(&"bomb") == -1 - JOY_AXIS_TRIGGER_RIGHT, "un grilletto si può assegnare")
+	s._reset()
+	_check(Bindings.key(&"bomb") == KEY_SPACE and Bindings.button(&"bomb") == JOY_BUTTON_B, "RESET rimette i comandi di partenza")
+	_check(InputMap.action_has_event(&"ui_accept", Bindings._pad_event(JOY_BUTTON_A)), "e A conferma ancora nei menu")
+	profile.stage_reached = 11
+	profile.save()
+	ui.show_menu()
+	ui.open(&"settings")._erase()
+	await _wait()
+	_check(profile.stage_reached == 1 and profile.best_score == 0 and _top() == "main_menu", "ERASE PROGRESS azzera e torna al menu")
+	profile.tutorial_done = true
+
+
 # ================= indietro e pausa =================
 
 func _listen(id: StringName) -> void:
@@ -259,7 +366,7 @@ func _back() -> void:
 	_check(ui._stack.size() == 1, "il tasto B del controller torna al menu")
 	_check(await _music(&"menu"), "e torna la musica del menu")
 	await _key(KEY_ESCAPE)
-	_check(ui._stack.size() == 1, "Esc sul menu non chiude niente")
+	_check(_top() == ("confirm" if OS.has_feature("pc") else "main_menu"), "Esc sul menu chiede conferma prima di uscire, solo su computer")
 	game.start(1)
 	await _wait(60)
 	await _key(KEY_ESCAPE)

@@ -83,6 +83,15 @@ func save() -> void:
 	changed.emit()
 
 
+## Azzera tutto: progressi, primati e punto di ripresa. Le impostazioni restano.
+func erase() -> void:
+	for end: String in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(_path + end):
+			DirAccess.remove_absolute(_path + end)
+	load_from(_path)
+	changed.emit()
+
+
 func select_pilot(id: StringName) -> void:
 	if id in Campaign.PILOT_IDS and id != pilot:
 		pilot = id

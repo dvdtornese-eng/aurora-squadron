@@ -44,8 +44,11 @@ func bind(s: Sim) -> void:
 
 
 func _buzz(ms: int) -> void:
-	if Settings.haptics:
-		Input.vibrate_handheld(ms)
+	ui.buzz(ms)
+
+
+func button_at(at: Vector2) -> bool:
+	return [pause_button, bomb_button, missile_button, tutorial.skip].any(func(b: HudButton) -> bool: return b.is_visible_in_tree() and b.get_global_rect().has_point(at))
 
 
 func _on_setting(key: StringName) -> void:
@@ -91,8 +94,8 @@ func update_hints() -> void:
 	if ui == null:
 		return
 	tutorial.device = ui.device
-	bomb_button.hint = ["RIGHT CLICK", "", "SPACE", "B"][ui.device]
-	missile_button.hint = ["LEFT CLICK", "", "X", "A"][ui.device]
+	bomb_button.hint = [Glyph.MOUSE_RIGHT, null, Bindings.key_name(&"bomb"), Bindings.button(&"bomb")][ui.device]
+	missile_button.hint = [Glyph.MOUSE_LEFT, null, Bindings.key_name(&"missiles"), Bindings.button(&"missiles")][ui.device]
 
 
 func _process(delta: float) -> void:

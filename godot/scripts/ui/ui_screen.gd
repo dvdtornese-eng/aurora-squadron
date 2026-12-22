@@ -35,6 +35,8 @@ func _relayout() -> void:
 	wide = size.x > size.y * 1.05
 	big = clampf(size.x / 2600.0, 1.0, 1.3) if wide else 1.0
 	area = ui.safe_area() if ui != null else Rect2(Vector2.ZERO, size)
+	if ui != null and not overlay:
+		area.size.y -= ui.hint_height()
 	arrange()
 	if not _linking:
 		_linking = true
@@ -66,7 +68,8 @@ func _beside(c: Control, side: Side, all: Array[Control]) -> Control:
 		if o == c or gap < -2.0 or (along == 0 and off > 0.0):
 			continue
 		var cost := gap + off * 2.0 + 0.1 * absf(a.get_center()[1 - along] - b.get_center()[1 - along])
-		if cost < least:
+		# A parità di strada vince il primo dell'elenco, quello più a sinistra.
+		if cost < least - 1.0:
 			least = cost
 			best = o
 	return best
@@ -83,6 +86,11 @@ func arrange() -> void:
 ## Il pulsante da cui parte chi usa tastiera o controller.
 func first_focus() -> Control:
 	return null
+
+
+## Suggerimenti in basso: [parole, pulsanti del controller, tasti]. Una lista vuota nasconde la voce per quel dispositivo.
+func hints() -> Array:
+	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
 
 
 ## Animazione d'ingresso: gli elementi salgono uno dopo l'altro.

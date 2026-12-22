@@ -10,10 +10,15 @@ signal device_changed(device: Device)
 var sim: Sim
 ## Trasforma un punto dello schermo in un punto del campo.
 var to_field := Callable()
-var device := Device.TOUCH if OS.has_feature("mobile") else Device.MOUSE
+var device := first_device()
 var _finger := -1
 var _grab := Vector2.ZERO
 var _touch := Vector2.ZERO
+
+
+## Prima di qualunque tocco: sul web si riconosce dallo schermo, sui telefoni è sempre il dito.
+static func first_device() -> Device:
+	return Device.TOUCH if OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available()) else Device.MOUSE
 
 
 func _use(d: Device) -> void:
@@ -43,9 +48,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_use(Device.GAMEPAD)
 	if sim == null or not sim.playing:
 		return
-	if event.is_action_pressed(&"bomb"):
+	# «Appena premuto», non «premuto»: un grilletto manda decine di eventi mentre scende e ognuno varrebbe un lancio.
+	if Input.is_action_just_pressed_by_event(&"bomb", event):
 		sim.use_bomb()
-	elif event.is_action_pressed(&"missiles"):
+	elif Input.is_action_just_pressed_by_event(&"missiles", event):
 		sim.use_missiles()
 	elif event is InputEventScreenTouch:
 		_on_touch(event)

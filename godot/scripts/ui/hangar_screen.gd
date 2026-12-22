@@ -183,6 +183,16 @@ func first_focus() -> Control:
 	return _go
 
 
+func hints() -> Array:
+	return [["LAUNCH" if args.has("stage") else "SELECT", [JOY_BUTTON_A], ["ENTER"]], ["AIRCRAFT", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]],
+			["TURN", [Glyph.STICK_RIGHT], []], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if ui.top() == self and (event.is_action_pressed(&"ui_page_up") or event.is_action_pressed(&"ui_page_down")):
+		_step(-1 if event.is_action_pressed(&"ui_page_up") else 1)
+
+
 func pilot() -> PilotData:
 	return Campaign.pilot(Campaign.PILOT_IDS[_index])
 
@@ -238,6 +248,6 @@ func _done() -> void:
 
 func _process(_delta: float) -> void:
 	# Con il controller la levetta destra gira l'aereo.
-	var spin := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var spin := Input.get_joy_axis(Bindings.pad, JOY_AXIS_RIGHT_X)
 	if absf(spin) > 0.25:
 		_plane.yaw += spin * 4.0
