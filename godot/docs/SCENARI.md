@@ -81,7 +81,10 @@ nell'Inspector vanno riportate lì, altrimenti si perdono).
 - Il terreno è metà del lavoro della scheda grafica. Con `LOW` e `MEDIUM` si disegna a 1 e 1,3 pixel per unità di gioco su un `SubViewport` e si
   ingrandisce (`GROUND_DETAIL`): su uno schermo da due pixel per unità il fotogramma intero costa il 23-30% in meno (quadri 1, 4 e 7, disegno
   senza scheda grafica) e a occhio non si distingue. Se nel browser la scheda grafica si perde mentre si gioca, dalla volta dopo si torna a
-  disegnarlo direttamente (`WorldScenery.small_ground`).
+  disegnarlo direttamente (`WorldScenery.small_canvases`).
+- La foschia (`VEIL_DETAIL`) usa una tela a parte come il terreno, a un quarto di pixel per unità. Delle nuvole si disegna solo la sagoma
+  (`SceneryClouds.SHAPES`, numeri di `tools/environments/sagome_nuvole.py`): metà di ogni riquadro è vuota e costava come il pieno. Insieme
+  tolgono il 30% al disegno dello scenario nei quadri 4 e 11; l'immagine cambia al massimo di 10 livelli su 255, solo nella foschia.
 - Nel progetto serve `rendering/textures/vram_compression/import_etc2_astc=true` per i telefoni (atlanti e nuvole sono compressi).
 
 ## Rifare o cambiare gli scenari

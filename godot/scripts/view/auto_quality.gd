@@ -78,7 +78,7 @@ func apply() -> void:
 	var page: JavaScriptObject = JavaScriptBridge.get_interface("auroraDisplay")
 	if page == null:
 		return
-	WorldScenery.small_ground = not page.oneCanvas()
+	WorldScenery.small_canvases = not page.oneCanvas()
 	if not is_equal_approx(page.getLimit(), density):
 		page.setLimit(density)
 

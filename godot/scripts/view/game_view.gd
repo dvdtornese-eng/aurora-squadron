@@ -8,6 +8,8 @@ const SCENERY := preload("res://scenes/environments/world_scenery.tscn")
 ## Passo massimo della simulazione: un fotogramma lento si divide in più passi.
 const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
+## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
+const SAMPLES := 9
 ## Secondi fra la morte di un boss e la sua distruzione, come in BossFight.
 const BOSS_FALL_TIME := 2.8
 
@@ -46,6 +48,8 @@ var _warm_step := 0
 var _loader: StageLoader
 ## Campioni degli shader di scenario e attori ancora da disegnare, e qualità dello scenario per cui si sono fatti.
 var _samples: ShaderWarmup
+var _warm_weather: Array[StringName] = []      ## i tipi di tempo già preparati
+var _new_weather: Array[StringName] = []       ## quelli del quadro da preparare
 var _warm_quality := -1
 
 
@@ -121,7 +125,7 @@ func show_menu() -> void:
 	input.sim = null
 	items.sim = null
 	bars.sim = null
-	black.color.a = 0.0
+	_blacken(0.0)
 	sound.menu()
 
 
@@ -174,12 +178,15 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 		if _warm_up == WARM_FRAMES:
 			air_actors.add_child(AircraftView.new().setup(pilot.sprite, shadows))
 		return true
+	# Il mondo si è già disegnato una volta, con tutte le sue immagini: rifarlo a ogni passo sarebbe attesa in più. Con le luci serve.
+	scenery.visible = Vfx.has_lights()
 	if _warm_step < Vfx.warm_steps() and _warm_up == WARM_FRAMES:
 		Vfx.warm(_warm_step, camera.position)
 		_warm_step += 1
 		return true
 	if _warm_samples():
 		return true
+	scenery.show()
 	if _warm_up < WARM_FRAMES:
 		return false
 	forget_prepared()
@@ -192,16 +199,23 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 func prepared() -> float:
 	if _warm_up < WARM_FRAMES:
 		return 1.0
-	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + ShaderWarmup.steps())
+	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + (_samples.steps if _samples != null else SAMPLES))
 
 
-## Un passo dell'assaggio di scenario e attori. Si rifà quando cambia la qualità dello scenario, che ha shader diversi. Falso quando ha finito.
+## Un passo dell'assaggio di scenario e attori. Si rifà quando cambia la qualità dello scenario, che ha shader diversi; se arriva un tempo
+## mai visto (pioggia, cenere, braci) si prepara solo quello. Falso quando ha finito.
 func _warm_samples() -> bool:
-	if _warm_quality != scenery.quality:
+	if _warm_quality != scenery.quality or not _new_weather.is_empty():
+		var everything := _warm_quality != scenery.quality or _samples != null      # un giro interrotto si rifà da capo
+		if everything:
+			_warm_weather.clear()
+			_find_new_weather()
 		_warm_quality = scenery.quality
 		if _samples != null:
 			_samples.queue_free()
-		_samples = ShaderWarmup.new().setup(scenery)
+		_samples = ShaderWarmup.new().setup(scenery, _new_weather, not everything)
+		_warm_weather.append_array(_new_weather)
+		_new_weather = []
 		_samples.position = camera.position
 		air_actors.add_child(_samples)
 	if _samples == null:
@@ -214,9 +228,18 @@ func _warm_samples() -> bool:
 	return false
 
 
+func _find_new_weather() -> void:
+	_new_weather = []
+	for kind in scenery.weathers():
+		var shaders := VfxAmbient.shaders_of(kind)
+		if shaders not in _warm_weather and shaders not in _new_weather:
+			_new_weather.append(shaders)
+
+
 ## Il giocatore è tornato indietro, oppure la preparazione è finita.
 func forget_prepared() -> void:
 	_prepared = 0
+	scenery.show()
 	Vfx.clear()
 	for v in air_actors.get_children():
 		if v is ActorView:
@@ -227,6 +250,7 @@ func _load_scenery(stage: StageData) -> TerrainMap:
 	_fit()
 	if _prepared != stage.number:
 		scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery())
+		_find_new_weather()
 	_prepared = 0
 	_open_sea()
 	return SceneryTerrain.new(scenery.map)
@@ -281,12 +305,12 @@ func _warming() -> bool:
 	if _warm_up <= 0:
 		if not _warm_samples():
 			return false
-		black.color.a = 1.0
+		_blacken(1.0)
 		return true
 	if _warm_up == WARM_FRAMES:
 		for id in Vfx.effect_ids():
 			Vfx.play(id, camera.position)
-	black.color.a = 1.0
+	_blacken(1.0)
 	_warm_up -= 1
 	if _warm_up == 0:
 		Vfx.clear()
@@ -320,7 +344,7 @@ func _process(delta: float) -> void:
 	if _warming():
 		return
 	if sim.fade_dir > 0 and sim.fade > 0.95 and sim.level < Campaign.STAGE_COUNT and not _next_is_ready():
-		black.color.a = 1.0
+		_blacken(1.0)
 		return
 	var dt := minf(delta, 0.1) * Vfx.time_scale
 	var steps := maxi(1, ceili(dt / MAX_STEP))
@@ -356,7 +380,13 @@ func _draw_world(dt: float) -> void:
 	items.update()
 	bars.queue_redraw()
 	_draw_shots()
-	black.color.a = clampf(sim.fade, 0.0, 1.0)
+	_blacken(clampf(sim.fade, 0.0, 1.0))
+
+
+## Buio fra un quadro e l'altro. Trasparente costerebbe comunque un giro di tutto lo schermo: allora si nasconde.
+func _blacken(amount: float) -> void:
+	black.color.a = amount
+	black.visible = amount > 0.0
 
 
 ## Luce dello scenario sugli attori e su fumo e polvere. Il fuoco non si tinge: la luce la fa lui.

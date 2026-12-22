@@ -1,5 +1,6 @@
 # Classi e funzioni di Godot 4.8 che il motore ridotto (motore.zip) non ha. Scritto confrontando ClassDB dei due motori;
-# lo legge tools/controlla_motore_web.py. Una riga «Classe» manca tutta, una riga «Classe.nome» manca solo quella voce.
+# lo legge tools/controlla_motore_web.py. Una riga «Classe» manca tutta, una riga «Classe.nome» manca solo quella voce,
+# una riga «.nome» è una proprietà che manca ovunque.
 AimModifier3D
 AnimatableBody2D
 AnimatableBody3D
@@ -712,3 +713,6 @@ World2D.get_navigation_map
 World2D.get_space
 World2D.navigation_map
 World2D.space
+.disable_3d
+.own_world_3d
+.world_3d

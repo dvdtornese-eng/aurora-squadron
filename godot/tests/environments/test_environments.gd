@@ -13,6 +13,7 @@ func _initialize() -> void:
 		_check_objects(level)
 		_check_open_sea(level)
 	_check_names()
+	_check_cloud_shapes()
 	await _check_scene()
 	print("Scenari: %d controlli, %d falliti" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -144,7 +145,7 @@ func _check_scene() -> void:
 				continue
 			world.setup(level, Vector2(360, 800), quality)
 			_expect(world.prop_layer.get_child_count() == WorldScenery.SLOTS, "%s: tratti pronti" % level)
-	_check_ground_canvas(world)
+	_check_canvases(world)
 	var children: int = _count(world)
 	var began: int = Time.get_ticks_usec()
 	for i in 600:
@@ -166,7 +167,7 @@ func _check_scene() -> void:
 	_expect(things == 0 and _count(world) == children, "in mare aperto nessun oggetto, e nessun nodo in più")
 	var veiled := true
 	world.set_scroll(11000.0)
-	for c: Sprite2D in world.clouds._items:
+	for c: MeshInstance2D in world.clouds._items:
 		veiled = veiled and (not c.visible or c.modulate.a < world.clouds.alpha * 0.31)
 	_expect(veiled, "in mare aperto le nuvole basse sono velate e non coprono la nave")
 	_expect(world.ground_kind_at(Vector2(180, 100)) == SceneryMap.Ground.DEEP_WATER, "la scena risponde mare profondo")
@@ -181,22 +182,49 @@ func _check_scene() -> void:
 	await process_frame
 
 
-## Sui telefoni il terreno si disegna in piccolo su una tela a parte: deve coprire lo schermo, e sparire con la qualità alta o dove dà problemi.
-func _check_ground_canvas(world: WorldScenery) -> void:
+## Sui telefoni terreno e foschia si disegnano in piccolo su tele a parte: devono coprire lo schermo, e sparire con la qualità alta o dove danno problemi.
+func _check_canvases(world: WorldScenery) -> void:
 	for quality: WorldScenery.Quality in WorldScenery.Quality.values():
 		world.setup(&"coral_sea", Vector2(360, 800), quality)
-		_expect((world._ground_canvas != null) == (quality != WorldScenery.Quality.HIGH), "tela del terreno con qualità %d" % quality)
+		_expect(world._canvases.size() == (0 if quality == WorldScenery.Quality.HIGH else 2), "tele a parte con qualità %d" % quality)
 	world.setup(&"coral_sea", Vector2(360, 800), WorldScenery.Quality.MEDIUM)
 	for view: Vector2 in [Vector2(360, 800), Vector2(1140, 640)]:
 		world.set_view(view)
-		var shown := Rect2(world._ground_picture.position, world._ground_picture.region_rect.size * world._ground_picture.scale)
-		var inner := Vector2(world._ground_canvas.size) * world._ground_picture.scale
-		_expect(shown.encloses(Rect2(Vector2.ZERO, view)) and inner.x >= view.x and inner.y >= view.y, "la tela del terreno copre %s" % view)
-	WorldScenery.small_ground = false
+		for canvas in world._canvases:
+			var shown := Rect2(canvas.picture.position, canvas.picture.region_rect.size * canvas.picture.scale)
+			var inner := Vector2(canvas.size) * canvas.picture.scale
+			_expect(shown.encloses(Rect2(Vector2.ZERO, view)) and inner.x >= view.x and inner.y >= view.y, "la tela di %s copre %s" % [canvas.get_parent().name, view])
+	WorldScenery.small_canvases = false
 	world.setup(&"coral_sea", Vector2(360, 800), WorldScenery.Quality.MEDIUM)
-	_expect(world._ground_canvas == null and world.ground.get_child_count() == 1, "senza tela a parte il terreno si disegna direttamente")
-	WorldScenery.small_ground = true
+	_expect(world._canvases.is_empty() and world.ground.get_child_count() == 1 and world.veil.get_child_count() == 1, "senza tele a parte si disegna direttamente")
+	WorldScenery.small_canvases = true
 	world.setup(&"coral_sea", Vector2(360, 800), WorldScenery.Quality.HIGH)
+
+
+## Delle nuvole si disegna solo la sagoma: non deve tagliare niente che si veda, e deve far risparmiare almeno un terzo del riquadro.
+func _check_cloud_shapes() -> void:
+	var sheet: Image = SceneryClouds.SHEET.get_image()
+	if sheet.is_compressed():
+		sheet.decompress()
+	var cell := Vector2(sheet.get_size()) / Vector2(4.0, 2.0)
+	var area := 0.0
+	for k in SceneryClouds.SHAPES.size():
+		var arrays: Array = SceneryClouds.shapes()[k].surface_get_arrays(0)
+		var outline := PackedVector2Array()
+		for uv: Vector2 in arrays[Mesh.ARRAY_TEX_UV]:
+			outline.append((uv * Vector2(4.0, 2.0) - Vector2(k % 4, k / 4)) * SceneryClouds.CELL)
+		var points: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i in range(0, points.size(), 3):
+			area += absf((outline[points[i + 1]] - outline[points[i]]).cross(outline[points[i + 2]] - outline[points[i]])) * 0.5
+		var cut := 0
+		for y in range(0, int(cell.y), 4):
+			for x in range(0, int(cell.x), 4):
+				var at := Vector2(x + 0.5, y + 0.5) / cell
+				if sheet.get_pixelv(Vector2i((Vector2(k % 4, k / 4) + at) * cell)).a > 0.01 and not Geometry2D.is_point_in_polygon(at * SceneryClouds.CELL, outline):
+					cut += 1
+		_expect(cut == 0, "nuvola %d intera (%d punti fuori dalla sagoma)" % [k, cut])
+	area /= SceneryClouds.SHAPES.size() * SceneryClouds.CELL * SceneryClouds.CELL
+	_expect(area < 0.66, "le sagome delle nuvole lasciano fuori il vuoto (si disegna il %d%%)" % roundi(area * 100.0))
 
 
 func _count(node: Node) -> int:

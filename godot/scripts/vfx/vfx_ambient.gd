@@ -39,6 +39,13 @@ func set_kind(kind: StringName, quality: int) -> void:
 	add_child(_node)
 
 
+## Tempeste e polvere usano gli stessi shader di pioggia e cenere: il capofila di ogni tipo, per prepararlo una volta sola.
+static func shaders_of(kind: StringName) -> StringName:
+	if KINDS[kind].get("streak", false):
+		return &"rain"
+	return &"embers" if KINDS[kind].get("add", false) else &"ash"
+
+
 func sample(kind: StringName, quality: int) -> Node2D:
 	var node := _build(KINDS[kind], quality)
 	node.set(&"amount", 1)
