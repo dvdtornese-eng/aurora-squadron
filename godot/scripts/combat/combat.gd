@@ -120,7 +120,10 @@ static func fire_guns(s: Sim, dt: float) -> void:
 
 
 static func use_bomb(s: Sim) -> bool:
-	if not s.playing or s.bombs <= 0 or s.bomb_t > 0.0:
+	if not s.playing or s.bomb_t > 0.0:
+		return false
+	if s.bombs <= 0:
+		s.weapon_empty.emit()
 		return false
 	s.bombs -= 1
 	s.bomb_t = 1.4
@@ -138,7 +141,10 @@ static func use_bomb(s: Sim) -> bool:
 
 
 static func use_missiles(s: Sim) -> bool:
-	if not s.playing or s.missile_stock <= 0 or s.salvo_left > 0:
+	if not s.playing or s.salvo_left > 0:
+		return false
+	if s.missile_stock <= 0:
+		s.weapon_empty.emit()
 		return false
 	s.missile_stock -= 1
 	s.salvo_left = 10

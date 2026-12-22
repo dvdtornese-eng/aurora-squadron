@@ -1,4 +1,4 @@
-"""Boss navali: Akagi, Kirishima, la portaerei americana classe Yorktown e la torre binata dei boss."""
+"""Boss navali: Akagi, la portaerei americana classe Yorktown e la torre binata dei boss."""
 import math
 import numpy as np
 from mezzi_kit import *
@@ -274,115 +274,7 @@ def aereo_rotto(k, x, y, z, rot, tp):
     d = k.deforma; k.deforma = .5; aereo(k, x, y, z - .5, rot, tp, 'aperte', 1.0); k.deforma = d; k.bruciato = b; k.mats = mats
 
 
-# ---------------------------------------------------------------- KIRISHIMA
-def kirishima(k, rotta=False):
-    """corazzata classe Kongo: ponte di legno, castello «pagoda», due fumaioli, idrovolanti a poppa; sei basi per le torri"""
-    base_navale(k, '#7d888c', '#66727a'); Z = 7.
-    S = scafo([(94, .3), (88, 4.6), (78, 9.6), (62, 16), (42, 21.5), (14, 24), (-28, 24), (-56, 20.8), (-76, 14.5), (-88, 8.2), (-94, 2.5)])
-    corpo = k.prisma(S, 0, Z - .7, k.v2, .5, .74); orlo = k.prisma(restringi(S, .15), Z - .8, Z, k.v, .25)
-    # murata a gradini, corazza di cintura
-    for q in (-1, 1): k.prisma([(q * 21.4, 34), (q * 24.9, 26), (q * 25.4, 4), (q * 25.4, -26), (q * 24.4, -40), (q * 20.8, -46)], .5, 4.6, k.v2, .5)
-    t = Tela(70, 200, 8, '#b7a383'); t.scala(.90 + .20 * t.n(20, 3)); t.assi(1.0, 13, 8, .13, .36); t.scala(1 - .16 * sfuma(.55, .9, t.n((1.6, 22), 5))); t.scala(1 - .16 * sfuma(.68, .95, t.n(4, 6)))
-    fe = t.poli([(-30, 100), (30, 100), (30, 73), (0, 67), (-30, 73)]); g = rgb('#77827f')[None, None] * (.86 + .28 * t.n(4, 3))[..., None]; t.a = t.a * (1 - fe[..., None]) + g * fe[..., None]
-    us = .82 + .18 * t.n(2, 9)
-    t.mesci('#ece7d8', t.rett(-6.6, 57.4, 6.6, 66.2) * us); t.mesci('#b92f27', t.cerchio(0, 61.8, 3.3) * us)            # telo di riconoscimento steso in coperta
-    for y in (57.9, 65.7): t.mesci('#8c8672', .6 * t.rett(-6.6, y - .12, 6.6, y + .12))
-    for q in (-1, 1): t.mesci('#4a4f4e', .85 * t.linea([(q * 3.2, -60), (q * 3.2, -86)], .4)); t.mesci('#4a4f4e', .85 * t.linea([(q * 9.4, -62), (q * 7.0, -80)], .4))    # binari degli idrovolanti
-    if rotta:
-        for i, (x, y, r) in enumerate(((17, 28.4, 5.6), (-16.4, -36.4, 5.6), (3, -72, 5.0), (-6, 74, 4.2))): fuliggine(t, x, y, r, 30 + i * 7)
-        t.scala(1 - .32 * sfuma(.42, .8, t.n(18, 77)))
-    fp = t.salva('ki_ponte'); m = k.vernice('ponte', '#b7a383', img=fp, brucia=.18 if rotta else 0, usura=0, ruggine=0, sporco=.6, rough=.8, ao=2.4)
-    ponte = k.prisma(restringi(S, 1.15), Z - .1, Z + .3, m, .05); Z += .3
-    if rotta:
-        cr = [cratere(k, ponte, x, y, r, Z, travi=5) for x, y, r in ((17, 28.4, 3.4), (-16.4, -36.4, 3.4), (3, -72, 4.0))]
-        dop = []
-        for c in cr: n = c[1].copy(); n.data = c[1].data.copy(); k.scena.collection.objects.link(n); k.ogg.append(n); dop.append(n)
-        k.buca(ponte, [c[0] for c in cr]); k.buca(corpo, [c[1] for c in cr]); k.buca(orlo, dop)
-    prora(k, 91, Z, 9, 14, 1.15)
-    for q in (-1, 1): k.scatola((q * 5.6, 69.2, Z), (12, .55, 1.6), k.v, .12, rot=-q * 24)                            # paraonde
-    bitte(k, [(q * x, y) for q in (-1, 1) for x, y in ((11.4, 66), (6.6, -82), (12.5, -68))], Z)
-    for x, y in ((-3.5, 71.8), (3.5, 71.8), (0, 77)): k.scatola((x, y, Z), (1.9, 1.9, .5), k.v2, .15)
-    for q in (-1, 1): k.cil((q * 9.6, 61.5, Z), .75, 1.3, k.v2, seg=16); k.palla((q * 9.6, 61.5, Z + 1.4), (.95, .95, .5), k.v2, 14)   # maniche a vento
-    # sei piazzole a sporto
-    ta = Tela(70, 200, 6, '#66716f'); ta.scala(.84 + .3 * ta.n(3, 8))
-    for x, y in TORRI_CORA:
-        ta.mesci('#c9c6b4', .55 * (ta.cerchio(x, -y, 10.6) - ta.cerchio(x, -y, 10.05)))
-        for i in range(24):
-            a = i * math.tau / 24; ta.mesci('#475051', .6 * ta.linea([(x + math.cos(a) * 7.6, -y + math.sin(a) * 7.6), (x + math.cos(a) * 11.4, -y + math.sin(a) * 11.4)], .22))
-        if rotta: ta.mesci('#1a1715', .75 * sfuma(9, 3, np.hypot(ta.X - x, ta.Y + y) + 5 * ta.n(3, 5)))
-    ma = k.vernice('piazz', '#66716f', img=ta.salva('ki_piazz'), usura=.3, ruggine=.12, sporco=.7, metal=.2, rough=.5)
-    for x, y in TORRI_CORA:
-        q = 1 if x > 0 else -1
-        k.cil((x, -y, 1.5), 9.4, Z - .5, k.v2, r2=12.1, seg=56, bev=.2); k.cil((x, -y, Z + .4), 12.1, .8, ma, seg=56, bev=0)
-        k.anello((x, -y, Z + .6), 12.1, 0, k.v, 64, sq=(.6, 2.0)); k.cil((x, -y, Z + 1.2), 6.4, .7, k.v2, seg=44, bev=.2)
-        for a in range(0, 360, 30): rr = math.radians(a); k.scatola((x + math.cos(rr) * 12.6, -y + math.sin(rr) * 12.6, Z - 1.0), (.7, .5, 3.0), k.v2, .1, rot=a)
-        for a in (90 - q * 60, 90 + q * 60, -90): rr = math.radians(a); k.scatola((x + math.cos(rr) * 10.3, -y + math.sin(rr) * 10.3, Z + 1.2), (1.9, 1.1, .8), k.legno_b, .12, rot=a + 90)
-    # sovrastruttura centrale
-    k.prisma([(-5.6, 52), (5.6, 52), (7.0, 49), (7.0, 34), (11, 31), (13.4, 25), (13.4, 13), (7.2, 8), (7.2, -20), (12.6, -23), (12.6, -36), (6.6, -42), (6.6, -58), (-6.6, -58), (-6.6, -42), (-12.6, -36), (-12.6, -23), (-7.2, -20), (-7.2, 8), (-13.4, 13), (-13.4, 25), (-11, 31), (-7.0, 34), (-7.0, 49)], Z, Z + 2.6, k.v, .35)
-    Z2 = Z + 2.6
-    for y in (48.6, 45.4): k.scatola((0, y, Z2), (3.4, 2.0, .6), k.v2, .2)
-    for q in (-1, 1): k.cil((q * 4.6, 40.5, Z2), .7, 1.2, k.v2, seg=14); k.palla((q * 4.6, 40.5, Z2 + 1.3), (.9, .9, .5), k.v2, 14); mitra25(k, q * 4.4, 47, Z2, -q * 35, .85)
-    # castello a pagoda
-    k.spingi(0, 26, Z2, 0, 1, *( (3, 9) if rotta else (0, 0)))
-    S1 = liscia([(0, 11.5), (6.4, 9.0), (8.8, 1.0), (7.4, -8.6), (-7.4, -8.6), (-8.8, 1.0), (-6.4, 9.0)], 4); k.prisma(S1, 0, 3.0, k.v, .35)
-    def piano(p, z, h): k.prisma(p, z, z + h, k.v, .22); k.prisma([(x * 1.012, y * 1.008) for x, y in p if y > 2.6], z + h * .45, z + h * .8, k.vetro, .02)
-    def aletta(y, z, w, d, m=None): k.prisma([(-w, y + d * .2), (-w * .7, y + d / 2), (w * .7, y + d / 2), (w, y + d * .2), (w, y - d / 2), (-w, y - d / 2)], z, z + .5, m or k.tetto, .12)
-    def faro(x, y, z, r=1.35):
-        k.cil((x, y, z), r * 1.35, .5, k.v2, seg=26, bev=.12); k.cil((x, y, z + .5), r * .82, 1.5, k.v, seg=22, bev=.12); k.cil((x, y, z + 1.95), r * .62, .16, k.vernice('luce', '#dfe6e2', rough=.1, usura=0, ruggine=0, sporco=0), seg=20, bev=.03)
-    aletta(-4.4, 3.0, 9.4, 4.2); piano(liscia([(0, 10.0), (4.9, 7.8), (5.6, 2.0), (4.8, -5.4), (-4.8, -5.4), (-5.6, 2.0), (-4.9, 7.8)], 4), 3.0, 2.8)
-    for q in (-1, 1): faro(q * 7.2, -4.4, 3.5); mitra25(k, q * 6.7, 5.4, 3.0, -q * 50, .8)
-    aletta(4.6, 5.8, 7.2, 3.0); piano([(-3.4, 8.9), (3.4, 8.9), (4.3, 6.8), (4.1, -2.6), (-4.1, -2.6), (-4.3, 6.8)], 5.8, 2.5)
-    for q in (-1, 1): k.tubo((q * 6.0, 4.0, 6.7), (q * 6.6, 5.8, 6.9), .55, k.vetro, seg=12); k.cil((q * 6.0, 4.4, 6.2), .75, .5, k.v2, seg=14)
-    aletta(-1.2, 8.3, 6.6, 2.8)
-    for q in (-1, 1): faro(q * 5.4, -1.2, 8.8, 1.1)
-    piano([(-2.4, 7.4), (2.4, 7.4), (3.3, 5.6), (3.0, .2), (-3.0, .2), (-3.3, 5.6)], 8.3, 2.4); aletta(3.9, 10.7, 4.6, 5.6)
-    z = 11.2
-    if not rotta:
-        k.cil((0, 3.9, z), 2.3, 1.7, k.v, r2=2.1, seg=30, bev=.25); k.tubo((-5.4, 4.4, z + 2.1), (5.4, 4.4, z + 2.1), .72, k.v2, seg=18, bev=.12); [k.tubo((q * 5.2, 4.4, z + 2.1), (q * 6.1, 4.4, z + 2.1), 1.0, k.v, seg=18, bev=.15) for q in (-1, 1)]
-        k.cil((0, 3.4, z + 1.7), 1.35, 1.6, k.tetto, r2=1.1, seg=24, bev=.2)
-    for q in (-1, 1): k.tubo((q * 2, -4.5, 8), (q * 6.4, -9.5, 0), .42, k.v2)
-    k.tubo((0, -5, 9), (0, -5, 17), .3, k.sc, .18); k.tubo((-4.4, -5, 14.5), (4.4, -5, 14.5), .17, k.sc, seg=8)
-    k.togli()
-    # contraerea pesante, proiettori, scialuppe ai lati del castello
-    for q in (-1, 1):
-        for y in (20, -29.5):
-            k.cil((q * 17.8, y, Z), 3.0, 2.0, k.v2, seg=28, bev=.2); k.spingi(q * 17.8, y, Z + 2, -90 * q + (20 * q if y > 0 else -20 * q))
-            k.scatola((0, -.4, 0), (4.2, 3.6, 2.2), k.v, .45, cima=.85); [k.tubo((u, 1, 1.4), (u, 6.0, 1.7), .4, k.sc, .32, seg=12) for u in (-.85, .85)]; k.togli()
-        for y in (13.6, 26.4, -22.4, -36.4): k.tubo((q * 23.6, y, 5), (q * 28.6, y + q * 0 + 1.2, 5.2), .55, k.sc, .42, seg=12); k.palla((q * 23.8, y, 5), (1.5, 1.6, 1.5), k.v, 14)
-    # fumaioli
-    for y, rx, ry in ((5.5, 4.4, 5.6), (-12.5, 4.0, 4.8)):
-        k.scatola((0, y, Z2), (10.4, 13.0, 1.0), k.v2, .3)
-        if rotta and y < 0:
-            k.cil((0, y, Z2 + 1), 1, 2.4, k.v, seg=40, sx=rx, sy=ry); k.cil((0, y, Z2 + 3.4), 1, .1, k.nero, seg=36, bev=0, sx=rx * .9, sy=ry * .9)
-            k.tubo((3, y - 3, Z2 + 3), (15, y - 11.5, Z2 + .5), 3.6, k.v, 3.4, seg=36, bev=.1); k.tubo((14.6, y - 11.2, Z2 + .6), (15.2, y - 11.65, Z2 + .45), 3.2, k.nero, seg=30)
-        else: fumaiolo_tondo(k, 0, y, Z2 + 1, rx, ry, 9.5)
-        for q in (-1, 1): k.cil((q * 5.9, y + 5.0, Z2), 1.15, 2.6, k.v2, seg=18); k.cil((q * 5.9, y + 5.0, Z2 + 2.6), 1.0, .5, k.vetro, seg=18, bev=.1)
-    # torre poppiera, albero, passerelle
-    k.prisma(liscia([(0, -24), (5.4, -26), (6, -31), (4.8, -37), (0, -39), (-4.8, -37), (-6, -31), (-5.4, -26)], 4), Z2, Z2 + 3.4, k.v, .35); k.prisma(liscia([(0, -28), (3.6, -29.4), (3.8, -33), (0, -35.6), (-3.8, -33), (-3.6, -29.4)], 4), Z2 + 3.4, Z2 + 6.2, k.v, .3)
-    k.prisma(liscia([(0, -27.6), (4.2, -29.2), (4.4, -33.2), (0, -36), (-4.4, -33.2), (-4.2, -29.2)], 4), Z2 + 6.2, Z2 + 6.7, k.tetto, .15); k.cil((0, -32, Z2 + 6.7), 1.3, 1.0, k.v2, seg=20); k.tubo((-3.4, -32, Z2 + 7.8), (3.4, -32, Z2 + 7.8), .5, k.sc, seg=14)
-    for a, b in (((0, -22), (0, -25)), ((-4.4, -21), (0, -25)), ((4.4, -21), (0, -25))): k.tubo((*a, Z2), (*b, Z2 + 12), .42, k.v2, .3)
-    k.tubo((0, -25, Z2 + 11), (0, -25, Z2 + 17), .28, k.sc, .15); k.tubo((-4.6, -25, Z2 + 13), (4.6, -25, Z2 + 13), .17, k.sc, seg=8)
-    k.tubo((0, -23.5, Z2 + 3), (9.5, -20.6, Z2 + 7), .38, k.v2, .25)
-    for y in (-46, -50.5, -55): k.scatola((0, y, Z2), (4.6, 2.6, .8), k.v2, .25)
-    for q in (-1, 1): mitra25(k, q * 4.6, -44, Z2, q * 150, .85); mitra25(k, q * 4.6, -53.5, Z2, q * 120, .85)
-    for q, y in ((-1, 9.4), (1, 9.4)):
-        if not (rotta and q > 0): scialuppa(k, q * 16.8, y + 3.6, Z, q * 4, 9, 2.7, q < 0)
-    for q in (-1, 1): scialuppa(k, q * 9.2, -24.8, Z2, 0, 7.4, 2.2, q > 0)
-    # poppa: catapulta, gru e idrovolanti
-    k.cil((9.6, -70, Z), 1.9, 1.2, k.v2, seg=26); k.scatola((9.6, -70, Z + 1.2), (1.8, 17.5, .7), k.v2, .15, rot=14)
-    for d in (-.8, .8): k.scatola((9.6 + d, -70, Z + 1.9), (.25, 17.0, .3), k.sc, .04, rot=14)
-    if not rotta: idro(k, 9.6, -69.4, Z + 3.0, 14); idro(k, -6.2, -71.5, Z + 1.6, -10)
-    else: idro(k, -8.5, -66.0, Z + .3, 65, True)
-    k.tubo((-1.2, -87.5, Z), (-1.2, -87.5, Z + 4), .6, k.v2); k.tubo((-1.2, -87.5, Z + 4), (4.4, -78.5, Z + 5), .4, k.v2, .25)
-    k.tubo((0, -91.5, Z), (0, -93.5, Z + 4), .14, k.sc, seg=8)
-    for q in (-1, 1): k.scatola((q * 3.5, -89.3, Z), (1.6, 2.4, .8), k.v2, .15)
-    if rotta:
-        car = k.vernice('carbone', '#2a2623', usura=.7, ruggine=.6)
-        for _ in range(60):
-            x, y = k.r.choice(((17, 28.4), (-16.4, -36.4), (3, -72), (0, -12))); a = k.r.uniform(0, math.tau); d = k.r.uniform(4, 13); X, Y = x + math.cos(a) * d, y + math.sin(a) * d
-            if abs(X) < 21 and all(math.hypot(X - u, Y + v) > 13 for u, v in TORRI_CORA): k.scatola((X, Y, Z + (2.6 if abs(X) < 7 else 0)), (k.r.uniform(.4, 1.9), k.r.uniform(.4, 1.4), .4), car, .08, rot=k.r.uniform(0, 180), rx=k.r.uniform(-25, 25))
-
-
+# ---------------------------------------------------------------- idrovolanti (usati da corazzata e incrociatore)
 def idro(k, x, y, z, rot, rotto=False):
     """idrovolante da ricognizione a galleggiante"""
     k.spingi(x, y, z, rot, 1.05); g = k.vernice('gall', '#8f9a8c', usura=.5, ruggine=0)
@@ -498,8 +390,6 @@ POST_T = [{'x': x, 'y': y} for x, y in TORRI_PORT]
 PEZZI = {
     'carrier': (90, 250, akagi, {}, {'ss': 2}, 'Akagi, prua in su; ponte circa 51 di larghezza, 64 con le piazzole, 236 di lunghezza. Torri boss_turret nei punti turrets', {'turrets': TORRI_PORT}),
     'carrier_damaged': (90, 250, lambda k: akagi(k, True), dict(bruciato=.12), {'ss': 2}, 'stesso scafo colpito: da usare sotto il 45% di vita. fires = punti dove accendere fuoco e fumo', {'turrets': TORRI_PORT, 'fires': [(3, -31), (-7, 38), (12, 92)]}),
-    'battleship': (70, 200, kirishima, {}, {'ss': 2}, 'Kirishima (classe Kongo), prua in su; scafo circa 50x188, 65 con le piazzole. boss_turret nei punti turrets', {'turrets': TORRI_CORA}),
-    'battleship_damaged': (70, 200, lambda k: kirishima(k, True), dict(bruciato=.40), {'ss': 2}, 'stesso scafo colpito; fires = punti dove accendere fuoco e fumo', {'turrets': TORRI_CORA, 'fires': [(17, -28), (-16, 36), (3, 72), (0, 12)]}),
     'allied_carrier': (90, 250, yorktown, {}, {'ss': 2}, 'portaerei americana classe Yorktown, prua in su: pista libera dal centro verso prua (x tra -15 e 15, y da 40 a -108)'),
     'boss_turret': (52, 52, torre_boss, {}, {}, 'torre binata: perno al centro, corpo circa 23x26, bocche a (-3.7,-24.6) e (3.7,-24.6)', {'muzzles': [(-3.7, -24.6), (3.7, -24.6)]}),
     'boss_turret_dead': (52, 52, torre_morta, dict(bruciato=.72, deforma=.35), {}, 'torre distrutta, stesso perno'),

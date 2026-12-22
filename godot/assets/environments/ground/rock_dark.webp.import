@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://blvgf6bf08iyb"
-path="res://.godot/imported/rock_dark.webp-cee3be80885750d746ac543ded637f61.image"
-
-[deps]
-
-source_file="res://assets/environments/ground/rock_dark.webp"
-dest_files=["res://.godot/imported/rock_dark.webp-cee3be80885750d746ac543ded637f61.image"]
-
-[params]
-
+importer="keep"

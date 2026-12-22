@@ -90,7 +90,7 @@ func _draw_clear() -> void:
 	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 5), Vector2(centre, y - 104.0), "STAGE %d OF %d" % [sim.level, Campaign.STAGE_COUNT], 32, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
 	UiStyle.text(self, UiStyle.spaced(UiStyle.TITLE, 4), Vector2(centre, y), "STAGE CLEAR", 116, Color(UiStyle.YELLOW, k), HORIZONTAL_ALIGNMENT_CENTER, 14)
 	var grow := 1.0 - pow(1.0 - _tally, 3.0)
-	var f := UiStyle.spaced(UiStyle.BOLD, 2, true)
+	var f := UiStyle.spaced(UiStyle.DIGITS, 2)
 	var rows := [["STAGE SCORE", K.fmt_int(sim.stage_points() * grow)], ["BEST COMBO", str(roundi(sim.best_combo * grow))], ["COINS", str(roundi(sim.coin_count * grow))]]
 	for i in rows.size():
 		var a := k * clampf(_tally * 4.0 - i * 0.5, 0.0, 1.0)

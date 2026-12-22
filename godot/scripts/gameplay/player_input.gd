@@ -10,10 +10,15 @@ signal device_changed(device: Device)
 var sim: Sim
 ## Trasforma un punto dello schermo in un punto del campo.
 var to_field := Callable()
-var device := Device.TOUCH if OS.has_feature("mobile") else Device.MOUSE
+var device := first_device()
 var _finger := -1
 var _grab := Vector2.ZERO
 var _touch := Vector2.ZERO
+
+
+## Prima di qualunque tocco: sul web si riconosce dallo schermo, sui telefoni è sempre il dito.
+static func first_device() -> Device:
+	return Device.TOUCH if OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available()) else Device.MOUSE
 
 
 func _use(d: Device) -> void:
@@ -29,7 +34,8 @@ func release() -> void:
 func _process(_delta: float) -> void:
 	if sim == null:
 		return
-	var axis := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	# Un asse alla volta: in diagonale si va veloci quanto in orizzontale e in verticale insieme.
+	var axis := Vector2(Input.get_axis(&"move_left", &"move_right"), Input.get_axis(&"move_up", &"move_down"))
 	sim.input_axis = axis
 	if axis != Vector2.ZERO:
 		_finger = -1
@@ -43,9 +49,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_use(Device.GAMEPAD)
 	if sim == null or not sim.playing:
 		return
-	if event.is_action_pressed(&"bomb"):
+	# «Appena premuto», non «premuto»: un grilletto manda decine di eventi mentre scende e ognuno varrebbe un lancio.
+	if Input.is_action_just_pressed_by_event(&"bomb", event):
 		sim.use_bomb()
-	elif event.is_action_pressed(&"missiles"):
+	elif Input.is_action_just_pressed_by_event(&"missiles", event):
 		sim.use_missiles()
 	elif event is InputEventScreenTouch:
 		_on_touch(event)
@@ -67,8 +74,7 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		_touch = to_field.call(event.position)
 		_grab = Vector2(sim.player.x, sim.player.y) - _touch
 	elif not event.pressed and event.index == _finger:
-		_finger = -1
-		sim.input_target = Vector2.INF
+		_finger = -1      # l'aereo finisce il movimento già chiesto
 
 
 func _on_mouse(event: InputEventMouse) -> void:

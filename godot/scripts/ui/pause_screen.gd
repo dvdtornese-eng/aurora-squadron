@@ -33,6 +33,7 @@ func build() -> void:
 	c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
 		"title": "LEAVE THE FLIGHT?", "text": "Your progress is safe up to the start of the last stage you reached.",
 		"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
+	c.add_child(QuickBar.new(true))
 	enter([_panel])
 
 
@@ -40,6 +41,10 @@ func arrange() -> void:
 	var w := minf(760.0 * big, area.size.x - 80.0)
 	var h := tall(_panel)
 	place_big(_panel, Rect2(size.x / 2.0 - w / 2.0, size.y / 2.0 - h / 2.0, w, h))
+
+
+func hints() -> Array:
+	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["RESUME", [JOY_BUTTON_B], ["ESC"]]]
 
 
 func first_focus() -> Control:

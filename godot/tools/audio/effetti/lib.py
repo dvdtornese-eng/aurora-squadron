@@ -2,7 +2,7 @@
 import os
 LAVORO=os.environ.get('AURORA_AUDIO','/tmp/aurora-audio')  # cartella di lavoro: registrazioni, modelli, prove
 PROGETTO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))  # radice del progetto Godot
-import os, json, glob, zlib
+import os, json, glob, zlib, subprocess
 import numpy as np, soundfile as sf
 from scipy import signal
 import pedalboard as pb
@@ -387,8 +387,11 @@ def porta_a(x, bersaglio, misura=sonorita, rilascio=0.06, tetto=-1.4):
     return y
 
 
+LUNGO = 0.6  # secondi: da qui in su conviene l'Ogg, sotto pesa di più la sua intestazione
+
+
 def scrivi(nome, x, r=None):
-    """WAV 16 bit con dither triangolare."""
+    """WAV 16 bit con dither triangolare; i cicli e i suoni lunghi diventano Ogg, che sul web pesano un terzo."""
     os.makedirs(OUT, exist_ok=True)
     r = r or rng('dither', nome)
     x = x - x.mean(0)
@@ -396,7 +399,35 @@ def scrivi(nome, x, r=None):
     d = (r.random(x.shape) - r.random(x.shape)) / 32768.0
     q = np.clip(np.round((x + d) * 32767), -32767, 32767).astype(np.int16)
     q[-4:] = 0
-    sf.write(f'{OUT}/{nome}.wav', q, SR, subtype='PCM_16')
+    wav, ogg = f'{OUT}/{nome}.wav', f'{OUT}/{nome}.ogg'
+    sf.write(wav, q, SR, subtype='PCM_16')
+    if len(q) / SR > LUNGO:
+        in_ogg(wav, ogg, nome)
+        os.remove(wav)
+
+
+def in_ogg(wav, ogg, nome):
+    # i rumori di fondo stanno 15 dB sotto al resto: basta meno
+    q = 0 if nome in ('mare_ciclo', 'vento_ciclo', 'giungla_ciclo', 'pioggia_ciclo', 'fuoco_ciclo') else 2
+    x, _ = sf.read(wav, always_2d=True)
+    prove = []
+    # La compressione sporca i bordi del file. In un ciclo l'inizio si può spostare: si tiene il punto dove si sente meno.
+    for i in range(12 if nome.endswith('_ciclo') else 1):
+        giro = len(x) * i // 12
+        sf.write(wav, np.roll(x, -giro, axis=0), SR, subtype='PCM_24')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-map_metadata', '-1', '-fflags', '+bitexact',
+                        '-c:a', 'libvorbis', '-q:a', str(q), ogg], check=True)
+        y, _ = sf.read(ogg, always_2d=True)
+        assert len(y) == len(x), nome
+        # sul web il ciclo riparte dal terzo campione, vedi catalogo.gd
+        scatto = max(np.abs(np.diff(np.concatenate([y[-64:], y[k:k + 64]]), n=2, axis=0)).max() for k in (0, 2))
+        prove.append((scatto, i, open(ogg, 'rb').read()))
+    open(ogg, 'wb').write(min(prove)[2])
+    # la compressione può alzare i picchi: si riporta sotto -1 dB
+    alto = np.abs(signal.resample_poly(sf.read(ogg, always_2d=True)[0], 4, 1, axis=0)).max()
+    if alto > 10 ** (-1.05 / 20):
+        sf.write(wav, x * 10 ** (-1.1 / 20) / alto, SR, subtype='PCM_24')
+        in_ogg(wav, ogg, nome)
 
 
 def colpo(nome, x, bersaglio, coda=0.03, rilascio=0.06, taglio=38, r=None):

@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://cf8w0b7s305oc"
-path="res://.godot/imported/map_b.webp-4216c770b97b88892de59835315e4818.image"
-
-[deps]
-
-source_file="res://assets/environments/levels/midway/map_b.webp"
-dest_files=["res://.godot/imported/map_b.webp-4216c770b97b88892de59835315e4818.image"]
-
-[params]
-
+importer="keep"

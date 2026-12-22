@@ -14,7 +14,8 @@ signal pressed
 ## -1: nessun contatore.
 var count := -1: set = _set_count
 var maximum := 0: set = _set_maximum
-var hint := "": set = _set_hint
+## Tasto o pulsante che fa la stessa cosa (vedi Glyph); null se si gioca con il dito.
+var hint: Variant = null: set = _set_hint
 ## Richiama l'attenzione (addestramento).
 var pulse := false
 var _t := 0.0
@@ -41,10 +42,9 @@ func _set_maximum(v: int) -> void:
 		queue_redraw()
 
 
-func _set_hint(v: String) -> void:
-	if v != hint:
-		hint = v
-		queue_redraw()
+func _set_hint(v: Variant) -> void:
+	hint = v
+	queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -104,5 +104,5 @@ func _draw() -> void:
 		draw_arc(at, 34.0, 0, TAU, 32, Color("7c919f"), 4.0, true)
 		UiStyle.text(self, UiStyle.BOLD, at + Vector2(0, 17), str(count), 50, UiStyle.RED if off else UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
 	draw_set_transform(Vector2.ZERO)
-	if hint != "":
-		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 2), Vector2(c.x, -8), hint, 28, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 9)
+	if hint != null:
+		Glyph.draw(self, Vector2(c.x, -30.0), hint, 50.0)

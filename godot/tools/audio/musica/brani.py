@@ -39,7 +39,7 @@ def tutti():
     ag('menu','base','maggiore',88,'C major',[('A',8,1),('B',8,2),('A',8,3)],'marcia',"noble main title theme, dawn over the Pacific, warm french horns melody, lush strings, gentle build to a proud heroic climax, emotional and majestic")
     ag('hangar','base','metro',124,'Bb major',[('A',8,1),('B',8,2)],'marcia',"1940s big band swing, muted trumpets and clarinet melody, saxophone section, walking upright bass, brushed drums, warm vintage dance hall, relaxed and optimistic")
     ag('finale','base','maggiore',96,'C major',[('A',8,2),('B',8,3),('A',8,3),('B',8,3)],'marcia',"end credits, victorious and moving, full orchestra and wordless choir, soaring melody, proud and grateful")
-    ag('vittoria','base','vittoria',112,'C major',[('A',6,3)],'marcia',"short victory fanfare, bright trumpets and horns, timpani roll, cymbal crash, final triumphant major chord",pre=0,coda=0,extra=4)
+    ag('vittoria','base','vittoria',112,'C major',[('A',3,3)],'marcia',"very short victory fanfare, bright trumpets and horns, timpani roll, cymbal crash, final triumphant major chord",pre=0,coda=0,extra=3)
     ag('sconfitta','base','sconfitta',66,'A minor',[('A',5,1)],'marcia',"mournful farewell, solo trumpet over soft low strings, distant and sorrowful, slow fade",pre=0,coda=0,extra=2.5)
     ag('allarme','base','allarme',120,'D minor',[('A',4,3)],'marcia',"urgent danger alarm, rising brass clusters, tremolo strings, accelerating war drums, tension building to a hit",pre=0,coda=0,extra=2)
     return L

@@ -100,6 +100,7 @@ func _on_setting(key: StringName) -> void:
 func _apply_settings() -> void:
 	Vfx.set_quality(auto_quality.effects())
 	Vfx.set_reduced_motion(Settings.reduced_motion)
+	Vfx.set_comfort(Settings.screen_shake, Settings.reduced_flashes)
 	scenery.reduced_flashes = Settings.reduced_flashes
 
 
@@ -231,7 +232,7 @@ func _process(delta: float) -> void:
 	# solo sul web: alla fine di un quadro si aspetta, a schermo nero, il resto del gioco
 	if sim.fade_dir > 0 and sim.fade > 0.95 and ExtraPack.missing_for(sim.level + 1):
 		black.color.a = 1.0
-		ExtraPack.wait()
+		ExtraPack.wait_for(sim.level + 1)
 		return
 	var dt := minf(delta, 0.1) * Vfx.time_scale
 	var steps := maxi(1, ceili(dt / MAX_STEP))
@@ -250,6 +251,7 @@ func _draw_world(dt: float) -> void:
 	if scenery.theme.weather != _weather:
 		_weather = scenery.theme.weather
 		Vfx.ambient(_weather)
+	sound.weather(_weather)
 	_set_light(scenery.theme.actor_light)
 	Vfx.set_world_motion(Vector2(0.0, sim.speed), Vector2(0.0, sim.speed * 0.4))
 	for list: Array[Enemy] in [sim.air, sim.ground]:
@@ -384,7 +386,7 @@ func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
 
 func _on_boss_destroyed(b: Boss) -> void:
 	Vfx.play(&"explosion_boss", Vector2(b.x, b.y))
-	boss.remove()
+	boss.sink(wrecks, falling)
 	boss = null
 	_vibrate(500)
 

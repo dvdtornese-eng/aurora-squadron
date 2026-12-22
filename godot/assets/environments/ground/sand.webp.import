@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://sftr6kkwhbmk"
-path="res://.godot/imported/sand.webp-0853b90460a394c77de3475bdc461a11.image"
-
-[deps]
-
-source_file="res://assets/environments/ground/sand.webp"
-dest_files=["res://.godot/imported/sand.webp-0853b90460a394c77de3475bdc461a11.image"]
-
-[params]
-
+importer="keep"

@@ -13,7 +13,7 @@ var bank := 0.0
 var dead := false
 
 
-## `axis` da tastiera o levetta (lunghezza massima 1); `target` è il punto indicato da mouse o dito, INF se non c'è.
+## `axis` da tastiera o levetta (ogni componente tra -1 e 1); `target` è il punto indicato da mouse o dito, INF se non c'è.
 func move(dt: float, axis: Vector2, target: Vector2, agility: float, field_h: float) -> void:
 	var lean := axis.x
 	if target.is_finite():

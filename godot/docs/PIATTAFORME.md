@@ -3,40 +3,70 @@
 Requisiti letti dalle pagine ufficiali il 22 dicembre 2026: ricontrollarli prima di pubblicare. Nessuna chiave, password o certificato
 entra nel repository.
 
-## Stato
-| Piattaforma | Esportazione di prova da Linux | Provato su un dispositivo vero | Che cosa manca |
+## Costruire e provare
+```bash
+tools/piattaforme/esporta.sh <cartella> [Windows macOS Linux Android "Android Play" iOS]   # senza nomi: le prime quattro
+```
+- Funziona da Linux e dal Mac. Per Android servono `ANDROID_HOME` e la chiave nelle variabili `GODOT_ANDROID_KEYSTORE_RELEASE_{PATH,USER,PASSWORD}`.
+- Su GitHub lo fa `.github/workflows/aurora-2d-versioni.yml`, a mano o con un'etichetta `aurora-2d-v…`: costruisce, poi avvia davvero il gioco su
+  Windows (`prova_windows.ps1`), su un Mac (`prova_mac.sh`) e su un telefono Android 16 simulato (`prova_android.sh`), lo comanda e lo fotografa.
+  I tre script si usano anche con un computer vero o un telefono collegato. `prova_iphone.sh` compila per iPhone e iPad veri e avvia il gioco
+  nel simulatore.
+- `python3 tools/piattaforme/icone.py` rifà le icone di ogni piattaforma se cambia l'illustrazione.
+- `tests/platforms/prova_memoria.gd` misura la memoria, `prova_profili.gd` controlla le scelte per dispositivo.
+
+## Che cosa cambia da un dispositivo all'altro
+Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e propria sta in `scripts/view/auto_quality.gd`.
+
+| | PC e Mac | Android | iPhone e iPad |
 |---|---|---|---|
-| Web | sì, 67 MB per iniziare e 66 mentre si gioca | no (solo Chromium senza scheda grafica, anche con la CSP del sito) | telefono vero, Safari |
-| Windows | sì | no | prova, firma facoltativa |
-| macOS | sì (zip) | no | Developer ID e notarizzazione |
-| Linux, Steam Deck | sì, si avvia | no | prova sul Deck |
-| Android | sì, APK di prova da 107 MB con una chiave usa e getta | no | chiave vera, AAB |
-| iOS, iPadOS | solo il progetto Xcode, con un Team ID finto | no | Mac con Xcode, Team ID `[DA VERIFICARE]` |
+| Primo avvio | schermo intero; F o F11 per la finestra, grande l'88% dello schermo | schermo intero | schermo intero |
+| Qualità di partenza | piena | piena; ridotta con 4 GB di memoria, leggera con 3 | piena |
+| Fotogrammi al secondo | quelli dello schermo | 60 sugli schermi a 120 Hz (tutti con qualità High o Ultra), 30 in pausa | come Android |
+| Memoria scarsa | – | – | un gradino in meno dal quadro dopo, quando il sistema avvisa |
+
+- Immagini sulla scheda grafica, misurate il 22 dicembre 2026: 196 MB nel menu, da 183 a 215 MB nei quadri 1, 2, 6 e 11. Non crescono da un quadro
+  all'altro: `SpriteLibrary.prepare` lascia andare i fogli che non servono più.
+- Il disegno è sempre alla risoluzione dello schermo. Il modo «viewport» di Godot la abbasserebbe, ma ingrandisce senza sfumare e i contorni
+  vengono seghettati (provato). Se un telefono vero non regge nemmeno la qualità Low, la strada è disegnare il mondo in un `SubViewport` più
+  piccolo e lasciare l'interfaccia a piena risoluzione.
+
+## Stato
+@@STATO@@
 
 ## Android (Google Play)
+- Due esportazioni: «Android» fa l'APK da installare a mano, «Android Play» l'AAB che chiede il negozio (con Gradle, il cui primo avvio scarica
+  da internet circa 1 GB).
 - L'APK di prova dichiara Android 16 (API 36) come versione di riferimento, minimo API 24, solo `arm64-v8a`. Unico permesso: la vibrazione.
 - Dal 31 agosto 2026 Google Play accetta app nuove e aggiornamenti solo con API 36 o superiore: a posto.
 - Le librerie del gioco sono allineate a 16 KB, richiesti sui dispositivi a 64 bit: a posto (letto dall'APK).
-- Play vuole un AAB, non un APK: in Godot serve `gradle_build/use_gradle_build=true`, con l'SDK Android completo. Non ancora provato.
+- Da Android 16 il blocco in verticale non vale sugli schermi grandi: su un tablet il gioco può aprirsi in orizzontale, e l'interfaccia lo prevede.
 - Conto sviluppatore: 25 dollari una volta sola. Con un conto personale nuovo serve una prova chiusa con almeno 12 persone per 14 giorni di fila.
-- Per esportare: percorso dell'SDK (`build-tools`, `platform-tools`, `cmdline-tools`) e di Java nelle impostazioni dell'editor; chiave nelle
-  variabili `GODOT_ANDROID_KEYSTORE_{DEBUG,RELEASE}_{PATH,USER,PASSWORD}`.
+- La chiave di firma è per sempre: chi ha installato il gioco riceve gli aggiornamenti solo se la chiave resta la stessa. Nel flusso di GitHub va
+  nei Secrets `AURORA_ANDROID_KEYSTORE` (il file, in base64, con alias `aurora`) e `AURORA_ANDROID_PASSWORD`; senza, si firma con una usa e getta.
 
 ## iPhone e iPad (App Store)
+- I modelli di Godot 4.8 per il simulatore contengono solo codice per processori Intel, e AccessKit solo quello per Apple Silicon: il progetto
+  non si collega per il simulatore così com'è. `prova_iphone.sh` ci gira intorno, solo per la prova, su un Mac Intel. I dispositivi veri non
+  hanno il problema.
 - Dal 28 aprile 2026 serve Xcode 26 o successivo con l'SDK di iOS 26. L'esportazione definitiva si fa su un Mac.
 - Servono l'Apple Developer Program (99 dollari l'anno) e il Team ID, da mettere in `application/app_store_team_id` solo al momento di esportare.
+- Per provarlo sul proprio iPhone non si paga: basta l'account Apple dentro Xcode («Personal Team»). L'app dura 7 giorni, poi va reinstallata.
 
 ## macOS
 - Fuori dal Mac App Store: firma Developer ID, hardened runtime e notarizzazione, compresi nell'Apple Developer Program.
 - Anche Steam chiede le app per Mac a 64 bit e notarizzate.
 
 ## Steam
-- 100 dollari per ogni gioco. Almeno 21 giorni fra il pagamento e l'uscita, pagina «prossimamente» visibile da almeno due settimane, controllo di
+- `platforms/steam/carica.sh <AppID> <utente>` prepara e manda le tre versioni; con `PROVA=1` prepara soltanto. Servono l'AppID e i tre depositi.
+- 100 dollari per ogni gioco, resi da Valve quando il gioco ne incassa 1000. Almeno 21 giorni fra il pagamento e l'uscita, pagina «prossimamente» visibile da almeno due settimane, controllo di
   Valve in 1-5 giorni.
 - Steam Deck: tutto raggiungibile con il controller, simboli dei tasti giusti, 1280×800, almeno 30 fotogrammi al secondo, testi mai sotto i 9
   pixel (meglio 12). Il campo di gioco è verticale: ai lati restano le fasce scure.
-- Traguardi e salvataggi su Steam Cloud richiedono un'estensione Steamworks: non c'è ancora.
+- I salvataggi su Steam Cloud non richiedono codice: si attiva «Auto-Cloud» sul sito di Steamworks sulla cartella `AuroraSquadron` (Windows
+  `%APPDATA%`, macOS `~/Library/Application Support`, Linux `~/.local/share`), solo il file `profile.json`: le impostazioni sono di ogni computer. I traguardi richiedono un'estensione
+  Steamworks e l'AppID: non ci sono ancora.
 
 ## Fonti
 support.google.com/googleplay/android-developer (11926878, 14151465, 6112435), developer.android.com/guide/practices/page-sizes,
-developer.apple.com/news/upcoming-requirements, developer.apple.com/help/account, partner.steamgames.com (onboarding, steamdeck/compat, platforms)
+developer.apple.com/news/upcoming-requirements, developer.apple.com/help/account (basics/about-your-developer-account, membership/program-enrollment), partner.steamgames.com (onboarding, gettingstarted/appfee, steamdeck/compat, platforms)

@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://bbqohonsj5weg"
-path="res://.godot/imported/tundra.webp-98f908b24fedf769c970b2049c85cb30.image"
-
-[deps]
-
-source_file="res://assets/environments/ground/tundra.webp"
-dest_files=["res://.godot/imported/tundra.webp-98f908b24fedf769c970b2049c85cb30.image"]
-
-[params]
-
+importer="keep"

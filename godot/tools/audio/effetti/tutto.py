@@ -4,7 +4,7 @@ LAVORO=os.environ.get('AURORA_AUDIO','/tmp/aurora-audio')  # cartella di lavoro:
 import glob, os, json
 import lib, gen_armi, gen_esplosioni, gen_ambiente, gen_interfaccia
 
-for f in glob.glob(f'{lib.OUT}/*.wav'):
+for f in glob.glob(f'{lib.OUT}/*.wav') + glob.glob(f'{lib.OUT}/*.ogg'):
     os.remove(f)
 for m in (gen_armi, gen_esplosioni, gen_ambiente, gen_interfaccia):
     m.tutto()

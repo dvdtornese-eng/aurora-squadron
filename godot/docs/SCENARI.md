@@ -41,7 +41,12 @@ map.road_on(wy); map.road_x(wy)              # anche rail_ e river_, più river_
 map.next_path(&"road", wy, 300.0, 1500.0)    # prossimo punto da cui la strada prosegue per 300 unità, cercando per 1500
 ```
 
-La mappa è lunga 8192 unità e si ripete; a ogni giro si sposta di lato, così il secondo passaggio inquadra altre isole.
+La mappa è lunga 8192 unità e si ripete. A ogni giro si sposta di lato e un giro sì e uno no è **specchiata**: i livelli lunghi passano fino a
+cinque volte sulla stessa mappa senza mostrare due volte lo stesso posto. `SceneryMap.to_field()` e `to_map()` convertono fra x del campo e x
+della mappa. Gli oggetti non vengono specchiati come immagini (la luce resta in alto a sinistra): si usa la rotazione contraria. Restano dal
+lato di partenza le ombre dei monti, che sono disegnate nella mappa.
+
+Gli scafi affondati non contano come acqua: le navi del gioco non ci nascono sopra.
 
 ## I teatri
 
@@ -55,21 +60,24 @@ La mappa è lunga 8192 unità e si ripete; a ogni giro si sposta di lato, così 
 | 6 | `eastern_solomons` | tramonto |
 | 7 | `henderson_field` | dopo la pioggia |
 | 8 | `santa_cruz` | burrasca con lampi |
-| 9 | `cape_esperance` | notte di luna, fuochi nei villaggi |
+| 9 | `cape_esperance` | notte di luna, fuochi nei villaggi, qualche bengala |
 | 10 | `buna_gona` | alba sul delta |
-| 11 | `ironbottom_sound` | notte di tempesta, navi in fiamme |
+| 11 | `ironbottom_sound` | notte di tempesta, navi in fiamme, bengala che illuminano il mare |
 
 Colori, foschia, nuvole, onde e suoli si cambiano dall'Inspector in `resources/environments/<id>.tres` (`SceneryTheme`). `later` è lo stesso
-teatro alla fine del livello.
+teatro alla fine del livello. Per ritoccarne molti insieme: `tools/environments/themes.py` li riscrive tutti (le modifiche fatte a mano
+nell'Inspector vanno riportate lì, altrimenti si perdono).
 
 ## Com'è fatto
 
 - `ground_*.gdshader`: un solo rettangolo disegna mare e terra leggendo due mappe (512 × 4096, una cella ogni 2 unità) e sei suoli ripetibili.
-- Oggetti: 197 immagini in un atlante; `SceneryChunks` li riunisce in una maglia ogni 512 unità, quindi una chiamata di disegno per tratto.
+- Oggetti: 157 immagini in un atlante di 2048 × 2048; `SceneryChunks` li riunisce in una maglia ogni 512 unità, quindi una chiamata di disegno per tratto.
   Ombre in uno strato a parte. Sono quattro tratti riusati: in volo non nasce e non muore nessun nodo.
 - Parallasse: ogni punto si allontana dal centro in proporzione alla quota (`PERSP`), dal fondale marino alle nuvole alte.
-- Qualità: `LOW` suoli dimezzati, metà dei cespugli, niente onde fini; `MEDIUM` rilievo in parallasse e ombra delle foreste; `HIGH` anche i
-  riflessi sul fondale.
+- Bengala (`flares` nel tema): dipendono solo dalla distanza, uno ogni 1300 unità; illuminano davvero mare, coste e oggetti attorno.
+- Qualità: `LOW` suoli da 512 pixel, metà dei cespugli, niente onde fini; `MEDIUM` suoli da 768, rilievo in parallasse e ombra delle foreste;
+  `HIGH` suoli da 1024 e riflessi sul fondale. Memoria video dei soli scenari, misurata il 22/12/2026 con schermo 360 × 800: 41-47 MB, 51-58 MB
+  e 65-72 MB (i valori alti sono dei quadri con più giungla).
 - Nel progetto serve `rendering/textures/vram_compression/import_etc2_astc=true` per i telefoni (atlanti e nuvole sono compressi).
 
 ## Rifare o cambiare gli scenari

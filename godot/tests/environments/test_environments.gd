@@ -9,6 +9,8 @@ var _failures := 0
 func _initialize() -> void:
 	for level: StringName in SceneryMap.LEVELS:
 		_check_map(level)
+		_check_mirror(level)
+		_check_objects(level)
 		_check_open_sea(level)
 	_check_names()
 	await _check_scene()
@@ -59,7 +61,7 @@ func _check_path(map: SceneryMap, path: StringName, level: StringName) -> void:
 	var jumps := 0
 	var wrong := 0
 	var y := 0.0
-	while y < map.length:
+	while y < map.length * 2.0:                    # il secondo giro è specchiato
 		var x: float = map.path_at(path, y).x
 		if not is_nan(x):
 			samples += 1
@@ -71,11 +73,42 @@ func _check_path(map: SceneryMap, path: StringName, level: StringName) -> void:
 		y += 20.0
 	if samples == 0:
 		return
-	_expect(jumps <= 6, "%s: %s senza salti (%d)" % [level, path, jumps])
+	_expect(jumps <= 12, "%s: %s senza salti (%d)" % [level, path, jumps])
 	_expect(wrong <= samples * 0.12, "%s: %s sul suolo giusto (%d di %d no)" % [level, path, wrong, samples])
 	var start: float = map.next_path(path, 0.0, 200.0, map.length)
 	if not is_nan(start):
 		_expect(not is_nan(map.path_at(path, start + 100.0).x), "%s: next_path trova un tratto percorribile di %s" % [level, path])
+
+
+## Il secondo giro è lo stesso teatro specchiato: ogni punto della mappa finisce dalla parte opposta del campo.
+func _check_mirror(level: StringName) -> void:
+	var map := SceneryMap.open(level)
+	var wrong := 0
+	for i in 2000:
+		var spot: float = fposmod(i * 37.7, 700.0) - 350.0
+		var y: float = fposmod(i * 11.3, map.length)
+		if map.type_at(SceneryMap.to_field(spot, 0), y) != map.type_at(SceneryMap.to_field(spot, 1), y + map.length):
+			wrong += 1
+	_expect(wrong <= 40, "%s: il giro specchiato è la stessa mappa (%d diversi)" % [level, wrong])
+	_expect(SceneryMap.loop_side(0) == 1.0 and SceneryMap.loop_side(1) == -1.0 and SceneryMap.loop_side(-1) == -1.0, "un giro sì e uno no è specchiato")
+	_expect(is_equal_approx(SceneryMap.to_map(SceneryMap.to_field(77.0, 3), 3), 77.0), "andata e ritorno fra mappa e campo")
+
+
+## Gli oggetti della mappa stanno tutti nell'atlante, e una base ha hangar e ripari (i relitti e le basi si contano per nome).
+func _check_objects(level: StringName) -> void:
+	var index: Dictionary = (load(SceneryChunks.PROPS + "props.json") as JSON).data
+	var names: Dictionary[int, String] = {}
+	for key: String in index:
+		names[int(index[key][0])] = key
+	var props := PackedInt32Array(SceneryMap.open(level).layout.props)
+	var missing := 0
+	var hangars := 0
+	for o: int in range(0, props.size(), 6):
+		missing += 0 if names.has(props[o]) else 1
+		hangars += 1 if names.get(props[o], "").begins_with("hangar") else 0
+	_expect(missing == 0, "%s: ogni oggetto ha la sua immagine (%d senza)" % [level, missing])
+	if level in [&"coral_sea", &"port_moresby", &"midway", &"guadalcanal", &"henderson_field", &"buna_gona"]:
+		_expect(hangars >= 3, "%s: la base ha i suoi hangar (%d)" % [level, hangars])
 
 
 ## Dopo set_open_sea_from: prima del limite non cambia nulla, entro 170 unità più il pendio c'è solo mare profondo, senza percorsi.

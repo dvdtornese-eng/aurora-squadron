@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://dod8fwltj5fwo"
-path="res://.godot/imported/rock.webp-05b3d38c801dea65277edf6d173a5185.image"
-
-[deps]
-
-source_file="res://assets/environments/ground/rock.webp"
-dest_files=["res://.godot/imported/rock.webp-05b3d38c801dea65277edf6d173a5185.image"]
-
-[params]
-
+importer="keep"

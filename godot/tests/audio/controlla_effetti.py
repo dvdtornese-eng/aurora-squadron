@@ -19,7 +19,8 @@ from scipy import signal
 
 SR = 44100
 CARTELLA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "audio" / "effetti"
-PESO_MASSIMO = 25.0e6
+PESO_MASSIMO = 3.5e6  # sul web ogni MB in più è attesa
+LUNGO = 0.6  # i suoni più lunghi e i cicli sono Ogg, gli altri WAV
 
 # evento: (varianti, sonorità bersaglio, durata minima, durata massima)
 EVENTI = {
@@ -115,8 +116,9 @@ def giunzione(nome, x):
 def leggi(percorso, ciclo, stereo_ok):
     nome = percorso.stem
     info = sf.info(percorso)
-    controlla(info.samplerate == SR and info.subtype == "PCM_16" and info.format == "WAV", nome,
-              f"formato {info.samplerate} {info.subtype}")
+    atteso = ("OGG", "VORBIS") if ciclo or info.duration > LUNGO else ("WAV", "PCM_16")
+    controlla(info.samplerate == SR and (info.format, info.subtype) == atteso, nome,
+              f"formato {info.samplerate} {info.format} {info.subtype}")
     controlla(info.channels == 1 or (stereo_ok and info.channels == 2), nome, f"canali {info.channels}")
     x = sf.read(percorso, always_2d=True)[0]
     picco = 20 * np.log10(np.abs(signal.resample_poly(x, 4, 1, axis=0)).max() + 1e-12)
@@ -130,7 +132,7 @@ def leggi(percorso, ciclo, stereo_ok):
         elif not nome.startswith(("passaggio", "picchiata")):
             vuoto = np.argmax(a >= 0.01 * a.max()) / SR * 1000
             controlla(vuoto <= 15, nome, f"silenzio iniziale {vuoto:.1f} ms")
-        controlla(bool(a[-4:].max() <= 2 / 32768), nome, "la coda non finisce a zero")
+        controlla(bool(a[-4:].max() <= (2 / 32768 if atteso[0] == "WAV" else 0.003)), nome, "la coda non finisce a zero")
         fine = x[-int(0.003 * SR):]
         controlla(bool(np.abs(fine).max() < 0.03), nome, "coda tagliata di netto")
     return x
@@ -138,11 +140,12 @@ def leggi(percorso, ciclo, stereo_ok):
 
 def main():
     controlla(CARTELLA.is_dir(), "cartella", f"non esiste {CARTELLA}")
-    presenti = {p.name for p in CARTELLA.glob("*.wav")}
+    file = {p.stem: p for p in CARTELLA.iterdir() if p.suffix in (".wav", ".ogg")}
+    presenti = set(file)
     attesi = set()
     righe = []
     for evento, (quante, bersaglio, dmin, dmax) in EVENTI.items():
-        nomi = [f"{evento}_{n}.wav" for n in range(1, quante + 1)]
+        nomi = [f"{evento}_{n}" for n in range(1, quante + 1)]
         attesi.update(nomi)
         mancanti = [n for n in nomi if n not in presenti]
         controlla(not mancanti, evento, f"mancano {mancanti}")
@@ -150,7 +153,7 @@ def main():
         for n in nomi:
             if n in mancanti:
                 continue
-            x = leggi(CARTELLA / n, False, False)
+            x = leggi(file[n], False, False)
             durata = len(x) / SR
             controlla(dmin <= durata <= dmax, n, f"durata {durata:.2f} s fuori da {dmin}-{dmax}")
             l = sonorita(x, False)
@@ -167,12 +170,12 @@ def main():
             controlla(scarto <= 1.5, evento, f"varianti di peso diverso ({scarto:.1f} LU)")
             righe.append(f"{evento:28} {len(suoni)}x  {np.median(livelli):6.1f} (bersaglio {bersaglio})  corr. max {peggiore:.2f}")
     for evento, (bersaglio, stereo) in CICLI.items():
-        n = f"{evento}.wav"
+        n = evento
         attesi.add(n)
         controlla(n in presenti, evento, "manca")
         if n not in presenti:
             continue
-        x = leggi(CARTELLA / n, True, stereo)
+        x = leggi(file[n], True, stereo)
         durata = len(x) / SR
         controlla(6 <= durata <= 20, evento, f"durata {durata:.2f} s")
         l = sonorita(x, True)
@@ -180,7 +183,7 @@ def main():
         giunzione(evento, x)
         righe.append(f"{evento:28} ciclo {l:6.1f} (bersaglio {bersaglio})  {durata:.1f} s  {x.shape[1]} canali")
     controlla(not presenti - attesi, "cartella", f"file fuori contratto: {sorted(presenti - attesi)}")
-    peso = sum(p.stat().st_size for p in CARTELLA.glob("*.wav"))
+    peso = sum(p.stat().st_size for p in file.values())
     controlla(peso <= PESO_MASSIMO * 1.02, "cartella", f"peso {peso / 1e6:.1f} MB")
     crediti = CARTELLA.parent / "CREDITI.md"
     controlla(crediti.is_file() and "## Effetti" in crediti.read_text(encoding="utf-8"), "CREDITI.md", "manca la sezione Effetti")

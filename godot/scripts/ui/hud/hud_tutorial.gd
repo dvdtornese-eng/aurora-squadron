@@ -8,11 +8,11 @@ const TITLES := {
 	&"move": "FLY", &"shoot": "OPEN FIRE", &"power": "POWER UP", &"missiles": "MISSILES", &"bomb": "BOMB", &"ready": "READY FOR ACTION",
 }
 const WORDS := {
-	&"move": ["Move the mouse to fly your plane.", "Drag anywhere on the screen to fly.", "Fly with the arrow keys or W A S D.", "Fly with the left stick."],
+	&"move": ["Move the mouse to fly your plane.", "Drag anywhere on the screen to fly.", "Fly with the arrow keys.", "Fly with the left stick."],
 	&"shoot": ["Your guns fire on their own.\nLine up and shoot down four planes."],
 	&"power": ["Pick up the crate.\nEvery one adds guns for a while."],
-	&"missiles": ["Left click to launch homing missiles.", "Tap the missile button\nto launch a homing salvo.", "Press X to launch homing missiles.", "Press A to launch homing missiles."],
-	&"bomb": ["Surrounded? Right click to drop the bomb.", "Surrounded? Tap the bomb button\nto clear the sky.", "Surrounded? Press SPACE to drop the bomb.", "Surrounded? Press B to drop the bomb."],
+	&"missiles": ["Left click to launch homing missiles.", "Tap the missile button\nto launch a homing salvo.", "Press %s to launch homing missiles.", "Press %s to launch homing missiles."],
+	&"bomb": ["Surrounded? Right click to drop the bomb.", "Surrounded? Tap the bomb button\nto clear the sky.", "Surrounded? Press %s to drop the bomb.", "Surrounded? Press %s to drop the bomb."],
 	&"ready": ["The enemy is on the way. Good hunting."],
 }
 
@@ -71,6 +71,8 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.spaced(UiStyle.TITLE, 3), Vector2(centre, r.position.y + 72.0), TITLES[_step], 58, Color(UiStyle.YELLOW, a), HORIZONTAL_ALIGNMENT_CENTER, 0)
 	var options: Array = WORDS[_step]
 	var words: String = options[device] if options.size() > 1 else options[0]
+	if words.contains("%s"):
+		words = words % (Bindings.key_name(_step) if device == PlayerInput.Device.KEYBOARD else Glyph.word(Bindings.button(_step)))
 	var lines := words.split("\n")
 	for i in lines.size():
 		UiStyle.text(self, UiStyle.SEMI, Vector2(centre, r.position.y + (134.0 if lines.size() == 1 else 120.0) + i * 44.0), lines[i], 40, Color(UiStyle.CREAM, a), HORIZONTAL_ALIGNMENT_CENTER, 0)

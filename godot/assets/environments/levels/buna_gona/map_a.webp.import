@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://bt2fdxio8wu7l"
-path="res://.godot/imported/map_a.webp-88f9a9ca863883595d808afa287f8bf4.image"
-
-[deps]
-
-source_file="res://assets/environments/levels/buna_gona/map_a.webp"
-dest_files=["res://.godot/imported/map_a.webp-88f9a9ca863883595d808afa287f8bf4.image"]
-
-[params]
-
+importer="keep"

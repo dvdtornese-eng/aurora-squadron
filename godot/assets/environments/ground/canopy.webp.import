@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://cuxhvts5w85n3"
-path="res://.godot/imported/canopy.webp-7bd0ec64529136c7b47b77cd2dd5dc35.image"
-
-[deps]
-
-source_file="res://assets/environments/ground/canopy.webp"
-dest_files=["res://.godot/imported/canopy.webp-7bd0ec64529136c7b47b77cd2dd5dc35.image"]
-
-[params]
-
+importer="keep"

@@ -27,7 +27,7 @@ from scipy.ndimage import gaussian_filter
 
 GRID = 6                 # fotogrammi per lato
 FRAMES = GRID * GRID
-FRAME_PX = 256
+FRAME_PX = 128           # oltre, il guadagno a schermo non si vede e il gioco pesa di più da scaricare
 MOTION_PX = 64
 MOTION_RANGE = 0.10      # spostamento massimo codificato, in frazione di fotogramma
 
@@ -298,6 +298,14 @@ def resize(img, px):
     return np.asarray(Image.fromarray(img.T).resize((px, px), Image.BICUBIC if px >= img.shape[0] else Image.BOX))
 
 
+def sharp(img, px):
+    """Come resize, ma restituisce in anticipo la nitidezza che la lettura bilineare della scheda grafica toglie."""
+    t = Image.fromarray(img.T.astype(np.float32))
+    v = np.asarray(t.resize((px, px), Image.LANCZOS))
+    lost = np.asarray(t) - np.asarray(Image.fromarray(v).resize(t.size, Image.BILINEAR))
+    return v + np.asarray(Image.fromarray(lost).resize((px, px), Image.BOX))
+
+
 def crop(arr):
     """Ritaglia sul massimo ingombro della nube, così ogni fotogramma usa tutti i suoi pixel."""
     n = arr.shape[1]
@@ -318,7 +326,7 @@ def sheet(arr):
     motion = np.zeros((GRID * MOTION_PX, GRID * MOTION_PX, 3), np.uint8)
     for f in range(FRAMES):
         r, c = divmod(f, GRID)
-        ch = [resize(arr[f, ..., i], FRAME_PX) for i in range(4)]
+        ch = [sharp(arr[f, ..., i], FRAME_PX) for i in range(4)]
         ch[1] = np.sqrt(np.clip(ch[1] / 2.2, 0, 1))      # radice: più precisione nei rossi scuri
         px = np.stack(ch, -1)
         light[r * FRAME_PX:(r + 1) * FRAME_PX, c * FRAME_PX:(c + 1) * FRAME_PX] = (np.clip(px, 0, 1) * 255 + .5).astype(np.uint8)
@@ -343,7 +351,7 @@ def main():
         return
     L, M = zip(*[sheet(np.load(f"{a.cache}/{v}.npy")) for v in VARIANTS])
     os.makedirs(a.out, exist_ok=True)
-    Image.fromarray(np.concatenate(L)).save(f"{a.out}/flipbook_light.webp", quality=92, method=4, exact=True)
+    Image.fromarray(np.concatenate(L)).save(f"{a.out}/flipbook_light.webp", lossless=True, method=6, exact=True)
     Image.fromarray(np.concatenate(M)).save(f"{a.out}/flipbook_motion.png")
     for f in ("flipbook_light.webp", "flipbook_motion.png"):
         print(f, os.path.getsize(f"{a.out}/{f}") // 1024, "KB")

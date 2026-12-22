@@ -69,6 +69,7 @@ func _esegui() -> void:
 	await _musica_strati()
 	await _musica_cambi()
 	await _musica_mancanti_e_finali()
+	await _file_in_ritardo()
 	await _pausa_pericolo_sospensione()
 	await _abbassamento_e_limitatore()
 	await _volumi()
@@ -485,6 +486,50 @@ func _musica_mancanti_e_finali() -> void:
 	audio.musica(&"allarme", &"subito")  # due strati, senza ciclo
 	await _aspetta(1.6)
 	_ok(_finiti == [&"allarme"], "allarme (due strati) segnala la fine")
+
+
+## Come sul web: suoni e musiche arrivano in un pacco dopo l'avvio.
+func _file_in_ritardo() -> void:
+	_titolo("File che arrivano dopo")
+	const TARDI: String = "res://tests/audio/tardi/"
+	const PACCO: String = "user://prova_audio_tardi.pck"
+	audio.imposta_radice(TARDI)
+	_ok(_evento(&"ui_errore").varianti.is_empty(), "all'inizio il suono non c'è")
+	audio.suona(&"ui_errore")
+	audio.musica(&"menu", &"subito")
+	await _aspetta(0.1)
+	_ok(audio.musica_corrente() == &"", "né la musica, e nessuno si lamenta")
+	audio.file_arrivati()
+	await _aspetta(0.1)
+	_ok(audio.musica_corrente() == &"", "un pacco che non la contiene non cambia niente")
+	var pacco := PCKPacker.new()
+	pacco.pck_start(PACCO)
+	for f: String in ["effetti/ui_errore_1.wav.import", "effetti/mare_ciclo.wav.import", "musica/menu_base.ogg.import", "musica/musica.json"]:
+		pacco.add_file(TARDI + f, RADICE_FINTI + f)
+	pacco.flush()
+	_ok(ProjectSettings.load_resource_pack(PACCO, false), "arriva il pacco")
+	audio.file_arrivati()
+	audio.avvia_ciclo(&"mare_ciclo")
+	_ok(audio.cicli.quanti_attivi() == 1, "un suono chiesto subito passa davanti agli altri")
+	audio.ferma_ciclo(&"mare_ciclo", 0.0)
+	await _aspetta(0.3)
+	_ok(audio.musica_corrente() == &"menu" and audio.lettore_musica.posizione() > 0.05, "la musica chiesta prima parte da sola")
+	_ok(_evento(&"ui_errore").varianti.size() == 1 and _evento(&"mare_ciclo").varianti.size() == 1, "i suoni ci sono")
+	audio.ferma_musica(0.0)
+	audio.musica(&"boss_caccia", &"subito")
+	audio.ferma_musica(0.0)
+	audio.file_arrivati()
+	await _aspetta(0.1)
+	_ok(audio.musica_corrente() == &"", "una musica fermata non riparte quando arriva un pacco")
+	audio.imposta_radice(RADICE_FINTI)
+	DirAccess.remove_absolute(PACCO)
+	audio.imposta_radice("res://assets/audio/")
+	var mare := _evento(&"mare_ciclo").varianti[0] as AudioStreamOggVorbis
+	var botto := _evento(&"esplosione_boss").varianti[0] as AudioStreamOggVorbis
+	_ok(mare != null and mare.loop and botto != null and not botto.loop, "suoni veri lunghi in Ogg: girano solo i cicli")
+	_ok(audio.catalogo.eventi.values().all(func(e: Catalogo.Evento) -> bool: return not e.varianti.is_empty()),
+			"ogni evento del catalogo ha il suo suono vero")
+	audio.imposta_radice(RADICE_FINTI)
 
 
 func _pausa_pericolo_sospensione() -> void:

@@ -22,16 +22,22 @@ const SCREENS := {
 	&"hangar": "res://scenes/menus/hangar.tscn",
 	&"settings": "res://scenes/menus/settings.tscn",
 	&"records": "res://scenes/menus/records.tscn",
+	&"controls": "res://scenes/menus/controls.tscn",
 	&"credits": "res://scenes/menus/credits.tscn",
 	&"pause": "res://scenes/menus/pause.tscn",
+	&"finale": "res://scenes/menus/finale.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
-const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale"}
+const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &"finale": &"finale"}
+## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
+const PACKS: Dictionary[StringName, StringName] = {
+	&"hangar": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
+}
 const FADE := 0.16
 
-var device := PlayerInput.Device.TOUCH if OS.has_feature("mobile") else PlayerInput.Device.MOUSE
+var device := PlayerInput.first_device()
 ## La copertina con «tocca per iniziare» si vede una volta sola, all'avvio.
 var greeted := false
 
@@ -39,6 +45,9 @@ var greeted := false
 @onready var pages: Control = $Pages
 @onready var curtain: ColorRect = $Curtain
 
+## Classifica condivisa e trofei, solo sul sito.
+var board := SquadronBoard.new()
+var hints := HintBar.new()
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
 
@@ -46,9 +55,16 @@ var _curtain_tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().quit_on_go_back = false
+	Bindings.start()
+	add_child(board)
+	board.start()
+	hints.ui = self
+	add_child(hints)
+	move_child(hints, curtain.get_index())
 	hud.ui = self
 	hud.hide()
-	device_changed.connect(func(_d: PlayerInput.Device) -> void: hud.update_hints())
+	device_changed.connect(_on_device)
+	Input.joy_connection_changed.connect(_on_pad)
 	hud.pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	hud.bomb_button.pressed.connect(func() -> void: bomb_pressed.emit())
 	hud.missile_button.pressed.connect(func() -> void: missiles_pressed.emit())
@@ -79,13 +95,22 @@ func show_pause() -> void:
 
 
 func show_game_over(run: Dictionary) -> void:
+	board.submit(run)
+	show_report(run)
+
+
+func show_report(run: Dictionary) -> void:
 	hud.hide()
 	_clear()
 	open(&"debrief", run)
 
 
+## Prima il telegramma del comando, che poi apre il rapporto.
 func show_victory(run: Dictionary) -> void:
-	show_game_over(run)
+	board.submit(run)
+	hud.hide()
+	_clear()
+	open(&"finale", run)
 
 
 # ================= pila delle schermate =================
@@ -95,6 +120,9 @@ func top() -> UiScreen:
 
 
 func open(id: StringName, args: Dictionary = {}) -> UiScreen:
+	if PACKS.has(id) and not ExtraPack.has(PACKS[id]):
+		_open_later(id, args)
+		return null
 	var s: UiScreen = (load(SCREENS[id]) as PackedScene).instantiate()
 	s.ui = self
 	s.id = id
@@ -113,6 +141,12 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	return s
 
 
+## Sul web: la schermata si apre quando le sue immagini sono arrivate.
+func _open_later(id: StringName, args: Dictionary) -> void:
+	await ExtraPack.wait(PACKS[id])
+	open(id, args)
+
+
 func back() -> void:
 	if _stack.size() < 2:
 		return
@@ -122,6 +156,7 @@ func back() -> void:
 	t.show()
 	t.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	t.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	t._relayout()
 	_play_music(t.id)
 	_blink()
 	_focus(t)
@@ -137,9 +172,11 @@ func _clear() -> void:
 	for s in _stack:
 		s.queue_free()
 	_stack.clear()
+	hints.refresh()
 
 
 func _focus(s: UiScreen) -> void:
+	hints.refresh()
 	var c := s.first_focus()
 	if c == null:
 		return
@@ -174,9 +211,52 @@ func _input(event: InputEvent) -> void:
 		d = PlayerInput.Device.GAMEPAD
 	elif event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
 		d = PlayerInput.Device.MOUSE
+	if d == PlayerInput.Device.GAMEPAD:
+		Bindings.pad = event.device
 	if d != device:
 		device = d
 		device_changed.emit(d)
+
+
+## La freccia del mouse sparisce con tastiera e controller e mentre si vola, tranne sopra i pulsanti dell'HUD.
+func _process(_delta: float) -> void:
+	var hide_it := device == PlayerInput.Device.KEYBOARD or device == PlayerInput.Device.GAMEPAD
+	if device == PlayerInput.Device.MOUSE and top() == null and hud.visible:
+		hide_it = not hud.button_at(hud.get_global_mouse_position())
+	var mode := Input.MOUSE_MODE_HIDDEN if hide_it else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != mode:
+		Input.mouse_mode = mode
+
+
+func _on_device(d: PlayerInput.Device) -> void:
+	hud.update_hints()
+	hints.refresh()
+	if top() != null:
+		top()._relayout()
+		if (d == PlayerInput.Device.KEYBOARD or d == PlayerInput.Device.GAMEPAD) and get_viewport().gui_get_focus_owner() != null:
+			get_viewport().gui_get_focus_owner().grab_focus()
+
+
+## Controller scollegato o scarico mentre si vola: si va in pausa.
+func _on_pad(id: int, connected: bool) -> void:
+	hud.update_hints()
+	hints.refresh()
+	if connected or id != Bindings.pad or device != PlayerInput.Device.GAMEPAD:
+		return
+	if top() == null and hud.visible:
+		pause_requested.emit()
+	device = PlayerInput.first_device()
+	device_changed.emit(device)
+
+
+## Vibrazione: il controller se si gioca con quello, altrimenti il telefono.
+func buzz(ms: int) -> void:
+	if not Settings.haptics:
+		return
+	if device == PlayerInput.Device.GAMEPAD:
+		Input.start_joy_vibration(Bindings.pad, 0.5, clampf(ms / 160.0, 0.3, 1.0), ms / 1000.0)
+	else:
+		Input.vibrate_handheld(ms)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -191,7 +271,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_go_back(true)
+		# Su Android «indietro» dal menu principale chiude il gioco, come in ogni altra app.
+		if top() is MainMenu:
+			get_tree().quit()
+		else:
+			_go_back(true)
 
 
 ## Tasto «indietro» o pausa. Falso se non c'era nulla da fare.
@@ -209,12 +293,37 @@ func _go_back(pause_key: bool) -> bool:
 	if t is PauseScreen:
 		resume_requested.emit()
 		return true
+	if t is MainMenu and greeted and OS.has_feature("pc"):
+		ask_quit()
+		return true
 	return false
+
+
+## Vero nella pagina di Tornil riservata a chi ha l'accesso; falso dal link pubblico, che del sito non mostra altro.
+func on_site() -> bool:
+	return OS.has_feature("web") and not str(JavaScriptBridge.get_interface("location").pathname).begins_with("/p/")
+
+
+func leave_site() -> void:
+	JavaScriptBridge.get_interface("location").assign("/dashboard")
+
+
+func ask_quit() -> void:
+	open(&"confirm", {"title": "LEAVE THE SQUADRON?", "text": "Your progress is saved.", "yes": "QUIT", "action": get_tree().quit})
+
+
+## Quanto spazio tengono in basso i suggerimenti. Con il dito non servono; con il mouse lo spazio resta, così niente si sposta sotto la freccia.
+func hint_height() -> float:
+	return 0.0 if device == PlayerInput.Device.TOUCH else HintBar.HEIGHT
 
 
 ## Lo schermo senza tacche né barre di sistema. Solo telefoni e tablet hanno davvero una zona sicura.
 func safe_area() -> Rect2:
 	var view := get_viewport().get_visible_rect()
+	if OS.has_feature("web"):
+		# Margini in frazioni della pagina, da platforms/web/shell.js: sinistra, alto, destra, basso.
+		var m := str(JavaScriptBridge.get_interface("auroraDisplay").safe()).split_floats(",")
+		return view.grow_individual(-m[0] * view.size.x, -m[1] * view.size.y, -m[2] * view.size.x, -m[3] * view.size.y) if m.size() == 4 else view
 	if not OS.has_feature("mobile") or DisplayServer.get_name() == "headless":
 		return view
 	var win := Rect2(DisplayServer.window_get_position(), DisplayServer.window_get_size())

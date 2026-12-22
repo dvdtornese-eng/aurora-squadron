@@ -1,11 +1,12 @@
 extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
-## Viste: cover main campaign hangar settings credits records pause confirm lost won title alarm clear card fight boss tutorial
+## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica.
+## Viste: cover main campaign hangar settings controls credits records pause confirm lost won finale title alarm clear card fight boss tutorial
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6"}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": ""}
 var _main: Node
 
 
@@ -41,6 +42,12 @@ func _run() -> void:
 	_main = (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	await process_frame
+	if _opt.comando != "":
+		_main.ui.device = int(_opt.comando)
+		_main.ui.device_changed.emit(_main.ui.device)
+	if _opt.sito != "":
+		_main.ui.board.start(_opt.sito)
+		await create_timer(0.6).timeout
 	for v: String in _opt.viste.split(","):
 		await _show(v)
 		await create_timer(float(_opt.attesa)).timeout
@@ -57,12 +64,14 @@ func _show(v: String) -> void:
 	match v:
 		"cover", "main":
 			ui.show_menu()
-		"campaign", "settings", "records", "credits":
+		"campaign", "settings", "controls", "records", "credits":
 			ui.show_menu()
 			ui.open(StringName(v))
 		"hangar":
 			ui.show_menu()
 			ui.open(&"hangar", {"stage": 1})
+		"finale":
+			ui.show_victory(run)
 		"lost", "won":
 			ui.show_game_over(run)
 		_:

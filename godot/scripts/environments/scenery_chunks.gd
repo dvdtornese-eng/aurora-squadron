@@ -14,9 +14,12 @@ var strips: Array[Dictionary] = []       ## {mesh, kind, from, to}
 var _map: SceneryMap
 var _quality := 0
 var _parts: Array[Dictionary] = []               ## per ogni tratto di mappa: {shadow, props, glow, smoke}
+var _turned: Array[Dictionary] = []              ## gli stessi tratti per i giri di mappa specchiati
 var _cuts: Dictionary[int, Dictionary] = {}      ## tratti rifatti senza gli oggetti oltre l'ultima costa
 var _table: Array[PackedFloat32Array] = []       ## per ogni oggetto: riquadro nell'atlante, ombra, altezza
 var _sway := PackedFloat32Array()
+var _mirror := PackedInt32Array()                ## per ogni oggetto: lo sprite da usare a mappa specchiata
+var _flips := PackedByteArray()                  ## 1 = relitto arenato: la prua deve restare sulla spiaggia, si specchia l'immagine
 
 
 class Batch:
@@ -45,15 +48,25 @@ class Batch:
 		return m
 
 
+## Un alone singolo, centrato sull'origine.
+static func halo(radius: float, color: Color) -> ArrayMesh:
+	var b := Batch.new()
+	b.quad(Rect2(-radius, -radius, radius * 2.0, radius * 2.0), Rect2(-1, -1, 2, 2), color)
+	return b.mesh()
+
+
 func build(map: SceneryMap, quality: int) -> void:
 	_map = map
 	_quality = quality
 	count = ceili(map.length / SIZE)
 	_load_table()
-	for _k in count:
-		_parts.append({})
-	_build_props(_parts)
-	_build_lights(_parts)
+	for parts: Array[Dictionary] in [_parts, _turned]:
+		for _k in count:
+			parts.append({})
+	_build_props(_parts, 1.0)
+	_build_lights(_parts, 1.0)
+	_build_props(_turned, -1.0)
+	_build_lights(_turned, -1.0)
 	_build_strips(map)
 
 
@@ -62,8 +75,9 @@ func cut_at_open_sea() -> void:
 	_cuts.clear()
 	for index: int in range(floori(_map.open_sea / SIZE), floori((_map.open_sea + SceneryMap.COAST_REACH) / SIZE) + 1):
 		var part: Array[Dictionary] = [{}]
-		_build_props(part, index)
-		_build_lights(part, index)
+		var side: float = SceneryMap.loop_side(floori(float(index) / count))
+		_build_props(part, side, index)
+		_build_lights(part, side, index)
 		_cuts[index] = part[0]
 
 
@@ -71,27 +85,54 @@ func cut_at_open_sea() -> void:
 func part_at(index: int) -> Dictionary:
 	if _cuts.has(index):
 		return _cuts[index]
-	return {} if index * SIZE > _map.open_sea else _parts[posmod(index, count)]
+	if index * SIZE > _map.open_sea:
+		return {}
+	return (_parts if SceneryMap.loop_side(floori(float(index) / count)) > 0.0 else _turned)[posmod(index, count)]
 
 
 func _load_table() -> void:
 	var index: Dictionary = (load(PROPS + "props.json") as JSON).data
 	_table.resize(index.size())
 	_sway.resize(index.size())
+	_mirror.resize(index.size())
+	_flips.resize(index.size())
 	for key: String in index:
 		var e: Array = index[key]
 		_table[int(e[0])] = PackedFloat32Array(e)
+		_mirror[int(e[0])] = int(index[_mirrored(key, index)][0])
+		_flips[int(e[0])] = 1 if key.begins_with("relitto_trasporto") else 0
 		_sway[int(e[0])] = 1.0 if key.begins_with("palma") else 0.45 if key.begins_with("albero_0") or key.begins_with("kunai") or key.begins_with("mangrovia") else 0.0
+
+
+## Nome dello sprite girato dalla parte opposta (la luce resta in alto a sinistra: l'immagine non si può specchiare).
+## Le costruzioni con un davanti hanno la rotazione contraria; quelle uguali sui due lati bastano a mezzo giro; il resto resta com'è.
+static func _mirrored(key: String, index: Dictionary) -> String:
+	var at: int = key.rfind("_r")
+	if at < 0 or not key.substr(at + 2).is_valid_int():
+		return key
+	var turn: int = 360 - key.substr(at + 2).to_int()
+	for angle: int in [turn, turn - 180]:
+		var other: String = key.substr(0, at) + "_r%03d" % posmod(angle, 360)
+		if index.has(other):
+			return other
+	return key
 
 
 ## Se si rifà un solo tratto (index), dice se un oggetto largo size sta oltre l'ultima costa. at: posizione sulla mappa.
 func _beyond_coast(at: Vector2, size: float, index: int) -> bool:
 	var loop: int = floori(float(index) / count)
-	return _map.sea_margin(at.x + SceneryMap.FIELD * 0.5 - SceneryMap.loop_shift(loop), at.y + loop * _map.length) < size * 0.5 + 6.0
+	return _map.sea_margin(SceneryMap.to_field(at.x, loop), at.y + loop * _map.length) < size * 0.5 + 6.0
 
 
-## index: -1 per tutta la mappa, altrimenti il solo tratto da rifare, tagliato all'ultima costa.
-func _build_props(parts: Array[Dictionary], index: int = -1) -> void:
+## Riquadro di un oggetto nell'atlante (first: dove iniziano x, y, larghezza, altezza); turned lo specchia da destra a sinistra.
+static func _tile(e: PackedFloat32Array, first: int, size: Vector2, turned: bool) -> Rect2:
+	var t := Rect2(Vector2(e[first], e[first + 1]) / size, Vector2(e[first + 2], e[first + 3]) / size)
+	return Rect2(t.end.x, t.position.y, -t.size.x, t.size.y) if turned else t
+
+
+## side: verso della mappa, vedi SceneryMap.loop_side(). index: -1 per tutta la mappa, altrimenti il solo tratto da rifare, tagliato
+## all'ultima costa.
+func _build_props(parts: Array[Dictionary], side: float, index: int = -1) -> void:
 	var size := Vector2((load(PROPS + "props.webp") as Texture2D).get_size())
 	var ssize := Vector2((load(PROPS + "props_shadow.png") as Texture2D).get_size())
 	var top: Array[Batch] = []
@@ -108,21 +149,23 @@ func _build_props(parts: Array[Dictionary], index: int = -1) -> void:
 		var k: int = clampi(int(y / SIZE), 0, count - 1)
 		if index >= 0 and k != only:
 			continue
-		var e: PackedFloat32Array = _table[data[o]]
+		var e: PackedFloat32Array = _table[data[o] if side > 0.0 else _mirror[data[o]]]
 		var s: float = data[o + 3] * 0.01 * PX
 		if _quality == 0 and e[3] * s < 11.0 and (o / 6) % 2 == 0:
 			continue
 		if index >= 0 and _beyond_coast(Vector2(x, y), maxf(e[3], e[4]) * s, index):
 			continue
+		x *= side
+		var turned: bool = side < 0.0 and _flips[data[o]] == 1
 		y -= k * SIZE
 		if index >= 0:
 			k = 0
 		var under: bool = data[o + 5] == 1
 		var col := Color(minf(data[o + 4] * 0.25, 255.0) / 255.0, minf(e[13] * data[o + 3] * 0.01, 255.0) / 255.0, _sway[data[o]], 0.0 if under else 1.0)
-		top[k].quad(Rect2(x - e[5] * s, y - (e[4] - e[6]) * s, e[3] * s, e[4] * s), Rect2(Vector2(e[1], e[2]) / size, Vector2(e[3], e[4]) / size), col)
+		top[k].quad(Rect2(x - (e[3] - e[5] if turned else e[5]) * s, y - (e[4] - e[6]) * s, e[3] * s, e[4] * s), _tile(e, 1, size, turned), col)
 		if not under and e[9] > 2.0:
 			var h: float = s * 2.0
-			low[k].quad(Rect2(x - e[11] * h, y - (e[10] - e[12]) * h, e[9] * h, e[10] * h), Rect2(Vector2(e[7], e[8]) / ssize, Vector2(e[9], e[10]) / ssize), col)
+			low[k].quad(Rect2(x - (e[9] - e[11] if turned else e[11]) * h, y - (e[10] - e[12]) * h, e[9] * h, e[10] * h), _tile(e, 7, ssize, turned), col)
 	for k in parts.size():
 		parts[k].props = top[k].mesh()
 		parts[k].shadow = low[k].mesh()
@@ -164,7 +207,7 @@ func _build_strips(map: SceneryMap) -> void:
 	strips.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.kind) < order.find(b.kind))
 
 
-func _build_lights(parts: Array[Dictionary], index: int = -1) -> void:
+func _build_lights(parts: Array[Dictionary], side: float, index: int = -1) -> void:
 	var glow: Array[Batch] = []
 	var smoke: Array[Batch] = []
 	for _k in parts.size():
@@ -177,7 +220,7 @@ func _build_lights(parts: Array[Dictionary], index: int = -1) -> void:
 		if index >= 0 and (k != only or _beyond_coast(Vector2(l[0], l[1]), 60.0, index)):
 			continue
 		var r: float = l[2]
-		glow[k if index < 0 else 0].quad(Rect2(l[0] - r, l[1] - k * SIZE - r, r * 2.0, r * 2.0), full, GLOW_COLORS[int(l[3])])
+		glow[k if index < 0 else 0].quad(Rect2(l[0] * side - r, l[1] - k * SIZE - r, r * 2.0, r * 2.0), full, GLOW_COLORS[int(l[3])])
 	for l: Array in _map.layout.smokes:
 		var k: int = clampi(int(l[1] / SIZE), 0, count - 1)
 		if index >= 0 and (k != only or _beyond_coast(Vector2(l[0], l[1]), 100.0, index)):
@@ -186,15 +229,15 @@ func _build_lights(parts: Array[Dictionary], index: int = -1) -> void:
 		if index >= 0:
 			k = 0
 		if l[3] > 0.5:
-			glow[k].quad(Rect2(l[0] - 90.0, y - 90.0, 180.0, 180.0), full, Color(1.0, 0.46, 0.14, 1.0))
+			glow[k].quad(Rect2(l[0] * side - 90.0, y - 90.0, 180.0, 180.0), full, Color(1.0, 0.46, 0.14, 1.0))
 		# colonna piegata dal vento verso destra e indietro
 		var b: Batch = smoke[k]
 		var n: int = b.v.size()
 		var tall: float = 230.0 if l[2] > 0.8 else 170.0
 		var axis := Vector2(0.72, 0.69) * tall
-		var side := Vector2(-0.69, 0.72) * 74.0
-		var foot := Vector2(l[0], y)
-		b.v.append_array([foot - side, foot + side, foot + axis + side, foot + axis - side])
+		var wide := Vector2(-0.69, 0.72) * 74.0
+		var foot := Vector2(l[0] * side, y)
+		b.v.append_array([foot - wide, foot + wide, foot + axis + wide, foot + axis - wide])
 		b.uv.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
 		for _k in 4:
 			b.c.append(Color(fposmod(l[0] * 0.013 + y * 0.007, 1.0), l[3], 0.0, l[2]))

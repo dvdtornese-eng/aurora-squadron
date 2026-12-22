@@ -2,6 +2,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #050d14; col
 	font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
 canvas { display: block; outline: none; touch-action: none; }
+#edge { position: fixed; visibility: hidden; pointer-events: none;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
 	padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
 	background: radial-gradient(120% 80% at 50% 30%, #12384a 0%, #071822 55%, #050d14 100%); transition: opacity .5s; }

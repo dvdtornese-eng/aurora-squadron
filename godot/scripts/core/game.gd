@@ -3,6 +3,8 @@ extends Node
 ## Menu e HUD leggono da qui e chiamano questi comandi; non toccano mai la simulazione direttamente.
 
 signal state_changed(state: State)
+## Sta per nascere una partita: chi la disegna si deve far trovare pronto.
+signal run_preparing
 ## Una partita nuova è pronta: `sim` è già quella nuova.
 signal run_started
 ## Partita finita: { score, distance, gun, stage, pilot, combo, coins, won, record }.
@@ -24,7 +26,8 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT) and state == State.PLAY:
+	# Telefonata, altra app, altra finestra o altra scheda del browser.
+	if state == State.PLAY and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		pause()
 
 
@@ -70,7 +73,8 @@ func to_menu() -> void:
 
 func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -> void:
 	if ExtraPack.missing_for(stage):
-		await ExtraPack.wait()
+		await ExtraPack.wait_for(stage)
+	run_preparing.emit()
 	sim = Sim.new(Campaign.pilot(Profile.pilot))
 	sim.field_h = field_h
 	sim.stage_started.connect(_on_stage_started)

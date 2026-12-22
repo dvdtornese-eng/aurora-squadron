@@ -77,23 +77,25 @@ static func support_check(s: Sim) -> void:
 		if e.y > 0.0 and e.y < s.field_h:
 			pressure += 0.7
 	var fighting_boss := s.phase == Sim.Phase.BOSS
-	if pressure < (4.0 if fighting_boss else 9.0 + s.difficulty * 4.0):
+	if not fighting_boss and pressure < 9.0 + s.difficulty * 4.0:
 		return
 	var kind := &""
 	if s.lives <= 1 and s.medic_cd <= 0.0 and s.director.need > 0.4:
 		kind = &"med"
 		s.medic_cd = 60.0
+	elif fighting_boss and s.boost < 2:      # contro un boss un'arma decente non deve dipendere dalla fortuna
+		kind = &"pow"
 	elif s.boost == 0 and s.director.need > 0.6 and s.rng.randf() < 0.4:
 		kind = &"pow"
 	if kind == &"":
 		s.supply_cd = 6.0
 		return
 	_supply(s, kind, 50.0 + s.rng.randf() * (K.W - 100.0))
-	s.supply_cd = 30.0 if fighting_boss else 40.0
+	s.supply_cd = 25.0 if fighting_boss else 40.0
 
 
 static func boss_supply(s: Sim) -> void:
-	if s.lives >= s.max_lives and s.boost > 0:
+	if s.lives >= s.max_lives and s.boost > 1:
 		s.supply_cd = 20.0
 		return
 	_supply(s, &"med" if s.lives < s.max_lives else &"pow", K.W / 2.0)

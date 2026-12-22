@@ -27,7 +27,7 @@ var _digits: Font
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_digits = UiStyle.spaced(UiStyle.BOLD, 1, true)
+	_digits = UiStyle.spaced(UiStyle.DIGITS, 1)
 
 
 func bind(s: Sim) -> void:

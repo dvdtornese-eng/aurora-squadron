@@ -12,6 +12,8 @@ var _score: Label
 var _stamp: Label
 var _t := 0.0
 var _won := false
+var _board: Label
+var _board_row: HBoxContainer
 
 
 func build() -> void:
@@ -57,7 +59,7 @@ func _build_report(stage: StageData) -> void:
 	c.add_child(_score)
 	var pilot := Campaign.pilot(StringName(args.pilot))
 	for r: Array in [["Theatre", stage.title.get_slice(" · ", 0).capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
-			["Best combo", str(args.combo)], ["Coins", str(args.coins)], ["Best score", K.fmt_int(Profile.best_score)]]:
+			["Best combo", str(args.combo)], ["Coins", str(args.coins)], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]:
 		var h := row(8)
 		h.add_child(label(r[0], &"TypedLabel"))
 		var dots := label("." .repeat(60), &"TypedLabel")
@@ -67,6 +69,11 @@ func _build_report(stage: StageData) -> void:
 		h.add_child(dots)
 		h.add_child(label(r[1], &"TypedLabel"))
 		c.add_child(h)
+		_board_row = h
+	_board = _board_row.get_child(2) as Label
+	_board_row.visible = ui.board.online and ui.board.me != 0
+	ui.board.updated.connect(_on_board)
+	_on_board()
 	if args.get("record", false):
 		_stamp = label("NEW RECORD", &"InkLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		_stamp.add_theme_color_override(&"font_color", UiStyle.GREASE)
@@ -85,6 +92,20 @@ func _build_report(stage: StageData) -> void:
 		add_child(_stamp)
 
 
+## Il posto nella classifica del sito, quando risponde. Un trofeo appena vinto prende la riga per sé.
+func _on_board() -> void:
+	var b := ui.board
+	if b.sending:
+		_board.text = "SENDING"
+	elif not b.online:
+		_board.text = "NOT SENT"
+	else:
+		_board.text = "NO. %d" % b.place if b.place > 0 else "LOGGED"
+	if not b.fresh.is_empty():
+		(_board_row.get_child(0) as Label).text = "New trophy"
+		_board.text = b.fresh[0]
+
+
 func _build_menu(stage: StageData) -> void:
 	_menu = column(18)
 	add_child(_menu)
@@ -99,7 +120,9 @@ func _build_menu(stage: StageData) -> void:
 	var r := row(18)
 	r.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": 1 if _won else int(args.stage), "retry": not _won})))
 	r.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
-	if not _won:
+	if _won:
+		r.add_child(UiButton.create("CREDITS", ui.open.bind(&"credits")))
+	else:
 		r.add_child(UiButton.symbol(&"ui_home", func() -> void: ui.menu_requested.emit(), 124))
 	_menu.add_child(r)
 
@@ -122,6 +145,10 @@ func arrange() -> void:
 		_stamp.position = Vector2(x + w - _stamp.get_combined_minimum_size().x - 34.0, _panel.position.y - 4.0)
 
 
+func hints() -> Array:
+	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]]]
+
+
 func first_focus() -> Control:
 	return _main
 
@@ -137,4 +164,4 @@ func _process(delta: float) -> void:
 		_stamp.modulate.a = 1.0
 		_stamp.scale = Vector2(1.7, 1.7)
 		_stamp.create_tween().tween_property(_stamp, ^"scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		Audio.suona(&"ui_conferma")
+		Audio.suona(&"record")

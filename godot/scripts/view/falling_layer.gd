@@ -121,6 +121,7 @@ func update(delta: float, drift: float) -> void:
 		if k >= 1.0:
 			if not p.roll.is_empty():
 				Vfx.play(&"explosion_small", p.node.position, 0.6)
+				Audio.suona(&"esplosione_piccola", p.node.position, 0.6)
 			_drop(i)
 			continue
 		p.node.position += (p.velocity * (1.0 - 0.6 * k) + Vector2(0.0, drift * k)) * delta

@@ -33,11 +33,13 @@ def anello(x,s,N,bat):
     if k=='levare': c[-f:]=c[-f:]*giu+op[k][1]*su
     else: c[:f]=c[:f]*su+op[k][1]*giu
     return c,k,op[k][0]
+# Qualita' Ogg per strato: il primo scaricamento sul web deve restare piccolo. Percussioni e archi alti suonano sopra la base, che li copre.
+Q={'base':2,'eroico':1.5,'ritmo':.5}
 def scrivi(nome,x):
-    w=f'/tmp/{nome}.wav'; o=f'{D}/{nome}.ogg'; sf.write(w,x,SR,subtype='PCM_24'); subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-map_metadata','-1','-fflags','+bitexact','-c:a','libvorbis','-q:a','4.5',o],check=True); os.remove(w)
+    w=f'/tmp/{nome}.wav'; o=f'{D}/{nome}.ogg'; sf.write(w,x,SR,subtype='PCM_24'); subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-map_metadata','-1','-fflags','+bitexact','-c:a','libvorbis','-q:a',str(Q[nome.rsplit('_',1)[1]]),o],check=True); os.remove(w)
     i=sf.info(o); assert i.frames==len(x),(nome,i.frames,len(x)); return os.path.getsize(o)/1e6
 def main(sel):
-    L=json.load(open(LAVORO+'/lavori.json')); P=LAVORO+'/musica_stato.json'; M=json.load(open(P)) if os.path.exists(P) else {}
+    L=json.load(open(LAVORO+'/lavori.json')); P=os.environ.get('STATO',LAVORO+'/musica_stato.json'); M=json.load(open(P)) if os.path.exists(P) else {}
     B={}; [B.setdefault(j['nome'],[]).append(j) for j in L]; from ritmo import rendi; import brani
     for nome,js in B.items():
         if sel and nome not in sel: continue

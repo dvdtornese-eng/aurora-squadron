@@ -1,50 +1,78 @@
 class_name WrecksLayer
 extends Node2D
-## Relitti dei mezzi distrutti: restano sul terreno e scorrono con lui; le navi affondano.
+## Relitti dei mezzi distrutti: restano sul terreno e scorrono con lui; le navi si spezzano e affondano.
 
 const MAX := 24
+const SHIP_SINK_TIME := 3.4
 
 
 class Wreck extends RefCounted:
-	var node: Sprite2D
+	var node: Node2D
 	var wy: float
-	var sinking := false
-	var t := 0.0
 
 
 var _wrecks: Array[Wreck] = []
+var _ships: Array[SinkingShip] = []
+var _scroll := 0.0
 
 
 func add(e: Enemy) -> void:
-	var id: StringName = GroundView.WRECK.get(e.id, &"")
+	var id: StringName = GroundView.wreck_of(e)
 	if id == &"":
 		return
+	var entry := SpriteLibrary.get_entry(id)
+	var at := Vector2(e.x, e.y)
+	if e.is_ship() and ShipWake.HULL.has(e.id):
+		var ship := SinkingShip.new().setup(entry, ShipWake.HULL[e.id], SHIP_SINK_TIME)
+		ship.position = at
+		ship.rotation = e.dir + PI / 2.0
+		ship.wy = e.wy
+		ship.add_wake(ShipWake.new().setup(e.id, 34.0))
+		add_sinking(ship)
+		return
 	var w := Wreck.new()
-	w.node = ActorView.make_sprite(SpriteLibrary.get_entry(id), self, false)
-	w.node.position = Vector2(e.x, e.y)
+	w.node = ActorView.make_sprite(entry, self, false)
+	w.node.position = at
 	w.node.rotation = e.dir + PI / 2.0
 	w.wy = e.wy
-	w.sinking = e.is_ship()
 	_wrecks.append(w)
 	if _wrecks.size() > MAX:
 		_wrecks[0].node.queue_free()
 		_wrecks.remove_at(0)
 
 
+## Una nave che affonda, già posta dove si trova sullo schermo.
+func add_sinking(ship: SinkingShip) -> void:
+	if is_nan(ship.wy):
+		ship.wy = _scroll + K.H - ship.position.y
+	add_child(ship)
+	ship.ignite()
+	ship.advance(0.0)
+	_ships.append(ship)
+
+
 func update(scroll: float, field_h: float, delta: float) -> void:
+	_scroll = scroll
 	for i in range(_wrecks.size() - 1, -1, -1):
 		var w := _wrecks[i]
-		w.t += delta
 		w.node.position.y = K.H - (w.wy - scroll)
-		if w.sinking:
-			var k := clampf(w.t / 4.0, 0.0, 1.0)
-			w.node.modulate = Color(1.0 - k * 0.5, 1.0 - k * 0.3, 1.0 - k * 0.15, 1.0 - k)
-		if w.node.position.y > field_h + 80.0 or w.t > 4.0 and w.sinking:
+		if w.node.position.y > field_h + 80.0:
 			w.node.queue_free()
 			_wrecks.remove_at(i)
+	for i in range(_ships.size() - 1, -1, -1):
+		var s := _ships[i]
+		s.position.y = K.H - (s.wy - scroll)
+		if not s.advance(delta) or s.position.y > field_h + 220.0:
+			s.put_out_all()
+			s.queue_free()
+			_ships.remove_at(i)
 
 
 func clear() -> void:
 	for w in _wrecks:
 		w.node.queue_free()
 	_wrecks.clear()
+	for s in _ships:
+		s.put_out_all()
+		s.queue_free()
+	_ships.clear()

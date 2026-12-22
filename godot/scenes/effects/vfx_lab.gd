@@ -189,7 +189,7 @@ func _stress(dt: float) -> void:
 
 ## Sagoma di prova: gli sprite veri arrivano da un altro modulo.
 func _plane(color: Color, size: float) -> Sprite2D:
-	var img := Image.create(96, 96, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(96, 96, false, Image.FORMAT_RGBA8)
 	for y: int in 96:
 		for x: int in 96:
 			var p := Vector2(x - 47.5, y - 47.5)

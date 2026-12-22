@@ -16,6 +16,8 @@ uniform float cloud_shadow = 0.25;
 uniform float saturation = 1.0;
 uniform float flash = 0.0;              // lampo del temporale
 uniform vec2 open_sea = vec2(1000000.0, 0.0);   // x: da qui in avanti la terra finisce e resta mare aperto; y: disegno della costa
+uniform vec4 flare = vec4(0.0, 0.0, 1.0, 0.0);  // bengala appeso sul mare: x, y il punto illuminato, z raggio, w forza
+const vec3 FLARE_COLOR = vec3(1.0, 0.90, 0.70);
 const vec3 SUN = vec3(-0.4795, 0.5794, 0.6593);
 
 float hills(float g) { return g * g * 160.0; }
@@ -37,7 +39,12 @@ float cloud_cover(vec2 world) {
 
 // Luce, nuvole, foschia e colore del teatro. light: 0 ombra piena, 1 sole pieno. low: quanto il punto e' in basso (nebbia).
 vec3 finish(vec3 c, float light, vec2 world, float low) {
-	c *= mix(shade_tint, sun_tint, light * (1.0 - cloud_shadow * cloud_cover(world)));
+	vec3 lit = mix(shade_tint, sun_tint, light * (1.0 - cloud_shadow * cloud_cover(world)));
+	if (flare.w > 0.0) {
+		float r = distance(world, flare.xy) / flare.z;
+		lit += FLARE_COLOR * flare.w * (0.4 + 0.6 * light) * (1.0 - smoothstep(0.0, 1.0, r)) / (1.0 + r * r * 5.0);
+	}
+	c *= lit;
 	c = mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, saturation);
 	float fog = haze;
 	if (mist > 0.0) {

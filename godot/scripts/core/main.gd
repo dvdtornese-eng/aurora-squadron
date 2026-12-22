@@ -3,11 +3,17 @@ extends Node
 
 const INTERFACE := "res://scenes/menus/interface.tscn"
 
-@onready var view: GameView = $GameView
+## Il mondo di gioco. Sul web nasce alla prima partita, perché le sue immagini arrivano dopo il menu.
+const VIEW := "res://scenes/gameplay/game_view.tscn"
+
+var view: Node2D
 var ui: CanvasLayer
 
 
 func _ready() -> void:
+	Game.run_preparing.connect(_open_view)
+	if ExtraPack.has(ExtraPack.FLIGHT):
+		_open_view()
 	if not ResourceLoader.exists(INTERFACE):
 		Game.start.call_deferred(1)
 		return
@@ -29,11 +35,20 @@ func _ready() -> void:
 	_on_state(Game.State.MENU)
 
 
+func _open_view() -> void:
+	if view == null:
+		view = (load(VIEW) as PackedScene).instantiate()
+		view.visible = false
+		add_child(view)
+		move_child(view, 0)
+
+
 func _on_state(state: Game.State) -> void:
 	match state:
 		Game.State.MENU:
 			# Il menu copre tutto: disegnare anche il mondo sotto scalderebbe il telefono per niente.
-			view.hide()
+			if view != null:
+				view.hide()
 			ui.show_menu()
 		Game.State.PLAY:
 			view.show()

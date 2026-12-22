@@ -19,9 +19,17 @@
 			get: () => Math.min(limit, own && own.get ? own.get.call(window) : real()),
 		});
 	} catch (e) { /* il browser non lo permette: si resta alla densità piena */ }
+	const edge = document.body.appendChild(document.createElement('div'));
+	edge.id = 'edge';
 	window.auroraDisplay = {
 		setLimit(value) { limit = value; window.dispatchEvent(new Event('resize')); },
 		getLimit() { return limit; },
+		// Tacca e barra di casa: sinistra, alto, destra, basso, in frazioni della pagina (lo legge GameUI.safe_area).
+		safe() {
+			const p = getComputedStyle(edge);
+			const w = window.innerWidth || 1, h = window.innerHeight || 1;
+			return [parseFloat(p.paddingLeft) / w, parseFloat(p.paddingTop) / h, parseFloat(p.paddingRight) / w, parseFloat(p.paddingBottom) / h].join(',');
+		},
 	};
 
 	function fail(text) {
@@ -33,17 +41,115 @@
 	document.addEventListener('gesturestart', (e) => e.preventDefault());
 	document.addEventListener('dblclick', (e) => e.preventDefault());
 
-	// Motore e dati arrivano compressi, con un altro nome: qui si aprono mentre si scaricano (elenco scritto da tools/esporta_web.sh).
-	const packed = config.packed || {};
+	// ---- scaricamento a pezzi ----
+	// Il sito manda circa mezzo MB al secondo e ogni tanto si ferma: i file stanno in pezzi da circa 1 MB, compressi. Un pezzo
+	// fermo o caduto si richiede da solo; quelli arrivati restano nella memoria del browser, quindi ricaricando la pagina o
+	// tornando un altro giorno non si riscaricano (nel nome c'è l'impronta: dopo un aggiornamento cambia solo ciò che è cambiato).
+	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, parts: [[file, byte], …] } }.
+	const PARALLEL = 4;             // pezzi in viaggio insieme
+	const STALL = 6000;             // millisecondi senza ricevere niente prima di richiedere il pezzo
+	const ANSWER = 12000;           // e prima che il sito cominci a rispondere
+	const LOADING = 0, READY = 1, OFFLINE = 2, LOST = 3;
 	const plainFetch = window.fetch.bind(window);
+	const shelf = 'caches' in window ? caches.open('aurora-squadron-2d').catch(() => null) : Promise.resolve(null);
+	const packs = {};
+	const queue = [];               // i pacchi da scaricare, il primo ha la precedenza
+	let running = 0;
+	let failures = 0;               // tentativi falliti di seguito, su tutti i pezzi
+
+	for (const name of Object.keys(config.packs)) {
+		const spec = config.packs[name];
+		packs[name] = {
+			name, size: spec.size, status: LOADING, next: 0, data: null,
+			parts: spec.parts.map(([file, size]) => {
+				const part = { file, size, got: 0 };
+				part.done = new Promise((resolve, reject) => { part.resolve = resolve; part.reject = reject; });
+				part.done.catch(() => {});
+				return part;
+			}),
+		};
+	}
+
+	const received = (pack) => pack.parts.reduce((sum, part) => sum + part.got, 0);
+	const megabytes = (bytes) => (bytes / 1e6).toFixed(1);
+
+	function pump() {
+		while (running < PARALLEL) {
+			const pack = queue.find((p) => p.next < p.parts.length);
+			if (!pack) return;
+			const part = pack.parts[pack.next++];
+			running++;
+			fetchPart(pack, part).then(part.resolve, (err) => {
+				pack.status = LOST;
+				part.reject(err);
+			}).finally(() => { running--; pump(); });
+		}
+	}
+
+	async function fetchPart(pack, part) {
+		const store = await shelf;
+		const kept = store && await store.match(part.file).then((answer) => answer && answer.blob()).catch(() => null);
+		if (kept && kept.size === part.size) {
+			part.got = kept.size;
+			return kept;
+		}
+		for (let attempt = 0; ; attempt++) {
+			const stop = new AbortController();
+			let watch = setTimeout(() => stop.abort(), ANSWER);
+			try {
+				const answer = await plainFetch(part.file, { signal: stop.signal, credentials: 'same-origin', cache: 'no-store' });
+				// File sparito (versione nuova pubblicata) o pagina di accesso al suo posto: riprovare non serve.
+				if (answer.status === 404 || answer.redirected || (answer.headers.get('Content-Type') || '').startsWith('text/html')) {
+					throw Object.assign(new Error(part.file + ' non disponibile'), { final: true });
+				}
+				if (!answer.ok) throw new Error('HTTP ' + answer.status);
+				const reader = answer.body.getReader();
+				const chunks = [];
+				for (;;) {
+					const { done, value } = await reader.read();
+					clearTimeout(watch);
+					if (done) break;
+					watch = setTimeout(() => stop.abort(), STALL);
+					chunks.push(value);
+					part.got += value.byteLength;
+					failures = 0;
+					for (const p of Object.values(packs)) if (p.status === OFFLINE) p.status = LOADING;
+				}
+				if (part.got !== part.size) throw new Error(part.file + ' incompleto');
+				const whole = new Blob(chunks);
+				if (store) store.put(part.file, new Response(whole)).catch(() => {});
+				return whole;
+			} catch (err) {
+				clearTimeout(watch);
+				part.got = 0;
+				if (err.final) throw err;
+				failures++;
+				if (failures > 3 || navigator.onLine === false) pack.status = OFFLINE;
+				await new Promise((resolve) => setTimeout(resolve, Math.min(8000, 500 * 2 ** attempt)));
+			}
+		}
+	}
+
+	// I pezzi in fila, già aperti: si leggono mentre gli altri stanno ancora arrivando.
+	function unpacked(pack) {
+		let i = 0;
+		return new ReadableStream({
+			async pull(out) {
+				if (i === pack.parts.length) return out.close();
+				const part = pack.parts[i++];
+				out.enqueue(new Uint8Array(await (await part.done).arrayBuffer()));
+				part.done = null;
+			},
+		}).pipeThrough(new DecompressionStream('gzip'));
+	}
+
+	// Il motore chiede i suoi due file con il nome di sempre: riceve quelli a pezzi.
 	window.fetch = (what, options) => {
 		const name = typeof what === 'string' ? what.split('/').pop() : '';
-		if (!Object.prototype.hasOwnProperty.call(packed, name)) return plainFetch(what, options);
-		return plainFetch(packed[name], options).then((answer) => (answer.ok
-			? new Response(answer.body.pipeThrough(new DecompressionStream('gzip')), {
-				headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' },
-			})
-			: answer));
+		if (!Object.prototype.hasOwnProperty.call(packs, name)) return plainFetch(what, options);
+		return Promise.resolve(new Response(unpacked(packs[name]), {
+			headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' },
+		}));
 	};
 
 	const missing = Engine.getMissingFeatures({ threads: false });
@@ -56,60 +162,78 @@
 
 	const engine = new Engine(config);
 
-	// Secondo pacco (quadri dal 2 in poi): si scarica in silenzio a gioco avviato e lo apre scripts/services/extra_pack.gd.
-	const extra = config.extra;
-	let extraData = null;
-	const LOADING = 0, READY = 1, OFFLINE = 2;
-	window.auroraExtra = extra ? {
-		status: LOADING,
-		progress: 0,
-		mount() {
-			engine.copyToFS('/tmp/extra.pck', extraData);
-			extraData = null;
-			return '/tmp/extra.pck';
+	// ---- pacchi che arrivano a gioco avviato: li apre scripts/services/extra_pack.gd ----
+	const later = Object.keys(packs).filter((name) => !name.startsWith('index.'));
+	window.auroraPacks = later.length ? {
+		status: (name) => packs[name].status,
+		progress: (name) => Math.min(0.99, received(packs[name]) / packs[name].size),
+		amount: (name) => megabytes(received(packs[name])) + ' OF ' + megabytes(packs[name].size) + ' MB',
+		want(name) {
+			queue.sort((a, b) => (b.name === name) - (a.name === name));
+		},
+		mount(name) {
+			const path = '/tmp/' + name + '.pck';
+			engine.copyToFS(path, packs[name].data);
+			packs[name].data = null;
+			return path;
 		},
 	} : undefined;
 
-	function fetchExtra() {
-		const state = window.auroraExtra;
-		let got = 0;
-		plainFetch(extra.file).then((answer) => {
-			if (!answer.ok) throw new Error('HTTP ' + answer.status);
-			state.status = LOADING;
-			const count = new TransformStream({
-				transform(part, out) {
-					got += part.byteLength;
-					state.progress = Math.min(0.99, got / extra.size);
-					out.enqueue(part);
-				},
+	function fetchLater() {
+		const all = later.map((name) => {
+			const pack = packs[name];
+			queue.push(pack);
+			return new Response(unpacked(pack)).arrayBuffer().then((data) => {
+				pack.data = data;
+				pack.status = READY;
+			}).catch((err) => {
+				console.warn('Pack ' + name + ': ' + err.message);
+				pack.status = LOST;
+				throw err;
 			});
-			return new Response(answer.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-		}).then((data) => {
-			extraData = data;
-			state.status = READY;
-		}).catch((err) => {
-			console.warn('Second pack: ' + err.message);
-			state.status = OFFLINE;
-			setTimeout(fetchExtra, 4000);
 		});
+		Promise.all(all).then(clearShelf).catch(() => {});
+		pump();
 	}
 
-	let last = 0;
-	engine.startGame({
-		onProgress(current, total) {
-			if (total > 0) {
-				// La barra non torna mai indietro, anche se il totale si scopre strada facendo.
-				last = Math.max(last, current / total);
-				bar.style.transform = 'scaleX(' + last + ')';
-				note.textContent = last < 0.995 ? 'Loading ' + Math.round(last * 100) + '%' : 'Starting engines';
-			}
-		},
-	}).then(() => {
+	// Arrivato tutto, i pezzi delle versioni passate non servono più.
+	async function clearShelf() {
+		const store = await shelf;
+		if (!store) return;
+		const good = new Set(Object.values(packs).flatMap((pack) => pack.parts.map((part) => part.file)));
+		for (const kept of await store.keys()) {
+			if (!good.has(kept.url.split('/').pop())) store.delete(kept);
+		}
+	}
+
+	// ---- avvio ----
+	const first = [packs['index.wasm'], packs['index.pck']];
+	const total = first.reduce((sum, pack) => sum + pack.size, 0);
+	queue.push(...first);
+	pump();
+	// Gli altri pacchi partono solo a primi due arrivati, per non rubare linea.
+	Promise.all(first.flatMap((pack) => pack.parts.map((part) => part.done))).then(fetchLater, () => {});
+
+	const meter = setInterval(() => {
+		const got = first.reduce((sum, pack) => sum + received(pack), 0);
+		bar.style.transform = 'scaleX(' + got / total + ')';
+		if (first.some((pack) => pack.status === LOST)) {
+			clearInterval(meter);
+			fail('This page is out of date. Reload it to sign in again and get the latest version.');
+		} else if (first.some((pack) => pack.status === OFFLINE)) {
+			note.textContent = 'Connection lost. Trying again…';
+		} else {
+			note.textContent = got < total ? 'Loading ' + megabytes(got) + ' of ' + megabytes(total) + ' MB' : 'Starting engines';
+		}
+	}, 200);
+
+	engine.startGame().then(() => {
+		clearInterval(meter);
 		box.classList.add('done');
-		if (extra) fetchExtra();
 		setTimeout(() => box.remove(), 700);
 	}, (err) => {
+		clearInterval(meter);
 		console.error(err);
-		fail('Loading failed. Check your connection and reload the page.');
+		if (!box.classList.contains('failed')) fail('Loading failed. Check your connection and reload the page.');
 	});
 }());

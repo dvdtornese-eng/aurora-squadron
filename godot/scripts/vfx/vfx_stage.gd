@@ -19,8 +19,8 @@ const CAPACITY: Dictionary[VfxLayer.Field, int] = {
 	VfxLayer.Field.SPARK: 1024,
 	VfxLayer.Field.FLASH: 128,
 }
-const BOOK_LIGHT: TextureLayered = preload("res://assets/effects/flipbook_light.webp")
-const BOOK_MOTION: TextureLayered = preload("res://assets/effects/flipbook_motion.png")
+const BOOK_LIGHT := "res://assets/effects/flipbook_light.webp"
+const BOOK_MOTION := "res://assets/effects/flipbook_motion.png"
 
 var fields: Dictionary[VfxLayer.Field, VfxField] = {}
 var materials: Array[ShaderMaterial] = []
@@ -51,8 +51,8 @@ func _init() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = SHADERS[f]
 		if f == VfxLayer.Field.FLIPBOOK:
-			m.set_shader_parameter(&"book_light", BOOK_LIGHT)
-			m.set_shader_parameter(&"book_motion", BOOK_MOTION)
+			m.set_shader_parameter(&"book_light", load(BOOK_LIGHT))
+			m.set_shader_parameter(&"book_motion", load(BOOK_MOTION))
 		var field := VfxField.new()
 		field.name = VfxLayer.Field.find_key(f)
 		field.setup(quad(), m, CAPACITY[f])

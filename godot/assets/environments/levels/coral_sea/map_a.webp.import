@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://qqwbwr7l6uss"
-path="res://.godot/imported/map_a.webp-1b05aaa1aed57a3f0007c18d1b336d7b.image"
-
-[deps]
-
-source_file="res://assets/environments/levels/coral_sea/map_a.webp"
-dest_files=["res://.godot/imported/map_a.webp-1b05aaa1aed57a3f0007c18d1b336d7b.image"]
-
-[params]
-
+importer="keep"
