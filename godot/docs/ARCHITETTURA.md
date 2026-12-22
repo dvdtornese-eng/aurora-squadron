@@ -84,6 +84,14 @@ primi quattro quadri restano senza. Chi fallisce perde solo il premio: il quadro
   Misura del 22/12 con i nemici nuovi, giocatore medio: 3,0 di 3 al quadro 5, 4,6 di 5 al 7, 3,5 di 5 al 10, 3,1 di 4 all'11. Mai verificato con persone vere.
 - Immagini: la nave è `transport`, già pronta tra i boss; gli edifici sono ritagli dell'atlante dello scenario. Nessuna immagine nuova.
 
+### I prigionieri
+Ai quadri 2, 4, 5, 7, 8 e 10 due gabbie scorrono col terreno (zattere sull'acqua). Restando a meno di 64 unità per 1,4 secondi si
+riempie il cerchio e il prigioniero è libero: 750 punti per il grado del quadro, da `Sim.add_points`. Allontanandosi il cerchio cala piano.
+- `Rescue` (`scripts/campaign/rescue.gd`) tiene le posizioni (`CAGES`, parte della strada: nelle pause del copione, fuori dalle missioni)
+  e le regole; `Captive` i dati; `CaptiveView` disegna la gabbia senza immagini, `BarsLayer` «HELP!» e il cerchio.
+- Copioni, schede dei quadri e difficoltà non cambiano. Chi riparte dal boss non le ritrova.
+- Segnali di `Sim`: `prisoners_seen`, `prisoners_freed`, `prisoners_lost`, `prisoners_removed`.
+
 ### Tre difficoltà
 `Difficulty` (`scripts/campaign/difficulty.gd`): facile, normale, asso. «Normale» è la campagna qui sopra; le altre due moltiplicano velocità
 dei colpi nemici, colpi al minuto, vita dei boss e corazza. Copioni, numero di nemici e debutti sono uguali per tutte.

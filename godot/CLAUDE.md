@@ -30,6 +30,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente (pochi secondi) |
+| `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/prova_boss.gd` | ogni boss cade con ogni pilota e ogni arma, avvisa prima di colpire, si muove, sta sul suo disegno |
 | `res://tests/collaudo/prova_specie.gd` | i nemici nuovi: niente sagome ferme in aria, niente salti, colpi vicini a quelli della parte |

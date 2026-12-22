@@ -32,6 +32,13 @@ signal ally_hit(a: Ally, at: Vector2)
 signal ally_lost(a: Ally)
 signal bomb_released(at: Vector2)
 signal bomb_landed(at: Vector2, a: Ally)
+# ---- prigionieri ----
+## La gabbia entra nello schermo, si apre, o esce dal basso ancora chiusa.
+signal prisoners_seen(c: Captive)
+signal prisoners_freed(c: Captive)
+signal prisoners_lost(c: Captive)
+## La gabbia (aperta o no) non c'è più.
+signal prisoners_removed(c: Captive)
 # ---- giocatore ----
 signal player_fired(gun: int)
 signal player_hurt
@@ -113,6 +120,8 @@ var _retry_at := 0.0
 var tutorial: Tutorial
 ## Scorta o difesa di questo quadro; nulla se non ne ha.
 var mission: Mission
+## Le gabbie dei prigionieri; nulle nei quadri che non ne hanno.
+var rescue: Rescue
 ## La modalità a ondate; nulla nella campagna.
 var survival: Survival
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
@@ -337,6 +346,7 @@ func _enter_stage(number: int) -> void:
 	if terrain_factory.is_valid():
 		terrain = terrain_factory.call(stage)
 	mission = Mission.new(stage.mission, terrain) if stage.mission != null else null
+	rescue = Rescue.of(stage)
 	player.x = K.W / 2.0
 	player.y = field_h - 120.0
 	player.bank = 0.0
@@ -411,6 +421,10 @@ func _clear_field() -> void:
 	pops.clear()
 	boss = null
 	boss_brain = null
+	if rescue != null:
+		for c in rescue.captives:
+			prisoners_removed.emit(c)
+		rescue.captives.clear()
 	salvo_left = 0
 	echo_left = 0
 	recent_kills.clear()
@@ -440,6 +454,8 @@ func step(dt: float) -> void:
 			BossFight.step(self, dt)
 	if mission != null:
 		mission.step(self, dt)
+	if rescue != null:
+		rescue.step(self, dt)
 	Combat.bend_shots(self, dt)
 	_step_shots(player_shots, dt)
 	_step_shots(enemy_shots, dt)
