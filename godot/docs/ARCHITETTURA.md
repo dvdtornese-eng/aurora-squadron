@@ -31,13 +31,16 @@ fissi: gli stessi nemici arrivano nello stesso punto a ogni partita. `Spawner` e
 A schermo nero, prima di ogni quadro, `GameView` fa leggere tutte le immagini che possono comparire (`SpriteLibrary.prepare`), libera i
 fogli grandi che non servono più, prepara musica, allarme e brano del boss, e la prima volta disegna ogni effetto per far compilare gli
 shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuoto (lo stampa `prova_prestazioni`).
+- Misure del 22/12 su tutti i quadri e i boss: regole e scena, senza disegno, 0,8-1,8 ms a fotogramma in media e 8,9 nel caso peggiore
+  (`prova_prestazioni`); immagini in memoria 140 MB al quadro 1 e 204 al 7, il più pesante (`platforms/prova_memoria`). La fluidità su un
+  telefono vero è ancora da misurare.
 
 ## Risultati del 22 dicembre 2026
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
   10-14 (quadro 11), come nell'originale. Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
 - Calcolo per fotogramma, senza disegno: medio 1,1-1,6 ms con l'interfaccia, 99% sotto 5,5 ms, peggiore 7-11 ms. Fluidità su un telefono vero [DA VERIFICARE].
-- Versione web: 9,9 MB prima del menu (motore 5,4), poi in quest'ordine hangar 5,4, volo e quadro 1 18,6, carta 3,6, quadri 2-6 29,3 e quadri
-  7-11 18,6. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in 21 secondi. I file sono divisi in pezzi da 1 MB,
+- Versione web: 9,3 MB prima del menu (motore 5,4), poi in quest'ordine hangar 5,4, volo e quadro 1 19, carta 3,6, quadri 2-6 34 e quadri
+  7-11 19. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in circa 20 secondi. I file sono divisi in pezzi da 1 MB,
   compressi; `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
   iOS 16.4 o dopo). `scripts/services/extra_pack.gd` li apre e fa aspettare chi arriva prima. Provata in Chromium con linea lenta, cadute,
   ricarica a metà e accesso scaduto. Safari e telefono vero [DA VERIFICARE].
