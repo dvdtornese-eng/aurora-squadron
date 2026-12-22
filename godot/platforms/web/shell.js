@@ -6,6 +6,7 @@
 	const box = document.getElementById('loading');
 	const bar = document.getElementById('bar');
 	const note = document.getElementById('note');
+	const left = document.getElementById('left');
 
 	// Oltre 2 pixel reali per punto l'occhio non vede differenza ma la scheda grafica lavora più del doppio.
 	// Il gioco può abbassare ancora il valore se il telefono fatica (vedi scripts/view/auto_quality.gd).
@@ -166,8 +167,8 @@
 	const later = Object.keys(packs).filter((name) => !name.startsWith('index.'));
 	window.auroraPacks = later.length ? {
 		status: (name) => packs[name].status,
-		progress: (name) => Math.min(0.99, received(packs[name]) / packs[name].size),
-		amount: (name) => megabytes(received(packs[name])) + ' OF ' + megabytes(packs[name].size) + ' MB',
+		received: (name) => received(packs[name]),
+		size: (name) => packs[name].size,
 		want(name) {
 			queue.sort((a, b) => (b.name === name) - (a.name === name));
 		},
@@ -214,16 +215,20 @@
 	// Gli altri pacchi partono solo a primi due arrivati, per non rubare linea.
 	Promise.all(first.flatMap((pack) => pack.parts.map((part) => part.done))).then(fetchLater, () => {});
 
+	const started = performance.now();
 	const meter = setInterval(() => {
 		const got = first.reduce((sum, pack) => sum + received(pack), 0);
-		bar.style.transform = 'scaleX(' + got / total + ')';
+		const seconds = Math.ceil((total - got) / got * (performance.now() - started) / 1000);
+		bar.style.clipPath = 'inset(0 ' + 100 * (1 - got / total) + '% 0 0)';
+		// I primi istanti non dicono ancora quanto è veloce la linea.
+		left.textContent = got < total && performance.now() - started > 2000 && seconds < 600 ? seconds + ' s left' : '';
 		if (first.some((pack) => pack.status === LOST)) {
 			clearInterval(meter);
 			fail('This page is out of date. Reload it to sign in again and get the latest version.');
 		} else if (first.some((pack) => pack.status === OFFLINE)) {
 			note.textContent = 'Connection lost. Trying again…';
 		} else {
-			note.textContent = got < total ? 'Loading ' + megabytes(got) + ' of ' + megabytes(total) + ' MB' : 'Starting engines';
+			note.textContent = got < total ? megabytes(got) + ' of ' + megabytes(total) + ' MB' : 'Starting engines';
 		}
 	}, 200);
 

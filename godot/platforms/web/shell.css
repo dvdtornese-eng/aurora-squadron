@@ -1,17 +1,36 @@
+@font-face { font-family: Barlow; src: url(avvio/barlow.woff2) format("woff2"); font-display: block; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #050d14; color: #dfeaf0;
 	font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
 canvas { display: block; outline: none; touch-action: none; }
 #edge { position: fixed; visibility: hidden; pointer-events: none;
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-	padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
-	background: radial-gradient(120% 80% at 50% 30%, #12384a 0%, #071822 55%, #050d14 100%); transition: opacity .5s; }
+/* L'avvio è già la copertina del gioco: stesso cielo e stesso titolo, negli stessi punti di scripts/ui/main_menu.gd.
+   --u è un'unità di disegno del gioco (base 1080×1920 che si allarga). */
+#loading { --u: min(100vw / 1080, 100vh / 1920); --hint: calc(84 * var(--u)); position: fixed; inset: 0; background: #0b1622; transition: opacity .5s;
+	font: 400 calc(38 * var(--u))/1.25 Barlow, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 #loading.done { opacity: 0; pointer-events: none; }
-#loading img { border-radius: 28px; box-shadow: 0 18px 50px #0009; }
-#loading h1 { margin: 6px 0 4px; font-size: 21px; letter-spacing: .22em; text-indent: .22em; font-weight: 800; }
-#track { width: min(260px, 70vw); height: 4px; border-radius: 2px; background: #ffffff1f; overflow: hidden; }
-#bar { width: 100%; height: 100%; background: #f0b545; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
-#note { margin: 0; min-height: 1.4em; color: #9fb6c2; text-align: center; max-width: 34ch; font-weight: 500; }
-#loading.failed #track { display: none; }
-#loading.failed #note { color: #ffd9a0; }
+#sky { position: absolute; inset: -3%; background: url(avvio/cielo_v.webp) center / cover; }
+#sky::after { content: ""; position: absolute; inset: 0;
+	background: linear-gradient(#0b162259, #0b162200 26%, #0b162200 42%, #0b1622b3); }
+#logo, #meter { position: absolute; left: 50%; transform: translateX(-50%); }
+#logo { width: calc(960 * var(--u)); height: auto; bottom: calc(570 * var(--u) + var(--hint) + env(safe-area-inset-bottom)); }
+#meter { display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: calc(18 * var(--u)); width: calc(860 * var(--u));
+	bottom: calc(300 * var(--u) + var(--hint) + env(safe-area-inset-bottom)); color: #d2ab5c; }
+#track { position: relative; width: 100%; height: calc(34 * var(--u)); }
+#track, #bar { --step: calc(100% / 27.8); background: repeating-linear-gradient(90deg, #20303d 0 calc(var(--step) * .8), #0000 0 var(--step)); }
+#bar { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, #f8bd3d 0 calc(var(--step) * .8), #0000 0 var(--step));
+	clip-path: inset(0 100% 0 0); transition: clip-path .2s; }
+#meter p { margin: 0; text-shadow: 0 0 calc(8 * var(--u)) #0b1622; }
+#loading.failed #track, #loading.failed #left { display: none; }
+#loading.failed #meter { justify-content: center; }
+#loading.failed #note { color: #f4e7c6; text-align: center; }
+@media (pointer: coarse) { #loading { --hint: 0px; } }
+@media (min-aspect-ratio: 105/100) {
+	#loading { --u: calc(100vh / 1920); --wide: min(1080 * var(--u), 40vw);
+		--top: calc((100vh - 922 * var(--u) + 460 * var(--u) - clamp(460 * var(--u), 17.7vw, 598 * var(--u)) - var(--hint)) / 2); }
+	#sky { background-image: url(avvio/cielo_h.webp); }
+	#logo, #meter { left: auto; right: calc(5.5vw + var(--wide) / 2); transform: translateX(50%); bottom: auto; }
+	#logo { width: min(960 * var(--u), var(--wide)); top: var(--top); }
+	#meter { width: min(860 * var(--u), var(--wide)); top: calc(var(--top) + 540 * var(--u)); }
+}
