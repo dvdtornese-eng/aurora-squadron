@@ -14,7 +14,7 @@ func setup(b: Boss) -> void:
 	b.half_w = 28.0
 	b.half_h = 116.0
 	for o: Vector2 in [Vector2(-20, -70), Vector2(20, -70), Vector2(-20, 12), Vector2(20, 12), Vector2(-20, 70), Vector2(20, 70)]:
-		b.add_part(o.x, o.y, 9.0, 30 + b.level * 9)
+		b.add_part(o.x, o.y, 9.0, 30 + b.level * 3)
 
 
 func move(_s: Sim, b: Boss, _dt: float) -> void:

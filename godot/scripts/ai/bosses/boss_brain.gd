@@ -39,7 +39,7 @@ func hull_hit(b: Boss, x: float, y: float) -> bool:
 # ---- attrezzi per gli attacchi ----
 
 static func shot_speed(b: Boss) -> float:
-	return (100.0 + b.level * 9.0) * (1.12 if b.enraged else 1.0)
+	return (110.0 + b.level * 3.0) * (1.12 if b.enraged else 1.0)
 
 
 ## Vero quando la ricarica `key` è pronta; la prima volta aspetta metà del tempo.
