@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_qc72k"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_lx4q4"]
+
+[sub_resource type="Resource" id="Resource_c6n30"]
+script = ExtResource("1_qc72k")
+field = 3
+life = Vector2(0.12, 0.14)
+can_thin = false
+size = Vector2(20, 24)
+color = Color(1, 0.6, 0.22, 1)
+color_b = Color(1, 0.6, 0.22, 1)
+
+[sub_resource type="Resource" id="Resource_3k18x"]
+script = ExtResource("1_qc72k")
+field = 3
+kind = 1
+life = Vector2(0.08, 0.1)
+can_thin = false
+size = Vector2(9, 12)
+growth = 1.8
+color = Color(1, 0.72, 0.3, 1)
+color_b = Color(1, 0.72, 0.3, 1)
+spin = 3.1
+
+[sub_resource type="Resource" id="Resource_2d52r"]
+script = ExtResource("1_qc72k")
+kind_spread = 1
+life = Vector2(0.45, 0.6)
+can_thin = false
+size = Vector2(9.5, 12)
+growth = 1.35
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.13, 0.125, 0.12, 1)
+
+[sub_resource type="Resource" id="Resource_yrd7p"]
+script = ExtResource("1_qc72k")
+field = 1
+count = 12
+life = Vector2(0.18, 0.45)
+size = Vector2(0.5, 1)
+speed = Vector2(90, 340)
+drag = 5.0
+cone = 220.0
+color = Color(1, 0.82, 0.42, 1)
+color_b = Color(1, 0.5, 0.2, 1)
+param = 0.034
+
+[sub_resource type="Resource" id="Resource_m36pd"]
+script = ExtResource("1_qc72k")
+field = 2
+count = 3
+life = Vector2(0.45, 0.8)
+size = Vector2(1, 2.2)
+speed = Vector2(50, 140)
+drag = 2.6
+color = Color(0.3, 0.32, 0.33, 1)
+color_b = Color(0.17, 0.19, 0.15, 1)
+param = 2.6
+
+[resource]
+script = ExtResource("2_lx4q4")
+id = &"impact_heavy"
+layers = Array[ExtResource("1_qc72k")]([SubResource("Resource_c6n30"), SubResource("Resource_3k18x"), SubResource("Resource_2d52r"), SubResource("Resource_yrd7p"), SubResource("Resource_m36pd")])
+priority = 0.3
+shake = 0.1
+light_radius = 50.0
+light_energy = 0.7
+light_time = 0.14

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bof6601724wvi"
+path="res://.godot/imported/kind.png-201e018cffc6a379a165d1df198ef7da.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/midway/kind.png"
+dest_files=["res://.godot/imported/kind.png-201e018cffc6a379a165d1df198ef7da.image"]
+
+[params]
+

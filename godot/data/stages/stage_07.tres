@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_fwui5"]
+
+[resource]
+script = ExtResource("1_fwui5")
+number = 7
+title = "HENDERSON FIELD · SEPTEMBER 1942"
+brief = "The jungle airfield is under attack. Intercept incoming bombers before they reach the runway and fuel stores."
+world = 1
+look = &"jungle"
+boss_type = &"nightwing"
+boss_name = "BETTY BOMBER FORMATION"
+screenplay = "air:loop flak lull train fighters air:spiral darts lull column bomber air:twin lull train fighters flak air:dloop mix finale"

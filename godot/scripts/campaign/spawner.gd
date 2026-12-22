@@ -1,0 +1,346 @@
+class_name Spawner
+extends RefCounted
+## Fa comparire i nemici chiesti dal copione. `rng` ha il seme della singola comparsa.
+
+const Kind := Enemy.Kind
+## Tipi di squadriglia, dal più debole: vita e nome crescono insieme.
+const SQUAD_IDS: Array[StringName] = [&"hornet", &"wasp", &"ghost", &"reaper"]
+const SQUAD_HP: Array[int] = [1, 2, 2, 3]
+const FREE_PATHS: Array[StringName] = [&"snake", &"zig", &"split", &"swoop", &"split", &"loop", &"cross", &"fan", &"fan", &"spiral", &"dloop", &"twin", &"dloop"]
+
+
+static func run_cue(s: Sim, c: Screenplay.Cue) -> void:
+	var rng := Mulberry.new(c.rng_seed)
+	var first_air := s.air.size()
+	var first_ground := s.ground.size()
+	match c.action:
+		&"formation": formation(s, rng, c.arg, c.arg2)
+		&"jet": jet(s, rng)
+		&"pair":
+			jet(s, rng)
+			jet(s, rng)
+		&"dart": dart(s, rng)
+		&"heli": heli(s, rng)
+		&"fighter": fighter(s, rng)
+		&"bomber": bomber(s, rng)
+		&"ground": ground(s, rng, c.arg)
+		&"column": column(s, rng, c.arg, c.arg2)
+		&"train": train(s, rng)
+		&"ship": ship(s, rng, c.arg)
+	for i in range(first_air, s.air.size()):
+		s.air[i].luck = rng.randf()
+	for i in range(first_ground, s.ground.size()):
+		s.ground[i].luck = rng.randf()
+
+
+static func _pick(rng: Mulberry, a: float, b: float) -> float:
+	return rng.randf() * a + b
+
+
+# ================= aria =================
+
+static func formation(s: Sim, rng: Mulberry, path: StringName, fixed_count := 0) -> void:
+	var d := minf(1.0, s.difficulty)
+	if path == &"":
+		var allowed := 13 if d > 0.55 else 9 if d > 0.3 else 5 if d > 0.12 else 2
+		path = FREE_PATHS[int(rng.randf() * allowed)]
+	var n := fixed_count if fixed_count > 0 else mini(12, 5 + int(d * 6.0 + rng.randf() * 2.0))
+	var v := lerpf(100.0, 170.0, d)
+	var avail := 4 if s.level >= 8 else 3 if s.level >= 6 else 2 if s.level >= 3 else 1
+	var tier := avail - 1 if rng.randf() < 0.45 else int(rng.randf() * avail)
+	s.announce(SQUAD_IDS[tier])
+	if path == &"cross":
+		for left: bool in [true, false]:
+			var c := _new_form(n, v)
+			c.from_left = left
+			_fill_form(s, rng, path, c, tier)
+		return
+	if path == &"twin":
+		rng.randf()
+		for side: int in [-1, 1]:
+			var c := _new_form(n, v)
+			c.side = side
+			_fill_form(s, rng, &"swoop", c, tier)
+		return
+	rng.randf()
+	var f := _new_form(n, v)
+	f.cx = 70.0 + rng.randf() * (K.W - 140.0)
+	f.amp = _pick(rng, 50.0, 50.0)
+	f.freq = _pick(rng, 0.8, 1.6)
+	f.split_y = _pick(rng, 120.0, 140.0)
+	rng.randf()
+	var dir := -1 if rng.randf() < 0.5 else 1
+	var edge := -1 if rng.randf() < 0.5 else 1
+	rng.randf()
+	f.side = dir if path == &"loop" else edge
+	match path:
+		&"loop":
+			f.cx = clampf(f.cx, 40.0, K.W / 2.0) if dir > 0 else clampf(f.cx, K.W / 2.0, K.W - 40.0)
+		&"dloop":
+			f.cx = K.W / 2.0
+		&"spiral":
+			f.cx = K.W / 2.0 + (rng.randf() - 0.5) * 80.0
+		&"fan", &"split":
+			f.cx = K.W / 2.0 + (rng.randf() - 0.5) * 120.0
+	_fill_form(s, rng, path, f, tier)
+
+
+static func _new_form(n: int, v: float) -> Enemy.Formation:
+	var f := Enemy.Formation.new()
+	f.count = n
+	f.speed = v
+	return f
+
+
+static func _fill_form(s: Sim, rng: Mulberry, path: StringName, f: Enemy.Formation, tier: int) -> void:
+	var gap := 0.32 if path == &"spiral" else 0.27
+	for i in f.count:
+		var e := _enemy(Kind.PROP, SQUAD_IDS[tier], SQUAD_HP[tier], 11.0, 40)
+		e.path = path
+		e.form = f
+		e.form_index = i
+		e.t = -i * gap
+		e.cd = _pick(rng, 4.0, 2.0)
+		s.add_air(e)
+
+
+static func jet(s: Sim, rng: Mulberry) -> void:
+	var e := _enemy(Kind.JET, &"raptor", 2, 12.0, 60)
+	e.x = 60.0 + rng.randf() * (K.W - 120.0)
+	e.y = -24.0
+	e.v0 = 105.0 + 55.0 * minf(1.0, s.difficulty) + rng.randf() * 30.0
+	e.phase = rng.randf() * 6.0
+	e.cd = _pick(rng, 0.6, 0.9)
+	s.announce(e.id)
+	s.add_air(e)
+
+
+static func carrier_jet(s: Sim, x: float, y: float, v: float, phase: float) -> void:
+	var e := _enemy(Kind.JET, &"raptor", 2, 12.0, 70)
+	e.x = x
+	e.y = y
+	e.v0 = v
+	e.phase = phase
+	e.cd = 1.0
+	e.from_carrier = true
+	s.add_air(e)
+
+
+static func dart(s: Sim, rng: Mulberry) -> void:
+	var e := _enemy(Kind.DART, &"lancer", 2, 12.0, 120)
+	e.x = 50.0 + rng.randf() * 70.0 if rng.randf() < 0.5 else K.W - 50.0 - rng.randf() * 70.0
+	e.y = -30.0
+	e.v0 = 160.0
+	s.announce(e.id)
+	s.add_air(e)
+
+
+static func heli(s: Sim, rng: Mulberry) -> void:
+	var heavy := s.level >= 6 and rng.randf() < 0.4
+	var e := _enemy(Kind.HELI, &"hammer" if heavy else &"gunship", 16 if heavy else 7, 16.0, 400 if heavy else 200)
+	e.heavy = heavy
+	e.x = 50.0 + rng.randf() * (K.W - 100.0)
+	e.y = -40.0
+	e.target_y = _pick(rng, 140.0, 110.0)
+	e.vy = 70.0
+	e.phase = rng.randf() * 6.0
+	e.stay = _pick(rng, 3.0, 7.0)
+	e.cd = 1.4
+	s.announce(e.id)
+	s.add_air(e)
+
+
+static func fighter(s: Sim, rng: Mulberry) -> void:
+	var e := _enemy(Kind.FIGHTER, &"viper", 4 + s.level, 17.0, 150)
+	e.x = 50.0 + rng.randf() * (K.W - 100.0)
+	e.y = -30.0
+	e.v0 = 115.0 + 30.0 * minf(1.0, s.difficulty)
+	e.cd = 1.6
+	s.announce(e.id)
+	s.add_air(e)
+
+
+static func bomber(s: Sim, rng: Mulberry) -> void:
+	var e := _enemy(Kind.BOMBER, &"titan", 20 + s.level * 6, 30.0, 500)
+	e.x = 80.0 + rng.randf() * (K.W - 160.0)
+	e.y = -50.0
+	e.v0 = 46.0
+	e.phase = rng.randf() * 6.0
+	e.cd = 2.0
+	s.announce(e.id)
+	s.add_air(e)
+
+
+static func _enemy(kind: Kind, id: StringName, hp: float, r: float, points: int) -> Enemy:
+	var e := Enemy.new()
+	e.kind = kind
+	e.id = id
+	e.hp = hp
+	e.max_hp = hp
+	e.r = r
+	e.points = points
+	return e
+
+
+# ================= terra =================
+
+static func _vehicle(id: StringName, kind: Kind, hp: float, r: float, points: int, x: float, wy: float, cd: float) -> Enemy:
+	var e := _enemy(kind, id, hp, r, points)
+	e.x = x
+	e.wy = wy
+	e.y = -40.0
+	e.cd = cd
+	return e
+
+
+static func _tank(s: Sim, heavy: bool, x: float, wy: float, cd: float, points: int) -> Enemy:
+	var id := &"tank_heavy" if heavy else &"tank"
+	var e := _vehicle(id, Kind.TANK, 12 if heavy else 5, 16.0 if heavy else 13.0, points, x, wy, cd)
+	e.heavy = heavy
+	s.announce(id)
+	return e
+
+
+## `what`: tank, turret o truck. In mare ogni mezzo diventa la nave corrispondente.
+static func ground(s: Sim, rng: Mulberry, what: StringName) -> void:
+	if s.stage.is_sea():
+		ship(s, rng, {&"tank": Enemy.Ship.TORPEDO, &"turret": Enemy.Ship.DESTROYER, &"truck": Enemy.Ship.GUNBOAT}[what])
+		return
+	var wy := s.spawn_line()
+	var map := s.terrain
+	if what == &"truck":
+		if map.road_dry(wy, 260.0, 40.0 if s.stage.world == StageData.World.ISLANDS else 180.0):
+			s.announce(&"truck")
+			for i in 3 if rng.randf() < 0.5 else 2:
+				var e := _vehicle(&"truck", Kind.TRUCK, 2, 10.0, 70, map.road_x(wy), wy + i * 24.0, 1.0)
+				e.on_road = true
+				s.add_ground(e)
+			return
+		what = &"tank"
+	for i in 20:
+		var x := 24.0 + rng.randf() * (K.W - 48.0)
+		if not map.room_for_vehicle(x, wy):
+			continue
+		if what == &"turret":
+			if map.on_road(x, wy):
+				continue
+			s.announce(&"flak")
+			s.add_ground(_vehicle(&"flak", Kind.TURRET, 6 + s.level, 13.0, 180, x, wy, _pick(rng, 1.0, 1.5)))
+			return
+		var heavy := s.level >= 6 and rng.randf() < 0.3
+		var dir := rng.randf() * 6.28
+		var t := _tank(s, heavy, x, wy, _pick(rng, 1.5, 1.5), 260 if heavy else 120)
+		t.dir = dir
+		s.add_ground(t)
+		return
+	if what == &"tank" and map.road_on(wy) and map.type_at(map.road_x(wy), wy) > TerrainMap.Ground.SHALLOW:
+		var t := _tank(s, s.level >= 6, map.road_x(wy), wy, 1.5, 150)
+		t.r = 13.0
+		t.on_road = true
+		s.add_ground(t)
+	elif s.stage.world == StageData.World.ISLANDS:
+		# Tra un'isola e l'altra non c'è terra: al posto del mezzo passa una motovedetta.
+		ship(s, rng, Enemy.Ship.GUNBOAT if what == &"turret" else Enemy.Ship.TORPEDO)
+
+
+## Colonna sulla strada: camion davanti, carri dietro.
+static func column(s: Sim, rng: Mulberry, trucks: int, tanks: int) -> void:
+	if s.stage.is_sea():
+		for i in 3:
+			ship(s, rng, Enemy.Ship.TORPEDO)
+		return
+	var wy := s.spawn_line()
+	var map := s.terrain
+	if not map.road_dry(wy, 200.0, 120.0):
+		for i in tanks + 1:
+			ground(s, rng, &"tank")
+		return
+	var x := map.road_x(wy)
+	s.announce(&"truck")
+	var off := 0.0
+	for i in trucks:
+		var e := _vehicle(&"truck", Kind.TRUCK, 2, 10.0, 70, x, wy + off, 1.0)
+		e.on_road = true
+		s.add_ground(e)
+		off += 24.0
+	for i in tanks:
+		var t := _tank(s, s.level >= 6 and i == tanks - 1, x, wy + off + 6.0, 1.5 + i * 0.4, 150)
+		t.r = 13.0
+		t.on_road = true
+		s.add_ground(t)
+		off += 30.0
+
+
+static func train(s: Sim, rng: Mulberry) -> void:
+	var wy := s.spawn_line()
+	var map := s.terrain
+	if not map.rail_on(wy) or map.type_at(map.rail_x(wy), wy) <= TerrainMap.Ground.SHALLOW:
+		column(s, rng, 2, 1)
+		return
+	s.announce(&"train")
+	var n := 4 + mini(3, s.level / 3)
+	var toward := rng.randf() < 0.55
+	var tr := Enemy.Train.new()
+	tr.v = -_pick(rng, 12.0, 26.0) if toward else _pick(rng, 10.0, 34.0)
+	tr.wy = wy if toward else wy + (n - 1) * 25.0
+	tr.cars_left = n
+	s.trains.append(tr)
+	for i in n:
+		var id := &"loco" if i == 0 else (&"flak_car" if i % 2 == 1 else &"wagon")
+		var hp := {&"loco": 14 + s.level, &"flak_car": 6 + s.level, &"wagon": 5}[id] as int
+		var points := {&"loco": 300, &"flak_car": 180, &"wagon": 120}[id] as int
+		var at := tr.wy + (i * 25.0 if toward else -i * 25.0)
+		var e := _vehicle(id, Kind.RAIL, hp, 11.0, points, map.rail_x(at), at, 1.5 + rng.randf())
+		e.train = tr
+		e.car_index = i
+		if is_nan(e.x):
+			e.x = map.rail_x(wy)
+		s.add_ground(e)
+
+
+# ================= mare =================
+
+static func ship(s: Sim, rng: Mulberry, cls: Enemy.Ship) -> void:
+	var wy := s.spawn_line()
+	var map := s.terrain
+	for i in 16:
+		var e: Enemy
+		match cls:
+			Enemy.Ship.GUNBOAT:
+				var a := _pick(rng, 16.0, 14.0)
+				var x := 2.0 * a + 30.0 + rng.randf() * (K.W - 60.0 - 4.0 * a)
+				if not map.open_water(x, wy, 22.0):
+					continue
+				e = _vehicle(&"gunboat", Kind.SHIP, 5, 14.0, 130, x, wy, 1.6)
+				e.vy = -_pick(rng, 10.0, 14.0)
+				e.sway = a
+				e.phase = rng.randf() * 6.0
+			Enemy.Ship.TORPEDO:
+				var a := _pick(rng, 22.0, 18.0)
+				var x := 2.0 * a + 24.0 + rng.randf() * (K.W - 48.0 - 4.0 * a)
+				if not map.open_water(x, wy, 16.0):
+					continue
+				e = _vehicle(&"torpedo_boat", Kind.SHIP, 3, 11.0, 110, x, wy, 1.2)
+				e.vy = -_pick(rng, 14.0, 34.0)
+				e.sway = a
+				e.phase = rng.randf() * 6.0
+			Enemy.Ship.DESTROYER:
+				var x := 80.0 + rng.randf() * (K.W - 160.0)
+				if not map.open_water(x, wy + 40.0, 40.0):
+					continue
+				e = _vehicle(&"destroyer", Kind.SHIP, 24 + s.level * 3, 24.0, 700, x, wy + 40.0, 2.0)
+				e.vy = 14.0
+				e.phase = rng.randf() * 6.0
+			Enemy.Ship.SUBMARINE:
+				var x := 60.0 + rng.randf() * (K.W - 120.0)
+				if not map.open_water(x, wy, 26.0):
+					continue
+				e = _vehicle(&"submarine", Kind.SHIP, 10 + s.level, 16.0, 400, x, wy, 1.0)
+				e.vy = -8.0
+				e.phase = rng.randf() * 7.0
+		e.ship = cls
+		e.x0 = e.x
+		e.dir = -PI / 2.0
+		s.announce(e.id)
+		s.add_ground(e)
+		return

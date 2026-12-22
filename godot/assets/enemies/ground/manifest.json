@@ -1,0 +1,152 @@
+{
+ "tank_hull": {
+  "file": "tank_hull.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   -0.6,
+   1.2
+  ],
+  "note": "Type 95 Ha-Go, scafo circa 16x24. Perno torretta in (-0.6, 1.2)"
+ },
+ "tank_turret": {
+  "file": "tank_turret.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0,
+    -13.2
+   ]
+  ],
+  "note": "torretta Ha-Go: perno al centro, canna in su, bocca a (0,-13)"
+ },
+ "tank_heavy_hull": {
+  "file": "tank_heavy_hull.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   0.4,
+   -0.6
+  ],
+  "note": "Type 97 Chi-Ha, scafo circa 20x30. Perno torretta in (0.4, -0.6)"
+ },
+ "tank_heavy_turret": {
+  "file": "tank_heavy_turret.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0.6,
+    -17.3
+   ]
+  ],
+  "note": "torretta Chi-Ha: perno al centro, bocca a (0.6,-17)"
+ },
+ "truck": {
+  "file": "truck.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "autocarro Type 94 col telo, circa 12x24"
+ },
+ "aa_base": {
+  "file": "aa_base.png",
+  "w": 32,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "note": "postazione di sacchi; aa_top va al centro, apertura dietro (in basso)"
+ },
+ "aa_top": {
+  "file": "aa_top.png",
+  "w": 36,
+  "h": 36,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    -1.9,
+    -17.1
+   ],
+   [
+    0,
+    -17.1
+   ],
+   [
+    1.9,
+    -17.1
+   ]
+  ],
+  "note": "Type 96 triplo da 25 mm con serventi: perno al centro, bocche a y -17 (x -1.9, 0, 1.9)"
+ },
+ "loco": {
+  "file": "loco.png",
+  "w": 32,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "smoke": [
+   0,
+   -8.4
+  ],
+  "note": "locomotiva blindata, circa 14x27; fumaiolo in (0,-8.4)"
+ },
+ "wagon": {
+  "file": "wagon.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "carro con fusti e casse, circa 14x27"
+ },
+ "flak_car": {
+  "file": "flak_car.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "pianale coi sacchi: aa_top al centro"
+ },
+ "tank_dead": {
+  "file": "tank_dead.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "note": "Ha-Go distrutto (scafo e torretta insieme)"
+ },
+ "truck_dead": {
+  "file": "truck_dead.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "camion bruciato"
+ },
+ "aa_dead": {
+  "file": "aa_dead.png",
+  "w": 32,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "note": "postazione distrutta (base e pezzo insieme)"
+ },
+ "loco_dead": {
+  "file": "loco_dead.png",
+  "w": 32,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "note": "locomotiva distrutta"
+ }
+}

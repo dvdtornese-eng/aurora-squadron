@@ -1,0 +1,124 @@
+{
+ "gunboat": {
+  "file": "gunboat.png",
+  "w": 38,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "turrets": [
+   [
+    0,
+    -8.6
+   ],
+   [
+    0,
+    10.6
+   ]
+  ],
+  "note": "cannoniera circa 14x34, prua in su; small_turret nei punti turrets"
+ },
+ "torpedo_boat": {
+  "file": "torpedo_boat.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "tubes": [
+   [
+    -3.3,
+    -4
+   ],
+   [
+    3.3,
+    -4
+   ]
+  ],
+  "note": "motosilurante circa 9x28; siluri a (-3.3,-4) e (3.3,-4)"
+ },
+ "destroyer": {
+  "file": "destroyer.png",
+  "w": 92,
+  "h": 92,
+  "scale": 4,
+  "frames": 1,
+  "turrets": [
+   [
+    0,
+    -25
+   ],
+   [
+    0,
+    26
+   ]
+  ],
+  "note": "classe Fubuki circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno"
+ },
+ "small_turret": {
+  "file": "small_turret.png",
+  "w": 22,
+  "h": 22,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    -1.55,
+    -10.5
+   ],
+   [
+    1.55,
+    -10.5
+   ]
+  ],
+  "note": "torre binata da 127: perno al centro, bocche a (-1.55,-10.5) e (1.55,-10.5)"
+ },
+ "submarine": {
+  "file": "submarine.png",
+  "w": 60,
+  "h": 60,
+  "scale": 4,
+  "frames": 1,
+  "note": "classe I in superficie, circa 8x54"
+ },
+ "submarine_under": {
+  "file": "submarine_under.png",
+  "w": 60,
+  "h": 60,
+  "scale": 4,
+  "frames": 1,
+  "note": "lo stesso immerso: sagoma scura semitrasparente, da sfumare con submarine"
+ },
+ "gunboat_dead": {
+  "file": "gunboat_dead.png",
+  "w": 38,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "note": "cannoniera bruciata e sbandata: la parte sotto acqua sfuma nel mare"
+ },
+ "torpedo_boat_dead": {
+  "file": "torpedo_boat_dead.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "note": "motosilurante spezzata"
+ },
+ "destroyer_dead": {
+  "file": "destroyer_dead.png",
+  "w": 92,
+  "h": 92,
+  "scale": 4,
+  "frames": 1,
+  "fires": [
+   [
+    0,
+    -9
+   ],
+   [
+    1,
+    14
+   ]
+  ],
+  "note": "cacciatorpediniere spezzato in due che affonda"
+ }
+}

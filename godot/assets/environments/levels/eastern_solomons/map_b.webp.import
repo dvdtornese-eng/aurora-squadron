@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://pfs0fjjru3vc"
+path="res://.godot/imported/map_b.webp-950a650eb49a0070f156d2f35e4bdd0a.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/eastern_solomons/map_b.webp"
+dest_files=["res://.godot/imported/map_b.webp-950a650eb49a0070f156d2f35e4bdd0a.image"]
+
+[params]
+

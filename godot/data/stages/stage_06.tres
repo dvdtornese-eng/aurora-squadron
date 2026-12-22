@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_kvrmm"]
+
+[resource]
+script = ExtResource("1_kvrmm")
+number = 6
+title = "EASTERN SOLOMONS · AUGUST 1942"
+brief = "Carrier aviation meets carrier aviation. Locate the enemy formation and protect the Allied fleet."
+world = 2
+boss_type = &"carrier"
+boss_name = "SHOKAKU CARRIER GROUP"
+boss_look = &"carrier_shokaku"
+screenplay = "air:spiral ground lull heli fighters air:dloop flak lull column darts bomber air:twin lull heli ground air:cross mix finale"

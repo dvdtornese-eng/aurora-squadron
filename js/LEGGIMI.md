@@ -6,9 +6,14 @@ a terra sono ancora sprite (modelli 3D cotti in immagini all'avvio). Si apre da 
 
 ## Compilazione
 
-I sorgenti stanno qui; `npm run build` li compila (dopo il portale) in `dist/_privato/apps/aurora-squadron/`.
-Solo il gioco: `npm run build:aurora`. Per provarlo in locale basta servire quella cartella con un server statico
-(la classifica senza PHP risponde "non disponibile", il resto funziona).
+```bash
+npm ci
+npm run dev            # sviluppo, solo il gioco
+npm run build          # gioco e prova di volo, in dist/ (e dist/volo/)
+```
+
+Per provarlo in locale basta servire `dist/` con un server statico: la classifica senza il sito risponde "non disponibile",
+il resto funziona. `public/classifica.php` gira solo dentro il sito tornil.it, che le passa accesso, sessione e database.
 
 | File | Cosa fa |
 |---|---|
@@ -52,7 +57,7 @@ in un altro passa da piccole funzioni `set_<nome>()` esportate dal modulo che lo
 ## Aurora Squadron 3D — prova di volo (Fase 1)
 
 Il nuovo gioco a volo libero (piano del 21/11/2026) nasce **a parte** in `volo/`, con una build sua
-(`volo/vite.config.js`, eseguita da `npm run build` e `npm run build:aurora` subito dopo quella del gioco 2D).
+(`volo/vite.config.js`, eseguita da `npm run build` subito dopo quella del gioco 2D).
 Si apre da `/apps/aurora-squadron/volo/` (e dal link pubblico, `/p/<token>/volo/`). Il gioco 2D non usa niente di questa cartella.
 
 | File | Cosa fa |
@@ -73,33 +78,10 @@ registrato e confronta l'impronta finale; lo stesso registro, rigiocato in Node,
 
 Prove: `?debug=1` mostra fotogrammi, chiamate di disegno, triangoli, impronta e comando; `?q=alta|media|bassa` forza la qualità.
 
-## Aurora Squadron: Pacific 1942 — prova di Midway (Fase 3)
+## Aurora Squadron: Pacific 1942
 
-La nuova edizione (piano approvato il 21/11/2026: guerra aerea nel Pacifico, Midway, 1942) ha la sua prova in
-`pacifico/`, con build a parte (`pacifico/vite.config.js`, eseguita da `npm run build` e `npm run build:aurora` dopo
-quella di `volo/`). Si apre da `/apps/aurora-squadron/pacifico/`. È un test interno: il gioco non è pubblico.
-Il motore (passo fisso, comandi interi, replay con impronta, comandi da telefono, mouse, tastiera e gamepad) è copiato
-dalla prova di volo: le due cartelle non condividono file, così ognuna può cambiare per conto suo.
-
-| File | Cosa fa |
-|---|---|
-| `pacifico/src/sim/mondo.js` | L'atollo come funzione di quota: coste delle isole (poligoni), dune, piste spianate, laguna, barriera. La usano urti e grafica |
-| `pacifico/src/sim/volo.js` | La simulazione del prototipo con i numeri di un caccia del 1942 e l'area di volo intorno all'atollo |
-| `pacifico/src/scena.js` | three.js: cielo con foschia, cumuli a ciuffi, il P-51D del giocatore (un Wildcat fatto in codice solo se il modello non si carica), le visuali e la vetrina del menu (`vetrina(x, y)`: la camera gira piano attorno all'aereo nello spazio libero accanto al fascicolo) |
-| `pacifico/src/grafica/mustang.js` | `caricaMustang()`: carica una volta `src/modelli/p51d.glb` (il «Lil Abner» di Davide fatto con Meshy) e restituisce un clone in metri, muso verso −z, con l'elica a quattro pale fatta in codice, il tettuccio separato, la cabina (cruscotto da `grafica/cruscotto.js`) e in `userData` occhi del pilota, bocche delle armi e attacchi delle visuali |
-| `pacifico/src/grafica/terra.js` | Isole (colori per vertice più un dettaglio calcolato all'avvio: sabbia, erba secca, macchia, roccia; sotto quota zero il suolo non si disegna), piste di corallo pressato, edifici con pareti a doghe e tetti in lamiera (tre materiali), cespugli e alberi a ciuffi |
-| `pacifico/src/grafica/mare.js` | Il mare: onde da uno spettro d'oceano calcolato all'avvio (trasformata di Fourier) letto a tre scale, colore dall'assorbimento della luce secondo la profondità (turchese in laguna, blu al largo), caustiche sul fondo basso, riflesso del cielo con Fresnel, schiuma su barriera, spiagge e creste |
-| `pacifico/src/grafica/ambiente.js` | Mappa dei riflessi (cielo, foschia, mare, sole) cotta una volta, usata dalla vernice dell'aereo |
-| `pacifico/strumenti/prepara-p51.mjs` | Da usare a mano quando Davide rifà il P-51D: dal file di Meshy (1,1 milioni di triangoli, texture 8K) al file del gioco (20.000 triangoli). Con `PESANTE=` scrive anche il modello pieno già al suo posto, da cui `cuoci-dettagli.mjs p51d` ricuoce le texture sul modello leggero (circa 1,3 MB). Le istruzioni sono in testa al file |
-| `pacifico/src/main.js` | Ciclo, HUD, menu, visuale (pulsante con l'occhio, tasto V, tasto Y del gamepad) |
-| `pacifico/prova.mjs` | `node app-sorgenti/aurora-squadron/pacifico/prova.mjs`: due voli uguali devono dare la stessa impronta; niente funzioni di Math vietate in `sim/` |
-| `pacifico/CREDITS.md` | Da dove viene ogni risorsa (regola della bibbia visiva) |
-
-Regole del determinismo: le stesse di `volo/` (vedi sopra). La visuale è solo grafica: non entra nella simulazione né
-nel registro. Il fuoco automatico è acceso di base su ogni dispositivo (decisione del 21/11/2026) e si spegne dal menu.
-Forme, misure e posizioni di isole, piste ed edifici sono approssimate [DA VERIFICARE]: vanno ridisegnate da una carta
-vera prima del mondo aperto (Fase 4).
-
+Il gioco 3D nato da questa prova vive nel repository `dvdtornese-eng/aurora-pacific`, che lo pubblica da solo in
+`/apps/aurora-squadron/pacifico/`. La pubblicazione di questo repository non tocca quella cartella.
 
 ### Equipaggio ampliato — dicembre 2026
 

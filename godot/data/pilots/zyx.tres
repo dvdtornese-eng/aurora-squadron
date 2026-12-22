@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_0b63r"]
+
+[resource]
+script = ExtResource("1_0b63r")
+id = &"zyx"
+pilot_name = "JACK “ZEKE” MORI"
+tag = "Pacific Fighter Group · Hawaii"
+bio = "Raised among the islands, he knows the weather, reefs and sea lanes of the Pacific by heart."
+perk = "RESONANCE — power-ups last 40% longer"
+plane_name = "P-38 LIGHTNING"
+role = "Twin-boom fighter"
+sprite = &"lightning"
+accent = Color(0.24313726, 0.9411765, 0.8784314, 1)
+bolt_color = Color(0.24313726, 0.9411765, 0.8784314, 1)
+speed = 1.12
+fire_rate = 0.95
+damage = 1.2
+armor = 2
+hit_radius = 5.5
+boost_mult = 1.4
+stats = PackedInt32Array(4, 3, 4, 2)

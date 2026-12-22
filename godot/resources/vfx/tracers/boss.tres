@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxTracerStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_tracer_style.gd" id="1_fet0w"]
+
+[resource]
+script = ExtResource("1_fet0w")
+id = &"boss"
+color = Color(1, 0.3, 0.08, 1)
+width = 9.5
+stretch = 1.0

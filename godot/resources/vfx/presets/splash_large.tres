@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_1715o"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_88eam"]
+
+[sub_resource type="Resource" id="Resource_is35h"]
+script = ExtResource("1_1715o")
+kind = 5
+life = Vector2(1, 1.25)
+can_thin = false
+size = Vector2(30, 34)
+growth = 1.45
+color = Color(0.34, 0.39, 0.42, 1)
+color_b = Color(0.34, 0.39, 0.42, 1)
+param = 0.0
+opacity = 0.96
+
+[sub_resource type="Resource" id="Resource_qv680"]
+script = ExtResource("1_1715o")
+kind = 5
+count = 4
+life = Vector2(0.6, 0.95)
+size = Vector2(9, 14)
+growth = 1.5
+speed = Vector2(50, 105)
+drag = 3.4
+even = true
+color = Color(0.34, 0.39, 0.42, 1)
+color_b = Color(0.34, 0.39, 0.42, 1)
+param = 0.0
+opacity = 0.85
+
+[sub_resource type="Resource" id="Resource_rnsxu"]
+script = ExtResource("1_1715o")
+field = 1
+count = 16
+life = Vector2(0.3, 0.6)
+size = Vector2(0.7, 1.3)
+speed = Vector2(60, 210)
+drag = 3.2
+color = Color(0.55, 0.66, 0.72, 0.75)
+color_b = Color(0.4, 0.52, 0.6, 0.6)
+param = 0.03
+
+[sub_resource type="Resource" id="Resource_s8j3x"]
+script = ExtResource("1_1715o")
+field = 4
+kind = 1
+count = 2
+delay = Vector2(0, 0.35)
+life = Vector2(1, 1.9)
+can_thin = false
+size = Vector2(12, 17)
+growth = 4.6
+color = Color(0.58, 0.68, 0.73, 0.6)
+color_b = Color(0.58, 0.68, 0.73, 0.6)
+param = 0.2
+
+[sub_resource type="Resource" id="Resource_yjqxf"]
+script = ExtResource("1_1715o")
+field = 5
+kind = 1
+life = Vector2(4, 5)
+can_thin = false
+size = Vector2(26, 32)
+growth = 1.7
+color = Color(0.6, 0.7, 0.75, 0.5)
+color_b = Color(0.6, 0.7, 0.75, 0.5)
+
+[resource]
+script = ExtResource("2_88eam")
+id = &"splash_large"
+layers = Array[ExtResource("1_1715o")]([SubResource("Resource_is35h"), SubResource("Resource_qv680"), SubResource("Resource_rnsxu"), SubResource("Resource_s8j3x"), SubResource("Resource_yjqxf")])
+on_ground = true
+shake = 0.12

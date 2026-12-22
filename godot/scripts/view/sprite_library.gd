@@ -1,0 +1,138 @@
+class_name SpriteLibrary
+extends RefCounted
+## Immagini degli attori con le loro misure, lette dai manifest.json accanto ai file.
+## Tutte le misure del manifest sono in unità logiche, con l'origine al centro e il muso verso l'alto.
+
+const FOLDERS: Array[String] = [
+	"res://assets/aircraft/", "res://assets/enemies/air/", "res://assets/enemies/ground/",
+	"res://assets/enemies/sea/", "res://assets/bosses/", "res://assets/effects/", "res://assets/ui/icons/",
+]
+
+
+class Entry extends RefCounted:
+	var id: StringName
+	var texture: Texture2D
+	var size: Vector2
+	## Quanto rimpicciolire l'immagine per averla in unità logiche.
+	var scale: float
+	var frames: int
+	## Fotogramma con le ali in piano e gradi di rollio di ogni fotogramma.
+	var level: int
+	var roll: PackedFloat32Array
+	var info: Dictionary
+	## Fogli in più già caricati (vedi `sheet`).
+	var sheets: Dictionary[String, Texture2D] = {}
+
+
+	func folder() -> String:
+		return String(info.path).get_base_dir() + "/"
+
+
+	func points(key: String) -> Array[Vector3]:
+		var out: Array[Vector3] = []
+		for p: Variant in info.get(key, []):
+			if p is Dictionary:
+				out.append(Vector3(p.x, p.y, p.get("z", 0.0)))
+			else:
+				out.append(Vector3(p[0], p[1], p[2] if p.size() > 2 else 0.0))
+		return out
+
+
+	func point(key: String) -> Vector2:
+		var p: Array = info.get(key, [0.0, 0.0])
+		return Vector2(p[0], p[1])
+
+
+static var _entries: Dictionary[StringName, Entry] = {}
+## Immagini lette mentre si vola, che fanno saltare dei fotogrammi: deve restare a zero (vedi `prepare`).
+static var late: Array[String] = []
+static var _preparing := false
+
+
+static func get_entry(id: StringName) -> Entry:
+	if _entries.is_empty():
+		_load()
+	if not _entries.has(id):
+		push_error("Sprite sconosciuto: %s" % id)
+		return _entries[&"hornet"]
+	var e := _entries[id]
+	if e.texture == null:
+		_note(e.info.path)
+		e.texture = _with_normal(load(e.info.path), e, e.info)
+		e.scale = e.size.x * e.frames / float(e.texture.get_width())
+	return e
+
+
+## Un altro foglio dello stesso soggetto, con gli stessi fotogrammi: "damaged" (colpito) o "roll" (il resto del giro). Null se non c'è.
+static func sheet(e: Entry, key: String) -> Texture2D:
+	var d: Dictionary = e.info.get(key, {})
+	if d.is_empty():
+		return null
+	if not e.sheets.has(key):
+		_note(d.file)
+		e.sheets[key] = _with_normal(load(e.folder() + String(d.file)), e, d)
+	return e.sheets[key]
+
+
+## Da chiamare a schermo nero, prima di un quadro: legge tutto ciò che può comparire e lascia andare i fogli grandi che non servono più.
+static func prepare(ids: Array[StringName]) -> void:
+	_preparing = true
+	for id in ids:
+		var e := get_entry(id)
+		for key: String in ["roll", "debris", "damaged"]:
+			sheet(e, key)
+	_preparing = false
+	late.clear()
+	for id in _entries:
+		if id not in ids:
+			_entries[id].texture = null
+			_entries[id].sheets.clear()
+
+
+## Tutti i soggetti di una cartella, per nome.
+static func ids_in(folder: String) -> Array[StringName]:
+	if _entries.is_empty():
+		_load()
+	var out: Array[StringName] = []
+	for id in _entries:
+		if _entries[id].folder() == folder:
+			out.append(id)
+	return out
+
+
+static func _note(file: String) -> void:
+	if not _preparing:
+		late.append(file)
+
+
+## Se il manifest dà le normali, esplosioni e lampi illuminano lo sprite dal lato giusto.
+static func _with_normal(texture: Texture2D, e: Entry, d: Dictionary) -> Texture2D:
+	if not d.has("normal"):
+		return texture
+	var lit := CanvasTexture.new()
+	lit.diffuse_texture = texture
+	lit.normal_texture = load(e.folder() + String(d.normal))
+	return lit
+
+
+static func has(id: StringName) -> bool:
+	if _entries.is_empty():
+		_load()
+	return _entries.has(id)
+
+
+static func _load() -> void:
+	for folder in FOLDERS:
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
+		for id: String in data:
+			var d: Dictionary = data[id]
+			var e := Entry.new()
+			e.id = StringName(id)
+			e.size = Vector2(d.w, d.h)
+			e.frames = int(d.get("frames", 1))
+			e.level = int(d.get("level", 0))
+			e.roll = PackedFloat32Array(d.get("roll_deg", [0.0]))
+			e.info = d
+			e.info.path = folder + String(d.file)
+			if not _entries.has(e.id):
+				_entries[e.id] = e

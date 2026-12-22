@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Controllo degli effetti sonori veri di `assets/audio/effetti/`.
+
+Uso: python3 tests/audio/controlla_effetti.py [cartella]   (serve numpy, scipy, soundfile)
+Esce con 0 se passa tutto, 1 altrimenti.
+
+Come si misura la sonorità:
+  * colpi e suoni di 0,4 s o più: massimo su finestra di 0,4 s con la pesatura K (LUFS momentaneo);
+  * sotto 0,4 s: RMS (dBFS, senza pesatura) della finestra di 100 ms più forte;
+  * cicli: LUFS integrato senza soglie (sono suoni stazionari).
+"""
+import sys
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from scipy import signal
+
+SR = 44100
+CARTELLA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "audio" / "effetti"
+PESO_MASSIMO = 25.0e6
+
+# evento: (varianti, sonorità bersaglio, durata minima, durata massima)
+EVENTI = {
+    "arma_mitragliatrice": (8, -21, 0.10, 0.35), "arma_pesante": (5, -19, 0.15, 0.45),
+    "arma_missili": (3, -18, 0.8, 2.0), "arma_siluro": (2, -18, 0.8, 2.0),
+    "bomba_sgancio": (2, -20, 0.6, 1.6),  # bersaglio non nel contratto
+    "nemico_mitragliatrice": (5, -25, 0.15, 0.45), "nemico_contraerea": (5, -20, 0.5, 1.3),
+    "nemico_cannone": (3, -16, 1.2, 3.0),
+    "esplosione_piccola": (6, -18, 0.6, 1.2), "esplosione_media": (6, -16, 1.2, 2.2),
+    "esplosione_grande": (5, -14, 2.2, 3.6), "esplosione_boss": (3, -12, 4.0, 6.0),
+    "esplosione_acqua": (4, -18, 1.4, 2.6), "bomba_giocatore": (2, -12, 3.0, 4.05),
+    "impatto_metallo": (8, -25, 0.05, 0.25), "impatto_corazza": (5, -22, 0.2, 0.7),
+    "giocatore_colpito": (3, -14, 0.6, 1.3), "giocatore_abbattuto": (2, -12, 2.0, 3.05),
+    "passaggio_aereo": (6, -20, 1.8, 3.2),
+    "picchiata_nemico": (3, -20, 2.0, 3.5),  # bersaglio non nel contratto
+    "tuono": (4, -18, 3.0, 6.0), "sirena_allarme": (1, -18, 2.9, 3.1),
+    "ui_sposta": (3, -22, 0.04, 0.2), "ui_conferma": (2, -22, 0.2, 0.8), "ui_indietro": (2, -22, 0.1, 0.5),
+    "ui_avvia": (1, -22, 2.4, 2.6), "ui_errore": (1, -22, 0.15, 0.6), "ui_pausa": (1, -22, 0.2, 0.7),
+    "ui_carta": (2, -22, 0.25, 0.8), "ui_radio_apri": (2, -22, 0.2, 0.6), "ui_radio_chiudi": (2, -22, 0.15, 0.5),
+    "raccolta_potenziamento": (2, -20, 0.5, 1.4), "raccolta_moneta": (4, -20, 0.2, 0.6),
+    "scudo_attivo": (1, -20, 0.6, 1.5), "scudo_fine": (1, -20, 0.4, 1.2), "potenza_fine": (1, -20, 0.3, 1.0),
+    "combo": (4, -20, 0.3, 0.9), "squadriglia": (1, -20, 0.6, 1.6), "record": (1, -20, 1.5, 3.0),
+}
+# ciclo: (sonorità bersaglio, stereo ammesso)
+CICLI = {
+    "motore_giocatore_ciclo": (-27, False), "motore_bimotore_ciclo": (-27, False),
+    "motore_nemici_ciclo": (-30, False), "vento_ciclo": (-30, True), "mare_ciclo": (-30, True),
+    "giungla_ciclo": (-30, True), "pioggia_ciclo": (-30, True),
+    "fuoco_ciclo": (-30, False),       # bersaglio non nel contratto
+    "vita_bassa_ciclo": (-28, False),  # bersaglio non nel contratto ("discreto")
+}
+# eventi che devono partire subito (colpi ed esplosioni)
+SUBITO = ("arma_", "nemico_", "esplosione_", "bomba_", "impatto_", "giocatore_")
+
+errori: list[str] = []
+
+
+def controlla(ok: bool, nome: str, testo: str) -> None:
+    if not ok:
+        errori.append(f"{nome}: {testo}")
+
+
+def pesata_k(x):
+    """Filtri K di ITU-R BS.1770 ricalcolati a 44,1 kHz."""
+    f0, g, q = 1681.974450955533, 3.999843853973347, 0.7071752369554196
+    k = np.tan(np.pi * f0 / SR)
+    vh = 10 ** (g / 20)
+    vb = vh ** 0.4996667741545416
+    a0 = 1 + k / q + k * k
+    x = signal.lfilter([(vh + vb * k / q + k * k) / a0, 2 * (k * k - vh) / a0, (vh - vb * k / q + k * k) / a0],
+                       [1, 2 * (k * k - 1) / a0, (1 - k / q + k * k) / a0], x, axis=0)
+    f0, q = 38.13547087602444, 0.5003270373238773
+    k = np.tan(np.pi * f0 / SR)
+    a0 = 1 + k / q + k * k
+    return signal.lfilter([1.0, -2.0, 1.0], [1, 2 * (k * k - 1) / a0, (1 - k / q + k * k) / a0], x, axis=0)
+
+
+def sonorita(x, ciclo):
+    """x: (campioni, canali)."""
+    if ciclo:
+        return -0.691 + 10 * np.log10(np.mean(np.sum(pesata_k(x) ** 2, axis=1)) + 1e-20)
+    corto = len(x) < int(round(0.4 * SR))
+    p = np.mean(x ** 2, axis=1) if corto else np.sum(pesata_k(x) ** 2, axis=1)
+    w = int(round((0.1 if corto else 0.4) * SR))
+    p = np.pad(p, (0, max(0, w - len(p))))
+    c = np.concatenate([[0], np.cumsum(p)])
+    return (0 if corto else -0.691) + 10 * np.log10(np.max(c[w:] - c[:-w]) / w + 1e-20)
+
+
+def correlazione(a, b):
+    """Massimo della correlazione normalizzata su tutti gli sfasamenti."""
+    c = signal.fftconvolve(a, b[::-1])
+    return float(np.max(np.abs(c)) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-20))
+
+
+def giunzione(nome, x):
+    """Il passaggio dall'ultimo al primo campione deve sembrare un punto qualunque del file."""
+    d1 = np.abs(np.diff(x, axis=0))
+    controlla(bool(np.all(np.abs(x[0] - x[-1]) <= np.percentile(d1, 99.9, axis=0) + 2 / 32768)), nome,
+              f"salto alla giunzione {np.abs(x[0] - x[-1]).max():.4f} sopra il livello normale")
+    attorno = np.concatenate([x[-64:], x[:64]])
+    d2 = np.abs(np.diff(x, n=2, axis=0))
+    controlla(bool(np.abs(np.diff(attorno, n=2, axis=0)).max() <= np.percentile(d2, 99.99, axis=0).max() * 1.2), nome,
+              "scatto (derivata seconda) alla giunzione")
+    w = int(0.05 * SR)
+    livello = lambda s: 10 * np.log10(np.mean(s ** 2) + 1e-20)
+    tutti = [livello(x[i:i + w]) for i in range(0, len(x) - w, w)]
+    if nome != "vita_bassa_ciclo":  # è fatto di battiti e pause
+        qui = livello(np.concatenate([x[-w // 2:], x[:w // 2]]))
+        controlla(min(tutti) - 1 <= qui <= max(tutti) + 1, nome, f"buco o colpo di volume alla giunzione ({qui:.1f} dB)")
+
+
+def leggi(percorso, ciclo, stereo_ok):
+    nome = percorso.stem
+    info = sf.info(percorso)
+    controlla(info.samplerate == SR and info.subtype == "PCM_16" and info.format == "WAV", nome,
+              f"formato {info.samplerate} {info.subtype}")
+    controlla(info.channels == 1 or (stereo_ok and info.channels == 2), nome, f"canali {info.channels}")
+    x = sf.read(percorso, always_2d=True)[0]
+    picco = 20 * np.log10(np.abs(signal.resample_poly(x, 4, 1, axis=0)).max() + 1e-12)
+    controlla(picco <= -1.0, nome, f"picco vero {picco:.2f} dBFS")
+    controlla(bool(np.all(np.abs(x.mean(0)) < 5e-4)), nome, f"componente continua {np.abs(x.mean(0)).max():.5f}")
+    if not ciclo:
+        a = np.abs(x).max(1)
+        if nome.startswith(SUBITO):
+            attacco = np.argmax(a >= 0.1 * a.max()) / SR * 1000
+            controlla(attacco <= 5, nome, f"attacco dopo {attacco:.1f} ms")
+        elif not nome.startswith(("passaggio", "picchiata")):
+            vuoto = np.argmax(a >= 0.01 * a.max()) / SR * 1000
+            controlla(vuoto <= 15, nome, f"silenzio iniziale {vuoto:.1f} ms")
+        controlla(bool(a[-4:].max() <= 2 / 32768), nome, "la coda non finisce a zero")
+        fine = x[-int(0.003 * SR):]
+        controlla(bool(np.abs(fine).max() < 0.03), nome, "coda tagliata di netto")
+    return x
+
+
+def main():
+    controlla(CARTELLA.is_dir(), "cartella", f"non esiste {CARTELLA}")
+    presenti = {p.name for p in CARTELLA.glob("*.wav")}
+    attesi = set()
+    righe = []
+    for evento, (quante, bersaglio, dmin, dmax) in EVENTI.items():
+        nomi = [f"{evento}_{n}.wav" for n in range(1, quante + 1)]
+        attesi.update(nomi)
+        mancanti = [n for n in nomi if n not in presenti]
+        controlla(not mancanti, evento, f"mancano {mancanti}")
+        suoni, livelli = [], []
+        for n in nomi:
+            if n in mancanti:
+                continue
+            x = leggi(CARTELLA / n, False, False)
+            durata = len(x) / SR
+            controlla(dmin <= durata <= dmax, n, f"durata {durata:.2f} s fuori da {dmin}-{dmax}")
+            l = sonorita(x, False)
+            controlla(abs(l - bersaglio) <= 2, n, f"sonorità {l:.1f} contro {bersaglio}")
+            suoni.append((n, x[:, 0]))
+            livelli.append(l)
+        peggiore = 0.0
+        for (na, a), (nb, b) in combinations(suoni, 2):
+            c = correlazione(a, b)
+            peggiore = max(peggiore, c)
+            controlla(c < 0.9, evento, f"{na} e {nb} quasi uguali (correlazione {c:.2f})")
+        if livelli:
+            scarto = max(abs(l - np.median(livelli)) for l in livelli)
+            controlla(scarto <= 1.5, evento, f"varianti di peso diverso ({scarto:.1f} LU)")
+            righe.append(f"{evento:28} {len(suoni)}x  {np.median(livelli):6.1f} (bersaglio {bersaglio})  corr. max {peggiore:.2f}")
+    for evento, (bersaglio, stereo) in CICLI.items():
+        n = f"{evento}.wav"
+        attesi.add(n)
+        controlla(n in presenti, evento, "manca")
+        if n not in presenti:
+            continue
+        x = leggi(CARTELLA / n, True, stereo)
+        durata = len(x) / SR
+        controlla(6 <= durata <= 20, evento, f"durata {durata:.2f} s")
+        l = sonorita(x, True)
+        controlla(abs(l - bersaglio) <= 2, evento, f"sonorità {l:.1f} contro {bersaglio}")
+        giunzione(evento, x)
+        righe.append(f"{evento:28} ciclo {l:6.1f} (bersaglio {bersaglio})  {durata:.1f} s  {x.shape[1]} canali")
+    controlla(not presenti - attesi, "cartella", f"file fuori contratto: {sorted(presenti - attesi)}")
+    peso = sum(p.stat().st_size for p in CARTELLA.glob("*.wav"))
+    controlla(peso <= PESO_MASSIMO * 1.02, "cartella", f"peso {peso / 1e6:.1f} MB")
+    crediti = CARTELLA.parent / "CREDITI.md"
+    controlla(crediti.is_file() and "## Effetti" in crediti.read_text(encoding="utf-8"), "CREDITI.md", "manca la sezione Effetti")
+
+    print("\n".join(righe))
+    print(f"\n{len(presenti)} file, {peso / 1e6:.1f} MB")
+    if errori:
+        print(f"\nFALLITI {len(errori)} controlli:")
+        print("\n".join("  " + e for e in errori))
+        sys.exit(1)
+    print("TUTTI I CONTROLLI SUPERATI")
+
+
+if __name__ == "__main__":
+    main()

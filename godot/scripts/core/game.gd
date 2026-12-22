@@ -1,0 +1,117 @@
+extends Node
+## Regia della partita (autoload «Game»): stato generale, passaggi tra menu e gioco, simulazione in corso.
+## Menu e HUD leggono da qui e chiamano questi comandi; non toccano mai la simulazione direttamente.
+
+signal state_changed(state: State)
+## Una partita nuova è pronta: `sim` è già quella nuova.
+signal run_started
+## Partita finita: { score, distance, gun, stage, pilot, combo, coins, won, record }.
+signal run_ended(run: Dictionary)
+
+enum State { MENU, PLAY, PAUSE, OVER }
+
+var state := State.MENU
+var sim: Sim
+var last_run: Dictionary = {}
+## Altezza visibile del campo in unità logiche (640..800): la decide lo schermo.
+var field_h := K.H
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_viewport().size_changed.connect(_update_field)
+	_update_field()
+
+
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT) and state == State.PLAY:
+		pause()
+
+
+func start(stage: int = 1) -> void:
+	_begin(stage, {})
+
+
+## Primo quadro con l'addestramento, anche per chi l'ha già fatto.
+func start_training() -> void:
+	_begin(1, {}, true)
+
+
+func skip_tutorial() -> void:
+	if sim != null:
+		sim.skip_tutorial()
+
+
+## Riparte dall'inizio dell'ultimo quadro raggiunto, con quello che si aveva allora.
+func resume_checkpoint() -> void:
+	var ck := Profile.checkpoint
+	_begin(int(ck.get("stage", 1)), ck)
+
+
+## Ripete il quadro in cui la partita è finita.
+func retry_stage() -> void:
+	var ck: Dictionary = sim.checkpoint if sim != null else {}
+	_begin(int(ck.get("stage", 1)), ck)
+
+
+func pause() -> void:
+	if state == State.PLAY:
+		_set_state(State.PAUSE)
+
+
+func resume() -> void:
+	if state == State.PAUSE:
+		_set_state(State.PLAY)
+
+
+func to_menu() -> void:
+	_set_state(State.MENU)
+
+
+func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -> void:
+	if ExtraPack.missing_for(stage):
+		await ExtraPack.wait()
+	sim = Sim.new(Campaign.pilot(Profile.pilot))
+	sim.field_h = field_h
+	sim.stage_started.connect(_on_stage_started)
+	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.score))
+	sim.tutorial_changed.connect(_on_tutorial_changed)
+	sim.finished.connect(_on_finished)
+	run_started.emit()
+	sim.start(stage, ck, training)
+	_set_state(State.PLAY)
+
+
+func _on_stage_started(n: int) -> void:
+	if n > 1:
+		Profile.reach_stage(n, sim.checkpoint)
+
+
+func _on_tutorial_changed(step: StringName) -> void:
+	if step == &"":
+		Profile.finish_tutorial()
+
+
+func _on_finished(won: bool) -> void:
+	last_run = {
+		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.level,
+		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
+	}
+	last_run.record = Profile.record_run(last_run)
+	_set_state(State.OVER)
+	run_ended.emit(last_run)
+
+
+func _set_state(s: State) -> void:
+	if s == state:
+		return
+	state = s
+	get_tree().paused = s == State.PAUSE
+	state_changed.emit(s)
+
+
+func _update_field() -> void:
+	var size := get_viewport().get_visible_rect().size
+	field_h = clampf(size.y / maxf(size.x, 1.0) * K.W, K.H, K.MAX_FIELD_H) if size.x < size.y else K.H
+	if sim != null:
+		sim.field_h = field_h

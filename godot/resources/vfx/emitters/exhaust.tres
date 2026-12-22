@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="VfxEmitterPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_sja0i"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_emitter_preset.gd" id="2_0tup6"]
+
+[sub_resource type="Resource" id="Resource_6k83r"]
+script = ExtResource("1_sja0i")
+kind = 4
+life = Vector2(0.35, 0.55)
+size = Vector2(2.4, 3.2)
+growth = 1.8
+inherit = 0.1
+color = Color(0.55, 0.55, 0.56, 1)
+color_b = Color(0.42, 0.42, 0.43, 1)
+param = 0.0
+opacity = 0.22
+
+[resource]
+script = ExtResource("2_0tup6")
+id = &"exhaust"
+layers = Array[ExtResource("1_sja0i")]([SubResource("Resource_6k83r")])
+rates = PackedFloat32Array(18)

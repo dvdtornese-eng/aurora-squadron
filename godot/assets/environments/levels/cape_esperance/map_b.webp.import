@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://blq4e6rudnb8s"
+path="res://.godot/imported/map_b.webp-1d7dade0bb5e231424e95d4b3237ab9b.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/cape_esperance/map_b.webp"
+dest_files=["res://.godot/imported/map_b.webp-1d7dade0bb5e231424e95d4b3237ab9b.image"]
+
+[params]
+

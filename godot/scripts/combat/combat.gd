@@ -1,0 +1,380 @@
+class_name Combat
+extends RefCounted
+## Armi, colpi, punteggio, combo, monete e bonus.
+
+const Kind := Enemy.Kind
+
+
+# ================= punteggio =================
+
+## Punti per un abbattimento: colpi ravvicinati fanno salire il moltiplicatore fino a x4.
+static func score(s: Sim, points: int, x: float, y: float) -> void:
+	s.combo += 1
+	s.combo_t = K.COMBO_TIME
+	s.best_combo = maxi(s.best_combo, s.combo)
+	var m := 1.0 + mini(6, s.combo / 4) * 0.5
+	if m > s.multiplier:
+		s.multiplier = m
+		s.multiplier_flash = 0.7
+		s.pop(x, y - 18.0, "COMBO x%s" % String.num(m, 1).trim_suffix(".0"), Color("ff5fd2"), 16, 0.9)
+		s.combo_raised.emit(m)
+	var v := roundi(points * m)
+	s.points += v
+	s.pop(x, y, "+" + K.fmt_int(v), Color("ffd36b") if m > 1.0 else Color.WHITE, 14 if m > 1.0 else 12)
+
+
+static func _bonus(s: Sim, e: Enemy, label: String, points: int, lift: float, color: Color) -> void:
+	s.points += points
+	s.pop(e.x, e.y - lift, "%s +%s" % [label, K.fmt_int(points)], color, 15, 1.1)
+	s.group_destroyed.emit(e)
+
+
+# ================= danni ai nemici =================
+
+static func hit_enemy(s: Sim, e: Enemy, damage: float) -> void:
+	if e.dead or e.gone or e.under or e.x < -100.0:
+		return
+	e.hp -= damage
+	e.flash = 0.06
+	if e.hp <= 0.0:
+		kill_enemy(s, e)
+
+
+static func kill_enemy(s: Sim, e: Enemy) -> void:
+	if e.dead:
+		return
+	e.dead = true
+	s.kills += 1
+	s.director.enemy_killed(s, e)
+	score(s, e.points, e.x, e.y)
+	s.enemy_destroyed.emit(e)
+	var squad_done := false
+	if e.form != null:
+		e.form.killed += 1
+		squad_done = e.form.killed == e.form.count
+		if squad_done:
+			_bonus(s, e, "SQUADRON", 150 * e.form.count, 20.0, Color("7fdcff"))
+			Loot.drop(s, e.x, e.y, 0.75, false, e.luck)
+	else:
+		Loot.drop(s, e.x, e.y, Loot.enemy_chance(e), Loot.carries_cargo(e), e.luck)
+	if e.train != null:
+		if e.id == &"loco":
+			e.train.loco_alive = false
+		e.train.cars_left -= 1
+		if e.train.cars_left <= 0:
+			_bonus(s, e, "TRAIN DESTROYED", 400 * s.level, 24.0, Color("ffd36b"))
+			Loot.drop(s, e.x, e.y, 1.0, true, -1.0)
+	# Monete per i bersagli grossi, le squadriglie intere e le raffiche di abbattimenti.
+	while not s.recent_kills.is_empty() and s.time - s.recent_kills[0] >= 0.7:
+		s.recent_kills.remove_at(0)
+	s.recent_kills.append(s.time)
+	var chain := s.recent_kills.size()
+	var big := e.kind == Kind.BOMBER or e.heavy or e.id == &"loco"
+	spawn_coins(s, e.x, e.y, (mini(9, chain + 2) if chain >= 3 else 0) + (6 if big else 0) + (6 if squad_done else 0))
+
+
+# ================= giocatore =================
+
+static func hurt_player(s: Sim) -> void:
+	if s.inv > 0.0 or not s.playing:
+		return
+	if s.shield > 0.0:
+		s.shield = 0.0
+		s.inv = 1.0
+		s.shield_broken.emit()
+		return
+	if s.combo >= 5:
+		s.pop(s.player.x, s.player.y - 30.0, "COMBO LOST", Color("ff6b6b"), 13, 0.8)
+	s.combo = 0
+	s.combo_t = 0.0
+	s.multiplier = 1.0
+	s.director.stress += 1.0
+	s.lives -= 1
+	s.inv = 2.2
+	s.hurt_t = 0.5
+	if s.lives <= 0:
+		s.lose()
+	else:
+		s.player_hurt.emit()
+
+
+static func fire_guns(s: Sim, dt: float) -> void:
+	var gun := s.gun_level()
+	var p := s.player
+	s.gun_cd -= dt
+	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
+		s.gun_cd = (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / s.pilot.fire_rate
+		for shot: Array in K.PATTERNS[gun - 1]:
+			var b := Shot.new(p.x + shot[0], p.y - 20.0, sin(shot[1]) * 600.0, -cos(shot[1]) * 600.0, 3.0)
+			b.damage = s.pilot.damage
+			s.player_shots.append(b)
+		s.player_fired.emit(gun)
+	# Dal quarto livello partono da soli anche razzi leggeri a ricerca.
+	if gun >= 4 and s.phase != Sim.Phase.CLEAR:
+		s.auto_missile_cd -= dt
+		if s.auto_missile_cd <= 0.0:
+			s.auto_missile_cd = 0.75 if gun >= 6 else 0.95 if gun >= 5 else 1.25
+			for i in 4 if gun >= 6 else 2:
+				var side := 1.0 if i % 2 == 1 else -1.0
+				s.missiles.append(Missile.new(p.x + side * (10.0 + (i >> 1) * 6.0), p.y + 2.0, side * 120.0, -60.0, 150.0, true))
+
+
+static func use_bomb(s: Sim) -> bool:
+	if not s.playing or s.bombs <= 0 or s.bomb_t > 0.0:
+		return false
+	s.bombs -= 1
+	s.bomb_t = 1.4
+	s.flash_t = 0.45
+	s.inv = maxf(s.inv, 1.4)
+	s.enemy_shots.clear()
+	s.bomb_dropped.emit(Vector2(s.player.x, s.player.y - 30.0))
+	for list: Array[Enemy] in [s.air, s.ground]:
+		for e in list:
+			if e.y > -10.0 and e.y < s.field_h + 10.0 and e.x > -10.0 and e.x < K.W + 10.0:
+				hit_enemy(s, e, 25.0)
+	BossFight.bomb(s)
+	s.say("BOMB!", 0.6)
+	return true
+
+
+static func use_missiles(s: Sim) -> bool:
+	if not s.playing or s.missile_stock <= 0 or s.salvo_left > 0:
+		return false
+	s.missile_stock -= 1
+	s.salvo_left = 10
+	s.salvo_t = 0.0
+	s.missiles_launched.emit()
+	return true
+
+
+# ================= razzi a ricerca =================
+
+static func _find_target(s: Sim, m: Missile) -> void:
+	m.enemy = null
+	m.part = null
+	m.boss = null
+	var from := Vector2(m.x, m.y)
+	var best := INF
+	for list: Array[Enemy] in [s.air, s.ground]:
+		for e in list:
+			if e.dead or e.gone or e.under or e.y < 14.0 or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
+				continue
+			var d := from.distance_to(Vector2(e.x, e.y)) - (60.0 if e.kind == Kind.BOMBER or e.kind == Kind.HELI else 0.0)
+			if d < best:
+				best = d
+				m.enemy = e
+	var b := s.boss
+	if b == null or b.phase != Boss.Phase.FIGHT:
+		return
+	for p in b.parts:
+		if p.alive and from.distance_to(Vector2(p.x, p.y)) < best:
+			best = from.distance_to(Vector2(p.x, p.y))
+			m.enemy = null
+			m.part = p
+	if not b.sum_parts and from.distance_to(Vector2(b.x, b.y + b.core_y)) < best:
+		m.enemy = null
+		m.part = null
+		m.boss = b
+
+
+static func step_missiles(s: Sim, dt: float) -> void:
+	if s.salvo_left > 0:
+		s.salvo_t -= dt
+		if s.salvo_t <= 0.0:
+			s.salvo_t = 0.05
+			s.salvo_left -= 1
+			var side := -1.0 if s.salvo_left % 2 == 1 else 1.0
+			s.missiles.append(Missile.new(s.player.x + side * 14.0, s.player.y, side * 160.0, -40.0, 160.0))
+	var kept := 0
+	for m in s.missiles:
+		_step_missile(s, m, dt)
+		if not m.done:
+			s.missiles[kept] = m
+			kept += 1
+	s.missiles.resize(kept)
+
+
+static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
+	m.t += dt
+	var valid := (m.enemy != null and not m.enemy.dead and not m.enemy.gone) or (m.part != null and m.part.alive and s.boss != null) \
+			or (m.boss != null and s.boss == m.boss)
+	if not valid:
+		_find_target(s, m)
+	var to := Vector2(m.x, m.y - 200.0)
+	if m.enemy != null:
+		to = Vector2(m.enemy.x, m.enemy.y)
+	elif m.part != null:
+		to = Vector2(m.part.x, m.part.y)
+	elif m.boss != null:
+		to = Vector2(m.boss.x, m.boss.y + m.boss.core_y)
+	m.speed = minf(460.0, m.speed + 700.0 * dt)
+	var a := atan2(m.vy, m.vx)
+	a += clampf(K.ang_diff(a, atan2(to.y - m.y, to.x - m.x)), -7.0 * dt, 7.0 * dt)
+	m.vx = cos(a) * m.speed
+	m.vy = sin(a) * m.speed
+	m.x += m.vx * dt
+	m.y += m.vy * dt
+	var damage := 2.0 if m.mini else 5.0
+	if m.enemy != null:
+		var e := m.enemy
+		if absf(m.x - e.x) < e.r + 4.0 and absf(m.y - e.y) < e.r + 6.0:
+			m.done = true
+			s.explosion.emit(Vector2(m.x, m.y), 0.4 if m.mini else 0.7, Sim.Blast.MISSILE)
+			hit_enemy(s, e, damage)
+	elif BossFight.hit(s, m.x, m.y, damage):
+		m.done = true
+		s.explosion.emit(Vector2(m.x, m.y), 0.7, Sim.Blast.MISSILE)
+	if m.t > (2.2 if m.mini else 3.0) or m.y < -40.0 or m.y > s.field_h + 40.0 or m.x < -40.0 or m.x > K.W + 40.0:
+		m.done = true
+
+
+# ================= proiettili =================
+
+## Colpi del giocatore contro nemici e boss. Le collisioni si calcolano qui e non con Area2D:
+## centinaia di proiettili semplici costano meno come confronti diretti e restano identici a ogni partita.
+static func resolve_player_shots(s: Sim) -> void:
+	if s.player_shots.is_empty():
+		return
+	var targets: Array[Enemy] = []
+	for list: Array[Enemy] in [s.air, s.ground]:
+		for e in list:
+			if not e.dead and not e.gone and not e.under and e.y >= 8.0 and e.y < s.field_h + 40.0:
+				targets.append(e)
+	var kept := 0
+	for b in s.player_shots:
+		for e in targets:
+			if absf(b.x - e.x) < e.r and absf(b.y - e.y) < e.r + 5.0 and not e.dead:
+				b.hit = true
+				e.hp -= b.damage
+				e.flash = 0.06
+				s.impact.emit(Vector2(b.x, b.y), e)
+				if e.hp <= 0.0:
+					kill_enemy(s, e)
+				break
+		if not b.hit and BossFight.hit(s, b.x, b.y, b.damage):
+			b.hit = true
+			s.impact.emit(Vector2(b.x, b.y), null)
+		if not b.hit:
+			s.player_shots[kept] = b
+			kept += 1
+	s.player_shots.resize(kept)
+
+
+static func resolve_enemy_shots(s: Sim) -> void:
+	if not s.playing:
+		return
+	var reach := s.pilot.hit_radius
+	for i in range(s.enemy_shots.size() - 1, -1, -1):
+		var b := s.enemy_shots[i]
+		if Vector2(b.x - s.player.x, b.y - s.player.y).length() < b.r + reach:
+			s.enemy_shots.remove_at(i)
+			hurt_player(s)
+			if s.enemy_shots.size() < i:
+				return
+
+
+# ================= monete e bonus =================
+
+static func spawn_coins(s: Sim, x: float, y: float, n: int) -> void:
+	for i in n:
+		var a := s.rng.randf() * TAU
+		var v := 50.0 + s.rng.randf() * 110.0
+		s.coins.append(Coin.new(x, y, cos(a) * v, sin(a) * v - 40.0, s.rng.randf() * 6.0))
+
+
+static func step_coins(s: Sim, dt: float) -> void:
+	var kept := 0
+	for c in s.coins:
+		c.t += dt
+		c.vx *= pow(0.25, dt)
+		c.vy += (40.0 - c.vy) * (1.0 - exp(-dt * 1.5))
+		c.x += c.vx * dt
+		c.y += c.vy * dt
+		var to := Vector2(s.player.x - c.x, s.player.y - c.y)
+		var d := maxf(to.length(), 0.001)
+		if s.playing and c.t > 0.35 and d < 75.0:
+			c.x += to.x / d * 320.0 * dt
+			c.y += to.y / d * 320.0 * dt
+		if s.playing and d < 16.0:
+			c.taken = true
+			s.coin_count += 1
+			var v := roundi(10.0 * s.level * s.multiplier)
+			s.points += v
+			s.coin_picked.emit(Vector2(c.x, c.y))
+			if s.rng.randf() < 0.35:
+				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)
+		if not c.taken and c.t < 7.0 and c.y < s.field_h + 20.0:
+			s.coins[kept] = c
+			kept += 1
+	s.coins.resize(kept)
+
+
+## I bonus galleggiano, girano al largo dal giocatore e vengono attirati solo da vicino.
+static func step_pickups(s: Sim, dt: float) -> void:
+	var magnet := s.pilot.magnet
+	var pull := 260.0 if magnet > 100.0 else 180.0
+	var kept := 0
+	for it in s.pickups:
+		it.t += dt
+		var to := Vector2(s.player.x - it.x, s.player.y - it.y)
+		var d := maxf(to.length(), 0.001)
+		if it.supply:
+			it.y += 38.0 * dt
+			it.x += sin(it.t * 1.3 + it.phase) * 10.0 * dt
+		else:
+			var ax := sin(it.t * 1.1 + it.phase) * 26.0
+			var ay := 24.0 + cos(it.t * 0.9 + it.phase) * 10.0
+			if s.playing and d < 150.0 and d >= magnet:
+				var f := (1.0 - d / 150.0) * 150.0
+				ax -= to.x / d * f
+				ay -= to.y / d * f * 0.8
+			if it.x < 26.0:
+				ax += 60.0
+			if it.x > K.W - 26.0:
+				ax -= 60.0
+			if it.y < 60.0:
+				ay += 50.0
+			var k := 1.0 - exp(-dt * 2.2)
+			it.vx += (ax - it.vx) * k
+			it.vy += (ay - it.vy) * k
+			it.x += it.vx * dt
+			it.y += it.vy * dt
+		if s.playing and d < magnet:
+			it.x += to.x / d * pull * dt
+			it.y += to.y / d * pull * dt
+		if s.playing and d < 20.0:
+			it.taken = true
+			_take(s, it)
+		if not it.taken and it.y < s.field_h + 20.0 and (it.supply or it.t < 14.0):
+			s.pickups[kept] = it
+			kept += 1
+	s.pickups.resize(kept)
+
+
+static func _take(s: Sim, it: Pickup) -> void:
+	var text := ""
+	match it.kind:
+		&"med":
+			s.lives = mini(s.max_lives, s.lives + 1)
+			text = "+1 LIFE"
+		&"shield":
+			s.shield = s.shield_time
+			text = "SHIELD %ds" % roundi(s.shield_time)
+		&"bomb":
+			s.bombs = mini(s.pilot.max_bombs, s.bombs + 1)
+			text = "+1 BOMB"
+		&"msl":
+			s.missile_stock = mini(K.MAX_MISSILES, s.missile_stock + 2)
+			text = "+2 MISSILES"
+		&"pow":
+			var before := s.gun_level()
+			if before < K.MAX_GUN:
+				s.boost += 1
+			s.boost_t = s.boost_time
+			text = "POWER x%d · %ds" % [s.gun_level(), roundi(s.boost_time)]
+			if before < 4 and s.gun_level() >= 4:
+				s.pop(K.W / 2.0, K.H * 0.42, "HOMING ROCKETS ONLINE", Color("7fdcff"), 13, 1.2)
+			elif before < K.MAX_GUN and s.gun_level() >= K.MAX_GUN:
+				s.pop(K.W / 2.0, K.H * 0.42, "ROCKET SWARM", Color("7fdcff"), 13, 1.2)
+	s.pop(it.x, it.y, text, K.ITEM_COLORS[it.kind], 14, 0.9)
+	s.pickup_taken.emit(it)

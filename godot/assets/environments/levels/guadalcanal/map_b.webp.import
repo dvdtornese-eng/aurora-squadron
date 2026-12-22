@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c57p8qc7ndqmj"
+path="res://.godot/imported/map_b.webp-fa6809c324f1e8e5f252efce89b3cb44.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/guadalcanal/map_b.webp"
+dest_files=["res://.godot/imported/map_b.webp-fa6809c324f1e8e5f252efce89b3cb44.image"]
+
+[params]
+

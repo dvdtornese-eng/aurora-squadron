@@ -1,0 +1,178 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_w8vpa"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_5sitf"]
+
+[sub_resource type="Resource" id="Resource_wub4p"]
+script = ExtResource("1_w8vpa")
+field = 3
+life = Vector2(0.3, 0.36)
+can_thin = false
+size = Vector2(140, 151.2)
+growth = 1.1
+color = Color(0.95, 0.4, 0.13, 1)
+color_b = Color(0.95, 0.4, 0.13, 1)
+
+[sub_resource type="Resource" id="Resource_17njd"]
+script = ExtResource("1_w8vpa")
+field = 3
+kind = 1
+life = Vector2(0.085, 0.1)
+can_thin = false
+size = Vector2(47.6, 53.2)
+growth = 1.5
+color = Color(1, 0.74, 0.38, 1)
+color_b = Color(1, 0.74, 0.38, 1)
+spin = 3.1
+
+[sub_resource type="Resource" id="Resource_ppnve"]
+script = ExtResource("1_w8vpa")
+field = 3
+kind = 3
+life = Vector2(0.05, 0.06)
+can_thin = false
+size = Vector2(16.8, 19.04)
+growth = 1.7
+color = Color(1, 0.92, 0.75, 1)
+color_b = Color(1, 0.92, 0.75, 1)
+
+[sub_resource type="Resource" id="Resource_g8737"]
+script = ExtResource("1_w8vpa")
+kind = 4
+count = 5
+delay = Vector2(0.1, 0.26)
+life = Vector2(1.95, 2.85)
+min_quality = 1
+size = Vector2(23.52, 32.48)
+speed = Vector2(14, 39.2)
+spread = 19.599999999999998
+even = true
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.13, 0.125, 0.12, 1)
+param = 0.0
+opacity = 0.72
+
+[sub_resource type="Resource" id="Resource_hlcv8"]
+script = ExtResource("1_w8vpa")
+kind_spread = 1
+life = Vector2(1.5, 1.68)
+can_thin = false
+size = Vector2(41.44, 44.8)
+growth = 1.35
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.13, 0.125, 0.12, 1)
+opacity = 0.94
+
+[sub_resource type="Resource" id="Resource_uemu4"]
+script = ExtResource("1_w8vpa")
+kind_spread = 1
+count = 5
+delay = Vector2(0, 0.09)
+life = Vector2(0.975, 1.425)
+size = Vector2(20.16, 28)
+growth = 1.45
+speed = Vector2(50.4, 95.2)
+drag = 4.4
+spread = 8.96
+even = true
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.13, 0.125, 0.12, 1)
+param = 1.05
+opacity = 0.9
+
+[sub_resource type="Resource" id="Resource_7ykb1"]
+script = ExtResource("1_w8vpa")
+field = 1
+count = 36
+life = Vector2(0.35, 0.95)
+size = Vector2(0.65, 1.35)
+speed = Vector2(123.2, 476)
+drag = 3.6
+color = Color(1, 0.82, 0.42, 1)
+color_b = Color(1, 0.55, 0.2, 1)
+param = 0.035
+
+[sub_resource type="Resource" id="Resource_1r57r"]
+script = ExtResource("1_w8vpa")
+field = 2
+count = 16
+life = Vector2(0.7, 1.25)
+size = Vector2(1.2, 3.2)
+speed = Vector2(89.6, 246.4)
+drag = 2.1
+spread = 8.4
+inherit = 0.6
+color = Color(0.3, 0.32, 0.33, 1)
+color_b = Color(0.17, 0.19, 0.15, 1)
+param = 2.2
+
+[sub_resource type="Resource" id="Resource_2lqe4"]
+script = ExtResource("1_w8vpa")
+field = 2
+count = 4
+life = Vector2(0.8, 1.15)
+min_quality = 1
+size = Vector2(2.4, 3.8)
+speed = Vector2(145.6, 235.2)
+drag = 1.7
+even = true
+inherit = 0.6
+color = Color(0.3, 0.32, 0.33, 1)
+color_b = Color(0.13, 0.125, 0.12, 1)
+param = 1.6
+trail_puffs = 8
+trail_size = 8.32
+trail_heat = 0.85
+
+[sub_resource type="Resource" id="Resource_nbvng"]
+script = ExtResource("1_w8vpa")
+field = 4
+life = Vector2(0.2, 0.24)
+can_thin = false
+size = Vector2(28, 30.8)
+growth = 3.3
+color = Color(1, 0.88, 0.7, 0.17)
+color_b = Color(1, 0.88, 0.7, 0.17)
+param = 0.16
+
+[sub_resource type="Resource" id="Resource_fbshl"]
+script = ExtResource("1_w8vpa")
+field = 4
+kind = 1
+count = 2
+delay = Vector2(0, 0.14)
+life = Vector2(1.3, 1.9)
+can_thin = false
+size = Vector2(26, 32)
+growth = 4.0
+color = Color(0.62, 0.7, 0.74, 0.8)
+color_b = Color(0.62, 0.7, 0.74, 0.8)
+param = 0.26
+
+[sub_resource type="Resource" id="Resource_nncqt"]
+script = ExtResource("1_w8vpa")
+field = 5
+kind = 1
+life = Vector2(5, 6)
+can_thin = false
+size = Vector2(48, 56)
+color = Color(0.6, 0.7, 0.75, 0.5)
+color_b = Color(0.6, 0.7, 0.75, 0.5)
+
+[resource]
+script = ExtResource("2_5sitf")
+id = &"explosion_ship"
+layers = Array[ExtResource("1_w8vpa")]([SubResource("Resource_wub4p"), SubResource("Resource_17njd"), SubResource("Resource_ppnve"), SubResource("Resource_g8737"), SubResource("Resource_hlcv8"), SubResource("Resource_uemu4"), SubResource("Resource_7ykb1"), SubResource("Resource_1r57r"), SubResource("Resource_2lqe4"), SubResource("Resource_nbvng"), SubResource("Resource_fbshl"), SubResource("Resource_nncqt")])
+on_ground = true
+priority = 0.9
+shake = 0.5
+hit_stop = 0.06
+shockwave_radius = 170.0
+shockwave_strength = 0.02
+light_radius = 220.0
+light_energy = 1.7
+light_time = 0.5
+chain = Array[StringName]([&"explosion_ground_small", &"explosion_ground_small"])
+chain_count = 4
+chain_time = 0.9
+chain_radius = 38.0

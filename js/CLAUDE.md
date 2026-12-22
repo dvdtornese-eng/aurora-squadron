@@ -1,5 +1,9 @@
 # Istruzioni per AI — Aurora Squadron
 
+> Dal 22 dicembre 2026 Davide ha scelto Godot 4.8 come motore del gioco 2D. Lo sviluppo continua in `../godot/`.
+> Questa cartella resta com'è, come riferimento, finché la versione Godot non è approvata: qui solo correzioni. Il vincolo
+> «non migrare motore o renderer» vale per questa versione JavaScript, non per quella nuova.
+
 Prima di intervenire su questa webapp leggere obbligatoriamente:
 
 1. `docs/README.md`
@@ -14,7 +18,7 @@ Prima di intervenire su questa webapp leggere obbligatoriamente:
 
 - Questa cartella è **Aurora Squadron**, non Aurora Pacifico.
 - Mantenere gameplay e presentazione 2D; non migrare motore o renderer.
-- Non modificare la sottocartella `pacifico/`.
+- Il gioco 3D Aurora Pacific sta in un altro repository (`dvdtornese-eng/aurora-pacific`): qui non c'è.
 - Non creare login/password separati: usare l'autenticazione Tornil same-origin.
 - Non inventare endpoint di registrazione, login o salvataggio: verificarli nel codice del portale.
 - Non cambiare fisica, collisioni, HP, punteggi o bilanciamento come effetto collaterale dei VFX.

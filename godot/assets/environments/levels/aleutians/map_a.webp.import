@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cjicl7sq8dex0"
+path="res://.godot/imported/map_a.webp-0f9fefef9f71bb7e85238087867ac1b4.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/aleutians/map_a.webp"
+dest_files=["res://.godot/imported/map_a.webp-0f9fefef9f71bb7e85238087867ac1b4.image"]
+
+[params]
+

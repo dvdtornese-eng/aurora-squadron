@@ -1,0 +1,82 @@
+class_name PlayerInput
+extends Node
+## Legge tastiera, mouse, dito e controller e li passa alla simulazione.
+## Il dito trascina l'aereo da dovunque si tocchi, senza coprirlo; il mouse lo guida direttamente.
+
+enum Device { MOUSE, TOUCH, KEYBOARD, GAMEPAD }
+
+signal device_changed(device: Device)
+
+var sim: Sim
+## Trasforma un punto dello schermo in un punto del campo.
+var to_field := Callable()
+var device := Device.TOUCH if OS.has_feature("mobile") else Device.MOUSE
+var _finger := -1
+var _grab := Vector2.ZERO
+var _touch := Vector2.ZERO
+
+
+func _use(d: Device) -> void:
+	if d != device:
+		device = d
+		device_changed.emit(d)
+
+
+func release() -> void:
+	_finger = -1
+
+
+func _process(_delta: float) -> void:
+	if sim == null:
+		return
+	var axis := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	sim.input_axis = axis
+	if axis != Vector2.ZERO:
+		_finger = -1
+		sim.input_target = Vector2.INF
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		_use(Device.KEYBOARD)
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.3):
+		_use(Device.GAMEPAD)
+	if sim == null or not sim.playing:
+		return
+	if event.is_action_pressed(&"bomb"):
+		sim.use_bomb()
+	elif event.is_action_pressed(&"missiles"):
+		sim.use_missiles()
+	elif event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag and event.index == _finger:
+		_use(Device.TOUCH)
+		_touch += (to_field.call(event.position) - to_field.call(event.position - event.relative)) * Settings.touch_sensitivity
+		# Oltre il bordo il dito non accumula strada: tornando indietro l'aereo risponde subito.
+		var goal := (_touch + _grab).clamp(Vector2(Player.MARGIN, Player.TOP), Vector2(K.W - Player.MARGIN, sim.field_h - Player.BOTTOM))
+		_touch = goal - _grab
+		sim.input_target = goal
+	elif event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_on_mouse(event)
+
+
+func _on_touch(event: InputEventScreenTouch) -> void:
+	_use(Device.TOUCH)
+	if event.pressed and _finger < 0:
+		_finger = event.index
+		_touch = to_field.call(event.position)
+		_grab = Vector2(sim.player.x, sim.player.y) - _touch
+	elif not event.pressed and event.index == _finger:
+		_finger = -1
+		sim.input_target = Vector2.INF
+
+
+func _on_mouse(event: InputEventMouse) -> void:
+	_use(Device.MOUSE)
+	if event is InputEventMouseMotion:
+		sim.input_target = to_field.call(event.position)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			sim.use_missiles()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			sim.use_bomb()

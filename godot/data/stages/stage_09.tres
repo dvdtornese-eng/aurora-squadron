@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_ft8rq"]
+
+[resource]
+script = ExtResource("1_ft8rq")
+number = 9
+title = "CAPE ESPERANCE · OCTOBER 1942"
+brief = "Night operations around Guadalcanal. Break through the escort screen and stop reinforcements reaching the island."
+look = &"atoll"
+boss_type = &"dread"
+boss_name = "NIGHT NAVAL CONVOY"
+boss_look = &"cruiser"
+screenplay = "fleet heli air:snake subs flotilla darts naval air:dloop fleet heli bomber subs air:spiral flotilla fighters fleet air:twin mix finale"

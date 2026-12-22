@@ -1,0 +1,562 @@
+{
+ "carrier": {
+  "file": "carrier.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "note": "Akagi, prua in su; ponte circa 51 di larghezza, 64 con le piazzole, 236 di lunghezza. Torri boss_turret nei punti turrets"
+ },
+ "carrier_damaged": {
+  "file": "carrier_damaged.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "fires": [
+   [
+    3,
+    -31
+   ],
+   [
+    -7,
+    38
+   ],
+   [
+    12,
+    92
+   ]
+  ],
+  "note": "stesso scafo colpito: da usare sotto il 45% di vita. fires = punti dove accendere fuoco e fumo"
+ },
+ "battleship": {
+  "file": "battleship.png",
+  "w": 70,
+  "h": 200,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -46
+   ],
+   [
+    20,
+    -46
+   ],
+   [
+    -20,
+    6
+   ],
+   [
+    20,
+    6
+   ],
+   [
+    -20,
+    54
+   ],
+   [
+    20,
+    54
+   ]
+  ],
+  "note": "Kirishima (classe Kongo), prua in su; scafo circa 50x188, 65 con le piazzole. boss_turret nei punti turrets"
+ },
+ "battleship_damaged": {
+  "file": "battleship_damaged.png",
+  "w": 70,
+  "h": 200,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -46
+   ],
+   [
+    20,
+    -46
+   ],
+   [
+    -20,
+    6
+   ],
+   [
+    20,
+    6
+   ],
+   [
+    -20,
+    54
+   ],
+   [
+    20,
+    54
+   ]
+  ],
+  "fires": [
+   [
+    17,
+    -28
+   ],
+   [
+    -16,
+    36
+   ],
+   [
+    3,
+    72
+   ],
+   [
+    0,
+    12
+   ]
+  ],
+  "note": "stesso scafo colpito; fires = punti dove accendere fuoco e fumo"
+ },
+ "allied_carrier": {
+  "file": "allied_carrier.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "note": "portaerei americana classe Yorktown, prua in su: pista libera dal centro verso prua (x tra -15 e 15, y da 40 a -108)"
+ },
+ "boss_turret": {
+  "file": "boss_turret.png",
+  "w": 52,
+  "h": 52,
+  "scale": 3,
+  "frames": 1,
+  "muzzles": [
+   [
+    -3.7,
+    -24.6
+   ],
+   [
+    3.7,
+    -24.6
+   ]
+  ],
+  "note": "torre binata: perno al centro, corpo circa 23x26, bocche a (-3.7,-24.6) e (3.7,-24.6)"
+ },
+ "boss_turret_dead": {
+  "file": "boss_turret_dead.png",
+  "w": 52,
+  "h": 52,
+  "scale": 3,
+  "frames": 1,
+  "note": "torre distrutta, stesso perno"
+ },
+ "carrier_shoho": {
+  "file": "carrier_shoho.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "note": "Shoho (Mar dei Coralli, maggio 1942), prua in su: portaerei leggera senza isola, ponte stretto e prora scoperta. Torri boss_turret nei punti turrets"
+ },
+ "carrier_shoho_damaged": {
+  "file": "carrier_shoho_damaged.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "fires": [
+   [
+    2,
+    -17
+   ],
+   [
+    -6,
+    68
+   ],
+   [
+    7,
+    94
+   ]
+  ],
+  "note": "stesso scafo colpito: da usare sotto il 45% di vita. fires = punti dove accendere fuoco e fumo"
+ },
+ "carrier_shokaku": {
+  "file": "carrier_shokaku.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "note": "Shokaku (Salomone orientali, agosto 1942), prua in su: isola e due fumaioli a dritta, ponte chiaro. Torri boss_turret nei punti turrets"
+ },
+ "carrier_shokaku_damaged": {
+  "file": "carrier_shokaku_damaged.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "fires": [
+   [
+    -4,
+    -30
+   ],
+   [
+    6,
+    40
+   ],
+   [
+    -1,
+    84
+   ]
+  ],
+  "note": "stesso scafo colpito: da usare sotto il 45% di vita. fires = punti dove accendere fuoco e fumo"
+ },
+ "carrier_zuikaku": {
+  "file": "carrier_zuikaku.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "note": "Zuikaku (Santa Cruz, ottobre 1942), prua in su: gemella della Shokaku con ponte mimetizzato. Torri boss_turret nei punti turrets"
+ },
+ "carrier_zuikaku_damaged": {
+  "file": "carrier_zuikaku_damaged.png",
+  "w": 90,
+  "h": 250,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -70
+   ],
+   [
+    20,
+    -70
+   ],
+   [
+    -20,
+    12
+   ],
+   [
+    20,
+    12
+   ],
+   [
+    -20,
+    70
+   ],
+   [
+    20,
+    70
+   ]
+  ],
+  "fires": [
+   [
+    3,
+    -45
+   ],
+   [
+    -7,
+    38
+   ],
+   [
+    6,
+    76
+   ]
+  ],
+  "note": "stesso scafo colpito: da usare sotto il 45% di vita. fires = punti dove accendere fuoco e fumo"
+ },
+ "cruiser": {
+  "file": "cruiser.png",
+  "w": 70,
+  "h": 200,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -46
+   ],
+   [
+    20,
+    -46
+   ],
+   [
+    -20,
+    6
+   ],
+   [
+    20,
+    6
+   ],
+   [
+    -20,
+    54
+   ],
+   [
+    20,
+    54
+   ]
+  ],
+  "note": "incrociatore pesante giapponese (tipo Aoba/Takao), prua in su; scafo circa 40x194, 65 con le piazzole. boss_turret nei punti turrets"
+ },
+ "cruiser_damaged": {
+  "file": "cruiser_damaged.png",
+  "w": 70,
+  "h": 200,
+  "scale": 3,
+  "frames": 1,
+  "turrets": [
+   [
+    -20,
+    -46
+   ],
+   [
+    20,
+    -46
+   ],
+   [
+    -20,
+    6
+   ],
+   [
+    20,
+    6
+   ],
+   [
+    -20,
+    54
+   ],
+   [
+    20,
+    54
+   ]
+  ],
+  "fires": [
+   [
+    11,
+    31
+   ],
+   [
+    -11,
+    -19
+   ],
+   [
+    1.5,
+    76.5
+   ],
+   [
+    0,
+    12
+   ]
+  ],
+  "note": "stesso scafo colpito; fires = punti dove accendere fuoco e fumo"
+ },
+ "transport": {
+  "file": "transport.png",
+  "w": 34,
+  "h": 110,
+  "scale": 3,
+  "frames": 1,
+  "note": "piroscafo da trasporto truppe («maru») del convoglio, circa 24x96, prua in su; nave di scorta accanto al boss"
+ },
+ "transport_dead": {
+  "file": "transport_dead.png",
+  "w": 34,
+  "h": 110,
+  "scale": 3,
+  "frames": 1,
+  "fires": [
+   [
+    0,
+    -12
+   ],
+   [
+    -1,
+    16
+   ]
+  ],
+  "note": "trasporto spezzato e bruciato che affonda"
+ }
+}

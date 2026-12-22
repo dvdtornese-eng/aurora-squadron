@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_p80hr"]
+
+[resource]
+script = ExtResource("1_p80hr")
+id = &"kofi"
+pilot_name = "KOFI MENSAH"
+tag = "RAF Volunteer · Gold Coast"
+bio = "A gifted pilot with a steady hand. His Dauntless brings the squadron’s heaviest dive-bombing punch."
+perk = "HARDENED SHIELDS — shields last 50% longer"
+plane_name = "SBD DAUNTLESS"
+role = "Dive bomber"
+sprite = &"dauntless"
+accent = Color(0.24705882, 0.8784314, 0.7529412, 1)
+bolt_color = Color(0.18039216, 0.8784314, 0.7058824, 1)
+speed = 0.84
+fire_rate = 0.85
+damage = 1.6
+armor = 4
+hit_radius = 7.0
+start_missiles = 4
+shield_mult = 1.5
+stats = PackedInt32Array(2, 2, 5, 4)

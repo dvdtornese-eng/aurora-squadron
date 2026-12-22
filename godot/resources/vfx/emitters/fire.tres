@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="VfxEmitterPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_3iymj"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_emitter_preset.gd" id="2_s4acx"]
+
+[sub_resource type="Resource" id="Resource_0lhho"]
+script = ExtResource("1_3iymj")
+kind_spread = 1
+life = Vector2(0.55, 0.85)
+size = Vector2(6, 8.5)
+growth = 1.4
+speed = Vector2(3, 14)
+drag = 2.0
+inherit = 0.15
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.13, 0.125, 0.12, 1)
+param = 1.05
+opacity = 0.85
+
+[sub_resource type="Resource" id="Resource_dvofr"]
+script = ExtResource("1_3iymj")
+kind = 4
+delay = Vector2(0.1, 0.22)
+life = Vector2(1, 1.7)
+size = Vector2(7, 10)
+growth = 1.9
+speed = Vector2(3, 14)
+drag = 2.0
+inherit = 0.1
+color = Color(0.2, 0.185, 0.175, 1)
+color_b = Color(0.08, 0.075, 0.07, 1)
+param = 0.0
+opacity = 0.7
+
+[sub_resource type="Resource" id="Resource_eyhsh"]
+script = ExtResource("1_3iymj")
+field = 1
+life = Vector2(0.3, 0.7)
+size = Vector2(0.4, 0.75)
+speed = Vector2(10, 60)
+drag = 2.5
+inherit = 0.2
+color = Color(1, 0.82, 0.42, 1)
+color_b = Color(1, 0.5, 0.2, 1)
+param = 0.03
+
+[resource]
+script = ExtResource("2_s4acx")
+id = &"fire"
+layers = Array[ExtResource("1_3iymj")]([SubResource("Resource_0lhho"), SubResource("Resource_dvofr"), SubResource("Resource_eyhsh")])
+rates = PackedFloat32Array(26, 13, 9)

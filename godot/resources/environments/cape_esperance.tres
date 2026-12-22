@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="SceneryTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]
+
+[sub_resource type="Resource" id="later"]
+script = ExtResource("1")
+grass_tint = Color(0.8, 0.92, 0.78, 1)
+grass_tint_b = Color(0.96, 0.98, 0.78, 1)
+canopy_tint = Color(0.92, 1.0, 0.92, 1)
+plant_tint = Color(0.95, 1.0, 0.94, 1)
+sun_tint = Color(0.34, 0.45, 0.67, 1)
+shade_tint = Color(0.13, 0.18, 0.3, 1)
+haze_color = Color(0.16, 0.24, 0.38, 1)
+haze = 0.08
+mist = 0.42
+saturation = 0.62
+water_shallow = Color(0.14, 0.34, 0.44, 1)
+water_deep = Color(0.04, 0.11, 0.21, 1)
+sky_tint = Color(0.42, 0.55, 0.78, 1)
+glint = 1.7
+glint_color = Color(0.72, 0.86, 1.0, 1)
+whitecaps = 0.08
+caustics = 0.1
+clouds = 0.65
+cloud_lit = Color(0.44, 0.54, 0.72, 1)
+cloud_dark = Color(0.13, 0.18, 0.3, 1)
+cloud_shadow = 0.35
+high_clouds = 0.35
+night_lights = 1.25
+foam_color = Color(0.82, 0.9, 1.0, 1)
+actor_light = Color(0.78, 0.86, 1.02, 1)
+shadow_strength = 0.5
+
+[resource]
+script = ExtResource("1")
+grass_tint = Color(0.8, 0.92, 0.78, 1)
+grass_tint_b = Color(0.96, 0.98, 0.78, 1)
+canopy_tint = Color(0.92, 1.0, 0.92, 1)
+plant_tint = Color(0.95, 1.0, 0.94, 1)
+sun_tint = Color(0.4, 0.52, 0.74, 1)
+shade_tint = Color(0.13, 0.18, 0.3, 1)
+haze_color = Color(0.16, 0.24, 0.38, 1)
+haze = 0.08
+mist = 0.3
+saturation = 0.62
+water_shallow = Color(0.14, 0.34, 0.44, 1)
+water_deep = Color(0.04, 0.11, 0.21, 1)
+sky_tint = Color(0.42, 0.55, 0.78, 1)
+glint = 1.7
+glint_color = Color(0.72, 0.86, 1.0, 1)
+whitecaps = 0.08
+caustics = 0.1
+clouds = 0.5
+cloud_lit = Color(0.44, 0.54, 0.72, 1)
+cloud_dark = Color(0.13, 0.18, 0.3, 1)
+cloud_shadow = 0.35
+high_clouds = 0.35
+night_lights = 1.1
+foam_color = Color(0.82, 0.9, 1.0, 1)
+actor_light = Color(0.78, 0.86, 1.02, 1)
+shadow_strength = 0.5
+later = SubResource("later")
