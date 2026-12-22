@@ -4,7 +4,7 @@ extends Node2D
 ## Gli effetti fanno lo stesso per conto loro con Vfx.warm.
 ## La scheda grafica compila uno shader la prima volta che lo disegna, e lo compila di nuovo la prima volta che una luce lo tocca:
 ## senza questo il gioco si ferma per un attimo alla prima esplosione, alla prima nave, alla prima nuvola.
-## A ogni passo se ne vedono pochi: prima tutti illuminati, poi tutti senza luci.
+## A ogni passo se ne vedono pochi: prima tutti illuminati, poi tutti senza luci (se gli effetti le usano).
 
 const SPRITES: Array[Shader] = [ActorView.FX, ActorView.SHADOW, ShipWake.SHADER, SinkingShip.HULL_SHADER, SinkingShip.WATER_SHADER, PlayerView.SHIELD,
 		preload("res://shaders/ui/vignette.gdshader")]
@@ -14,8 +14,8 @@ const TRACER := preload("res://shaders/vfx/tracer.gdshader")
 const WEATHER: Array[StringName] = [&"rain", &"ash", &"embers"]
 const SIDE := 4.0
 const GROUP := 2
-## Passi in tutto: 22 campioni, a gruppi, due volte.
-const STEPS := 22
+## Passi per vedere una volta tutti i 22 campioni.
+const ROUND := 11
 
 ## Godot butta lo shader di un materiale di serie quando nessuno lo usa più, e poi lo ricompila: questi restano.
 static var _kept: Array[Material] = []
@@ -45,18 +45,21 @@ func setup(scenery: WorldScenery) -> ShaderWarmup:
 		if drops is GPUParticles2D:
 			_kept.append((drops as GPUParticles2D).process_material)
 		add_child(drops)
-	assert(ceili(get_child_count() / float(GROUP)) * 2 == STEPS)
+	assert(ceili(get_child_count() / float(GROUP)) == ROUND)
 	return self
+
+
+static func steps() -> int:
+	return ROUND * 2 if Vfx.has_lights() else ROUND
 
 
 ## Mostra i prossimi campioni. Falso quando sono passati tutti.
 func step() -> bool:
-	if done >= STEPS:
+	if done >= steps():
 		return false
-	var half := STEPS / 2
 	for i in get_child_count():
-		(get_child(i) as CanvasItem).visible = i / GROUP == done % half
-	Vfx.light_all(global_position, done < half)
+		(get_child(i) as CanvasItem).visible = i / GROUP == done % ROUND
+	Vfx.light_all(global_position, done < ROUND)
 	done += 1
 	return true
 

@@ -37,10 +37,11 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 «Funziona» vuol dire provato nel gioco avviato. La fluidità si dichiara solo dopo una misura su un dispositivo vero.
 - Proprietà `@export` di tipo `Packed...Array`: valore iniziale `:= PackedFloat32Array()`, mai `= []`, altrimenti nelle versioni
   esportate i valori delle risorse si perdono (`tools/esporta_web.sh` lo controlla).
-- Versione web: il primo pacco porta solo il menu (circa 10 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
+- Versione web: il primo pacco porta solo il menu (6,5 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
   che non serve al menu va coperta da `exclude_filter` del profilo «Web»; `platforms/web/pacchi.json` dice in quale pacco arriva dopo
   (se non la nomina, «flight»). `tests/platforms/prova_pacchi.sh` controlla che ogni quadro trovi tutto.
+  Le immagini le ricomprime `tools/alleggerisci_web.py` (serve `pip install -r tools/requisiti_web.txt`): le regole per cartella sono in cima.
 - I pezzi si scaricano con XMLHttpRequest, mai leggendo `fetch().body` un poco per volta: Safari 26 non consegna la fine se la pagina è
   occupata, e il secondo scaricamento non finiva mai (https://bugs.webkit.org/show_bug.cgi?id=322545).
 - `platforms/web/motore.zip` è Godot senza le parti che il gioco non usa (fisica, navigazione, 3D, SVG, OpenType avanzato…): se ne serve
-  una, si aggiunge in `tools/compila_motore_web.sh` e si ricompila.
+  una, si toglie da `platforms/web/motore.json` o si aggiunge in `tools/compila_motore_web.sh`, e si ricompila.

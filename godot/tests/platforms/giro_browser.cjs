@@ -28,7 +28,7 @@ console.log = (...words) => {
 let beats = 0;
 (function count() { beats++; requestAnimationFrame(count); })();
 setInterval(() => {
-	const packs = window.auroraPacks && ['hangar', 'flight', 'charts', 'front', 'far_front'].map((n) => auroraPacks.status(n) + ':' + (auroraPacks.received(n) / 1e6).toFixed(1));
+	const packs = window.auroraPacks && ['hangar', 'flight', 'music', 'charts', 'front', 'music_late', 'far_front'].map((n) => auroraPacks.status(n) + ':' + (auroraPacks.received(n) / 1e6).toFixed(1));
 	const note = document.getElementById('note');
 	navigator.sendBeacon('/spia', 'GIRO battito ' + [beats, document.visibilityState, packs, note && note.textContent].join(' '));
 }, 10000);

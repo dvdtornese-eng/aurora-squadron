@@ -18,13 +18,16 @@ enum Status { LOADING, READY, OFFLINE, LOST }
 const HANGAR := &"hangar"
 ## Tutto il quadro 1: serve per qualunque volo.
 const FLIGHT := &"flight"
+## Musiche del quadro 1, dell'hangar e degli esiti; e tutte le altre. Per volare non si aspettano: la musica entra quando arriva.
+const MUSIC := &"music"
+const MUSIC_LATE := &"music_late"
 ## Carta della campagna ed esiti.
 const CHARTS := &"charts"
-## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici, i terreni e le musiche del pacco prima.
+## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici e i terreni del pacco prima.
 const FRONT := &"front"
 const FAR_FRONT := &"far_front"
 ## Nell'ordine in cui si scaricano.
-const PACKS: Array[StringName] = [HANGAR, FLIGHT, CHARTS, FRONT, FAR_FRONT]
+const PACKS: Array[StringName] = [HANGAR, FLIGHT, MUSIC, CHARTS, FRONT, MUSIC_LATE, FAR_FRONT]
 const POLL := 0.25
 
 var complete := true
@@ -125,8 +128,9 @@ func _process(delta: float) -> void:
 		_renewed = true
 		_page.renew()
 	for pack: StringName in _missing.duplicate():
-		# Aprire un pacco ferma tutto per qualche fotogramma: mai in volo, a meno che non lo si stia aspettando.
-		if int(_page.status(String(pack))) == Status.READY and (_awaited.has(pack) or Game.state != Game.State.PLAY):
+		# Aprire un pacco ferma tutto per qualche fotogramma: mai in volo, a meno che non lo si stia aspettando. Quello delle prime
+		# musiche è piccolo, e senza si volerebbe in silenzio.
+		if int(_page.status(String(pack))) == Status.READY and (_awaited.has(pack) or pack == MUSIC or Game.state != Game.State.PLAY):
 			_mount(pack)
 
 

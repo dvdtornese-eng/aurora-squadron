@@ -4,6 +4,7 @@
 Nel motore completo quel codice funziona, nel browser lo script intero non si carica.
     python3 tools/controlla_motore_web.py        dalla cartella del progetto
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 radice = Path(__file__).resolve().parent.parent
 righe = [r for r in (radice / "platforms/web/motore_mancanti.txt").read_text().splitlines() if r and r[0] != "#"]
 classi = {r for r in righe if "." not in r}
+classi.update(json.loads((radice / "platforms/web/motore.json").read_text())["disabled_classes"])
 voci = re.compile(r"(?<![\w.])(?:" + "|".join(re.escape(r) for r in righe if "." in r) + r")\b")
 errori = []
 for cartella in ("scripts", "scenes", "resources", "data"):
