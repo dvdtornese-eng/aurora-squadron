@@ -388,18 +388,39 @@ func _back() -> void:
 	await _wait(5)
 	_check(not paused and _top() == "", "Esc dalla pausa riprende il volo")
 	_check(_heard.count(&"pause_requested") == 1 and _heard.count(&"resume_requested") == 1, "una pausa e una ripresa, senza doppioni")
-	# «Indietro» di Android arriva come tasto, come avviso del sistema o in tutti e due i modi.
-	for how: String in ["tasto", "avviso", "tasto e avviso"]:
-		var before: int = ui.device
-		if how.contains("tasto"):
-			await _key(KEY_BACK)
-		if how.contains("avviso"):
+	# Android: il gesto dal bordo manda un avviso, il tasto ne manda due (quando scende e quando risale). Contano una volta sola.
+	var before: int = ui.device
+	for how: String in ["gesto", "tasto"]:
+		for pausing: bool in [true, false]:
+			OS.delay_msec(450)
+			if how == "tasto":
+				await _phone_key()
+			else:
+				await _phone_swipe()
+			_check(paused == pausing and ui.device == before, "indietro del telefono (%s): %s" % [how, "pausa" if pausing else "riprende"])
+
+
+func _phone_swipe() -> void:
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(5)
+
+
+## Come fa Godot 4.8 (platform/android/android_input_handler.cpp).
+func _phone_key() -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_BACK
+		e.physical_keycode = KEY_BACK
+		e.pressed = down
+		if down:
+			Input.parse_input_event(e)
+			await _wait(1)
 			root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-		await _wait(12)
-		_check(paused and _top() == "pause" and ui.device == before, "indietro del telefono (%s) mette in pausa e non fa comparire i tasti" % how)
-		root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-		await _wait(12)
-		_check(not paused, "e ripremuto riprende il volo")
+			OS.delay_msec(600)      # il dito resta sul tasto
+		else:
+			root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			Input.parse_input_event(e)
+		await _wait(3)
 
 
 # ================= più dita =================

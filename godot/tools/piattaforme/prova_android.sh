@@ -19,7 +19,12 @@ scatta() {
 	passo "foto $1  memoria $(adb shell dumpsys meminfo $pacco | awk '/TOTAL PSS/ {print int($3 / 1024)}') MB"
 }
 tocca() { adb shell input tap $((L * $1 / 1000)) $((A - L * $2 / 1000)); }   # millesimi della larghezza, da sinistra e dal basso
-avvia() { adb shell monkey -p $pacco -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep "${ATTESA:-30}"; }
+apri() { adb shell monkey -p $pacco -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
+avvia() {      # un telefono simulato può metterci da 15 a 60 secondi: si aspetta che Android dica «disegnato»
+	local prima; prima=$(grep -c "Fully drawn $pacco" "$foto/tutto.log" || true); apri
+	for _ in $(seq 60); do [ "$(grep -c "Fully drawn $pacco" "$foto/tutto.log" || true)" -gt "$prima" ] && break; sleep 2; done
+	sleep 8
+}
 
 passo "installazione"; LIMITE=300 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed      # senza, il primo avvio è coperto dall'avviso «schermo intero» di Android
@@ -33,7 +38,7 @@ adb shell input swipe $((L / 2)) $((A * 3 / 5)) $((L / 5)) $((A / 2)) 1500; slee
 adb shell input keyevent KEYCODE_BACK; sleep 4; scatta pausa
 adb shell input keyevent KEYCODE_HOME; sleep 5
 adb shell am send-trim-memory $pacco MODERATE || true
-avvia; scatta ritorno
+apri; sleep 10; scatta ritorno
 adb logcat -d -s godot:V AndroidRuntime:E DEBUG:F > "$foto/android.log"
 adb shell am force-stop $pacco
 avvia; scatta secondo_avvio
