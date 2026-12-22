@@ -27,6 +27,7 @@ func _init() -> void:
 		var kv := a.split("=")
 		_opt[kv[0]] = kv[1]
 	_curves()
+	_waiting()
 	print("quadro | volo s | andatura | nemici/min | in vista: medi, massimo | cielo vuoto: quanto, pausa più lunga | colpi/min | ferite | arma | bonus | novità (secondo, altri in vista)")
 	var before := 0.0
 	for n in range(1, Campaign.STAGE_COUNT + 1):
@@ -52,6 +53,19 @@ func _curves() -> void:
 		for curve: Array in [["andatura", Campaign.speed_min, Campaign.speed_max], ["difficoltà", Campaign.difficulty_min, Campaign.difficulty_max]]:
 			_check(curve[1].call(n) > curve[1].call(n - 1) and curve[2].call(n) > curve[2].call(n - 1), "%s: il quadro %d non sale" % [curve[0], n])
 			_check(curve[1].call(n) < curve[2].call(n - 1), "%s: il quadro %d parte più forte della fine del precedente" % [curve[0], n])
+
+
+## Chi aspetta un posto adatto ci riprova anche nel quadro dopo, dove la strada riparte da zero.
+func _waiting() -> void:
+	var s := Sim.new(Campaign.pilot(&"vega"))
+	s.start(1)
+	var jet: Array[Screenplay.Cue] = s.script_cues.filter(func(c: Screenplay.Cue) -> bool: return c.action == &"jet").slice(0, 1)
+	s.scroll = s.stage_length * 0.9
+	for n: int in [1, 2]:
+		s.waiting_cues = jet.duplicate()
+		s.step(DT)
+		_check(s.waiting_cues.is_empty(), "quadro %d: le comparse in attesa non ripartono" % n)
+		s._enter_stage(2)
 
 
 func _fly(n: int) -> float:
