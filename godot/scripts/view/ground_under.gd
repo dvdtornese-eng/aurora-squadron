@@ -106,7 +106,7 @@ static func _textures() -> void:
 	if _tread != null:
 		return
 	# traccia: fondo appena segnato e due maglie più scure, bordi morbidi ai lati
-	var img := Image.create(12, 16, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(12, 16, false, Image.FORMAT_RGBA8)
 	for y in 16:
 		var link := 1.0 if y % 8 < 4 else 0.45
 		for x in 12:

@@ -134,7 +134,7 @@ func _add_lamps(ahead: float) -> void:
 static func _make_beam() -> ImageTexture:
 	var w := 72
 	var h := 96
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
 	for y in h:
 		var far := (h - 0.5 - y) / h
 		for x in w:
