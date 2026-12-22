@@ -9,7 +9,7 @@ const REACH := 86.0
 
 func _init() -> void:
 	health = 1.45
-	hover_y = 138.0
+	hover_y = 148.0
 	hint = "HIT THE EYE WHEN IT OPENS!"
 
 
@@ -25,10 +25,12 @@ func setup(b: Boss) -> void:
 
 func move(_s: Sim, b: Boss, dt: float) -> void:
 	var pulling := not b.beams.is_empty()
-	b.goal = Vector2(K.W / 2.0 + 62.0 * sin(b.t * 0.42), b.hover_y)
+	if not pulling:
+		b.goal = Vector2(K.W / 2.0 + 62.0 * sin(b.t * 0.42), 0.0)
+	b.goal.y = b.hover_y + 7.0 * sin(b.t * 1.1)
 	if b.phase != Boss.Phase.FIGHT:
 		b.y = b.hover_y
-	elif not pulling:
+	else:
 		glide(b, dt, 1.6, 90.0)
 	var spin := b.t * SPIN * (1.35 if b.enraged else 1.0)
 	for i in b.parts.size():

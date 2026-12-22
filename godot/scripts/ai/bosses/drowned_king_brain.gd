@@ -10,7 +10,7 @@ const ROOT: Array[Vector2] = [Vector2(-44, 22), Vector2(44, 22)]
 func _init() -> void:
 	place = Boss.Place.SEA
 	health = 1.45
-	hover_y = 140.0
+	hover_y = 150.0
 	hint = "BREAK THE CLAWS!"
 
 

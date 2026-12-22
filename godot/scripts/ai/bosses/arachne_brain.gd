@@ -7,7 +7,7 @@ extends BossBrain
 func _init() -> void:
 	place = Boss.Place.LAND
 	health = 1.5
-	hover_y = 138.0
+	hover_y = 148.0
 	hint = "WATCH THE RED LINE!"
 
 
@@ -28,6 +28,7 @@ func move(s: Sim, b: Boss, dt: float) -> void:
 	if b.beams.is_empty() and ready(b.cooldowns, &"walk", 2.4 if b.enraged else 3.0, dt):
 		var far := 34.0 + 14.0 * b.parts_alive()
 		b.goal = Vector2(clampf(b.x + clampf(s.player.x - b.x, -far, far), 80.0, K.W - 80.0), b.hover_y + 22.0 * sin(b.t * 1.7))
+	b.goal.y += 9.0 * cos(b.t * 2.6) * dt      # respira sulle zampe anche mentre prende la mira
 	glide(b, dt, 3.4, 130.0)
 
 

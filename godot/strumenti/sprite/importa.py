@@ -7,13 +7,13 @@ import pathlib
 import re
 A = pathlib.Path(__file__).resolve().parents[2] / 'assets'
 n = 0
-for c in ('aircraft', 'enemies/air', 'enemies/ground', 'enemies/sea', 'enemies/rig', 'enemies/mutation', 'enemies/machines', 'enemies/invasion', 'bosses', 'hangar'):
+for c in ('aircraft', 'enemies/air', 'enemies/ground', 'enemies/sea', 'enemies/rig', 'enemies/mutation', 'enemies/machines', 'enemies/invasion', 'enemies/rocks', 'bosses', 'zombies', 'hangar'):
     for f in sorted((A / c).glob('*.import')):
         t = v = f.read_text()
         regole = {'mipmaps/generate': 'true'}
         if c == 'hangar':
             regole = {'mipmaps/generate': 'false', 'compress/mode': 1, 'compress/lossy_quality': 0.85}
-        elif c.startswith('enemies') and not f.name.endswith('_n.webp.import') and not f.name.startswith('wake_noise'):
+        elif (c.startswith('enemies') or c == 'zombies') and not f.name.endswith('_n.webp.import') and not f.name.startswith('wake_noise'):
             regole.update({'compress/mode': 1, 'compress/lossy_quality': 0.85})
         elif c == 'bosses':
             regole.update({'compress/mode': 1, 'compress/lossy_quality': 0.9})

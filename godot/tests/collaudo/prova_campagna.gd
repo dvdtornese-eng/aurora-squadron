@@ -4,6 +4,8 @@ extends SceneTree
 
 const FILE := "user://collaudo_campagna.json"
 const DT := 1.0 / 60.0
+## Parti senza un interprete nel primo capitolo: le chiede il copione, le fa solo un attore dei capitoli dopo.
+const PARTI: Array[StringName] = [&"viper", &"lancer", &"titan", &"ghost", &"reaper", &"hammer", &"tank_heavy"]
 
 var _difetti := 0
 var _prove := 0
@@ -23,6 +25,7 @@ func _vai() -> void:
 	Campaign.drafts.clear()
 	_ordine()
 	_attori()
+	_massi()
 	_bonus_finito()
 	_bonus_caduto()
 	_ultimo_bonus()
@@ -96,7 +99,7 @@ func _struttura() -> void:
 	storti.clear()
 	for id: StringName in Roster.INFO:
 		for role: StringName in Roster.roles(id):
-			if not Roster.INFO.has(role) or not Roster.roles(role).is_empty():
+			if role not in PARTI and (not Roster.INFO.has(role) or not Roster.roles(role).is_empty()):
 				storti.append("%s: %s" % [id, role])
 	_regola(storti.is_empty(), "Gli attori prendono solo parti che esistono", ", ".join(storti))
 
@@ -150,6 +153,36 @@ func _attori() -> void:
 	var ultimo := Roster.on_stage(Campaign.stage(12))
 	_regola(&"stinger" not in ultimo and &"raptor" in ultimo, "Nel bonus del capitolo 1 volano solo i nemici del capitolo 1", ultimo)
 	Roster.drafts = bozze
+
+
+## Nei bonus cadono massi e monete; il masso grande si spezza in due e chi lo rompe guadagna monete.
+func _massi() -> void:
+	for n in [12, 13, 14, 15]:
+		var s := _sim(n)
+		var visti := {false: 0, true: 0}
+		s.enemy_added.connect(func(e: Enemy) -> void:
+			if e.kind == Enemy.Kind.ROCK:
+				visti[e.heavy] += 1)
+		var monete := 0
+		var fuori := 0
+		for i in 60 * 40:
+			s.inv = 9.0
+			var prima := s.coins.size()
+			s.step(1.0 / 60.0)
+			monete += maxi(0, s.coins.size() - prima)
+			for e in s.air:
+				if e.kind == Enemy.Kind.ROCK and (e.x < -5.0 or e.x > K.W + 5.0):
+					fuori += 1
+		_regola(visti[false] >= 12 and visti[true] >= 1 and monete >= 30 and fuori == 0, "Bonus %d: in 40 secondi cadono massi e monete, sempre in campo" % n, [visti, monete, fuori])
+	var s := _sim(12)
+	s.air.clear()
+	s.coins.clear()
+	Spawner.rock(s, Mulberry.new(5), true)
+	Combat.kill_enemy(s, s.air[0])
+	_regola(s.air.size() == 3 and s.air.slice(1).all(func(e: Enemy) -> bool: return e.kind == Enemy.Kind.ROCK and not e.heavy) and s.coins.size() >= 5,
+			"Un masso grande si spezza in due e lascia monete", [s.air.size(), s.coins.size()])
+	var piani := Campaign.stage(1)
+	_regola(Screenplay.build(piani).all(func(c: Screenplay.Cue) -> bool: return c.action != &"rock"), "Nei quadri della storia non cadono massi")
 
 
 func _bonus_finito() -> void:

@@ -163,7 +163,7 @@ static func _slash(s: Sim, e: Enemy, dt: float) -> void:
 
 ## Disco: scatta da un punto all'altro, si ferma, spara e scatta di nuovo.
 static func _hop(s: Sim, e: Enemy, dt: float) -> void:
-	const W := 9.0
+	const W := 8.0
 	e.vx += ((e.x0 - e.x) * W * W - 2.0 * W * e.vx) * dt
 	e.vy += ((e.target_y - e.y) * W * W - 2.0 * W * e.vy) * dt
 	e.x += e.vx * dt
@@ -178,7 +178,7 @@ static func _hop(s: Sim, e: Enemy, dt: float) -> void:
 		if e.x0 + side * far < 30.0 or e.x0 + side * far > K.W - 30.0:
 			side = -side
 		e.x0 += side * far
-		e.target_y += 62.0 if e.stance < 5 else 260.0
+		e.target_y += 62.0 if e.stance < 5 else 150.0
 		_go(e, e.stance + 1)
 
 
@@ -259,8 +259,8 @@ static func _orbit(s: Sim, e: Enemy, dt: float) -> void:
 	e.cd -= dt
 	e.charge = clampf(1.0 - e.cd / 0.7, 0.0, 1.0) if e.burst == 0 else 1.0
 	if e.cd <= 0.0 and e.burst == 0:
-		e.cd = 3.0 * s.fire_pause
-		e.burst = 7 if e.heavy else 5
+		e.cd = 3.3 * s.fire_pause
+		e.burst = 6 if e.heavy else 3
 		e.burst_t = 0.0
 		e.volley += 1
 	if e.burst > 0:

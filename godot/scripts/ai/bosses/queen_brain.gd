@@ -8,7 +8,7 @@ const DIVE_WARN := 0.9
 
 func _init() -> void:
 	health = 1.35
-	hover_y = 128.0
+	hover_y = 144.0
 	hint = "TEAR OFF THE WINGS!"
 
 

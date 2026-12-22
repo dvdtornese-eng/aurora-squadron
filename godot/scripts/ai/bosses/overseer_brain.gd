@@ -6,7 +6,7 @@ extends BossBrain
 
 func _init() -> void:
 	health = 1.7
-	hover_y = 132.0
+	hover_y = 148.0
 	hint = "STOP THE FANS, THEN THE EYE!"
 
 

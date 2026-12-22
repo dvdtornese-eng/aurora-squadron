@@ -44,16 +44,17 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 
 | Quadro | Novità | Andatura | Volo |
 |---|---|---|---|
-| 1 | ricognitori E7K, caccia A6M2, motovedetta | 34-50 | 1:45 |
-| 2 | camion, carro leggero, contraerea | 37-57 | 1:55 |
-| 3 | A6M3, torpediniera, idrovolante F1M | 39-64 | 2:04 |
-| 4 | Ki-43, aerosilurante B5N, burrasca | 42-71 | 2:14 |
-| 5 | cacciatorpediniere, bombardiere G4M, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
-| 6 | H6K, sommergibile, idrovolante pesante E13A | 47-85 | 2:33 |
-| 7 | carro medio, treno corazzato | 50-92 | 2:42 |
-| 8 | A6M5 | 52-99 | 2:52 |
-| 9 | la notte, l'incrociatore | 55-106 | 3:01 |
-| 10, 11 | tutto insieme | 57-120 | 3:11, 3:20 |
+| 1 | ricognitori, caccia, motovedetta | 34-50 | 1:45 |
+| 2 | camion, carro, contraerea | 37-57 | 1:55 |
+| 3 | seconda squadriglia, motosilurante, idrovolante | 39-64 | 2:04 |
+| 4 | seme volante, vespa, serpente di mare | 42-71 | 2:14 |
+| 5 | razza volante, granchio, fiore acido, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
+| 6 | cacciatorpediniere, bestia alata, sommergibile | 47-85 | 2:33 |
+| 7 | quadricottero, elicottero robot, treno | 50-92 | 2:42 |
+| 8 | drone a reazione, robot a quattro zampe, torre laser | 52-99 | 2:52 |
+| 9 | hovercraft, elicottero a due rotori, fabbrica di droni | 55-106 | 3:01 |
+| 10 | scheggia di luce, treppiede, disco, monolite | 57-113 | 3:11 |
+| 11 | sfera con gli anelli, lancia, incrociatore alieno | 60-120 | 3:20 |
 
 ### Le missioni
 Obiettivi diversi dal solo sparare (richiesta del 22/12/2026). Scorta di un convoglio ai quadri 5 e 11, difesa di una base al 7 e al 10; i
@@ -143,6 +144,7 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
 | Missioni | `mission` in `data/stages`, regole in `scripts/campaign/mission.gd`, disegno in `scripts/view/ally_view.gd` e `scripts/ui/hud/hud_objective.gd` |
 | Facile, normale, asso | `scripts/campaign/difficulty.gd` |
+| Modalità zombie a ondate | `scripts/survival/`, spiegata in `ZOMBIE.md` |
 | Potenziamenti: prezzi ed effetti | `scripts/campaign/upgrades.gd`; nomi e testi in `scripts/ui/upgrades_screen.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |

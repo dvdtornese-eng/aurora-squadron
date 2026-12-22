@@ -40,7 +40,6 @@ var _rays: Dictionary[Boss.Beam, Ray] = {}
 var _shadow: Sprite2D
 var _marks: Node2D
 var _t := 0.0
-var _lean := 0.0
 var _walked := 0.0
 var _last := Vector2.ZERO
 var _aims := PackedFloat32Array()

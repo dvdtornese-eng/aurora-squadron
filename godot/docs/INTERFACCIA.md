@@ -9,9 +9,12 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Pila delle schermate, tasto indietro, dispositivo in uso, area sicura | `scripts/ui/game_ui.gd`, `scenes/menus/interface.tscn` |
 | Base di ogni schermata | `scripts/ui/ui_screen.gd` |
 | Schermate | `scripts/ui/*_screen.gd`, `main_menu.gd`, scene in `scenes/menus/` |
+| Pagina della modalità zombie (vedi `ZOMBIE.md`) | `scripts/ui/survival_screen.gd` |
 | Scelta della difficoltà e il pulsante che la apre (menu, rapporto) | `scripts/ui/difficulty_screen.gd`, `mode_button.gd` |
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
-| Sfondi che si muovono, aereo del menu, aereo dell'hangar, carta | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd`, `chart_view.gd` |
+| Sfondi che si muovono, aereo del menu, aereo dell'hangar | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd` |
+| Mappa della campagna, una pagina per capitolo | `campaign_screen.gd`, `chapter_view.gd` |
+| Storia tra un capitolo e l'altro | `story_screen.gd`, aperta da `Game.story_began` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
 | Disegno di tasti, pulsanti del controller e mouse; riga dei suggerimenti in basso | `scripts/ui/glyph.gd`, `scripts/ui/hint_bar.gd` |
@@ -23,7 +26,7 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 ## Segnali e metodi di `GameUI`
 `play_requested(quadro, pilota)`, `continue_requested`, `training_requested`, `tutorial_skipped`, `retry_requested`,
 `boss_retry_requested`, `pause_requested`, `resume_requested`, `menu_requested`, `bomb_pressed`,
-`missiles_pressed`. Metodi: `bind_sim`, `show_menu`, `show_hud`, `show_pause`, `show_game_over(run)`, `show_victory(run)`; dalle schermate `open(id, dati)` e `back()`.
+`missiles_pressed`, `story_over`. Metodi: `bind_sim`, `show_menu`, `show_hud`, `show_pause`, `show_game_over(run)`, `show_victory(run)`, `show_story(pagine)`; dalle schermate `open(id, dati)` e `back()`.
 
 ## Aggiungere una schermata
 1. Una classe che estende `UiScreen`: i nodi nascono in `build()`, si mettono a posto in `arrange()`, che si ripete a ogni cambio di misura.
@@ -42,12 +45,12 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - In volo niente copre l'aereo: `Hud._uncover_plane` rende trasparente il pulsante che gli sta sopra. Una scritta alla volta: le schede dei
   nemici aspettano titolo e ordine di missione, le linee di vita (`BarsLayer`) spariscono sotto la barra del boss.
 - In volo le scritte che crescono tengono fisso il corpo e usano `draw_set_transform`: ogni corpo nuovo fa ridisegnare il carattere e può dare uno scatto.
-- Le schermate si liberano quando si chiudono: le illustrazioni grandi non restano in memoria. La carta tiene un foglio alla volta.
+- Le schermate si liberano quando si chiudono: le illustrazioni grandi non restano in memoria. La mappa della campagna tiene un quadro alla volta.
 - Con «Reduce motion» niente entra, ondeggia o luccica; con «Reduce flashes» niente lampeggia.
 - La moneta su un pulsante (`UiScreen.call_to_shop`) vuol dire una cosa sola: nell'hangar c'è un potenziamento che ci si può permettere.
   La portano HANGAR nel menu e nel rapporto e UPGRADES nell'hangar.
 - Una risorsa nuova con attribuzione obbligatoria va scritta anche in `credits_screen.gd`, oltre che in `CREDITI.md`.
-- Illustrazioni in `assets/ui/art` e `map`: importazione con perdita, qualità 0,92 (`compress/mode=1`). Caratteri e lamiere senza perdita.
+- Illustrazioni in `assets/ui/art`: importazione con perdita, qualità 0,92 (`compress/mode=1`). Caratteri e lamiere senza perdita.
 - Un mare nuovo negli sfondi va descritto in `Backdrop.WATER`, con le navi fuori dalla fascia.
 
 ## Comandi
@@ -92,10 +95,9 @@ l'accesso già fatto. Se il sito non risponde o si è fuori dal sito, `online` �
 | Immagini | Strumento |
 |---|---|
 | Lamiere, pulsanti, ghiere, carta (`kit/`) | `python3 strumenti/arte/ui_metallo.py` (numpy, Pillow) |
-| Ritratti e sfondi (`art/`) | `strumenti/arte/ui_illustrazioni.py` (FLUX.2 klein 4B in locale) |
+| Ritratti, sfondi e quadri dei capitoli (`art/`) | `strumenti/arte/ui_illustrazioni.py` (FLUX.2 klein 4B in locale) |
 | Aerei in volo (`art/flight/`) | `strumenti/sprite/volo.py` (Blender, circa due minuti l'uno) |
 | Avvio web (`platforms/web/avvio`) | `tools/avvio_web.gd`; il carattere: `pyftsubset assets/fonts/BarlowCondensed-Bold.ttf --unicodes=U+0020-007E,U+2026 --flavor=woff2` |
-| Carta nautica (`map/`) | `strumenti/arte/ui_carta.py` (scarica rilievi e coste) |
 
 ## Prove
 ```bash

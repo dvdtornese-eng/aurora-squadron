@@ -35,6 +35,13 @@ func _run() -> void:
 	await _menus(main.ui)
 	_open("flight")
 	missing.clear()
+	# Subito dopo il quadro 1 si possono volare le ondate: devono bastare il volo e gli zombie, arrivati a elenco degli sprite già letto.
+	_game.start(1)
+	await _fly(1.0)
+	_game.to_menu()
+	await process_frame
+	_open("zombies")
+	await _waves()
 	var campaign: GDScript = load("res://scripts/campaign/campaign.gd")
 	var chapter := 0
 	for stage: int in campaign.ORDER:
@@ -90,6 +97,29 @@ func _menus(ui: Node) -> void:
 	_game.to_menu()
 	await process_frame
 	root.get_node("Profile").pilot = &"vega"      # girando l'hangar il pilota cambia, e gli altri aerei arrivano dopo
+
+
+## Ogni zombie e i due boss.
+func _waves() -> void:
+	print("ondate")
+	_game.start(20)
+	var sim: Object = _game.sim
+	for first: int in [6, 4, 9]:      # l'ondata 7 con tutti, poi i due boss
+		sim.survival.wave = first
+		sim.survival.rest(sim, 0.1)
+		for i in 60 * 14:
+			sim.lives = sim.max_lives
+			sim.shield = 5.0
+			await process_frame
+		if first != 6:
+			if sim.boss == null:
+				printerr("ERROR: ondata %d, il boss non è arrivato" % (first + 1))
+			else:
+				load("res://scripts/combat/boss_fight.gd").kill(sim, sim.boss)
+			for i in 60 * 5:
+				await process_frame
+	_game.to_menu()
+	await process_frame
 
 
 ## Scorre il copione più in fretta del vero, per incontrare tutti i nemici.
