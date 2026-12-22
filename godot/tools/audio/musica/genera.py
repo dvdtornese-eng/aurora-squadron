@@ -3,7 +3,7 @@ Ogni lavoro: out, prompt, dur, bpm, key, seed; facoltativi guida (wav 48k), forz
 import os
 LAVORO=os.environ.get('AURORA_AUDIO','/tmp/aurora-audio')  # cartella di lavoro: registrazioni, modelli, prove
 import json,sys,time,os,torch,soundfile as sf,numpy as np,logging
-logging.disable(logging.WARNING); torch.set_num_threads(4)
+logging.disable(logging.WARNING); torch.set_num_threads(int(os.environ.get('FILI',4)))
 from diffusers import AceStepPipeline
 from diffusers.pipelines.ace_step.modeling_ace_step import AceStepAudioTokenizer,AceStepAudioTokenDetokenizer
 t0=time.time(); P=LAVORO+'/modelli/xl-turbo'; bf=torch.bfloat16

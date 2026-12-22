@@ -60,6 +60,7 @@ func _process(delta: float) -> void:
 		_card_t += delta
 		if _card_t > CARD_TIME:
 			_card = &""
+			Audio.suona(&"ui_radio_chiudi")
 	queue_redraw()
 
 

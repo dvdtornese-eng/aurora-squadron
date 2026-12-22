@@ -107,19 +107,20 @@ def grande():
 
 def boss():
     evento('esplosione_boss')
+    # L'agonia del boss nel gioco dura 2,8 s: lì cade il colpo finale, che poi lascia il posto alla fanfara.
     # (quando, tipo, sorgente, istante, semitoni, livello)
     V = [
         [(0.0, EX + 'Grenade explodes', 0.03, -2, -5), (0.42, R06, 9.77, -1, -4), (0.95, EX + 'Single heavy explosions 1', 0.03, -3, -3),
-         (1.6, EX + 'Several large', 46.96, -1, -4), (2.45, R53, 0.17, -4, 0)],
+         (1.6, EX + 'Several large', 46.96, -1, -4), (2.8, R53, 0.17, -4, 0)],
         [(0.0, EX + 'Heavy explosions; 2', 5.22, 0, -4), (0.55, EX + 'Hand grenade', 0.8, -4, -6), (0.9, G30, 40.86, -1, -3),
          (1.55, EX + 'Single explosion; medium', 0.09, -2, -4), (2.15, EX + 'Heavy explosions; 2', 0.13, -3, -3),
          (2.8, R52, 0.16, -3, 0)],
         [(0.0, R07, 4.22, -1, -4), (0.7, EX + 'Single heavy explosions 2', 0.02, -4, -3), (1.2, R07, 12.57, -2, -3),
-         (1.75, EX + 'Grenade explodes', 0.03, -6, -6), (2.3, EX + 'Violent', 12.65, -4, 0)],
+         (1.75, EX + 'Grenade explodes', 0.03, -6, -6), (2.8, EX + 'Violent', 12.65, -4, 0)],
     ]
     for i, catena in enumerate(V, 1):
         r = rng('boss', i)
-        dur = [5.4, 5.9, 5.1][i - 1]
+        dur = 5.4
         strati = []
         for j, (q, k, t, semi, lv) in enumerate(catena):
             ultimo = j == len(catena) - 1
@@ -137,6 +138,8 @@ def boss():
         strati.append((rimbombo(r, dur, 2.2, 260), -12, 0.1))
         y = mix(dur, *strati)
         y = comprimi(satura(y, 1.7, 0.04), -14, 3, 3, 180)
+        dopo = np.maximum(np.arange(len(y)) / SR - catena[-1][0] - 0.5, 0.0)
+        y = y * 10 ** (-12 * dopo / 20)
         colpo(f'esplosione_boss_{i}', y, -12, coda=1.5, rilascio=0.18, taglio=34)
 
 

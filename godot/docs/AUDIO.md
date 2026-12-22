@@ -61,8 +61,7 @@ Da sapere:
 
 I teatri hanno tre strati: `base` sempre, `ritmo` da tensione 0,2 e `eroico` da 0,55. Gli altri ne hanno uno.
 Il carattere è quello chiesto al modello.
-Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita `game_audio.gd`. Sul web i teatri dal 2,
-i boss tranne la portaerei e il finale stanno nel secondo pacco (`exclude_filter` in `export_presets.cfg`).
+Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita `game_audio.gd`.
 
 | Nome | Carattere | bpm | Durata | Ciclo |
 |---|---|---|---|---|
@@ -84,9 +83,25 @@ i boss tranne la portaerei e il finale stanno nel secondo pacco (`exclude_filter
 | `boss_caccia` | duello, archi velocissimi | 164 | 47 s | sì |
 | `boss_bombardieri` | cromatico, coro minaccioso | 124 | 62 s | sì |
 | `boss_corazzata` | lento e pesante, incudine e taiko | 112 | 69 s | sì |
-| `vittoria` | fanfara | 112 | 14 s | no |
+| `vittoria` | fanfara breve, lunga quanto la scena di fine quadro | 112 | 7 s | no |
 | `sconfitta` | corale basso | 66 | 18 s | no |
 | `finale` | vittoria dell'ultimo livello | 96 | 80 s | sì |
+
+## In partita (`scripts/view/game_audio.gd`)
+
+- **Tensione:** minaccia del direttore diviso 9, più un aiuto che cresce lungo il quadro. In volo la calma occupa circa un quinto del tempo.
+- **Tempo dello scenario** (`SceneryTheme.weather`): pioggia, tempesta, polvere, cenere e braci hanno il loro rumore di fondo (`WEATHER`).
+- **Boss:** `allarme` parte subito all'avviso; la musica del boss attacca sulla battuta in cui il boss prende posizione (`BOSS_MUSIC_AT`).
+  `esplosione_boss` parte quando comincia l'agonia: il suo colpo finale cade a 2,8 secondi, quando il boss sparisce e parte la fanfara.
+- Bomba o missili finiti: `ui_errore` (segnale `Sim.weapon_empty`).
+
+## Peso e pacchi del web
+
+- I suoni fino a 0,6 secondi sono WAV (importati in QOA), quelli più lunghi e i cicli Ogg. Le musiche sono Ogg: base qualità 2,
+  orchestra di battaglia 1,5, percussioni 0,5 (`tools/audio/musica/monta.py`). In tutto 27 MB di musica e 2,3 di effetti.
+- Sul web i file arrivano a pacchi mentre si guarda il menu. Quando `ExtraPack` ne apre uno, `Audio.file_arrivati()` cerca i suoni
+  che mancavano, li carica uno per fotogramma e fa partire il brano chiesto quando il suo file non c'era ancora.
+  Fino ad allora resta la musica di prima. `musica/musica.json` deve stare nel primo pacco.
 
 ## iPhone e iPad
 
@@ -130,6 +145,13 @@ Per regolare i volumi si registra una partita vera col pilota automatico, un fil
 
 ```bash
 godot --headless --audio-driver Dummy --path . --script res://tests/audio/registra_partita.gd -- quadro=1 secondi=60 salto=0.1
+```
+
+Per controllare un quadro intero, passaggi compresi (allarme, boss, vittoria, quadro dopo), si registra tutta la partita e la si misura:
+
+```bash
+godot --headless --audio-driver Dummy --path . --script res://tests/audio/registra_livello.gd -- quadro=4 cartella=/tmp/audio lotta=60
+python3 tests/audio/controlla_livelli.py /tmp/audio     # cambi, buchi, cuciture, sonorità per fase, strati, suoni al minuto
 ```
 
 `prova_audio.gd` misura tempi veri: va eseguita da sola, a computer scarico, altrimenti i cambi di brano risultano in ritardo.

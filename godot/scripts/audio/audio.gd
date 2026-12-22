@@ -61,9 +61,25 @@ func _ready() -> void:
 		add_child(modulo)
 	lettore_musica.finita.connect(func(brano: StringName) -> void: musica_finita.emit(brano))
 	lettore_musica.radice = radice
+	catalogo.campioni = campioni
 	catalogo.carica(radice)
 	volumi.carica()
+	_collega_pacchi.call_deferred()
 	_ultimo_us = Time.get_ticks_usec()
+
+
+## Sul web i suoni arrivano a pacchi mentre si guarda il menu: «ExtraPack» avvisa quando se ne apre uno.
+func _collega_pacchi() -> void:
+	var pacchi: Node = get_node_or_null(^"/root/ExtraPack")
+	if pacchi != null and pacchi.has_signal(&"mounted"):
+		pacchi.connect(&"mounted", func(_pacco: StringName) -> void: file_arrivati())
+
+
+## Cerca i suoni e i brani che prima mancavano. I suoni si caricano uno per fotogramma; se un brano
+## era stato chiesto e non c'era, parte adesso.
+func file_arrivati() -> void:
+	catalogo.cerca(radice)
+	lettore_musica.riprova()
 
 
 ## Cambia la cartella dei suoni (le prove usano toni finti). Ferma tutto.
@@ -86,6 +102,8 @@ func suona(evento: StringName, posizione := Vector2.INF, intensita := 1.0) -> vo
 	if _in_pausa and not interfaccia:
 		return
 	if e.varianti.is_empty():
+		catalogo.anticipa(e)
+	if e.varianti.is_empty():
 		Avvisi.una_volta("nessun file per «%s» in %s" % [evento, radice])
 		return
 	var adesso: int = Time.get_ticks_usec()
@@ -107,6 +125,8 @@ func avvia_ciclo(evento: StringName, chiave: StringName = &"", nodo: Node2D = nu
 	var e: Catalogo.Evento = catalogo.evento(evento)
 	if e == null:
 		return
+	if e.varianti.is_empty():
+		catalogo.anticipa(e)
 	if e.varianti.is_empty():
 		Avvisi.una_volta("nessun file per «%s» in %s" % [evento, radice])
 		return
@@ -204,6 +224,7 @@ func _process(_delta: float) -> void:
 	var adesso: int = Time.get_ticks_usec()
 	var delta: float = minf((adesso - _ultimo_us) / 1000000.0, 0.1)
 	_ultimo_us = adesso
+	catalogo.avanza()
 	cicli.aggiorna(delta)
 	lettore_musica.aggiorna(delta)
 	if volumi.da_salvare:

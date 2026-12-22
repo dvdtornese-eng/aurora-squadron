@@ -68,6 +68,8 @@ var _attivo: int = 0
 var _tensione: float = 0.0
 
 var _richiesto: Brano
+var _assente: StringName = &""  # brano chiesto quando il suo file non c'era ancora
+var _assente_transizione: StringName = &"battuta"
 var _transizione: StringName = &"battuta"
 var _confine: float = -1.0  # posizione (s) della battuta a cui cambiare
 var _resto: float = 0.0  # secondi che mancano al confine
@@ -259,6 +261,7 @@ func _libera_campioni() -> void:
 # --- Comandi ---------------------------------------------------------------
 
 func suona(nome: StringName, transizione: StringName) -> void:
+	_assente = &""
 	var l: Lettore = _lettori[_attivo]
 	if l.brano != null and l.brano.nome == nome and l.passo >= 0.0:
 		_richiesto = null  # già in corso
@@ -271,6 +274,10 @@ func suona(nome: StringName, transizione: StringName) -> void:
 		if not b.ciclo:
 			# Il gioco potrebbe aspettare la fine di questo brano: non va lasciato appeso.
 			finita.emit.call_deferred(nome)
+		else:
+			# Resta la musica di adesso; se il file arriva (secondo pacco del web) si passa a questo brano.
+			_assente = nome
+			_assente_transizione = transizione
 		return
 	_richiesto = b
 	_transizione = transizione
@@ -279,7 +286,20 @@ func suona(nome: StringName, transizione: StringName) -> void:
 	_prova_cambio(0.0)
 
 
+## Sono arrivati file nuovi: si dimenticano i brani che mancavano e si riprende quello rimasto in sospeso.
+func riprova() -> void:
+	for nome: StringName in _brani.keys():
+		if _brani[nome].mancante:
+			_preparati.erase(_brani[nome])
+			_brani.erase(nome)
+	if _json.is_empty():
+		_json_letto = false
+	if not _assente.is_empty():
+		suona(_assente, _assente_transizione)
+
+
 func ferma(sfumatura: float) -> void:
+	_assente = &""
 	_richiesto = null
 	for l: Lettore in _lettori:
 		if l.brano == null:
