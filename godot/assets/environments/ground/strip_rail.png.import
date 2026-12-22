@@ -3,17 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b42du76op4tly"
-path.bptc="res://.godot/imported/strip_rail.png-dc2a2ba774be4f201d6491f6d4b15074.bptc.ctex"
-path.astc="res://.godot/imported/strip_rail.png-dc2a2ba774be4f201d6491f6d4b15074.astc.ctex"
+path="res://.godot/imported/strip_rail.png-dc2a2ba774be4f201d6491f6d4b15074.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/environments/ground/strip_rail.png"
-dest_files=["res://.godot/imported/strip_rail.png-dc2a2ba774be4f201d6491f6d4b15074.bptc.ctex", "res://.godot/imported/strip_rail.png-dc2a2ba774be4f201d6491f6d4b15074.astc.ctex"]
+dest_files=["res://.godot/imported/strip_rail.png-dc2a2ba774be4f201d6491f6d4b15074.ctex"]
 
 [params]
 

@@ -37,14 +37,14 @@ Amici e nemici si distinguono in tre modi insieme: insegna, colore della livrea,
 - Prima la sagoma, poi 3 o 4 segni forti (insegna, fascia, cofano, tettuccio), poi la grana fine (pannelli, rivetti, graffi, fuliggine).
 - I pannelli si vedono ma non comandano: un filo scuro, mai un reticolo.
 - Usura credibile: vernice saltata su bordi d'entrata e radici alari, fuliggine dietro scarichi e bocche da fuoco, ruggine e colature sulle navi.
-- Stesso nemico, quadri diversi: seconda livrea (`Liveries`, `strumenti/sprite/mezzi/livree2.py`), mimetica dei carri, camion e vagoni di tipi diversi. Conta la macchia di colore grande.
+- Stesso nemico, quadri diversi: seconda livrea (`Liveries`, `strumenti/sprite/mezzi/livree2.py`), mimetica dei carri, camion, vagoni e navi minori di tipi diversi (`GroundView.LOOKS`: ogni aspetto vuole il suo `<nome>_dead`). Conta la macchia di colore grande.
 - Di notte (luce degli attori sotto 0,9 circa): scarichi accesi sugli aerei, fari sui mezzi, bordo di luna netto in volo e appena accennato a terra e in mare.
 - Niente fantascienza: tutto deve poter esistere nel 1942 (o poco dopo, se il gioco lo prevede già).
 
 ## Movimento
 - Virata: 9 pose vere da −40 a +40 gradi, non deformazioni. Il resto del giro (da 60 a 300, ogni 20) sta nel foglio `roll`, per tonneau e avvitamenti.
 - Le eliche sono dischi sfocati quasi di taglio, con un riflesso che gira.
-- Torrette e cannoni sono pezzi a parte col perno al centro; rinculo di 1–2 unità quando sparano. Ogni nave boss ha la sua (`turret` nel manifest).
+- Torrette e cannoni sono pezzi a parte col perno al centro; rinculo di 1–2 unità quando sparano. Ogni nave ha la sua (`turret` nel manifest), grande quanto lo scafo può portarla.
 - Le navi hanno baffi di prua a V e schiuma di poppa che si sfilaccia (`ShipWake`, un solo rettangolo con shader). Distrutte, si spezzano in due e
   affondano (`SinkingShip`): 5,6 secondi i boss, 3,4 le altre; restano nafta e rottami.
 - I mezzi a terra alzano polvere, lasciano tracce e hanno un'ombra corta; la locomotiva fuma.

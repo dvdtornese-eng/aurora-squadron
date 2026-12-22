@@ -1,0 +1,49 @@
+extends Node
+## Ogni quadro e il suo boss dentro il browser vero, con il motore ridotto e i pacchi scaricati dal sito.
+## Lo aggiunge tests/platforms/giro_browser.sh a una copia del gioco: nella versione pubblicata non c'è.
+
+const FLIGHT_SECONDS := 9.0
+const BOSS_SECONDS := 9.0
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+
+func _run() -> void:
+	Profile.load_from("user://giro_browser.json")
+	Profile.tutorial_done = true
+	for stage in range(1, 12):
+		await ExtraPack.wait_for(stage)
+		print("GIRO quadro %d" % stage)
+		Game.start(stage)
+		await _fly(FLIGHT_SECONDS, 10.0)
+		print("GIRO foto volo%d" % stage)
+		Game.sim.scroll = Game.sim.stage_length - 20.0
+		Game.sim.next_cue = Game.sim.script_cues.size()
+		await _fly(BOSS_SECONDS, 0.0)
+		print("GIRO foto boss%d" % stage)
+		if Game.sim.boss == null:
+			push_error("quadro %d, il boss non è arrivato" % stage)
+		else:
+			BossFight.bomb(Game.sim)
+			while Game.sim.boss != null and Game.sim.boss.phase == Boss.Phase.FIGHT:
+				BossFight.bomb(Game.sim)
+			await _fly(2.5, 0.0)
+			print("GIRO foto fine%d" % stage)
+		Game.to_menu()
+		await get_tree().process_frame
+	print("GIRO finito")
+
+
+## `faster` fa scorrere il copione più in fretta del vero, per incontrare più nemici.
+func _fly(seconds: float, faster: float) -> void:
+	var t := 0.0
+	while t < seconds and Game.sim != null:
+		Game.sim.lives = Game.sim.max_lives
+		Game.sim.shield = 5.0
+		if Game.sim.boss == null:
+			Game.sim.scroll += faster
+		t += get_process_delta_time()
+		await get_tree().process_frame

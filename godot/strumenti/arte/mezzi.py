@@ -11,7 +11,7 @@ Variabile MEZZI_THREADS = quanti processori usare (2 di base).
 import importlib, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 QUI = os.path.dirname(os.path.abspath(__file__)); RAD = os.path.abspath(os.path.join(QUI, '..', '..'))
-GRUPPI = {'terra': ('mezzi_terra', 'assets/enemies/ground', 4), 'mare': ('mezzi_mare', 'assets/enemies/sea', 4), 'boss': ('mezzi_boss mezzi_portaerei mezzi_incrociatore mezzi_corazzata mezzi_torrette', 'assets/bosses', 3)}
+GRUPPI = {'terra': ('mezzi_terra', 'assets/enemies/ground', 4), 'mare': ('mezzi_mare mezzi_navi', 'assets/enemies/sea', 4), 'boss': ('mezzi_boss mezzi_portaerei mezzi_incrociatore mezzi_corazzata mezzi_torrette', 'assets/bosses', 3)}
 
 # torretta che ogni nave boss monta sugli anelli (campo "turret" del manifest)
 TORRETTE = {'carrier': 'turret_aa', 'cruiser': 'turret_203', 'battleship': 'turret_356'}

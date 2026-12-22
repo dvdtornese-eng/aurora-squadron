@@ -31,8 +31,8 @@ void vertex() {
 
 void fragment() {
 	float across = 1.0 - abs(v_p.x);
-	float head = smoothstep(-1.0, 0.75, v_p.y) * smoothstep(1.0, mix(0.8, 0.0, v_round), v_p.y);
-	float body = across * across * mix(head, smoothstep(1.0, 0.0, length(v_p)), v_round * v_round);
+	float head = smoothstep(-1.0, 0.75, v_p.y) * (1.0 - smoothstep(mix(0.8, 0.0, v_round), 1.0, v_p.y));
+	float body = across * across * mix(head, 1.0 - smoothstep(0.0, 1.0, length(v_p)), v_round * v_round);
 	float cool = v_t * v_t;
 	vec3 c = mix(v_color.rgb, v_color.rgb * vec3(1.0, 0.36, 0.12), cool);
 	c = mix(c, vec3(1.0), smoothstep(0.55, 1.0, body) * (1.0 - v_t));

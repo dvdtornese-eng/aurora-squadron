@@ -32,12 +32,12 @@ void fragment() {
 		float a = (fi + 0.75 * vfx_hash(vec2(s, fi))) * 1.2566;
 		dist = max(dist, dot(v_p, vec2(cos(a), sin(a))) - (0.34 + 0.52 * vfx_hash(vec2(fi, s + 3.0))));
 	}
-	float a = smoothstep(0.03, -0.05, dist);
+	float a = 1.0 - smoothstep(-0.05, 0.03, dist);
 	float panel = 0.86 + 0.14 * step(0.5, fract(v_p.x * 1.7 + v_info.x * 9.0));
 	vec3 metal = v_color.rgb * panel * (ambient_color * 1.2 + sun_color * v_info.y);
 	float soot = vfx_noise(v_p * 3.0 + s);
 	metal *= mix(0.45, 1.0, soot);
 	// Rovente a chiazze, mai lungo il contorno: un bordo acceso sembrerebbe disegnato.
-	float glow = smoothstep(0.38, 0.95, soot) * smoothstep(0.0, -0.25, dist) * v_info.z * v_color.a;
+	float glow = smoothstep(0.38, 0.95, soot) * (1.0 - smoothstep(-0.25, 0.0, dist)) * v_info.z * v_color.a;
 	COLOR = vec4(metal + vfx_fire(glow * 0.5), a * v_info.w);
 }

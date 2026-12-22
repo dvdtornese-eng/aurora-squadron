@@ -61,10 +61,11 @@ func _pick() -> void:
 		_tex = load("res://assets/ui/art/%s.webp" % file)
 		_picture.texture = _tex
 		_picture.material = null
-		if WATER.has(file) and not Settings.reduced_motion:
+		if WATER.has(file):
 			var m := ShaderMaterial.new()
 			m.shader = SEA
 			m.set_shader_parameter(&"band", WATER[file])
+			m.set_shader_parameter(&"motion", 0.0 if Settings.reduced_motion else 1.0)
 			_picture.material = m
 	_place()
 

@@ -15,6 +15,8 @@ uniform vec3 ambient_color = vec3(0.32, 0.38, 0.46);
 uniform float heat_gain = 1.15;
 uniform float hdr_gain = 1.0;
 uniform bool blend_frames = true;   // falso in qualità bassa: metà delle letture di texture
+// Ottagono occupato da ogni (strato, fotogramma): vedi VfxFlipbookBounds. Il vuoto attorno alla nube non si disegna.
+uniform vec4 frame_bounds[432];
 
 varying flat vec4 v_tint;           // rgb = colore del fumo, a = intensità del fuoco
 varying flat vec4 v_cell;           // angolo dei due fotogrammi da fondere
@@ -32,14 +34,19 @@ void vertex() {
 	float radius = p.alive ? mix(d.x, d.y, grow) : 0.0;
 	bool mirrored = d.z > 5.0;
 	float angle = mirrored ? d.z - 10.0 : d.z;
-	vec2 pos = p.origin + vfx_drag(p.velocity, p.age, 2.2) + vfx_rotate(VERTEX, angle) * radius;
-	VERTEX = vfx_to_layer(pos);
-	// Il sole dei flipbook è sulla diagonale: scambiare gli assi dà una seconda forma con la stessa luce.
-	v_uv = mirrored ? UV.yx : UV;
 	float f = clamp(p.t, 0.0, 1.0) * (FRAMES - 1.0);
 	float f0 = floor(f);
-	v_cell = vec4(cell(f0), cell(min(f0 + 1.0, FRAMES - 1.0)));
 	float layer = floor(d.w + 0.001);
+	int at = (int(layer) * int(FRAMES) + int(f0)) * 2;
+	vec4 r = frame_bounds[at];      // xmin, ymin, xmax, ymax
+	vec4 s = frame_bounds[at + 1];  // min e max di x+y e di x−y
+	vec2 corners[8] = { vec2(s.x - r.y, r.y), vec2(s.w + r.y, r.y), vec2(r.z, r.z - s.w), vec2(r.z, s.y - r.z),
+			vec2(s.y - r.w, r.w), vec2(s.z + r.w, r.w), vec2(r.x, r.x - s.z), vec2(r.x, s.x - r.x) };
+	v_uv = corners[int(UV.x)];      // UV.x del poligono = numero del vertice
+	// Il sole dei flipbook è sulla diagonale: scambiare gli assi dà una seconda forma con la stessa luce.
+	vec2 local = (mirrored ? v_uv.yx : v_uv) * 2.0 - 1.0;
+	VERTEX = vfx_to_layer(p.origin + vfx_drag(p.velocity, p.age, 2.2) + vfx_rotate(local, angle) * radius);
+	v_cell = vec4(cell(f0), cell(min(f0 + 1.0, FRAMES - 1.0)));
 	v_mix = vec3(f - f0, layer, clamp((d.w - layer) * 2.0, 0.0, 1.0));
 	v_tint = COLOR;
 }
@@ -63,5 +70,7 @@ void fragment() {
 	float heat = s.g * s.g * 2.2 * v_tint.a * heat_gain * smoothstep(0.02, 0.16, s.a);
 	vec3 smoke = v_tint.rgb * (sun_color * s.r * 2.0 + ambient_color * s.b * 1.3);
 	float a = s.a * v_mix.z;
-	COLOR = vec4(vfx_fire(heat) * hdr_gain * smoothstep(0.0, 0.25, v_mix.z) + smoke * a, a);
+	// Fumo, polvere e acqua non hanno fuoco: si salta il calcolo del colore incandescente.
+	vec3 fire = heat > 0.0 ? vfx_fire(heat) * hdr_gain * smoothstep(0.0, 0.25, v_mix.z) : vec3(0.0);
+	COLOR = vec4(fire + smoke * a, a);
 }

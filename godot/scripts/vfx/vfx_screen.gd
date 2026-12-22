@@ -22,7 +22,8 @@ func _init() -> void:
 	_material.shader = preload("res://shaders/vfx/screen_warp.gdshader")
 	_warp.material = _material
 	for r: ColorRect in [_warp, _flash]:
-		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		if r == _flash:      # il rettangolo delle onde si stringe attorno agli anelli, a ogni fotogramma
+			r.set_anchors_preset(Control.PRESET_FULL_RECT)
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.visible = false
 		add_child(r)
@@ -60,6 +61,7 @@ func tick(delta: float, scaled_delta: float, now: float) -> void:
 	var view: Vector2 = _warp.get_viewport_rect().size
 	var data := PackedVector4Array()
 	var shape := PackedVector2Array()
+	var area := Rect2()
 	for i: int in range(_waves.size() - 1, -1, -1):
 		var w: Dictionary = _waves[i]
 		w.age += scaled_delta
@@ -73,8 +75,16 @@ func tick(delta: float, scaled_delta: float, now: float) -> void:
 		var uv: Vector2 = xf * (w.position as Vector2) / view
 		var r: float = w.radius * xf.get_scale().y / view.y
 		data.append(Vector4(uv.x, uv.y, r * ease_out, w.strength * (1.0 - t) * (1.0 - t)))
-		shape.append(Vector2(maxf(r * lerpf(0.20, 0.11, t), 0.012), (1.0 - t) * minf(w.strength * 22.0, 1.0)))
-	_warp.visible = not data.is_empty()
+		var thickness: float = maxf(r * lerpf(0.20, 0.11, t), 0.012)
+		shape.append(Vector2(thickness, (1.0 - t) * minf(w.strength * 22.0, 1.0)))
+		# Oltre tre spessori dall'anello la deformazione è nulla: lì lo schermo non si ridisegna.
+		var reach: float = (r * ease_out + thickness * 3.0) * view.y
+		var bounds := Rect2(uv * view, Vector2.ZERO).grow(reach)
+		area = bounds if area.size == Vector2.ZERO else area.merge(bounds)
+	area = area.intersection(Rect2(Vector2.ZERO, view))
+	_warp.visible = not data.is_empty() and area.has_area()
+	_warp.position = area.position
+	_warp.size = area.size
 	if not _warp.visible:
 		return
 	_material.set_shader_parameter(&"wave_count", data.size())

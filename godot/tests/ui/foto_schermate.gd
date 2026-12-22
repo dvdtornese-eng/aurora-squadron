@@ -2,12 +2,20 @@ extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica.
-## Viste: cover main campaign hangar settings controls credits records pause confirm lost won finale title alarm clear card fight boss tutorial
+## Viste: cover main campaign hangar settings controls credits records pause confirm lost won finale title alarm clear card fight boss tutorial wait
 
 const SAVE := "user://foto_profilo.json"
 
 var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": ""}
 var _main: Node
+
+
+## Un sito che manda mezzo MB al secondo, per la schermata d'attesa.
+class SlowPage extends RefCounted:
+	func status(_pack: String) -> int: return 0
+	func want(_pack: String) -> void: pass
+	func size(_pack: String) -> float: return 20.3e6
+	func received(_pack: String) -> float: return 6.1e6 + Time.get_ticks_msec() * 500.0
 
 
 func _initialize() -> void:
@@ -72,6 +80,12 @@ func _show(v: String) -> void:
 			ui.open(&"hangar", {"stage": 1})
 		"finale":
 			ui.show_victory(run)
+		"wait":
+			var packs := root.get_node("ExtraPack")
+			packs._page = SlowPage.new()
+			packs._missing.assign([packs.FLIGHT])
+			ui.show_menu()
+			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
 		"lost", "won":
 			ui.show_game_over(run)
 		_:

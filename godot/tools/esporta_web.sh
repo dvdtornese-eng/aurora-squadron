@@ -7,6 +7,7 @@
 set -euo pipefail
 qui="$(cd "$(dirname "$0")/.." && pwd)"
 out="$(mkdir -p "$1" && cd "$1" && pwd)"
+python3 "$qui/tools/controlla_motore_web.py"
 rm -f "$out"/*.bin "$out"/*.pck
 rm -rf "$qui/.godot/exported"      # le risorse convertite in passato non si aggiornano se cambia uno script
 "${GODOT:-godot}" --headless --path "$qui" --export-release Web "$out/index.html"
@@ -20,6 +21,7 @@ fi
 # Quello che serve solo dopo il menu sta in altri pacchi, scaricati a gioco avviato (vedi scripts/services/extra_pack.gd)
 "${GODOT:-godot}" --headless --path "$qui" --script res://tools/pacchi_web.gd -- "$out"
 cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$out/"
+mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
 python3 - "$out" <<'PY'
 import gzip, hashlib, json, os, re, sys

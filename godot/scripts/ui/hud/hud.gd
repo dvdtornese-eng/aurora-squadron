@@ -69,6 +69,7 @@ func arrange() -> void:
 	gauges.right = right
 	gauges.centre = c
 	gauges.top = top
+	pops.top = top
 	banner.centre = c
 	banner.y = size.y * 0.30
 	cards.centre = c

@@ -28,6 +28,7 @@ const SCREENS := {
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
+	&"wait": "res://scenes/menus/wait.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &"finale": &"finale"}
@@ -74,6 +75,8 @@ func _ready() -> void:
 	hud.missile_button.pressed.connect(func() -> void: missiles_pressed.emit())
 	hud.tutorial.skipped.connect(func() -> void: tutorial_skipped.emit())
 	pause_requested.connect(func() -> void: Audio.suona(&"ui_pausa"))
+	ExtraPack.waiting.connect(func(stage: int) -> void: open(&"wait", {"stage": stage}))
+	ExtraPack.wait_over.connect(_on_wait_over)
 
 
 # ================= chiamate da main.gd =================
@@ -135,8 +138,8 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	if below != null:
 		below.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 		below.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
-	pages.add_child(s)
 	_stack.append(s)
+	pages.add_child(s)
 	if below != null and not s.overlay:
 		below.hide()
 	_play_music(id)
@@ -147,16 +150,38 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 
 ## Sul web: la schermata si apre quando le sue immagini sono arrivate.
 func _open_later(id: StringName, args: Dictionary) -> void:
-	await ExtraPack.wait(PACKS[id])
-	open(id, args)
+	if await ExtraPack.wait([PACKS[id]]):
+		open(id, args)
+
+
+## Prima di un volo la schermata d'attesa resta finché il mondo di gioco non è pronto: la toglie `show_hud`.
+func _on_wait_over(arrived: bool) -> void:
+	if not top() is WaitScreen:
+		return
+	var flying := Game.state == Game.State.PLAY or Game.state == Game.State.PAUSE
+	if arrived and top().args.stage > 0 and not flying:
+		return
+	_drop()
+	if Game.state == Game.State.PAUSE:
+		show_pause()
+
+
+func can_go_back() -> bool:
+	return _stack.size() > 1
 
 
 func back() -> void:
-	if _stack.size() < 2:
-		return
-	var s: UiScreen = _stack.pop_back()
-	s.queue_free()
+	if can_go_back():
+		_drop()
+
+
+## Toglie la schermata in cima e torna a quella sotto, se c'è.
+func _drop() -> void:
+	(_stack.pop_back() as UiScreen).queue_free()
+	hints.refresh()
 	var t := top()
+	if t == null:
+		return
 	t.show()
 	t.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	t.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
@@ -306,7 +331,7 @@ func _go_back(pause_key: bool) -> bool:
 			pause_requested.emit()
 			return true
 		return false
-	if _stack.size() > 1:
+	if can_go_back():
 		Audio.suona(&"ui_indietro")
 		back()
 		return true
