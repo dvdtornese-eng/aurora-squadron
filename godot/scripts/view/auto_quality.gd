@@ -76,7 +76,10 @@ func apply() -> void:
 		return
 	var density: float = WEB_DENSITY[level] if active() else [2.0, 1.0, 1.5, 2.0, 3.0][Settings.quality]
 	var page: JavaScriptObject = JavaScriptBridge.get_interface("auroraDisplay")
-	if page != null and not is_equal_approx(page.getLimit(), density):
+	if page == null:
+		return
+	WorldScenery.small_ground = not page.oneCanvas()
+	if not is_equal_approx(page.getLimit(), density):
 		page.setLimit(density)
 
 

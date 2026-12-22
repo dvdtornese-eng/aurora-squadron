@@ -51,4 +51,5 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 - I pezzi si scaricano con XMLHttpRequest, mai leggendo `fetch().body` un poco per volta: Safari 26 non consegna la fine se la pagina è
   occupata, e il secondo scaricamento non finiva mai (https://bugs.webkit.org/show_bug.cgi?id=322545).
 - `platforms/web/motore.zip` è Godot senza le parti che il gioco non usa (fisica, navigazione, 3D, SVG, OpenType avanzato…): se ne serve
-  una, si toglie da `platforms/web/motore.json` o si aggiunge in `tools/compila_motore_web.sh`, e si ricompila.
+  una, si toglie da `platforms/web/motore.json` o si aggiunge in `tools/compila_motore_web.sh`, e si ricompila. Le nostre correzioni al
+  motore stanno in `tools/motore/*.patch`.
