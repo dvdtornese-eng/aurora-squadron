@@ -5,6 +5,9 @@ extends CanvasLayer
 
 signal play_requested(stage: int, pilot: StringName)
 signal continue_requested
+signal sortie_requested(id: int)
+## Dal volo di una sortita, o dal suo risultato, si torna alla sua mappa.
+signal map_requested(id: int)
 signal training_requested
 signal tutorial_skipped
 signal retry_requested
@@ -34,6 +37,8 @@ const SCREENS := {
 	&"confirm": "res://scenes/menus/confirm.tscn",
 	&"survival": "res://scenes/menus/survival.tscn",
 	&"difficulty": "res://scenes/menus/difficulty.tscn",
+	&"sorties": "res://scenes/menus/sorties.tscn",
+	&"sortie_result": "res://scenes/menus/sortie_result.tscn",
 	&"wait": "res://scenes/menus/wait.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
@@ -41,6 +46,7 @@ const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &
 ## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
 const PACKS: Dictionary[StringName, StringName] = {
 	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
+	&"sorties": ExtraPack.CHARTS, &"sortie_result": ExtraPack.CHARTS,
 }
 const FADE := 0.16
 ## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.
@@ -49,6 +55,8 @@ const PHONE_KEYS: Array[Key] = [KEY_BACK, KEY_MENU, KEY_VOLUMEUP, KEY_VOLUMEDOWN
 var device := PlayerInput.first_device()
 ## La copertina con «tocca per iniziare» si vede una volta sola, all'avvio.
 var greeted := false
+## La sortita che sta per partire, o 0: la schermata d'attesa parla di lei.
+var sortie := 0
 
 @onready var hud: Hud = $Hud
 @onready var pages: Control = $Pages
@@ -128,6 +136,13 @@ func show_report(run: Dictionary) -> void:
 	hud.hide()
 	_clear()
 	open(&"debrief", run)
+
+
+## Una sortita non va né nella classifica del sito né nel rapporto della campagna.
+func show_sortie(run: Dictionary) -> void:
+	hud.hide()
+	_clear()
+	open(&"sortie_result", run)
 
 
 ## Prima il telegramma del comando, che poi apre il rapporto.

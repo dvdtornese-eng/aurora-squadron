@@ -81,7 +81,7 @@ func _add(at: float, action: StringName, arg: Variant = null, arg2 := 0, tier :=
 
 func _build(stage: StageData) -> Array[Cue]:
 	_stage = stage
-	_rng = Mulberry.new(stage.number * 7919 + 17)
+	_rng = Mulberry.new(stage.number * 7919 + stage.sortie * 104729 + 17)
 	_cast = Roster.cast_at(stage)
 	for id: StringName in Roster.INFO:
 		if Roster.met(id, stage):

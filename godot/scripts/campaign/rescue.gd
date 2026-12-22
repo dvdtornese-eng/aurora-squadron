@@ -13,6 +13,8 @@ const CAGES: Dictionary[int, Array] = {
 	8: [0.36, 0.59],
 	10: [0.34, 0.55],
 }
+## Nella sortita che le chiede: la seconda arriva in tempo per liberarla prima che finisca la strada.
+const SORTIE: Array = [0.3, 0.66]
 ## Quanto vicino deve stare l'aereo, e per quanti secondi.
 const RADIUS := 64.0
 const HOLD := 1.4
@@ -26,12 +28,12 @@ var _at: Array = []
 var _next := 0
 
 
-## Nullo nei quadri senza gabbie.
+## Nullo nei quadri senza gabbie e nelle sortite che hanno un altro obiettivo.
 static func of(stage: StageData) -> Rescue:
-	if not CAGES.has(stage.number):
+	if not CAGES.has(stage.number) or stage.sortie > 0 and Sorties.goal(stage.sortie).kind != Sorties.Goal.PRISONERS:
 		return null
 	var r := Rescue.new()
-	r._at = CAGES[stage.number]
+	r._at = CAGES[stage.number] if stage.sortie == 0 else SORTIE
 	return r
 
 

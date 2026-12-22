@@ -38,6 +38,10 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 ## Missione che interrompe il copione dove c'è la parola `mission`. Vuota: il quadro non ne ha.
 @export var mission: MissionData
 
+## Quale sortita è, e chi ci si è già incontrato in quelle prima: le riempie `Sorties.card`, nei file restano vuote.
+var sortie := 0
+var met: Array[StringName] = []
+
 
 func scenery_id() -> StringName:
 	return scenery
@@ -57,6 +61,8 @@ func has_boss() -> bool:
 
 ## Che quadro è, per i titoli: «STAGE 4 OF 11».
 func heading() -> String:
+	if sortie > 0:
+		return "SORTIE %d" % sortie
 	if number == Survival.STAGE:
 		return "ZOMBIE WAVES"
 	return "BONUS STAGE" if bonus else "STAGE %d OF %d" % [number, Campaign.STAGE_COUNT]

@@ -83,6 +83,8 @@ static func roles(id: StringName) -> Array:
 
 ## Già presentato prima di questo quadro della campagna. In un bonus vale il grado di difficoltà: ci si trova chi si è già incontrato.
 static func met(id: StringName, stage: StageData) -> bool:
+	if id in stage.met:
+		return true
 	return ready(id) and (first_stage(id) <= stage.level() if stage.bonus else first_stage(id) < stage.number and stage.number in Campaign.ORDER)
 
 

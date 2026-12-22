@@ -23,10 +23,12 @@ func _ready() -> void:
 	ui = (load(INTERFACE) as PackedScene).instantiate()
 	add_child(ui)
 	ui.play_requested.connect(func(stage: int, pilot: StringName) -> void: Profile.select_pilot(pilot); _launch(stage, Game.start.bind(stage)))
+	ui.sortie_requested.connect(func(id: int) -> void: _launch(Sorties.place_of(id), Game.start_sortie.bind(id), id))
+	ui.map_requested.connect(func(id: int) -> void: Game.to_menu(); ui.open(&"sorties", {"sortie": id}))
 	ui.continue_requested.connect(func() -> void: _launch(int(Profile.checkpoint.get("stage", 1)), Game.resume_checkpoint))
 	ui.training_requested.connect(func() -> void: _launch(1, Game.start_training))
 	ui.tutorial_skipped.connect(Game.skip_tutorial)
-	ui.retry_requested.connect(func() -> void: _launch(Game.sim.stage.number, Game.retry_stage))
+	ui.retry_requested.connect(func() -> void: _launch(Game.sim.stage.number, Game.retry_stage, Game.sim.stage.sortie))
 	ui.boss_retry_requested.connect(func() -> void: _launch(Game.sim.stage.number, Game.retry_boss))
 	ui.pause_requested.connect(Game.pause)
 	ui.resume_requested.connect(Game.resume)
@@ -37,17 +39,18 @@ func _ready() -> void:
 		ui.bind_sim(Game.sim)
 		view.bars.strip_end = ui.hud.strip_end)
 	Game.state_changed.connect(_on_state)
-	Game.run_ended.connect(func(run: Dictionary) -> void: ui.show_victory(run) if run.won and run.stage == Campaign.STAGE_COUNT else ui.show_game_over(run))
+	Game.run_ended.connect(_on_run_ended)
 	Game.story_began.connect(ui.show_story)
 	ui.story_over.connect(Game.end_story)
 	_on_state(Game.State.MENU)
 
 
 ## Prima del decollo: sul web i pacchi che mancano, poi le immagini del quadro, a piccoli passi dietro alla schermata d'attesa.
-func _launch(stage: int, start: Callable) -> void:
+func _launch(stage: int, start: Callable, sortie := 0) -> void:
 	if _launching:
 		return
 	_launching = true
+	ui.sortie = sortie
 	if await _prepare(stage):
 		start.call()
 	_launching = false
@@ -57,7 +60,7 @@ func _launch(stage: int, start: Callable) -> void:
 func _prepare(stage: int) -> bool:
 	if not await ExtraPack.wait_for(stage):
 		return false
-	var data := Campaign.stage(stage)
+	var data := Campaign.stage(stage) if ui.sortie == 0 else Sorties.card(ui.sortie)
 	var pilot := Campaign.pilot(Profile.pilot)
 	var loader: RefCounted = load(LOADER).new(data, pilot)
 	var screen: UiScreen = ui.top() if loader.is_short() else ui.show_loading(stage,
@@ -86,6 +89,15 @@ func _open_view() -> void:
 		view.visible = false
 		add_child(view)
 		move_child(view, 0)
+
+
+func _on_run_ended(run: Dictionary) -> void:
+	if run.has("sortie"):
+		ui.show_sortie(run)
+	elif run.won and run.stage == Campaign.STAGE_COUNT:
+		ui.show_victory(run)
+	else:
+		ui.show_game_over(run)
 
 
 func _on_state(state: Game.State) -> void:

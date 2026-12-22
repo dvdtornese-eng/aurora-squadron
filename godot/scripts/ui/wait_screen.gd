@@ -62,7 +62,7 @@ func build() -> void:
 	_head.visible = ui.can_go_back()
 	add_child(_head)
 	if int(args.get("stage", 0)) > 0:
-		_build_card(Campaign.stage(args.stage))
+		_build_card(Campaign.stage(args.stage) if ui.sortie == 0 else Sorties.card(ui.sortie))
 	_build_tip()
 	_build_meter()
 	# Il primo consiglio per chi non ha mai volato è come si vola.
@@ -97,7 +97,7 @@ func _build_card(s: StageData) -> void:
 	c.add_child(title)
 	_brief = label("", &"TypedLabel")
 	c.add_child(_brief)
-	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
+	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else "GOAL  %s" % Sorties.goal(s.sortie).title if s.sortie > 0 else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
 	target.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	c.add_child(target)
 

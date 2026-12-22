@@ -18,6 +18,9 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 	var first_ground := s.ground.size()
 	if c.action == &"train" and c.top and not _rail_ready(s):
 		return false
+	# In una sortita i camion possono essere l'obiettivo: aspettano la strada invece di lasciare il posto a un carro.
+	if s.sortie != null and c.action == &"ground" and c.arg == &"truck" and not _road_ready(s):
+		return false
 	match c.action:
 		&"formation": formation(s, rng, c.arg, c.arg2, c.tier, c.top)
 		&"jet": jet(s, rng)
@@ -318,12 +321,16 @@ static func _in_sight(x: float) -> bool:
 	return x >= 14.0 and x <= K.W - 14.0
 
 
+static func _road_ready(s: Sim) -> bool:
+	return s.terrain.road_dry(s.spawn_line(), 260.0, 40.0 if s.stage.world == StageData.World.ISLANDS else 180.0)
+
+
 ## `what`: tank, turret o truck.
 static func ground(s: Sim, rng: Mulberry, what: StringName, may_be_heavy := false, sure := false) -> void:
 	var wy := s.spawn_line()
 	var map := s.terrain
 	if what == &"truck":
-		if map.road_dry(wy, 260.0, 40.0 if s.stage.world == StageData.World.ISLANDS else 180.0):
+		if _road_ready(s):
 			s.announce(&"truck")
 			for i in 3 if rng.randf() < 0.5 else 2:
 				var e := _vehicle(&"truck", Kind.TRUCK, 2, 10.0, 70, map.road_x(wy), wy + i * 24.0, 1.0)

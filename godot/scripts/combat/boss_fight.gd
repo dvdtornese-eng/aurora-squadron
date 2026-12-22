@@ -121,7 +121,7 @@ static func _die(s: Sim, b: Boss, dt: float) -> void:
 		s.boss_destroyed.emit(b)
 		if s.survival == null and not s.second_boss and s.stage.boss_after != &"":
 			s.next_boss()
-		else:
+		elif s.sortie == null:      # una sortita la chiude da sé, contando il boss
 			_reward(s)
 
 

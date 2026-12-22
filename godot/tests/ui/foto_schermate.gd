@@ -3,11 +3,11 @@ extends SceneTree
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
-## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio
+## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio sorties starred short
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova"}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7"}
 var _main: Node
 
 
@@ -94,6 +94,16 @@ func _show(v: String) -> void:
 			packs._missing.assign([packs.FLIGHT])
 			ui.show_menu()
 			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
+		"sorties", "starred", "short":      # la mappa, una sortita vinta e una persa per poco
+			profile_sorties(root.get_node("Profile"))
+			var goal := Sorties.goal(4)
+			run.merge({"sortie": 4, "stage": 1, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "amount": goal.amount,
+				"done": goal.amount - (0 if v == "starred" else 2), "stage_points": 8240, "boss": false}, true)
+			if v == "sorties":
+				ui.show_menu()
+				ui.open(&"sorties", {"sortie": int(_opt.sortita)})
+			else:
+				ui.show_sortie(run)
 		"overrun":
 			run.merge({"stage": Survival.STAGE, "wave": 14, "kills": 236}, true)
 			ui.show_game_over(run)
@@ -149,6 +159,12 @@ func _show(v: String) -> void:
 					elif v == "clear":
 						s.show_banner("STAGE CLEAR", "+5,000 POINTS", 4.2)
 						s.set_phase(Sim.Phase.CLEAR)
+
+
+func profile_sorties(profile: Node) -> void:
+	for id in range(1, 7):
+		profile.sortie_stars[id] = [3, 2, 3, 1, 2, 3][id - 1]
+		profile.sortie_best[id] = 8240 + id * 310
 
 
 ## Lascia andare avanti la partita senza disegnare: senza scheda grafica disegnare è lento.

@@ -303,6 +303,8 @@ func _done() -> void:
 		ui.boss_retry_requested.emit()
 	elif args.get("retry", false):
 		ui.retry_requested.emit()
+	elif args.has("sortie"):
+		ui.sortie_requested.emit(int(args.sortie))
 	elif args.has("stage"):
 		ui.play_requested.emit(int(args.stage), pilot().id)
 	else:

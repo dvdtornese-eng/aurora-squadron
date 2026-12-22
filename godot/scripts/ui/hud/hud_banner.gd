@@ -9,12 +9,13 @@ var _shown := 0.0
 var _title := ""
 var _t := 0.0
 var _tally := 0.0
+var _stars := 0.0
 
 
 func _process(delta: float) -> void:
 	if sim == null or not is_visible_in_tree():
 		return
-	var on := sim.banner_t > 0.0 or sim.phase == Sim.Phase.CLEAR and sim.phase_t < 4.4
+	var on := sim.banner_t > 0.0 or sim.phase == Sim.Phase.CLEAR and (sim.phase_t < 4.4 or sim.sortie != null)
 	if on and sim.banner != _title and sim.banner_t > 0.0:
 		_title = sim.banner
 		_shown = 0.0
@@ -31,6 +32,8 @@ func _draw() -> void:
 		return
 	if sim.phase == Sim.Phase.WARN:
 		_draw_alarm()
+	elif sim.phase == Sim.Phase.CLEAR and sim.sortie != null:
+		_draw_sortie()
 	elif sim.phase == Sim.Phase.CLEAR:
 		_draw_clear()
 	else:
@@ -77,6 +80,22 @@ func _stripes(r: Rect2, k: float) -> void:
 			draw_primitive(PackedVector2Array([q[0], q[1], q[2]]), PackedColorArray([Color(UiStyle.YELLOW, k)]), PackedVector2Array())
 			draw_primitive(PackedVector2Array([q[0], q[2], q[3]]), PackedColorArray([Color(UiStyle.YELLOW, k)]), PackedVector2Array())
 		x += step
+
+
+## Fine di una sortita: i punti salgono e le stelle si accendono mentre scoppia quello che è rimasto.
+func _draw_sortie() -> void:
+	var s := sim.sortie
+	var k := _ease()
+	var won := s.state == Sortie.State.WON
+	UiStyle.band(self, Rect2(centre - 540.0, y - 190.0, 1080.0, 330.0 if won else 200.0), Color(UiStyle.NAVY, 0.62 * k))
+	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 5), Vector2(centre, y - 124.0), s.goal.title, 34, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
+	if not won:
+		UiStyle.text(self, UiStyle.spaced(UiStyle.TITLE, 4), Vector2(centre, y - 44.0), "OUT OF FUEL", 88, Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 14)
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 4), Vector2(centre, y - 8.0), s.goal.missing(s.left()), 40, Color(UiStyle.YELLOW, k), HORIZONTAL_ALIGNMENT_CENTER, 10)
+		return
+	_stars = move_toward(_stars, s.stars(sim), get_process_delta_time() * 3.0)
+	StarRow.paint(self, Vector2(centre, y - 22.0), _stars, 150.0, k)
+	UiStyle.text(self, UiStyle.spaced(UiStyle.DIGITS, 2), Vector2(centre, y + 116.0), K.fmt_int(s.worth(sim)), 64, Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 10)
 
 
 func _draw_clear() -> void:

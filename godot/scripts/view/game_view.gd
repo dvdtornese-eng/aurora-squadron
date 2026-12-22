@@ -318,7 +318,7 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 
 ## A schermo nero, tra un quadro e l'altro: sul web si aspetta il resto del gioco, poi si leggono le immagini a piccoli passi.
 func _next_is_ready() -> bool:
-	var next := Campaign.next_of(sim.stage.number)
+	var next := sim.next_stage()
 	if next == 0:
 		return true
 	if Game.tell_story(sim.stage.number, next):
@@ -346,6 +346,8 @@ func _get_ready(next: int) -> bool:
 
 ## Il capitolo che finisce con un'esplosione si chiude nel bianco, che cresce già prima della dissolvenza.
 func _glare() -> float:
+	if sim.sortie != null:      # finisce dopo gli scoppi, non a un tempo fisso
+		return 0.0
 	if sim.phase != Sim.Phase.CLEAR or Settings.reduced_flashes or not Campaign.chapter(Campaign.chapter_of(sim.stage.number)).blast \
 			or not sim.stage.has_boss() or Campaign.story(sim.stage.number, Campaign.next_of(sim.stage.number)).is_empty():
 		return 0.0

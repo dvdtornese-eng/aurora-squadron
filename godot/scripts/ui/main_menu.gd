@@ -78,9 +78,17 @@ func _build_menu() -> void:
 		_play.two_lines("CONTINUE", "STAGE %d%s · %s" % [stage, " BOSS" if Profile.checkpoint.has("boss") else "", Campaign.stage(stage).title.get_slice(" · ", 0)])
 	_play.sound = &"ui_avvia"
 	_menu.add_child(_play)
+	var modes := row(18)
+	_menu.add_child(modes)
+	var sorties := UiButton.create("", ui.open.bind(&"sorties"), false, &"", 164)
+	modes.add_child(sorties)
+	sorties.two_lines("SORTIES", "ONE MINUTE" + (" · %d OF %d STARS" % [Profile.sortie_total(), Sorties.COUNT * StarRow.MAX] if Profile.sortie_total() > 0 else ", ONE GOAL"))
 	var waves := UiButton.create("", ui.open.bind(&"survival"), false, &"", 164)
-	_menu.add_child(waves)
+	modes.add_child(waves)
 	waves.two_lines("ROTTEN SKIES", "ZOMBIE WAVES" + (" · BEST %d" % Profile.survival.wave if Profile.survival.wave > 0 else ""))
+	for b: UiButton in [sorties, waves]:      # in due sulla riga: il titolo più lungo deve starci
+		b._main.add_theme_font_size_override(&"font_size", 50)
+		b._sub.add_theme_font_size_override(&"font_size", 28)
 	var two := row(18)
 	two.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar"))

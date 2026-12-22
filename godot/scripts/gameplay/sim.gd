@@ -124,6 +124,8 @@ var mission: Mission
 var rescue: Rescue
 ## La modalità a ondate; nulla nella campagna.
 var survival: Survival
+## La sortita che si sta volando; nulla nella campagna e nelle ondate.
+var sortie: Sortie
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
@@ -265,6 +267,17 @@ func start_survival() -> void:
 	_enter_stage(Survival.STAGE)
 
 
+## Una sortita: un volo breve con un obiettivo. Finisce lì, senza punti di ripresa.
+func start_sortie(id: int) -> void:
+	playing = true
+	sortie = Sortie.new(id)
+	sortie.watch(self)
+	_enter_stage(Sorties.place_of(id))
+	if stage.has_boss():      # la strada prima del boss è troppo corta per armarsi
+		boost = BOSS_RETRY_GUN - 1
+		boost_t = boost_time + stage.seconds + BOSS_ENTRY
+
+
 func _equip(from: Dictionary) -> void:
 	points = int(from.get("points", 0))
 	bombs = clampi(int(from.get("bombs", 0)), bombs, pilot.max_bombs)
@@ -322,6 +335,9 @@ func boss_title() -> String:
 
 ## Un quadro senza boss finisce con la strada.
 func _reach_end() -> void:
+	if sortie != null:
+		sortie.fall_short(self)
+		return
 	enemy_shots.clear()
 	set_phase(Phase.CLEAR)
 	show_banner("%s CLEAR" % stage.place(), "+%s POINTS" % K.fmt_int(add_points(END_BONUS * level)), 4.2)
@@ -359,7 +375,7 @@ func _enter_stage(number: int) -> void:
 	if _swept:
 		_recover()
 	from_boss = false
-	stage = Campaign.stage(number)
+	stage = Campaign.stage(number) if sortie == null else Sorties.card(sortie.id)
 	level = stage.level()
 	scroll = 0.0
 	stage_origin = 0.0
@@ -386,7 +402,7 @@ func _enter_stage(number: int) -> void:
 	waiting_cues.clear()
 	_retry_at = 0.0
 	_stage_points = points
-	checkpoint = _checkpoint_at(number, _distance_before) if survival == null else {}
+	checkpoint = _checkpoint_at(number, _distance_before) if survival == null and sortie == null else {}
 	set_phase(Phase.RUN)
 	if survival == null:
 		_introduce()
@@ -417,6 +433,11 @@ func _equipment() -> Dictionary:
 	return {"points": points, "bombs": bombs, "missiles": missile_stock, "coins": coin_count, "combo": best_combo, "lives": lives}
 
 
+## Il quadro che si vola dopo questo; 0 se il volo finisce qui.
+func next_stage() -> int:
+	return Campaign.next_of(stage.number) if sortie == null else 0
+
+
 ## Quello che si avrà all'inizio del prossimo quadro, a quadro finito.
 func next_checkpoint() -> Dictionary:
 	var ck := _checkpoint_at(Campaign.next_of(stage.number), _distance_before + scroll)
@@ -427,6 +448,9 @@ func next_checkpoint() -> Dictionary:
 
 
 func _introduce() -> void:
+	if sortie != null:
+		show_banner(sortie.goal.title, "%s · %s" % [stage.heading(), stage.place()], 2.4)
+		return
 	show_banner(stage.place(), stage.heading(), 2.4)
 
 
@@ -508,6 +532,8 @@ func _step_phase(dt: float) -> void:
 				finished.emit(false)
 	if not playing:
 		return
+	if sortie != null:
+		sortie.step(self)
 	match phase:
 		Phase.TUTORIAL:
 			if not tutorial.step(self, dt):
@@ -531,7 +557,7 @@ func _step_phase(dt: float) -> void:
 		Phase.CLEAR:
 			phase_t += dt
 			intensity = maxf(0.0, intensity - dt * 0.4)
-			if phase_t > 4.8 and fade_dir == 0 and fade <= 0.0:
+			if (sortie.finale(self, dt) if sortie != null else phase_t > 4.8) and fade_dir == 0 and fade <= 0.0:
 				fade_dir = 1
 	supply_cd -= dt
 	medic_cd -= dt
@@ -547,11 +573,11 @@ func _step_fade(dt: float) -> bool:
 		return false
 	fade = clampf(fade + fade_dir * dt / 0.9, 0.0, 1.0)
 	if fade_dir > 0 and fade >= 1.0:
-		var next := Campaign.next_of(stage.number)
+		var next := next_stage()
 		if next == 0:
 			fade_dir = 0
 			playing = false
-			finished.emit(true)
+			finished.emit(sortie == null or sortie.state == Sortie.State.WON)
 			return true
 		_enter_stage(next)
 	elif fade_dir < 0 and fade <= 0.0:
@@ -568,7 +594,7 @@ func _step_scroll(dt: float) -> void:
 		if survival != null:
 			target = 62.0 + 38.0 * intensity
 	elif phase == Phase.CLEAR:
-		var next := Campaign.next_of(stage.number)
+		var next := next_stage()
 		target = Campaign.speed_min(Campaign.stage(next).level() if next > 0 else level)
 	speed += (target - speed) * minf(1.0, dt * (2.0 if phase == Phase.RUN else 0.8))
 	scroll += speed * dt
@@ -728,7 +754,7 @@ func announce(role: StringName) -> void:
 	if _seen.has(id) or tutorial != null:
 		return
 	_seen[id] = true
-	if id != Spawner.SQUAD_IDS[0] and Roster.first_stage(id) == stage.number:
+	if id != Spawner.SQUAD_IDS[0] and Roster.first_stage(id) == stage.number and id not in stage.met:
 		new_threat.emit(id)
 
 

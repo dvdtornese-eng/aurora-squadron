@@ -38,6 +38,9 @@ var top_runs: Array[Dictionary] = []
 var checkpoint: Dictionary = {}
 ## Primati della modalità a ondate, separati da quelli della campagna: ondata più alta, punti, zombie abbattuti in tutto, partite.
 var survival := NO_SURVIVAL.duplicate()
+## Sortite, a parte anche queste: { sortita: stelle da 1 a 3 } e { sortita: punti }. Non scendono mai.
+var sortie_stars: Dictionary[int, int] = {}
+var sortie_best: Dictionary[int, int] = {}
 
 var _path := PATH
 
@@ -88,6 +91,8 @@ func load_from(path: String) -> void:
 	if waves is Dictionary:
 		for key: String in survival:
 			survival[key] = _count(waves, key)
+	sortie_stars = _per_sortie(d.get("sortie_stars"), 3)
+	sortie_best = _per_sortie(d.get("sortie_best"))
 	checkpoint = {}
 	var ck: Variant = d.get("checkpoint")
 	if ck is Dictionary and _count(ck, "stage") >= 1 and _count(ck, "stage") <= Campaign.STAGE_COUNT:
@@ -105,6 +110,7 @@ func save() -> void:
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
 		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
+		"sortie_stars": sortie_stars, "sortie_best": sortie_best,
 	}, "\t")
 	var tmp := _path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -171,6 +177,33 @@ func record_survival(run: Dictionary) -> bool:
 	survival.runs += 1
 	save()
 	return record
+
+
+## Registra una sortita; `stars` è 0 se è persa. Restituisce quante stelle sono nuove. Della campagna non tocca niente.
+func record_sortie(id: int, stars: int, points: int) -> int:
+	var had: int = sortie_stars.get(id, 0)
+	if stars > 0:
+		sortie_stars[id] = maxi(had, stars)
+		sortie_best[id] = maxi(sortie_best.get(id, 0), points)
+	save()
+	return maxi(0, stars - had)
+
+
+## La prima è sempre aperta, ogni altra si apre vincendo quella prima.
+func sortie_open(id: int) -> bool:
+	return id == 1 or sortie_stars.get(id - 1, 0) > 0
+
+
+## La prima ancora da vincere; finite tutte, l'ultima.
+func next_sortie() -> int:
+	for id in range(1, Sorties.COUNT):
+		if sortie_stars.get(id, 0) == 0:
+			return id
+	return Sorties.COUNT
+
+
+func sortie_total() -> int:
+	return sortie_stars.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
 ## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti,
@@ -262,6 +295,16 @@ static func _per_stage(from: Variant) -> Dictionary[int, int]:
 		for k: String in from:
 			if int(k) in Campaign.ORDER:
 				out[int(k)] = _count(from, k)
+	return out
+
+
+## Un numero per sortita, senza le voci rovinate.
+static func _per_sortie(from: Variant, most := 1 << 40) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	if from is Dictionary:
+		for k: String in from:
+			if int(k) >= 1 and int(k) <= Sorties.COUNT and _count(from, k) > 0:
+				out[int(k)] = mini(_count(from, k), most)
 	return out
 
 

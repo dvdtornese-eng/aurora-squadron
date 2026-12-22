@@ -11,6 +11,7 @@ var sim: Sim
 @onready var tint: ColorRect = $Tint
 @onready var gauges: HudGauges = $Gauges
 @onready var objective: HudObjective = $Objective
+@onready var sortie: HudSortie = $Sortie
 @onready var cards: HudCards = $Cards
 @onready var radio: HudRadio = $Radio
 @onready var banner: HudBanner = $Banner
@@ -39,6 +40,7 @@ func bind(s: Sim) -> void:
 	pops.sim = s
 	gauges.bind(s)
 	objective.sim = s
+	sortie.sim = s
 	banner.sim = s
 	cards.bind(s)
 	radio.bind(s)
@@ -71,6 +73,8 @@ func arrange() -> void:
 	pops.top = top
 	objective.centre = c
 	objective.top = top
+	sortie.centre = c
+	sortie.top = top
 	banner.centre = c
 	banner.y = size.y * 0.36
 	cards.card_at = Vector2(left - 6.0, top + 290.0)
