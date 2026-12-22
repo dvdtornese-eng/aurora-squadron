@@ -19,12 +19,14 @@ func _run() -> void:
 	Profile.tutorial_done = true
 	for stage in range(1, 12):
 		print("GIRO quadro %d" % stage)
+		var asked := Time.get_ticks_msec()
 		get_tree().current_scene.ui.play_requested.emit(stage, Profile.pilot)
 		if stage == 1:
 			await get_tree().create_timer(0.5).timeout
 			print("GIRO foto attesa")
 		while Game.state != Game.State.PLAY:
 			await get_tree().process_frame
+		print("GIRO quadro %d: decollo dopo %.1f secondi" % [stage, (Time.get_ticks_msec() - asked) / 1000.0])
 		await _fly(FLIGHT_SECONDS, 10.0)
 		print("GIRO foto volo%d" % stage)
 		print("GIRO quadro %d: %.0f fotogrammi al secondo" % [stage, _frames / _seconds])

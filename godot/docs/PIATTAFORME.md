@@ -27,6 +27,9 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 
 - Immagini sulla scheda grafica, misurate il 22 dicembre 2026: 196 MB nel menu, da 183 a 215 MB nei quadri 1, 2, 6 e 11. Non crescono da un quadro
   all'altro: `SpriteLibrary.prepare` lascia andare i fogli che non servono più.
+- Scatti in volo: la scheda grafica compila uno shader la prima volta che lo disegna, e di nuovo la prima volta che una luce lo tocca. `Vfx.warm` e
+  `ShaderWarmup` li fanno compilare tutti prima del decollo. Chi aggiunge uno shader al volo aggiunge un campione lì; `tests/platforms/prova_shader.sh
+  11 20` dice se ne manca uno (2 minuti; con i quadri 2, 7 e 11 passa).
 - Il disegno è sempre alla risoluzione dello schermo. Il modo «viewport» di Godot la abbasserebbe, ma ingrandisce senza sfumare e i contorni
   vengono seghettati (provato). Se un telefono vero non regge nemmeno la qualità Low, la strada è disegnare il mondo in un `SubViewport` più
   piccolo e lasciare l'interfaccia a piena risoluzione.
@@ -38,14 +41,14 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 |---|---|---|
 | Windows | computer Windows di GitHub, senza scheda grafica | titolo, menu, hangar, volo, pausa, secondo avvio: a posto. Velocità non misurabile |
 | macOS | Mac di GitHub (disegna con ANGLE) | come Windows, 60 fotogrammi al secondo; «Esci» chiude il gioco |
-| macOS | MacBook Pro M3 Pro, 3456×2234 a 120 Hz, dall'editor | media 103-114 fotogrammi al secondo; circa 1 su 100 dura più di 25 ms. ANGLE non li toglie e va più lento: si resta su OpenGL |
+| macOS | MacBook Pro M3 Pro, 3456×2234 a 120 Hz, dall'editor | media 103-114 fotogrammi al secondo; circa 1 su 100 dura più di 25 ms: misura fatta prima di `ShaderWarmup`, da ripetere. ANGLE non li toglie e va più lento: si resta su OpenGL |
 | Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
 | Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
 | Android Play (AAB) | – | costruito, non installato |
-| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone SE simulato parte e mostra il titolo |
+| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone 16 Pro Max e un iPad Pro 11 simulati titolo e hangar sono a posto, anche sotto la tacca. Il volo è da vedere: il simulatore disegna con il processore ed è molto lento |
 | Steam | – | `carica.sh` con `PROVA=1` prepara i tre depositi; nessun invio |
 
-Mai provati: telefono vero, controller vero, schermo con la tacca, gli eseguibili su un computer con scheda grafica diversa dal Mac.
+Mai provati: telefono vero, controller vero, gli eseguibili su un computer con scheda grafica diversa dal Mac.
 
 ## Android (Google Play)
 - Due esportazioni: «Android» fa l'APK da installare a mano, «Android Play» l'AAB che chiede il negozio (con Gradle, il cui primo avvio scarica

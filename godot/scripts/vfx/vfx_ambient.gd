@@ -39,6 +39,14 @@ func set_kind(kind: StringName, quality: int) -> void:
 	add_child(_node)
 
 
+func sample(kind: StringName, quality: int) -> Node2D:
+	var node := _build(KINDS[kind], quality)
+	node.set(&"amount", 1)
+	node.set(&"preprocess", 0.0)
+	node.position = Vector2.ZERO
+	return node
+
+
 func _build(k: Dictionary, quality: int) -> Node2D:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var ratio: float = view.y / 1280.0
