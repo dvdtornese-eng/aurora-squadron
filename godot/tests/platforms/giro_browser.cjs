@@ -14,6 +14,29 @@ const SPY = `for (const kind of ['log', 'warn', 'error']) {
 	const say = console[kind].bind(console);
 	console[kind] = (...words) => { say(...words); navigator.sendBeacon('/spia', words.join(' ')); };
 }
+// La foto del telefono o dello schermo dice che cosa si vede; questa, presa dalla tela, dice che cosa il gioco ha disegnato.
+// Il quadratino rosso in basso a sinistra è un'altra tela WebGL: se manca anche lui, è la foto che non sa riprendere le tele.
+const told = console.log;
+console.log = (...words) => {
+	told(...words);
+	const shot = words.join(' ').match(/GIRO foto (\\w+)/);
+	if (shot) requestAnimationFrame(() => {
+		const game = document.getElementById('canvas');
+		const copy = Object.assign(document.createElement('canvas'), { width: 320, height: Math.round(320 * game.height / game.width) });
+		copy.getContext('2d').drawImage(game, 0, 0, copy.width, copy.height);
+		fetch('/tela?' + shot[1], { method: 'POST', body: copy.toDataURL('image/jpeg', 0.8) });
+		const box = game.getBoundingClientRect();
+		const over = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+		console.warn('GIRO tela ' + [game.width, game.height, 'nella pagina', box.x, box.y, box.width, box.height, 'finestra', innerWidth, innerHeight, 'densità', devicePixelRatio, 'davanti', over && over.id].join(' '));
+	});
+};
+addEventListener('DOMContentLoaded', () => {
+	const test = document.body.appendChild(Object.assign(document.createElement('canvas'), { width: 40, height: 40 }));
+	test.style.cssText = 'position:fixed;left:0;bottom:0;z-index:9;pointer-events:none';
+	const gl = test.getContext('webgl2');
+	const paint = () => { gl.clearColor(1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); requestAnimationFrame(paint); };
+	paint();
+});
 addEventListener('error', (e) => navigator.sendBeacon('/spia', 'ERROR: ' + e.message));
 addEventListener('unhandledrejection', (e) => navigator.sendBeacon('/spia', 'ERROR: ' + e.reason));`;
 
@@ -38,6 +61,15 @@ const server = http.createServer((request, response) => {
 		let body = '';
 		request.on('data', (piece) => { body += piece; });
 		request.on('end', () => { heard(body); response.end(); });
+		return;
+	}
+	if (name === 'tela') {
+		let body = '';
+		request.on('data', (piece) => { body += piece; });
+		request.on('end', () => {
+			fs.writeFileSync(path.join(shots, request.url.split('?')[1].replace(/\W/g, '') + '_tela.jpg'), Buffer.from(body.split(',')[1], 'base64'));
+			response.end();
+		});
 		return;
 	}
 	const file = path.join(folder, name);
