@@ -37,7 +37,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 «Funziona» vuol dire provato nel gioco avviato. La fluidità si dichiara solo dopo una misura su un dispositivo vero.
 - Proprietà `@export` di tipo `Packed...Array`: valore iniziale `:= PackedFloat32Array()`, mai `= []`, altrimenti nelle versioni
   esportate i valori delle risorse si perdono (`tools/esporta_web.sh` lo controlla).
-- Versione web: il primo pacco porta solo il menu (6,5 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
+- Versione web: il primo pacco porta solo il menu (6 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
   che non serve al menu va coperta da `exclude_filter` del profilo «Web»; `platforms/web/pacchi.json` dice in quale pacco arriva dopo
   (se non la nomina, «flight»). `tests/platforms/prova_pacchi.sh` controlla che ogni quadro trovi tutto.
   Le immagini le ricomprime `tools/alleggerisci_web.py` (serve `pip install -r tools/requisiti_web.txt`): le regole per cartella sono in cima.

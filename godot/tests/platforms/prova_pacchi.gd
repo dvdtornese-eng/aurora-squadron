@@ -51,10 +51,10 @@ func _run() -> void:
 		_game.to_menu()
 		await process_frame
 	# In volo la musica può mancare, perché arriva dopo: alla fine però ci devono essere tutti gli strati.
-	var songs: Dictionary = load("res://assets/audio/musica/musica.json").data
+	var songs: Dictionary = load("res://assets/audio/musica_web/musica.json").data
 	for song: String in songs:
 		for layer: String in songs[song].strati:
-			if not ResourceLoader.exists("res://assets/audio/musica/%s_%s.ogg" % [song, layer]):
+			if not FileAccess.file_exists("res://assets/audio/musica_web/%s_%s.ogg" % [song, layer]):
 				printerr("ERROR: in nessun pacco c'è la musica %s_%s" % [song, layer])
 	print("FINE")
 	quit()

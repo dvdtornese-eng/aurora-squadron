@@ -73,7 +73,7 @@ func update(_delta: float) -> void:
 	Audio.pericolo(sim.playing and sim.lives <= 1)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
-		Audio.musica(_boss_track())
+		Audio.musica(BOSS_MUSIC[sim.stage.boss_type], &"battuta", &"boss_portaerei")
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
 			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
 
@@ -117,19 +117,11 @@ func _on_stage(n: int) -> void:
 	Audio.avvia_ciclo(&"giungla_ciclo" if world == StageData.World.JUNGLE or world == StageData.World.RIVER else &"mare_ciclo", &"ambiente")
 	Audio.avvia_ciclo(&"motore_nemici_ciclo", &"nemici")
 	Audio.regola_ciclo(&"nemici", 0.0, 1.0)
-	Audio.musica(_track(StringName("teatro_%02d" % n), &"teatro_01"), &"sfuma")
-	# Si preparano adesso, a schermo nero: sul web la decodifica ferma il gioco per un attimo.
+	# Sul web la musica del quadro può arrivare a volo iniziato: entra da sola, e se tarda si sente quella del primo.
+	Audio.musica(StringName("teatro_%02d" % n), &"sfuma", &"teatro_01")
+	# Si preparano adesso, a schermo nero: nei browser che non sanno farlo da soli la decodifica ferma il gioco per un attimo.
 	Audio.prepara_musica(&"allarme")
-	Audio.prepara_musica(_boss_track())
-
-
-func _boss_track() -> StringName:
-	return _track(BOSS_MUSIC[sim.stage.boss_type], &"boss_portaerei")
-
-
-## Il brano, oppure quello di riserva se il suo file non c'è: meglio una musica ripetuta che il silenzio.
-func _track(id: StringName, spare: StringName) -> StringName:
-	return id if ResourceLoader.exists("res://assets/audio/musica/%s_base.ogg" % id) else spare
+	Audio.prepara_musica(BOSS_MUSIC[sim.stage.boss_type])
 
 
 func _on_phase(p: Sim.Phase) -> void:
@@ -138,7 +130,10 @@ func _on_phase(p: Sim.Phase) -> void:
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
 		Sim.Phase.CLEAR:
-			Audio.musica(_track(&"finale", &"vittoria") if sim.level == Campaign.STAGE_COUNT else &"vittoria", &"subito")
+			if sim.level == Campaign.STAGE_COUNT:
+				Audio.musica(&"finale", &"subito", &"vittoria")
+			else:
+				Audio.musica(&"vittoria", &"subito")
 
 
 func _stop_engines(fade: float) -> void:

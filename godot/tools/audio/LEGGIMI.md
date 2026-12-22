@@ -7,6 +7,7 @@ Cartella di lavoro (registrazioni, modelli, prove): variabile `AURORA_AUDIO`, al
 
 1. `python3 scarica.py` e `python3 scarica_extra.py` prendono da archive.org le registrazioni CC0 della libreria USC (Craig Smith).
 2. `python3 tutto.py` rimonta tutti gli effetti (seme fisso) e riscrive la sezione «Effetti» di `assets/audio/CREDITI.md`.
+   I suoni lunghi escono in due versioni: quella piena e quella del web in `assets/audio/effetti_web/` (serve `oggenc`, vorbis-tools).
 3. `python3 tests/audio/controlla_effetti.py` controlla formato, durata, sonorità, picchi, varianti e cicli.
 
 Servono numpy, scipy, soundfile, numba, pyloudnorm, matplotlib.
@@ -22,5 +23,7 @@ Servono numpy, scipy, soundfile, numba, pyloudnorm, matplotlib.
    Il convertitore dei pesi che mancano in diffusers è `converti_tok.py`.
 4. `python3 monta.py [brano…]` allinea gli strati, chiude il ciclo, porta alla sonorità giusta, esporta in Ogg e scrive `musica.json`.
    Lo strato `ritmo` lo costruisce `ritmo.py` con percussioni registrate (VSCO 2 Community Edition, CC0).
+
+5. `python3 leggera.py [brano…]` rifà dagli stessi FLAC la versione del web in `assets/audio/musica_web/`. Serve `oggenc` (vorbis-tools).
 
 `giudizio.py` misura qualità e fedeltà alla guida: aiuta a scegliere, non sostituisce l'orecchio.

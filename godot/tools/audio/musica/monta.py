@@ -8,6 +8,7 @@ from scipy import signal
 from pedalboard import Pedalboard,HighpassFilter,Limiter
 SR=44100; D=os.environ.get('MUSICA',PROGETTO+'/assets/audio/musica'); os.makedirs(D,exist_ok=True)
 VOL={'base_t':-18.,'eroico':-16.,'ritmo':-20.,'boss':-15.5,'menu':-18.,'hangar':-19.,'finale':-17.,'vittoria':-15.5,'sconfitta':-19.,'allarme':-15.5}
+UNA_VOLTA=('vittoria','sconfitta','allarme')  # senza ciclo
 FIG={2:'tribale',4:'gelo',5:'galoppo',7:'galoppo',8:'galoppo',9:'notte',10:'tribale',11:'galoppo'}
 def onde(x,sr=22050,h=64):
     y=librosa.resample(x.mean(1),orig_sr=SR,target_sr=sr); return librosa.onset.onset_strength(y=y,sr=sr,hop_length=h,n_fft=1024),h/sr
@@ -38,6 +39,17 @@ Q={'base':2,'eroico':1.5,'ritmo':.5}
 def scrivi(nome,x):
     w=f'/tmp/{nome}.wav'; o=f'{D}/{nome}.ogg'; sf.write(w,x,SR,subtype='PCM_24'); subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-map_metadata','-1','-fflags','+bitexact','-c:a','libvorbis','-q:a',str(Q[nome.rsplit('_',1)[1]]),o],check=True); os.remove(w)
     i=sf.info(o); assert i.frames==len(x),(nome,i.frames,len(x)); return os.path.getsize(o)/1e6
+def strato(j,N):
+    """Dal FLAC generato alla traccia finita, lunga N campioni se e' un ciclo (N=0: suona una volta sola)."""
+    nome,bpm=j['nome'],j['bpm']; x,sr=sf.read(j['out'],always_2d=True,dtype='float32'); x=signal.resample_poly(x,147,160,axis=0).astype('float32'); g,_=sf.read(j['guida'],always_2d=True,dtype='float32'); g=signal.resample_poly(g,147,160,axis=0)
+    d,c=sfasamento(x,g); d0=d; d=d if c>.06 else 0.
+    v=VOL['eroico'] if j['strato']=='eroico' else VOL.get(nome,VOL['boss'] if nome.startswith('boss') else VOL['base_t'])
+    if N: y,come,salto=anello(x,int(round(j['pre']*SR*240/bpm+d*SR)),N,round(SR*240/bpm))
+    else:
+        s=max(0,int(d*SR)); y=x[s:]; m=np.where(np.abs(y).max(1)>.004)[0]; y=y[:min(len(y),m[-1]+1)].copy(); q=min(len(y)//4,SR); y[-q:]*=np.cos(np.arange(q)/q*np.pi/2)[:,None]; come,salto='-',0
+    y=finitura(y,v,N>0).astype('float32'); y[~np.isfinite(y)]=0
+    if not N: y[:64]*=np.linspace(0,1,64)[:,None]
+    return y,d0,c,come,salto
 def main(sel):
     L=json.load(open(LAVORO+'/lavori.json')); P=os.environ.get('STATO',LAVORO+'/musica_stato.json'); M=json.load(open(P)) if os.path.exists(P) else {}
     B={}; [B.setdefault(j['nome'],[]).append(j) for j in L]; from ritmo import rendi; import brani
@@ -45,16 +57,9 @@ def main(sel):
         if sel and nome not in sel: continue
         js=[j for j in js if os.path.exists(j['out'])]
         if len(js)<len(B[nome]): continue
-        bpm=js[0]['bpm']; ciclo=nome not in('vittoria','sconfitta','allarme'); bat=round(SR*240/bpm); N=round(js[0]['battute']*SR*240/bpm); strati=[]; mb=0
+        bpm=js[0]['bpm']; ciclo=nome not in UNA_VOLTA; N=round(js[0]['battute']*SR*240/bpm); strati=[]; mb=0
         for j in js:
-            x,sr=sf.read(j['out'],always_2d=True,dtype='float32'); x=signal.resample_poly(x,147,160,axis=0).astype('float32'); g,_=sf.read(j['guida'],always_2d=True,dtype='float32'); g=signal.resample_poly(g,147,160,axis=0)
-            d,c=sfasamento(x,g); d0=d; d=d if c>.06 else 0.
-            v=VOL['eroico'] if j['strato']=='eroico' else VOL.get(nome,VOL['boss'] if nome.startswith('boss') else VOL['base_t'])
-            if ciclo: y,come,salto=anello(x,int(round(j['pre']*SR*240/bpm+d*SR)),N,bat)
-            else:
-                s=max(0,int(d*SR)); y=x[s:]; e=np.sqrt(signal.lfilter([1/2205]*1,[1],(y**2).mean(1))); m=np.where(np.abs(y).max(1)>.004)[0]; y=y[:min(len(y),m[-1]+1)].copy(); q=min(len(y)//4,SR); y[-q:]*=(np.cos(np.arange(q)/q*np.pi/2)**1.0)[:,None]; come,salto='-',0
-            y=finitura(y,v,ciclo); y=y.astype('float32'); y[~np.isfinite(y)]=0
-            if not ciclo: y[:64]*=np.linspace(0,1,64)[:,None]
+            y,d0,c,come,salto=strato(j,N if ciclo else 0)
             mb+=scrivi(f"{nome}_{j['strato']}",y); strati.append(j['strato']); print(f"{nome}_{j['strato']:7s} sfasam {d0*1000:6.1f} ms (spicca {c:.2f}) cucitura {come} ({salto:.1f} dB) LUFS {lufs(y):.1f} picco {picco(y):.1f} {len(y)/SR:.2f}s",flush=True); dur=len(y)/SR
         if nome.startswith('teatro'):
             n=int(nome[-2:]); t=brani.TEATRI[nome]; z=rendi(t[0],bpm,js[0]['battute'],FIG.get(n,'marcia'),seme=n,forma=brani.forme(nome)[1]); assert len(z)==N,(len(z),N)
