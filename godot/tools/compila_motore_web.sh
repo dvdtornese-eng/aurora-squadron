@@ -15,6 +15,7 @@ emsdk/emsdk install 6.0.12 && emsdk/emsdk activate 6.0.12
 [ -d venv ] || python3 -m venv venv
 venv/bin/pip -q install scons zstandard
 cd src
+for p in "$qui"/tools/motore/*.patch; do git apply --check "$p" 2>/dev/null && git apply "$p"; done      # correzioni nostre: il perché è in cima a ogni file
 source ../emsdk/emsdk_env.sh
 ../venv/bin/scons platform=web target=template_release arch=wasm32 threads=no production=yes lto=full scu_build=yes \
 	disable_3d=yes disable_physics_2d=yes disable_physics_3d=yes disable_navigation_2d=yes disable_navigation_3d=yes disable_xr=yes \

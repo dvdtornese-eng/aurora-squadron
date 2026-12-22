@@ -53,6 +53,11 @@ func bind(s: Sim) -> void:
 	s.weapon_empty.connect(func() -> void: Audio.suona(&"ui_errore"))
 	s.finished.connect(func(_won: bool) -> void: _stop_engines(3.0))
 	s.enemy_added.connect(_on_enemy_added)
+	s.mission_started.connect(func(_m: Mission) -> void: Audio.suona(&"ui_radio_apri"))
+	s.mission_ended.connect(func(m: Mission) -> void: Audio.suona(&"squadriglia" if m.saved() > 0 else &"ui_radio_chiudi"))
+	s.bomb_released.connect(func(at: Vector2) -> void: Audio.suona(&"bomba_sgancio", at))
+	s.ally_hit.connect(func(_a: Ally, at: Vector2) -> void: Audio.suona(&"esplosione_media", at))
+	s.ally_lost.connect(_on_ally_lost)
 
 
 func menu() -> void:
@@ -177,7 +182,15 @@ func _on_destroyed(e: Enemy) -> void:
 		Audio.suona(&"esplosione_acqua", Vector2(e.x, e.y))
 
 
+func _on_ally_lost(a: Ally) -> void:
+	Audio.suona(&"esplosione_grande", Vector2(a.x, a.y))
+	if a.is_ship():
+		Audio.suona(&"esplosione_acqua", Vector2(a.x, a.y))
+
+
 func _on_enemy_added(e: Enemy) -> void:
+	if e.kind == Enemy.Kind.TORPEDO:
+		Audio.suona(&"arma_siluro", Vector2(e.x, e.y))
 	if e.kind == Enemy.Kind.DART or e.kind == Enemy.Kind.FIGHTER:
 		Audio.suona(&"picchiata_nemico", Vector2(e.x, 40.0))
 	elif e.kind == Enemy.Kind.JET and sim.time - _pass_t > 1.5:

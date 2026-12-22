@@ -1,0 +1,13 @@
+Safari 18.0 e 18.1 (iPhone, iPad, Mac): ciò che si disegna su una tela resta fermo al primo fotogramma se la memoria della tela può cambiare misura.
+https://github.com/godotengine/godot/issues/98325 e /126426. glTexStorage2D la fissa; Godot rifà già la tela da capo quando cambia misura.
+--- a/drivers/gles3/storage/texture_storage.cpp
++++ b/drivers/gles3/storage/texture_storage.cpp
+@@ -3326,7 +3326,7 @@
+ 			if (use_array) {
+ 				glTexImage3D(texture_target, 0, rt->color_internal_format, rt->size.x, rt->size.y, rt->view_count, 0, rt->color_format, rt->color_type, nullptr);
+ 			} else {
+-				glTexImage2D(texture_target, 0, rt->color_internal_format, rt->size.x, rt->size.y, 0, rt->color_format, rt->color_type, nullptr);
++				glTexStorage2D(texture_target, 1, rt->color_internal_format, rt->size.x, rt->size.y);
+ 			}
+ 
+ 			texture->target = texture_target;

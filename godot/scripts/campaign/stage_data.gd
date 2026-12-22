@@ -18,6 +18,8 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER }
 @export_group("Copione")
 ## Sequenza delle azioni del quadro (vedi scripts/campaign/screenplay.gd). Ogni nemico nuovo ha la sua azione `debut:<nome>`.
 @export_multiline var screenplay: String
+## Missione che interrompe il copione dove c'è la parola `mission`. Vuota: il quadro non ne ha.
+@export var mission: MissionData
 
 
 func scenery_id() -> StringName:

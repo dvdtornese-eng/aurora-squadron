@@ -3,7 +3,7 @@ extends ActorView
 ## Mezzi a terra, treni e navi: scafo, torrette che seguono il bersaglio e rinculano, ombra, polvere e tracce,
 ## fumo della locomotiva, fari di notte, scia in mare, relitto quando esplodono.
 
-const BASE := {&"tank": &"tank_hull", &"tank_heavy": &"tank_heavy_hull", &"flak": &"aa_base"}
+const BASE := {&"tank": &"tank_hull", &"tank_heavy": &"tank_heavy_hull", &"flak": &"aa_base", &"torpedo": &"rocket"}
 const TURRET := {&"tank": &"tank_turret", &"tank_heavy": &"tank_heavy_turret", &"flak": &"aa_top", &"flak_car": &"aa_top"}
 const WRECK := {&"tank": &"tank_dead", &"tank_heavy": &"tank_heavy_dead", &"truck": &"truck_dead", &"flak": &"aa_dead",
 		&"loco": &"loco_dead", &"flak_car": &"flak_car_dead"}
@@ -94,7 +94,7 @@ func setup(e: Enemy) -> GroundView:
 			_add_turret(gun, Vector2(p.x, p.y))
 	elif e.id == &"submarine":
 		_under = make_sprite(SpriteLibrary.get_entry(&"submarine_under"), self, false)
-	if e.is_ship():
+	if ShipWake.HULL.has(e.id):
 		_wake = ShipWake.new().setup(e.id, 34.0)
 		add_child(_wake)
 	return self
@@ -170,7 +170,7 @@ func update() -> void:
 		_under.modulate.a = 1.0 - enemy.rise * 0.8
 		if _wake != null:
 			_wake.set_strength(enemy.rise)
-	if not enemy.is_ship():
+	if _wake == null:
 		_update_ground()
 	var dark := night()
 	modulate = Color.WHITE.lerp(DARK, dark)

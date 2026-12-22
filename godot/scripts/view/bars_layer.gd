@@ -1,6 +1,10 @@
 class_name BarsLayer
 extends Node2D
 ## Vita dei bersagli robusti e delle parti dei boss: una linea sottile, solo dopo il primo colpo.
+## In missione gli alleati hanno sempre la loro, azzurra, e chi sta per colpirli è chiuso in una cornice rossa.
+
+const FRIEND := Color("6fd3ff")
+const THREAT := Color("ff4a3a")
 
 var sim: Sim
 ## Fin dove arriva, in punti dello schermo, la barra del boss: lì sopra le linee si confonderebbero con quella. Lo dice l'HUD.
@@ -18,6 +22,12 @@ func _draw() -> void:
 		for e in list:
 			if e.max_hp >= 6.0 and e.hp < e.max_hp and not e.under:
 				_bar(Vector2(e.x, e.y - e.r - 9.0), minf(44.0, e.r * 2.0), e.hp / e.max_hp)
+			if e.kind == Enemy.Kind.TORPEDO or e.payload > 0 and e.prey != null:
+				_brackets(Vector2(e.x, e.y), e.r + 6.0)
+	if sim.mission != null and sim.mission.state == Mission.State.RUNNING:
+		for a in sim.mission.allies:
+			if not a.dead:
+				_bar(Vector2(a.x, a.y - a.half.y - 8.0), 34.0, a.hp / a.max_hp, Color.WHITE if a.hit_t < 0.15 else FRIEND)
 	var b := sim.boss
 	if b != null and b.phase == Boss.Phase.FIGHT:
 		for p in b.parts:
@@ -25,11 +35,19 @@ func _draw() -> void:
 				_bar(Vector2(p.x, p.y - p.r - 8.0), clampf(p.r * 2.0, 20.0, 60.0), p.hp / p.max_hp)
 
 
-func _bar(at: Vector2, width: float, k: float) -> void:
+func _brackets(at: Vector2, r: float) -> void:
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var p := at + c * r
+		draw_polyline(PackedVector2Array([p - Vector2(c.x * r * 0.5, 0.0), p, p - Vector2(0.0, c.y * r * 0.5)]), THREAT, 1.4)
+
+
+func _bar(at: Vector2, width: float, k: float, color := Color.TRANSPARENT) -> void:
 	var show := clampf(((_screen * at).y - _end) / 30.0, 0.0, 1.0)
 	if show <= 0.0:
 		return
 	k = clampf(k, 0.0, 1.0)
 	var box := Rect2(at - Vector2(width / 2.0, 1.2), Vector2(width, 2.4))
 	draw_rect(box.grow(0.8), Color(0.02, 0.04, 0.06, 0.62 * show))
-	draw_rect(Rect2(box.position, Vector2(width * k, 2.4)), Color(Color("ff5a48").lerp(Color("ffd36b"), k), show))
+	if color.a == 0.0:
+		color = Color("ff5a48").lerp(Color("ffd36b"), k)
+	draw_rect(Rect2(box.position, Vector2(width * k, 2.4)), Color(color, show))

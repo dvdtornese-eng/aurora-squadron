@@ -107,6 +107,7 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 	_log_line = {}
 	sim.stage_started.connect(_on_stage_started)
 	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.stage_points()))
+	sim.mission_ended.connect(func(m: Mission) -> void: Profile.record_mission(sim.level, m.saved()))
 	sim.phase_changed.connect(_on_phase_changed)
 	sim.tutorial_changed.connect(_on_tutorial_changed)
 	sim.finished.connect(_on_finished)

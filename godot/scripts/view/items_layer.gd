@@ -1,6 +1,6 @@
 class_name ItemsLayer
 extends Node2D
-## Bonus, monete e razzi: oggetti piccoli e numerosi, disegnati insieme in un solo nodo.
+## Bonus, monete, razzi e bombe che cadono sugli alleati: oggetti piccoli e numerosi, disegnati insieme in un solo nodo.
 
 const ICONS := {&"pow": &"power", &"shield": &"shield", &"med": &"med", &"bomb": &"bomb", &"msl": &"missile"}
 
@@ -68,7 +68,19 @@ func _draw() -> void:
 		var k := 0.75 if m.mini else 1.15
 		draw_set_transform(Vector2(m.x, m.y), atan2(m.vy, m.vx) + PI / 2.0, Vector2.ONE * k)
 		draw_texture_rect(rocket.texture, Rect2(-rocket.size / 2.0, rocket.size), false)
+	if sim.mission != null:
+		for b in sim.mission.falling:
+			_draw_falling(b, rocket)
 	draw_set_transform(Vector2.ZERO)
+
+
+## La bomba rimpicciolisce scendendo e il cerchio si stringe dove cadrà.
+func _draw_falling(b: Mission.Falling, look: SpriteLibrary.Entry) -> void:
+	var k := b.t / Mission.FALL_TIME
+	draw_set_transform(Vector2.ZERO)
+	draw_arc(Vector2(b.prey.x, b.prey.y) + b.offset, lerpf(20.0, 6.0, k), 0.0, TAU, 28, Color(BarsLayer.THREAT, 0.9), 1.4, true)
+	draw_set_transform(b.at(), PI, Vector2.ONE * lerpf(1.7, 0.7, k))
+	draw_texture_rect(look.texture, Rect2(-look.size / 2.0, look.size), false)
 
 
 func _draw_coins() -> void:

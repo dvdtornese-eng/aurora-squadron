@@ -25,6 +25,10 @@
 	window.auroraDisplay = {
 		setLimit(value) { limit = value; window.dispatchEvent(new Event('resize')); },
 		getLimit() { return limit; },
+		// Vero se qui la scheda grafica si è già persa mentre si giocava: il terreno si disegna senza la tela a parte (WorldScenery).
+		oneCanvas() {
+			try { return localStorage.getItem('aurora-una-tela') === '1'; } catch (e) { return false; }
+		},
 		// Tacca e barra di casa: sinistra, alto, destra, basso, in frazioni della pagina (lo legge GameUI.safe_area).
 		safe() {
 			const p = getComputedStyle(edge);
@@ -241,6 +245,9 @@
 		event.stopImmediatePropagation();
 		event.preventDefault();
 		console.warn('WebGL context lost');
+		if (!document.hidden) {
+			try { localStorage.setItem('aurora-una-tela', '1'); } catch (e) { /* navigazione privata: si riparte uguale */ }
+		}
 		const back = () => {
 			if (document.hidden || renew()) return;
 			box.classList.remove('done');

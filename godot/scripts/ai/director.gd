@@ -6,6 +6,7 @@ extends RefCounted
 const THREAT := {
 	Enemy.Kind.PROP: 0.6, Enemy.Kind.JET: 0.8, Enemy.Kind.DART: 1.0, Enemy.Kind.FIGHTER: 1.6, Enemy.Kind.BOMBER: 4.0,
 	Enemy.Kind.HELI: 2.5, Enemy.Kind.TANK: 1.2, Enemy.Kind.TURRET: 1.5, Enemy.Kind.SHIP: 1.4, Enemy.Kind.TRUCK: 0.4,
+	Enemy.Kind.TORPEDO: 0.6,
 }
 
 var threat := 3.0

@@ -75,9 +75,13 @@ nell'Inspector vanno riportate lì, altrimenti si perdono).
   Ombre in uno strato a parte. Sono quattro tratti riusati: in volo non nasce e non muore nessun nodo.
 - Parallasse: ogni punto si allontana dal centro in proporzione alla quota (`PERSP`), dal fondale marino alle nuvole alte.
 - Bengala (`flares` nel tema): dipendono solo dalla distanza, uno ogni 1300 unità; illuminano davvero mare, coste e oggetti attorno.
-- Qualità: `LOW` suoli da 512 pixel, metà dei cespugli, niente onde fini; `MEDIUM` suoli da 768, rilievo in parallasse e ombra delle foreste;
+- Qualità: `LOW` suoli da 512 pixel, metà dei cespugli, niente onde fini; `MEDIUM` suoli da 512, rilievo in parallasse e ombra delle foreste;
   `HIGH` suoli da 1024 e riflessi sul fondale. Memoria video dei soli scenari, misurata il 22/12/2026 con schermo 360 × 800: 41-47 MB, 51-58 MB
-  e 65-72 MB (i valori alti sono dei quadri con più giungla).
+  e 65-72 MB (i valori alti sono dei quadri con più giungla; `MEDIUM` allora aveva suoli da 768).
+- Il terreno è metà del lavoro della scheda grafica. Con `LOW` e `MEDIUM` si disegna a 1 e 1,3 pixel per unità di gioco su un `SubViewport` e si
+  ingrandisce (`GROUND_DETAIL`): su uno schermo da due pixel per unità il fotogramma intero costa il 23-30% in meno (quadri 1, 4 e 7, disegno
+  senza scheda grafica) e a occhio non si distingue. Se nel browser la scheda grafica si perde mentre si gioca, dalla volta dopo si torna a
+  disegnarlo direttamente (`WorldScenery.small_ground`).
 - Nel progetto serve `rendering/textures/vram_compression/import_etc2_astc=true` per i telefoni (atlanti e nuvole sono compressi).
 
 ## Rifare o cambiare gli scenari

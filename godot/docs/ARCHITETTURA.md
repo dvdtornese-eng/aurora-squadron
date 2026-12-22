@@ -46,12 +46,30 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 | 2 | camion, carro leggero, contraerea | 37-57 | 1:55 |
 | 3 | A6M3, torpediniera, idrovolante F1M | 39-64 | 2:04 |
 | 4 | Ki-43, aerosilurante B5N, burrasca | 42-71 | 2:14 |
-| 5 | cacciatorpediniere, bombardiere G4M | 44-78 | 2:23 |
+| 5 | cacciatorpediniere, bombardiere G4M, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
 | 6 | H6K, sommergibile, idrovolante pesante E13A | 47-85 | 2:33 |
 | 7 | carro medio, treno corazzato | 50-92 | 2:42 |
 | 8 | A6M5 | 52-99 | 2:52 |
 | 9 | la notte, l'incrociatore | 55-106 | 3:01 |
 | 10, 11 | tutto insieme | 57-120 | 3:11, 3:20 |
+
+### Le missioni
+Obiettivi diversi dal solo sparare (richiesta del 22/12/2026). Scorta di un convoglio ai quadri 5 e 11, difesa di una base al 7 e al 10; i
+primi quattro quadri restano senza. Chi fallisce perde solo il premio: il quadro continua e il boss arriva lo stesso.
+- I dati stanno in `StageData.mission` (`MissionData`): tratto di strada, andatura lenta, ondate, navi o edifici. Nel copione la parola `mission`
+  dice tra quali azioni cade; le altre azioni si dividono la strada che resta. Durante la missione arrivano solo le ondate scritte in `raids`.
+- `Mission` tiene alleati, bombe che cadono, esito e premio. Le navi seguono una rotta cercata una volta, a schermo nero: la più dritta che
+  resta in acqua. Gli edifici sono fermi e scorrono col terreno. Un alleato si può colpire solo mentre è ben visibile (`AIM_TOP`, `AIM_BOTTOM`).
+- Gli assalitori (`Spawner.raid`, `AirAI._raider`) non sparano al giocatore. Gli aerosiluranti vengono dai lati e il siluro si abbatte
+  in acqua; se in mezzo c'è terra tengono il siluro e colpiscono da vicino, come i bombardieri. La bomba del giocatore ferma anche siluri e bombe.
+- Premio: 500 punti per il numero del quadro per ogni alleato salvo, il doppio se sono tutti salvi, più monete, secondo la difficoltà. Chi riparte
+  dal boss salta la missione. Il primato resta nel profilo (`mission_best`).
+- All'allarme gli alleati salvati mandano una cassa di missili: difenderli ne fa consumare, e senza la cassa il giocatore medio superava il
+  quadro 7 il 36% delle volte invece del 56%. Con la cassa, prima e dopo le missioni (60-80 partite): 88 e 97% al quadro 5, 55 e 53% al 7,
+  48 e 48% al 10, 20 e 23% all'11.
+- Per regolarle: `tests/collaudo/prova_missioni.gd -- misura=5` dice quanti alleati salva ogni giocatore simulato partendo dal decollo.
+  Misura del 22/12, giocatore medio: 2,5 di 3 al quadro 5, 4,4 di 5 al 7, 4,2 di 5 al 10, 2,6 di 4 all'11. Mai verificato con persone vere.
+- Immagini: la nave è `transport`, già pronta tra i boss; gli edifici sono ritagli dell'atlante dello scenario. Nessuna immagine nuova.
 
 ### Tre difficoltà
 `Difficulty` (`scripts/campaign/difficulty.gd`): facile, normale, asso. «Normale» è la campagna qui sopra; le altre due moltiplicano velocità
@@ -121,6 +139,7 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 | Piloti e quadri | `data/pilots`, `data/stages` (`tools/dati/genera_dati.gd` li rifà dall'originale, copioni esclusi) |
 | Nemici: vita, punti, quadro d'esordio | `scripts/campaign/roster.gd`, `spawner.gd` |
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
+| Missioni | `mission` in `data/stages`, regole in `scripts/campaign/mission.gd`, disegno in `scripts/view/ally_view.gd` e `scripts/ui/hud/hud_objective.gd` |
 | Facile, normale, asso | `scripts/campaign/difficulty.gd` |
 | Potenziamenti: prezzi ed effetti | `scripts/campaign/upgrades.gd`; nomi e testi in `scripts/ui/upgrades_screen.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
