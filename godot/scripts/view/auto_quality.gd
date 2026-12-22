@@ -21,7 +21,14 @@ var _wait := 4.0
 
 func _ready() -> void:
 	level = clampi(Settings.auto_level, 0, LAST)
+	Game.state_changed.connect(func(_s: Game.State) -> void: _limit_frames())
 	apply()
+
+
+## Solo iPhone e iPad avvisano che la memoria sta finendo, poco prima di chiudere il gioco: dal quadro dopo si disegna più leggero.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_MEMORY_WARNING and active() and level < LAST:
+		_lighten()
 
 
 func active() -> bool:
@@ -44,13 +51,17 @@ func measure(delta: float) -> void:
 	if _t < WINDOW:
 		return
 	if _frames / _t < MIN_FPS:
-		level += 1
-		Settings.auto_level = level
-		apply()
-		level_changed.emit()
-		_wait = 1.5
+		_lighten()
 	_t = 0.0
 	_frames = 0
+
+
+func _lighten() -> void:
+	level += 1
+	Settings.auto_level = level
+	apply()
+	level_changed.emit()
+	_wait = 1.5
 
 
 func restart() -> void:
@@ -60,12 +71,20 @@ func restart() -> void:
 
 
 func apply() -> void:
+	_limit_frames()
 	if not OS.has_feature("web"):
 		return
 	var density: float = WEB_DENSITY[level] if active() else [2.0, 1.0, 1.5, 2.0, 3.0][Settings.quality]
 	var page: JavaScriptObject = JavaScriptBridge.get_interface("auroraDisplay")
 	if page != null and not is_equal_approx(page.getLimit(), density):
 		page.setLimit(density)
+
+
+## Su PC, Mac e browser il ritmo lo dà lo schermo.
+func _limit_frames() -> void:
+	if OS.has_feature("mobile"):
+		Engine.max_fps = DeviceProfile.frame_cap(DisplayServer.screen_get_refresh_rate(), Game.state == Game.State.PAUSE,
+				Settings.quality >= Settings.Quality.HIGH)
 
 
 func effects() -> int:

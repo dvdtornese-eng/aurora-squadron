@@ -1,0 +1,34 @@
+#!/bin/bash
+# Installa il gioco su un telefono (o emulatore) Android collegato, lo comanda con il dito e il tasto indietro e fotografa lo schermo.
+# tools/piattaforme/prova_android.sh <AuroraSquadron.apk> <cartella delle foto>
+set -euo pipefail
+apk="$1"; foto="$2"; pacco=it.tornil.aurorasquadron; n=0
+mkdir -p "$foto"
+read -r L A < <(adb shell wm size | tail -1 | sed 's/.*: //; s/x/ /')
+echo "schermo ${L}x$A, Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
+
+vivo() { adb shell pidof $pacco >/dev/null || { echo "Il gioco si è chiuso da solo prima di «$1»"; adb logcat -d -b crash | tail -40; exit 1; }; }
+scatta() {
+	vivo "$1"; n=$((n + 1))
+	adb exec-out screencap -p > "$foto/and_$(printf %02d $n)_$1.png"
+	echo "foto $1  memoria $(adb shell dumpsys meminfo $pacco | awk '/TOTAL PSS/ {print int($3 / 1024)}') MB"
+}
+tocca() { adb shell input tap $((L * $1 / 1000)) $((A - L * $2 / 1000)); }   # millesimi della larghezza, da sinistra e dal basso
+avvia() { adb shell monkey -p $pacco -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep "${ATTESA:-30}"; }
+
+adb install -r "$apk"
+adb logcat -c
+avvia; scatta titolo
+tocca 500 900; sleep 6; scatta menu
+tocca 500 400; sleep 8; scatta hangar
+tocca 500 110; sleep 30; scatta volo
+adb shell input swipe $((L / 2)) $((A * 3 / 5)) $((L / 5)) $((A / 2)) 1500; sleep 8; scatta volo_comandi
+adb shell input keyevent KEYCODE_BACK; sleep 4; scatta pausa
+adb shell input keyevent KEYCODE_HOME; sleep 5
+adb shell am send-trim-memory $pacco MODERATE || true
+avvia; scatta ritorno
+adb logcat -d -s godot:V AndroidRuntime:E DEBUG:F > "$foto/android.log"
+adb shell am force-stop $pacco
+avvia; scatta secondo_avvio
+if grep -nE " E godot|FATAL|SCRIPT ERROR" "$foto/android.log" | head -20 | grep .; then echo "Errori nel registro del gioco"; exit 1; fi
+echo "TUTTO BENE"

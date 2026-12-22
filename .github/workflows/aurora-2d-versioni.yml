@@ -1,0 +1,181 @@
+# Aurora Squadron 2D (Godot): costruisce le versioni per Windows, macOS, Linux, Android e il progetto per iPhone, poi le avvia davvero:
+# un computer Windows, un Mac, un telefono Android 16 simulato, un iPhone e un iPad simulati. Alla fine restano le fotografie dello schermo.
+# Parte a mano (Actions → Run workflow), con un'etichetta aurora-2d-v… e quando una pull request cambia ciò che riguarda le piattaforme.
+# Non pubblica nulla: né nei negozi né tra i rilasci. Il repository è pubblico, quindi i minuti sono gratuiti.
+name: Aurora 2D, versioni da scaricare
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ['aurora-2d-v*']
+  pull_request:
+    paths:
+      - '.github/workflows/aurora-2d-versioni.yml'
+      - 'godot/export_presets.cfg'
+      - 'godot/platforms/icone/**'
+      - 'godot/scripts/services/device_profile.gd'
+      - 'godot/tools/piattaforme/**'
+
+concurrency:
+  group: aurora-2d-versioni-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PROGETTO: godot
+
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot
+      - name: Godot 4.8 già scaricato
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-versioni-2
+      - name: Prepara Godot
+        run: |
+          "$PROGETTO/tools/installa_godot.sh" ~/godot windows_release_x86_64.exe macos.zip linux_release.x86_64 android_release.apk android_debug.apk ios.zip
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+      - name: Chiave di firma Android
+        env:
+          CHIAVE: ${{ secrets.AURORA_ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.AURORA_ANDROID_PASSWORD }}
+        run: |
+          # Senza i Secrets si firma con una chiave usa e getta: va bene per provare, non per aggiornare un gioco già installato.
+          if [ -n "$CHIAVE" ]; then echo "$CHIAVE" | base64 -d > "$RUNNER_TEMP/chiave"
+          else
+            PASSWORD="$(openssl rand -hex 16)"; echo "::add-mask::$PASSWORD"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/chiave" -storepass "$PASSWORD" -keypass "$PASSWORD" -alias aurora \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Aurora Squadron test build"
+          fi
+          { echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/chiave"; echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=aurora"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$PASSWORD"; } >> "$GITHUB_ENV"
+      - name: Costruisci
+        run: '"$PROGETTO/tools/piattaforme/esporta.sh" versioni Windows macOS Linux Android iOS'
+      - name: Passa i file alle prove
+        uses: actions/cache/save@v4
+        with:
+          path: versioni
+          key: aurora-2d-versioni-${{ github.run_id }}
+          enableCrossOsArchive: true
+
+  windows:
+    needs: costruisci
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tools
+      - uses: actions/cache/restore@v4
+        with: &file
+          path: versioni
+          key: aurora-2d-versioni-${{ github.run_id }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Prova il gioco
+        shell: pwsh
+        run: |
+          Expand-Archive versioni/AuroraSquadron-Windows.zip gioco
+          & "$env:PROGETTO/tools/piattaforme/prova_windows.ps1" -Exe (Resolve-Path gioco/AuroraSquadron.exe) -Foto foto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-windows
+          path: foto
+          retention-days: 3
+
+  mac:
+    needs: costruisci
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tools
+      - uses: actions/cache/restore@v4
+        with: *file
+      - name: Prova il gioco
+        run: '"$PROGETTO/tools/piattaforme/prova_mac.sh" versioni/AuroraSquadron-Mac.zip foto'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-mac
+          path: foto
+          retention-days: 3
+
+  # Due computer: il Mac nuovo compila per i dispositivi veri, quello Intel avvia il gioco nel simulatore (vedi prova_iphone.sh)
+  iphone:
+    needs: costruisci
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tools
+      - uses: actions/cache/restore@v4
+        with: *file
+      - name: Prova il gioco
+        run: |
+          unzip -q versioni/AuroraSquadron-progetto-iOS.zip
+          "$PROGETTO/tools/piattaforme/prova_iphone.sh" ios foto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-iphone-${{ matrix.mac }}
+          path: foto
+          retention-days: 3
+
+  android:
+    needs: costruisci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd      # senza, avdmanager ed emulator guardano in due cartelle diverse
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tools
+      - uses: actions/cache/restore@v4
+        with: *file
+      - name: Installa il telefono simulato
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$sdk/sdkmanager" --install emulator platform-tools "system-images;android-36;google_apis;x86_64" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$sdk/avdmanager" create avd -n telefono -k "system-images;android-36;google_apis;x86_64" -d pixel_6
+      - name: Accendi il telefono
+        timeout-minutes: 10
+        run: |
+          nohup "$ANDROID_HOME/emulator/emulator" -avd telefono -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+            -gpu swiftshader_indirect -memory 4096 -cores 4 > emulatore.txt 2>&1 < /dev/null &
+          fine=$((SECONDS + 480))
+          while [ $SECONDS -lt $fine ] && kill -0 $! 2>/dev/null; do
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && echo "acceso in $SECONDS s" && exit 0
+            sleep 5
+          done
+          tail -50 emulatore.txt; adb devices; exit 1
+      - name: Prova il gioco
+        run: '"$PROGETTO/tools/piattaforme/prova_android.sh" versioni/AuroraSquadron-Android.apk foto'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-android
+          path: foto
+          retention-days: 3

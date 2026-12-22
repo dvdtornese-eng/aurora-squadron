@@ -30,13 +30,26 @@ var _loading := false
 
 func _ready() -> void:
 	_loading = true
+	auto_level = DeviceProfile.first_level()
+	if DeviceProfile.is_desktop():
+		_open_window()
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
 		for k in _KEYS:
 			var v: Variant = cfg.get_value("settings", k, get(k))
 			if typeof(v) == typeof(get(k)):
 				set(k, v)
+	elif DeviceProfile.is_desktop() and OS.has_feature("template"):
+		# Primo avvio del gioco installato: a schermo intero, come ci si aspetta da un gioco. Dopo vale la scelta di chi gioca.
+		fullscreen = true
 	_loading = false
+
+
+func _open_window() -> void:
+	get_window().min_size = Vector2i(360, 480)
+	# Una misura chiesta all'avvio (prove, filmati) resta quella.
+	if get_window().mode == Window.MODE_WINDOWED and "--resolution" not in OS.get_cmdline_args():
+		DeviceProfile.fit_window(get_window())
 
 
 func _commit(key: StringName) -> void:
@@ -52,7 +65,7 @@ func _commit(key: StringName) -> void:
 func _set_quality(v: int) -> void:
 	# Rimettere «Auto» riparte da capo: il dispositivo potrebbe essere stato solo occupato.
 	if v == Quality.AUTO and quality != Quality.AUTO:
-		auto_level = 0
+		auto_level = DeviceProfile.first_level()
 	quality = clampi(v, Quality.AUTO, Quality.ULTRA)
 	_commit(&"quality")
 
