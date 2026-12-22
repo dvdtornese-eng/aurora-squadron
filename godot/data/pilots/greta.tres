@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_pilot"]
+
+[resource]
+script = ExtResource("1_pilot")
+id = &"greta"
+pilot_name = "GRETA FALK"
+tag = "Rocket Engineer · Germany"
+nation = &"de"
+bio = "She built rockets for the mail service until the raiders came for the lab. She left with the last prototype and every rocket that would fit."
+weapon = "NOSE CANNONS — a tight, very fast line of fire"
+perk = "ROCKET SCIENCE — 14 rockets per launch, and a new launch every 40 seconds"
+plane_name = "DO 335 PFEIL"
+role = "Push-pull prototype"
+sprite = &"pfeil"
+accent = Color(0.83921569, 1, 0.29019608, 1)
+bolt_color = Color(0.90196078, 1, 0.54117647, 1)
+pack = &"pfeil"
+gun = &"rail"
+speed = 1.2
+fire_rate = 0.95
+hit_radius = 6.6
+start_missiles = 3
+salvo = 14
+rocket_reload = 40.0
+stats = PackedInt32Array(5, 3, 3, 3)

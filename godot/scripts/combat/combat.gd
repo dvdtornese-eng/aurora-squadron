@@ -3,6 +3,9 @@ extends RefCounted
 ## Armi, colpi, punteggio, combo, monete e bonus.
 
 const Kind := Enemy.Kind
+## Forza delle ondate di bomba dopo la prima, e dopo quanto arrivano.
+const ECHO := 0.7
+const ECHO_AFTER := 0.75
 
 
 # ================= punteggio =================
@@ -32,10 +35,14 @@ static func _bonus(s: Sim, e: Enemy, label: String, points: int, lift: float, co
 static func hit_enemy(s: Sim, e: Enemy, damage: float) -> void:
 	if e.dead or e.gone or e.under or e.x < -100.0:
 		return
-	e.hp -= damage
+	e.hp -= damage * weight(s, e)
 	e.flash = 0.06
 	if e.hp <= 0.0:
 		kill_enemy(s, e)
+
+
+static func weight(s: Sim, e: Enemy) -> float:
+	return s.pilot.ground_mult if e.is_ground() else 1.0
 
 
 static func kill_enemy(s: Sim, e: Enemy) -> void:
@@ -82,6 +89,8 @@ static func hurt_player(s: Sim) -> void:
 		s.inv = 1.0
 		s.shield_broken.emit()
 		return
+	if Perks.dodge(s):
+		return
 	if s.combo >= 5:
 		s.pop(s.player.x, s.player.y - 30.0, "COMBO LOST", Color("ff6b6b"), 13, 0.8)
 	s.combo = 0
@@ -91,6 +100,7 @@ static func hurt_player(s: Sim) -> void:
 	s.lives -= 1
 	s.inv = 2.2
 	s.hurt_t = 0.5
+	Perks.hurt(s)
 	if s.lives <= 0:
 		s.lose()
 	else:
@@ -103,7 +113,7 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	s.gun_cd -= dt
 	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
 		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
-		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / s.pilot.fire_rate
+		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s))
 		s.player_shots.append_array(s.gun.burst(p.x, p.y - 20.0, gun, s.pilot.damage))
 		s.player_fired.emit(gun)
 	# Dal quarto livello partono da soli anche razzi leggeri a ricerca.
@@ -123,20 +133,38 @@ static func use_bomb(s: Sim) -> bool:
 		s.weapon_empty.emit()
 		return false
 	s.bombs -= 1
+	s.inv = maxf(s.inv, 1.4)
+	s.echo_left = s.pilot.bomb_waves - 1
+	s.echo_t = ECHO_AFTER
+	_blast(s, Vector2(s.player.x, s.player.y - 30.0), 1.0)
+	s.say("BOMB!", 0.6)
+	return true
+
+
+## Le ondate di una bomba che arrivano dopo la prima, una per parte.
+static func step_echo(s: Sim, dt: float) -> void:
+	if s.echo_left <= 0:
+		return
+	s.echo_t -= dt
+	if s.echo_t <= 0.0:
+		s.echo_left -= 1
+		s.echo_t = ECHO_AFTER
+		var side := K.W * 0.28 if s.player.x < K.W / 2.0 else K.W * -0.28
+		_blast(s, Vector2(s.player.x + side, s.player.y - 90.0), ECHO)
+
+
+static func _blast(s: Sim, at: Vector2, force: float) -> void:
 	s.bomb_t = 1.4
 	s.flash_t = 0.45
-	s.inv = maxf(s.inv, 1.4)
 	s.enemy_shots.clear()
 	if s.mission != null:
 		s.mission.falling.clear()
-	s.bomb_dropped.emit(Vector2(s.player.x, s.player.y - 30.0))
+	s.bomb_dropped.emit(at)
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:
 			if e.y > -10.0 and e.y < s.field_h + 10.0 and e.x > -10.0 and e.x < K.W + 10.0:
-				hit_enemy(s, e, 25.0)
-	BossFight.bomb(s)
-	s.say("BOMB!", 0.6)
-	return true
+				hit_enemy(s, e, 25.0 * force)
+	BossFight.bomb(s, force)
 
 
 static func use_missiles(s: Sim) -> bool:
@@ -146,7 +174,7 @@ static func use_missiles(s: Sim) -> bool:
 		s.weapon_empty.emit()
 		return false
 	s.missile_stock -= 1
-	s.salvo_left = 10
+	s.salvo_left = s.pilot.salvo
 	s.salvo_t = 0.0
 	s.missiles_launched.emit()
 	return true
@@ -235,6 +263,37 @@ static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 
 # ================= proiettili =================
 
+## I colpi che cercano il bersaglio girano verso il nemico più vicino tra quelli che hanno davanti.
+static func bend_shots(s: Sim, dt: float) -> void:
+	if s.gun.turn <= 0.0:
+		return
+	var marks := PackedVector2Array()
+	for list: Array[Enemy] in [s.air, s.ground]:
+		for e in list:
+			if not e.dead and not e.gone and not e.under and e.y >= 8.0 and e.y < s.field_h and e.x > 0.0 and e.x < K.W:
+				marks.append(Vector2(e.x, e.y))
+	if s.boss != null and s.boss.phase == Boss.Phase.FIGHT:
+		for p in s.boss.parts:
+			if p.alive:
+				marks.append(Vector2(p.x, p.y))
+		if not s.boss.sum_parts:
+			marks.append(Vector2(s.boss.x, s.boss.y + s.boss.core_y))
+	for b in s.player_shots:
+		var at := Vector2(b.x, b.y)
+		var way := Vector2(b.vx, b.vy)
+		var best := s.gun.sight
+		var lean := 0.0
+		for m in marks:
+			var d := at.distance_to(m)
+			var a := way.angle_to(m - at)
+			if d < best and absf(a) < s.gun.cone:
+				best = d
+				lean = a
+		way = way.rotated(clampf(lean, -s.gun.turn * dt, s.gun.turn * dt))
+		b.vx = way.x
+		b.vy = way.y
+
+
 ## Colpi del giocatore contro nemici e boss. Le collisioni si calcolano qui e non con Area2D:
 ## centinaia di proiettili semplici costano meno come confronti diretti e restano identici a ogni partita.
 static func resolve_player_shots(s: Sim) -> void:
@@ -253,7 +312,7 @@ static func resolve_player_shots(s: Sim) -> void:
 				if not b.hit:
 					b.pierce -= 1
 					b.passed.append(e)
-				e.hp -= s.gun.force(b)
+				e.hp -= s.gun.force(b) * weight(s, e)
 				e.flash = 0.06
 				s.impact.emit(Vector2(b.x, b.y), e)
 				if e.hp <= 0.0:
@@ -274,7 +333,10 @@ static func resolve_enemy_shots(s: Sim) -> void:
 	var reach := s.pilot.hit_radius
 	for i in range(s.enemy_shots.size() - 1, -1, -1):
 		var b := s.enemy_shots[i]
-		if Vector2(b.x - s.player.x, b.y - s.player.y).length() < b.r + reach:
+		var gap := Vector2(b.x - s.player.x, b.y - s.player.y).length() - b.r - reach
+		if gap >= 0.0:
+			Perks.brush(s, b, gap)
+		else:
 			s.enemy_shots.remove_at(i)
 			hurt_player(s)
 			if s.enemy_shots.size() < i:

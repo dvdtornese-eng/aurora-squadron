@@ -20,11 +20,22 @@ Il gioco non è contro nessun popolo: il nemico della campagna non ha bandiera (
 | Archie | Regno Unito | Spitfire Mk V | `wings` | le serie durano il 50% in più |
 | Sora | Giappone | J7W Shinden | `cannon` | ogni colpo attraversa due bersagli |
 | Mei | Cina | P-40 Warhawk | `fangs` | da vicino fa più male |
+| Marsh | mezzo umano e mezzo creatura marina | EXO-1 Flying Fish (inventato) | `waves` | un punto di corazza ricresce dopo 20 secondi senza colpi |
+| Ooma | aliena che ha disertato | The Crescent (inventato) | `seekers` | ogni 18 secondi un colpo le passa attraverso |
+| Greta | Germania | Do 335 Pfeil | `rail` | quattordici razzi per lancio, un lancio in più ogni 40 secondi |
+| Misha | Russia | Il-2 Sturmovik | `standard` | corazza da cinque, danno doppio a carri, cannoni e barche |
+| Arjan | India | Hurricane Mk II | `fan` | ogni bomba colpisce due volte |
+| Colette | Francia | Dewoitine D.520 | `standard` | sfiorare i colpi fa sparare più in fretta, fino al 60% |
 
 ## Le armi
 `Gun` (`scripts/combat/gun.gd`) dice da dove escono i colpi a ogni livello, quanto corrono, quanti bersagli attraversano e come cambia il danno
 con la distanza. Una raffica porta sempre lo stesso danno, livello × potenza del pilota: l'arma cambia il modo di volare, non quanto si è forti.
 Per un'arma nuova: un nome in `Gun.IDS`, il suo caso in `Gun.of` e una prova in `tests/prova_piloti.gd`.
+
+## Le abilità
+Quelle che cambiano solo un numero (bombe, scudi, calamita, serie) sono campi di `PilotData` letti dove servono. Quelle che agiscono da sole in
+volo stanno in `Perks` (`scripts/combat/perks.gd`): la carica è `Sim.perk_t`, la linea sotto l'aereo la mostra (`BarsLayer`), `Sim.perk_used`
+fa partire effetto e suono. Un pilota ne ha al massimo una che si ricarica.
 
 ## Aggiungere un pilota
 1. **Scheda** `data/pilots/<id>.tres` (campi in `scripts/campaign/pilot_data.gd`) e il nome in `Campaign.PILOT_IDS`. `weapon` e `perk` si leggono

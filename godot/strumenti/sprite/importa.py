@@ -12,7 +12,9 @@ for c in ('aircraft', 'enemies/air', 'enemies/ground', 'enemies/sea', 'bosses', 
         t = v = f.read_text()
         regole = {'mipmaps/generate': 'true'}
         if c == 'hangar':
-            regole = {'mipmaps/generate': 'false', 'compress/mode': 1, 'compress/lossy_quality': 0.85}
+            regole = {'mipmaps/generate': 'false', 'compress/mode': 1, 'compress/lossy_quality': 0.75}
+        elif c == 'aircraft':
+            regole.update({'compress/mode': 1, 'compress/lossy_quality': 0.85})
         elif c.startswith('enemies') and not f.name.endswith('_n.webp.import') and not f.name.startswith('wake_noise'):
             regole.update({'compress/mode': 1, 'compress/lossy_quality': 0.85})
         elif c == 'bosses':

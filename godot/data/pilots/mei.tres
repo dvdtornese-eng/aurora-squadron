@@ -19,5 +19,6 @@ bolt_color = Color(0.49019608, 0.94117647, 0.65882353, 1)
 pack = &"warhawk"
 gun = &"fangs"
 speed = 1.04
+damage = 1.2
 hit_radius = 5.6
-stats = PackedInt32Array(3, 3, 3, 3)
+stats = PackedInt32Array(3, 3, 4, 3)

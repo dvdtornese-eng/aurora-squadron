@@ -37,6 +37,8 @@ signal player_fired(gun: int)
 signal player_hurt
 signal player_destroyed
 signal shield_broken
+## È entrata in azione l'abilità del pilota (vedi `Perks`).
+signal perk_used
 signal boost_ended
 signal combo_raised(multiplier: float)
 signal pickup_taken(it: Pickup)
@@ -150,6 +152,11 @@ var auto_missile_cd := 0.0
 var salvo_left := 0
 var salvo_t := 0.0
 var bomb_t := 0.0
+## Ondate della bomba ancora in arrivo, e fra quanto.
+var echo_left := 0
+var echo_t := 0.0
+## Carica dell'abilità del pilota, in secondi.
+var perk_t := 0.0
 
 # ---- punteggio ----
 var score := 0
@@ -211,6 +218,7 @@ func _init(pilot_data: PilotData) -> void:
 	shield_time = K.SHIELD_TIME * pilot.shield_mult
 	boost_time = K.BOOST_TIME * pilot.boost_mult
 	combo_time = K.COMBO_TIME * pilot.combo_mult
+	perk_t = pilot.phase_shift      # si decolla con l'abilità pronta
 
 
 ## Da chiamare prima di `start`: in volo la difficoltà non cambia.
@@ -395,6 +403,7 @@ func _clear_field() -> void:
 	boss = null
 	boss_brain = null
 	salvo_left = 0
+	echo_left = 0
 	recent_kills.clear()
 
 
@@ -415,12 +424,14 @@ func step(dt: float) -> void:
 		score = points + int((_distance_before + scroll) / 10.0)
 		player.move(dt, input_axis.clamp(-Vector2.ONE, Vector2.ONE), input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
+		Perks.step(self, dt)
 		director.step(self, dt)
 		_run_script()
 		if boss != null:
 			BossFight.step(self, dt)
 	if mission != null:
 		mission.step(self, dt)
+	Combat.bend_shots(self, dt)
 	_step_shots(player_shots, dt)
 	_step_shots(enemy_shots, dt)
 	AirAI.step(self, dt)
@@ -558,8 +569,9 @@ func _run_script() -> void:
 func _step_shots(list: Array[Shot], dt: float) -> void:
 	var kept := 0
 	for b in list:
-		b.x += b.vx * dt
+		b.x += b.drift() * dt
 		b.y += b.vy * dt
+		b.age += dt
 		if b.y > -20.0 and b.y < field_h + 20.0 and b.x > -20.0 and b.x < K.W + 20.0:
 			list[kept] = b
 			kept += 1

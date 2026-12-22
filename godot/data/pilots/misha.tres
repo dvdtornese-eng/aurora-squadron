@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_pilot"]
+
+[resource]
+script = ExtResource("1_pilot")
+id = &"misha"
+pilot_name = "MISHA VOLKOV"
+tag = "Ground Attack Pilot · Russia"
+nation = &"ru"
+bio = "Big voice, bigger heart, terrible singer. He says the plane is not slow, it is thorough."
+weapon = "TWIN 23 MM — steady, heavy rounds from the wings"
+perk = "TANK BUSTER — double damage to tanks, guns and boats"
+plane_name = "IL-2 STURMOVIK"
+role = "Flying tank"
+sprite = &"sturmovik"
+accent = Color(0.87843137, 0.2, 0.29803922, 1)
+bolt_color = Color(1, 0.54117647, 0.41960784, 1)
+pack = &"sturmovik"
+speed = 0.82
+fire_rate = 0.8
+damage = 1.35
+armor = 5
+hit_radius = 7.4
+ground_mult = 2.0
+stats = PackedInt32Array(2, 2, 5, 5)

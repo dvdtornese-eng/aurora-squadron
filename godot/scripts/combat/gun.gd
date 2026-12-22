@@ -4,7 +4,7 @@ extends RefCounted
 ## Cadenza e potenza stanno nella scheda del pilota: una raffica porta sempre il danno di tanti colpi quanti ne dice il livello,
 ## e l'arma decide in quanti si divide. Così un'arma cambia il modo di volare, non quanto si è forti.
 
-const IDS: Array[StringName] = [&"standard", &"wings", &"cannon", &"fangs"]
+const IDS: Array[StringName] = [&"standard", &"wings", &"cannon", &"fangs", &"waves", &"seekers", &"rail", &"fan"]
 const SPEED := 600.0
 ## A che distanza si incrociano i colpi delle mitragliatrici alari.
 const MEET := 230.0
@@ -20,6 +20,13 @@ var near := 1.0
 var far := 1.0
 var near_at := 70.0
 var far_at := 380.0
+## Quanto ondeggia un colpo, in unità per parte, e quante volte al secondo.
+var sway := 0.0
+var beat := 1.7
+## Quanto può girare un colpo verso il bersaglio (radianti al secondo), fin dove vede e quanto di lato.
+var turn := 0.0
+var sight := 260.0
+var cone := 1.0
 ## Grandezza del tracciante.
 var size := 1.0
 
@@ -48,8 +55,52 @@ static func of(name: StringName) -> Gun:
 		&"fangs":
 			g.id = name
 			g.near = 1.6
-			g.far = 0.8
+			g.far = 0.9
+		&"waves":
+			g.id = name
+			g.patterns = [
+				[[0.0, 0.0], [0.0, 0.0]],
+				[[0.0, 0.0], [0.0, 0.0]],
+				[[-9.0, 0.0], [-9.0, 0.0], [9.0, 0.0], [9.0, 0.0]],
+				[[-9.0, 0.0], [-9.0, 0.0], [9.0, 0.0], [9.0, 0.0]],
+				[[-14.0, -0.05], [-14.0, -0.05], [0.0, 0.0], [0.0, 0.0], [14.0, 0.05], [14.0, 0.05]],
+				[[-14.0, -0.05], [-14.0, -0.05], [0.0, 0.0], [0.0, 0.0], [14.0, 0.05], [14.0, 0.05]],
+			]
+			g.sway = 15.0
+			g.speed = 520.0
+			g.size = 0.95
+		&"seekers":
+			g.id = name
+			g.patterns = [
+				[[0.0, 0.0]],
+				[[-19.0, 0.0], [19.0, 0.0]],
+				[[0.0, 0.0], [-19.0, -0.12], [19.0, 0.12]],
+				[[-19.0, 0.0], [19.0, 0.0], [-19.0, -0.24], [19.0, 0.24]],
+				[[0.0, 0.0], [-19.0, 0.0], [19.0, 0.0], [-19.0, -0.24], [19.0, 0.24]],
+				[[0.0, 0.0], [-19.0, 0.0], [19.0, 0.0], [-19.0, -0.24], [19.0, 0.24]],
+			]
+			g.turn = 3.4
+			g.speed = 430.0
+			g.size = 1.15
+		&"rail":
+			g.id = name
+			g.patterns = _spread(3.2, 0.0, [1, 2, 3, 3, 4, 5])
+			g.speed = 760.0
+			g.size = 0.9
+		&"fan":
+			g.id = name
+			g.patterns = _spread(2.6, 0.052, [3, 4, 6, 8, 10, 12])
+			g.speed = 560.0
+			g.size = 0.7
 	return g
+
+
+## A ogni livello tanti colpi in fila, a tante unità l'uno dall'altro, ognuno girato di tanto in fuori rispetto al vicino.
+static func _spread(gap: float, lean: float, count: Array[int]) -> Array:
+	return count.map(func(n: int) -> Array:
+		return range(n).map(func(i: int) -> Array:
+			var k := i - (n - 1) / 2.0
+			return [k * gap, k * lean]))
 
 
 ## Coppie di mitragliatrici nelle ali, a tante unità dal centro, girate in dentro. Oltre il quarto livello non ce ne sono altre.
@@ -69,7 +120,11 @@ func burst(x: float, y: float, level: int, damage: float) -> Array[Shot]:
 	var out: Array[Shot] = []
 	var pattern: Array = patterns[level - 1]
 	for p: Array in pattern:
-		out.append(shot(x + p[0], y, p[1], damage * level / pattern.size()))
+		var b := shot(x + p[0], y, p[1], damage * level / pattern.size())
+		if sway > 0.0:
+			b.sway = sway if out.size() % 2 == 0 else -sway      # a coppie: si allontanano e si incrociano
+			b.beat = beat * TAU
+		out.append(b)
 	return out
 
 

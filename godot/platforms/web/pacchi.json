@@ -22,6 +22,42 @@
 		"assets/ui/art/flight/warhawk.*",
 		"assets/ui/art/portraits/mei.*"
 	],
+	"flyingfish": [
+		"assets/aircraft/flyingfish*",
+		"assets/hangar/flyingfish_*",
+		"assets/ui/art/flight/flyingfish.*",
+		"assets/ui/art/portraits/marsh.*"
+	],
+	"crescent": [
+		"assets/aircraft/crescent*",
+		"assets/hangar/crescent_*",
+		"assets/ui/art/flight/crescent.*",
+		"assets/ui/art/portraits/ooma.*"
+	],
+	"pfeil": [
+		"assets/aircraft/pfeil*",
+		"assets/hangar/pfeil_*",
+		"assets/ui/art/flight/pfeil.*",
+		"assets/ui/art/portraits/greta.*"
+	],
+	"sturmovik": [
+		"assets/aircraft/sturmovik*",
+		"assets/hangar/sturmovik_*",
+		"assets/ui/art/flight/sturmovik.*",
+		"assets/ui/art/portraits/misha.*"
+	],
+	"hurricane": [
+		"assets/aircraft/hurricane*",
+		"assets/hangar/hurricane_*",
+		"assets/ui/art/flight/hurricane.*",
+		"assets/ui/art/portraits/arjan.*"
+	],
+	"dewoitine": [
+		"assets/aircraft/dewoitine*",
+		"assets/hangar/dewoitine_*",
+		"assets/ui/art/flight/dewoitine.*",
+		"assets/ui/art/portraits/colette.*"
+	],
 	"menu": [
 		"assets/audio/musica_web/menu_*",
 		"assets/ui/art/flight/airacobra.*",

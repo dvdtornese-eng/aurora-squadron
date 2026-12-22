@@ -1,6 +1,7 @@
 class_name BarsLayer
 extends Node2D
 ## Vita dei bersagli robusti e delle parti dei boss: una linea sottile, solo dopo il primo colpo.
+## Sotto l'aereo, nel colore del pilota, la carica della sua abilità, quando ne ha una che si ricarica.
 ## In missione gli alleati hanno sempre la loro, azzurra, e chi sta per colpirli è chiuso in una cornice rossa.
 
 const FRIEND := Color("6fd3ff")
@@ -28,6 +29,9 @@ func _draw() -> void:
 		for a in sim.mission.allies:
 			if not a.dead:
 				_bar(Vector2(a.x, a.y - a.half.y - 8.0), 34.0, a.hp / a.max_hp, Color.WHITE if a.hit_t < 0.15 else FRIEND)
+	var charge := Perks.charge(sim)
+	if charge >= 0.0:
+		_bar(Vector2(sim.player.x, sim.player.y + 31.0), 26.0, charge, Color(sim.pilot.accent, 1.0 if charge < 1.0 else 0.55))
 	var b := sim.boss
 	if b != null and b.phase == Boss.Phase.FIGHT:
 		for p in b.parts:
@@ -50,4 +54,4 @@ func _bar(at: Vector2, width: float, k: float, color := Color.TRANSPARENT) -> vo
 	draw_rect(box.grow(0.8), Color(0.02, 0.04, 0.06, 0.62 * show))
 	if color.a == 0.0:
 		color = Color("ff5a48").lerp(Color("ffd36b"), k)
-	draw_rect(Rect2(box.position, Vector2(width * k, 2.4)), Color(color, show))
+	draw_rect(Rect2(box.position, Vector2(width * k, 2.4)), Color(color, color.a * show))
