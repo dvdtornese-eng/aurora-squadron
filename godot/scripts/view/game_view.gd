@@ -232,7 +232,8 @@ func _process(delta: float) -> void:
 	# solo sul web: alla fine di un quadro si aspetta, a schermo nero, il resto del gioco
 	if sim.fade_dir > 0 and sim.fade > 0.95 and ExtraPack.missing_for(sim.level + 1):
 		black.color.a = 1.0
-		ExtraPack.wait_for(sim.level + 1)
+		if not ExtraPack.is_waiting():
+			ExtraPack.wait_for(sim.level + 1)
 		return
 	var dt := minf(delta, 0.1) * Vfx.time_scale
 	var steps := maxi(1, ceili(dt / MAX_STEP))

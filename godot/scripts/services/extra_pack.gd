@@ -1,4 +1,4 @@
-extends CanvasLayer
+extends Node
 ## Pacchi di dati della versione web (autoload «ExtraPack»). Il sito manda circa mezzo MB al secondo: per iniziare
 ## si scarica solo quello che serve al menu, il resto arriva mentre si guarda il menu e si vola. Li scarica
 ## platforms/web/shell.js; cosa contengono lo decidono exclude_filter dell'esportazione «Web» (le voci assets/…)
@@ -8,6 +8,10 @@ extends CanvasLayer
 signal mounted(pack: StringName)
 ## Sono aperti tutti.
 signal completed
+## Qualcuno ha bisogno di un pacco non ancora arrivato: l'interfaccia mostra `WaitScreen`. `stage` è il quadro che sta per partire, o 0.
+signal waiting(stage: int)
+## L'attesa è finita: i pacchi ci sono, oppure il giocatore è tornato indietro.
+signal wait_over(arrived: bool)
 
 enum Status { LOADING, READY, OFFLINE, LOST }
 
@@ -19,31 +23,24 @@ const CHARTS := &"charts"
 ## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici, i terreni e le musiche del pacco prima.
 const FRONT := &"front"
 const FAR_FRONT := &"far_front"
-## Nell'ordine in cui si scaricano. Che cosa si dice a chi aspetta.
-const PACKS: Dictionary[StringName, String] = {
-	HANGAR: "OPENING THE HANGAR", FLIGHT: "PREPARING THE SQUADRON", CHARTS: "UNROLLING THE CHARTS",
-	FRONT: "LOADING THE NEXT THEATRE", FAR_FRONT: "LOADING THE NEXT THEATRE",
-}
+## Nell'ordine in cui si scaricano.
+const PACKS: Array[StringName] = [HANGAR, FLIGHT, CHARTS, FRONT, FAR_FRONT]
 const POLL := 0.25
 
 var complete := true
 var _missing: Array[StringName] = []
-var _awaited: StringName
-var _page: JavaScriptObject
-var _label: Label
-var _bar: ProgressBar
-var _amount: Label
+var _awaited: Array[StringName] = []
+## `auroraPacks` di platforms/web/shell.js. Le prove ne mettono uno finto.
+var _page: Object
 var _next_poll := 0.0
 
 
 func _ready() -> void:
-	layer = 90
-	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("web"):
 		_page = JavaScriptBridge.get_interface("auroraPacks")
 	if _page != null:
-		_missing.assign(PACKS.keys())
+		_missing.assign(PACKS)
 	complete = _missing.is_empty()
 	set_process(not complete)
 
@@ -55,29 +52,66 @@ func has(pack: StringName) -> bool:
 func packs_for(stage: int) -> Array[StringName]:
 	if stage < 2:
 		return [FLIGHT]
-	return [FLIGHT, FRONT] if stage < 7 else [FLIGHT, FRONT, FAR_FRONT]
+	if stage < 7:
+		return [FLIGHT, FRONT]
+	return [FLIGHT, FRONT, FAR_FRONT]
 
 
 func missing_for(stage: int) -> bool:
 	return not packs_for(stage).all(has)
 
 
-func wait_for(stage: int) -> void:
-	for pack in packs_for(stage):
-		await wait(pack)
+func wait_for(stage: int) -> bool:
+	return await wait(packs_for(stage), stage)
 
 
-## Schermo scuro con la barra finché il pacco non è arrivato e aperto.
-func wait(pack: StringName) -> void:
-	if has(pack):
-		return
-	if _awaited != pack:
-		_awaited = pack
-		_next_poll = 0.0
-		_page.want(String(pack))
-		_show()
-	while not has(pack):
-		await mounted
+## Aspetta che i pacchi siano arrivati e aperti. Falso se il giocatore ha rinunciato.
+func wait(packs: Array[StringName], stage := 0) -> bool:
+	if packs.all(has):
+		return true
+	_awaited.assign(packs.filter(func(p: StringName) -> bool: return not has(p)))
+	_next_poll = 0.0
+	# Chi chiede per ultimo passa davanti: si parte dal fondo, così il primo della lista resta primo.
+	for i in range(_awaited.size() - 1, -1, -1):
+		_page.want(String(_awaited[i]))
+	waiting.emit(stage)
+	return await wait_over
+
+
+func cancel() -> void:
+	if is_waiting():
+		_awaited.clear()
+		wait_over.emit(false)
+
+
+func is_waiting() -> bool:
+	return not _awaited.is_empty()
+
+
+## Il primo dei pacchi che si stanno aspettando.
+func first_awaited() -> StringName:
+	for p in _awaited:
+		if not has(p):
+			return p
+	return FLIGHT
+
+
+## Byte arrivati e byte in tutto dei pacchi che si stanno aspettando.
+func received() -> Vector2:
+	var sum := Vector2.ZERO
+	for p in _awaited:
+		sum += Vector2(float(_page.received(String(p))), float(_page.size(String(p))))
+	return sum
+
+
+## Come va l'attesa: vince il pacco messo peggio.
+func wait_status() -> Status:
+	var worst := Status.READY
+	for p in _awaited:
+		var now := int(_page.status(String(p))) as Status
+		if now == Status.LOST or (now == Status.OFFLINE and worst != Status.LOST) or (now == Status.LOADING and worst == Status.READY):
+			worst = now
+	return worst
 
 
 func _process(delta: float) -> void:
@@ -87,10 +121,8 @@ func _process(delta: float) -> void:
 	_next_poll = POLL
 	for pack: StringName in _missing.duplicate():
 		# Aprire un pacco ferma tutto per qualche fotogramma: mai in volo, a meno che non lo si stia aspettando.
-		if int(_page.status(String(pack))) == Status.READY and (pack == _awaited or Game.state != Game.State.PLAY):
+		if int(_page.status(String(pack))) == Status.READY and (_awaited.has(pack) or Game.state != Game.State.PLAY):
 			_mount(pack)
-	if _awaited != &"":
-		_update_wait()
 
 
 func _mount(pack: StringName) -> void:
@@ -99,66 +131,10 @@ func _mount(pack: StringName) -> void:
 		return
 	_missing.erase(pack)
 	complete = _missing.is_empty()
-	if pack == _awaited:
-		_awaited = &""
-		visible = false
-		for c in get_children():
-			c.queue_free()
 	mounted.emit(pack)
 	if complete:
 		set_process(false)
 		completed.emit()
-
-
-func _update_wait() -> void:
-	match int(_page.status(String(_awaited))):
-		Status.OFFLINE:
-			_label.text = "WAITING FOR THE CONNECTION"
-		Status.LOST:
-			_label.text = "A NEW VERSION IS OUT\nPLEASE RELOAD THE PAGE"
-		_:
-			_label.text = PACKS[_awaited]
-	_bar.value = float(_page.progress(String(_awaited)))
-	_amount.text = String(_page.amount(String(_awaited)))
-
-
-func _show() -> void:
-	for c in get_children():
-		c.queue_free()
-	visible = true
-	var night := ColorRect.new()
-	night.color = UiStyle.NAVY
-	night.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(night)
-	var middle := CenterContainer.new()
-	middle.theme = UiStyle.theme()
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(middle)
-	var c := VBoxContainer.new()
-	c.add_theme_constant_override(&"separation", 34)
-	middle.add_child(c)
-	_label = _line(&"TitleLabel", 56)
-	c.add_child(_label)
-	_bar = ProgressBar.new()
-	_bar.max_value = 1.0
-	_bar.step = 0.001
-	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(640, 26)
-	_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	for part: Array in [[&"background", Color("20303d")], [&"fill", UiStyle.YELLOW]]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = part[1]
-		box.set_corner_radius_all(4)
-		_bar.add_theme_stylebox_override(part[0], box)
-	c.add_child(_bar)
-	_amount = _line(&"EyebrowLabel", 40)
-	c.add_child(_amount)
-	_update_wait()
-
-
-func _line(style: StringName, size: int) -> Label:
-	var l := Label.new()
-	l.theme_type_variation = style
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override(&"font_size", size)
-	return l
+	if is_waiting() and _awaited.all(has):
+		_awaited.clear()
+		wait_over.emit(true)
