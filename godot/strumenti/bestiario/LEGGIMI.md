@@ -14,7 +14,7 @@ SPRITE_THREAD=1 $P cuoci.py marea hornet             # immagini finali e voce de
 - `kit.py` vernici (`Vernici`, `vernice`, `metallo`, `pelle`, `velo`, `lucido`, `acceso`) e forme (`scafo`, `piastra`, `scatola`, `cil`, `palla`,
   `tubo`, `ala`, `carne`, `ventola`, `emblema`, `spina`, `bozzi`), più le figure piatte `rotore` e `alone`. `spec=True` fa anche il gemello a sinistra.
 - `cuoci.py` in testa al file: voci di `@soggetto` e `@figura`, uso, prova.
-- `pezzi.py` pezzi comuni: `rotor2`, `rotor3`, `rotor5` (40 unità di diametro), `rotor_big` (100), `glow_orange/green/red/cyan/violet` (16).
+- `pezzi.py` pezzi comuni: `rotor3`, `rotor5` (40 unità di diametro), `rotor_big` (100), `glow_orange/green/red/cyan/violet` (16).
 - `marea.py` capitolo 1, `mutazione.py` capitolo 2, `macchine.py` capitolo 3, `invasione.py` capitolo 4. Prima cuoci `pezzi`, una volta sola.
 - Dopo la cottura: `godot --headless --path <copia> --import`, poi `../sprite/importa.py`, poi di nuovo `--import`.
 
@@ -40,6 +40,7 @@ secondo), `fase` (0–1), `ampiezza`.
 | `pulsa` | cresce e cala di `ampiezza`: cuori, sacche, luci |
 | `passo` | come `ondeggia`, ma segue la strada fatta: zampe. Zampe vicine con `fase` 0 e 0,5 |
 | `mira` | punta il giocatore: torrette e occhi (disegnate con la canna verso +y del kit) |
+| `scorre` | striscia che si ripete e avanza con la strada fatta: cingoli. `lungo` in unità, `ritmo` = quanto corre |
 | `spara` | si accende quando spara, poi si spegne: vampe, occhi, bobine |
 | `frusta` | striscia flessibile: tentacoli, code. Lo sprite è orizzontale, **radice a sinistra e punta a destra**; `lungo` in unità, `angolo` 0 = verso destra, 90 = verso il basso |
 

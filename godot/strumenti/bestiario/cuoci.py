@@ -146,6 +146,11 @@ def monta(d, foto, t=0.35, zoom=3, fondo=None, campioni=10, cache={}):
             if m == 'frusta':
                 frusta(im, p, z, g, f)
                 continue
+            if m == 'scorre':
+                q = Image.new('RGBA', (im.width, round(p['lungo'] * z.get('pxu', 4))))
+                for y in range(0, q.height, im.height):
+                    q.paste(im, (0, y))
+                im = q
             px, py = z.get('perno', (0, 0))
             a = np.radians(g)
             vx, vy = -px * fl * sx * p.get('scala', 1.0), -py * sy * p.get('scala', 1.0)

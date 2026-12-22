@@ -3,9 +3,9 @@ extends ActorView
 ## Mezzi a terra, treni e navi: scafo, torrette che seguono il bersaglio e rinculano, ombra, polvere e tracce,
 ## fumo della locomotiva, fari di notte, scia in mare, relitto quando esplodono.
 
-const BASE := {&"tank": &"tank_hull", &"tank_heavy": &"tank_heavy_hull", &"flak": &"aa_base", &"torpedo": &"rocket"}
-const TURRET := {&"tank": &"tank_turret", &"tank_heavy": &"tank_heavy_turret", &"flak": &"aa_top", &"flak_car": &"aa_top"}
-const WRECK := {&"tank": &"tank_dead", &"tank_heavy": &"tank_heavy_dead", &"truck": &"truck_dead", &"flak": &"aa_dead",
+const BASE := {&"tank": &"tank_hull", &"flak": &"aa_base", &"torpedo": &"rocket"}
+const TURRET := {&"tank": &"tank_turret", &"flak": &"aa_top", &"flak_car": &"aa_top"}
+const WRECK := {&"tank": &"tank_dead", &"truck": &"truck_dead", &"flak": &"aa_dead",
 		&"loco": &"loco_dead", &"flak_car": &"flak_car_dead"}
 ## Aspetti diversi dello stesso nemico: cambia solo il disegno, scelto dal suo numero.
 const LOOKS := {
@@ -15,12 +15,13 @@ const LOOKS := {
 	&"torpedo_boat": [&"torpedo_boat", &"torpedo_boat_verde"],
 	&"destroyer": [&"destroyer", &"destroyer_akizuki"],
 }
-## Carri con la mimetica del posto, per numero di quadro.
-const CAMO := {4: "_nord", 5: "_giungla", 7: "_giungla", 10: "_giungla"}
+## Colore della polvere dove il terreno non è sabbia, per numero di quadro.
+const DUST := {4: Color(0.78, 0.80, 0.80, 0.62), 5: Color(0.70, 0.57, 0.39, 0.68),
+		7: Color(0.70, 0.57, 0.39, 0.68), 10: Color(0.70, 0.57, 0.39, 0.68)}
 ## Mezzi che alzano polvere e lasciano tracce: distanza dalle tracce al centro, coda del mezzo, larghezza della traccia.
-const TREAD := {&"tank": Vector3(6.3, 10.0, 3.0), &"tank_heavy": Vector3(8.0, 13.0, 3.8), &"truck": Vector3(5.2, 10.5, 1.6)}
+const TREAD := {&"tank": Vector3(6.3, 10.0, 3.0), &"truck": Vector3(5.2, 10.5, 1.6)}
 ## Dove nascono i fari (distanza davanti al centro).
-const LAMPS := {&"tank": 10.0, &"tank_heavy": 13.0, &"truck": 10.5, &"loco": 12.0}
+const LAMPS := {&"tank": 10.0, &"truck": 10.5, &"loco": 12.0}
 const HULL_SHADOW := Vector2(2.4, 3.0)
 const TURRET_SHADOW := Vector2(1.4, 1.8)
 ## Di notte mezzi e navi stanno nell'ombra: li segnano la luna, i fari e gli spari.
@@ -31,7 +32,6 @@ const TRACK_STEP := 3.4
 const DUST_STEP := 4.0
 
 ## Suffisso della mimetica dei carri in questo quadro.
-static var theatre := ""
 static var _beam: ImageTexture
 static var _beam_material: CanvasItemMaterial
 
@@ -55,10 +55,6 @@ var _chain: BodyChain
 var _t := 0.0
 
 
-static func set_stage(stage: int) -> void:
-	theatre = CAMO.get(stage, "")
-
-
 ## Il disegno di questo nemico: stabile, viene solo dal suo numero.
 static func look_of(e: Enemy) -> StringName:
 	if not LOOKS.has(e.id):
@@ -74,22 +70,15 @@ static func wreck_of(e: Enemy) -> StringName:
 	return id if SpriteLibrary.has(id) else &""
 
 
-static func _camo(id: StringName) -> StringName:
-	var other := StringName(String(id) + theatre)
-	return other if theatre != "" and SpriteLibrary.has(other) else id
-
-
 func setup(e: Enemy) -> GroundView:
 	enemy = e
-	if Game.sim != null:
-		set_stage(Game.sim.stage.number)
-	_hull = SpriteLibrary.get_entry(_camo(BASE.get(e.id, look_of(e))))
+	_hull = SpriteLibrary.get_entry(BASE.get(e.id, look_of(e)))
 	if LAMPS.has(e.id):
 		_add_lamps(LAMPS[e.id])
 	sprite = make_sprite(_hull, self)
 	sprite.material = surface_material()
 	if TURRET.has(e.id):
-		_add_turret(_camo(TURRET[e.id]), _hull.point("pivot"))
+		_add_turret(TURRET[e.id], _hull.point("pivot"))
 	elif _hull.info.has("turrets"):
 		var gun := StringName(_hull.info.get("turret", "small_turret"))
 		for p in _hull.points("turrets"):
@@ -246,11 +235,7 @@ func _update_ground() -> void:
 	_dust_run += moved
 	if _dust_run >= DUST_STEP:
 		_dust_run -= DUST_STEP
-		var dust := Color(0.82, 0.71, 0.52, 0.7)
-		if theatre == "_nord":
-			dust = Color(0.78, 0.80, 0.80, 0.62)
-		elif theatre == "_giungla":
-			dust = Color(0.70, 0.57, 0.39, 0.68)
+		var dust: Color = DUST.get(Game.sim.stage.number, Color(0.82, 0.71, 0.52, 0.7))
 		dust.a *= 1.0 - 0.4 * night()
 		_ground.puff(rear - ahead * 2.0 + ahead.orthogonal() * randf_range(-tread.x, tread.x), tread.x * 1.7, dust)
 

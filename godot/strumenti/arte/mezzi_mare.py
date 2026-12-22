@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from mezzi_kit import *
-from mezzi_boss import base_navale, mitra25, piazzola25, scialuppa, bitte, catena, fumaiolo_tondo, hinomaru, cratere, lofted
+from mezzi_coperta import base_navale, mitra25, piazzola25, scialuppa, bitte, catena, fumaiolo_tondo, lofted
 
 
 def coperta(k, nome, base, seme, assi=None, linoleum=None):
@@ -42,9 +42,11 @@ def base_torretta(k, x, y, z):
 
 
 def pannello(k, x, y, z, w, h):
-    """telo bianco col disco rosso: segno di riconoscimento dall'alto"""
-    k.scatola((x, y, z), (w, h, .14), k.vernice('band_b', '#e6e1d2', usura=0, ruggine=0, sporco=.15), .03)
-    k.cil((x, y, z + .14), h * .34, .06, k.vernice('band_r', '#b92f27', usura=0, ruggine=0, sporco=0), seg=28, bev=0)
+    """telo arancione con l'onda nera della Black Tide, legato in alto per farsi riconoscere"""
+    k.scatola((x, y, z), (w, h, .14), k.vernice('tela_a', '#dc6a1c', usura=0, ruggine=0, sporco=.25), .03)
+    a, b = w * .46, h * .44
+    onda = [(x - a, y - b), (x + a, y - b), (x + a, y + b * .10), (x + a * .55, y - b * .30), (x + a * .15, y + b * .05), (x - a * .05, y + b * .62), (x - a * .38, y + b * .66), (x - a * .75, y + b * .15), (x - a, y - b * .15)]
+    k.prisma(onda, z + .1, z + .18, k.vernice('onda', '#16191c', usura=0, ruggine=0, sporco=0), 0)
 
 
 def motosilurante(k, tinta='#7f8c84', scura='#5f6c68', ponte='#8c9a88'):
@@ -123,7 +125,7 @@ def fubuki(k, relitto=False):
 
 
 def sommergibile(k, sotto=False):
-    """sommergibile giapponese classe I (B1): hangar e catapulta a prua, falsatorre, cannone a poppa"""
+    """sommergibile della Marea Nera: hangar e catapulta a prua, falsatorre, cannone a poppa"""
     base_navale(k, '#7f8b8b', '#5b6768'); n = k.vernice('scafo_s', '#5a6866', usura=.75, sporco=.5, ruggine=.22, strisce=.06, rough=.5)
     S = scafo([(27, .15), (24.5, 1.7), (18, 3.1), (6, 4.0), (-8, 4.0), (-18, 2.9), (-24, 1.5), (-27, .3)])
     lofted(k, [(x * .5, y * .97) for x, y in S], S, -3.4, -.4, n, .3); lofted(k, S, [(x * .62, y * .985) for x, y in S], -.4, 1.5, n, .35)
@@ -138,7 +140,7 @@ def sommergibile(k, sotto=False):
     k.tubo((0, 4.6, Z + .9), (0, 9.4, Z + .9), 1.45, k.v, seg=28, bev=.2); k.palla((0, 9.3, Z + .9), (1.42, .9, 1.42), k.v2, 22); [k.tubo((0, y, Z + .9), (0, y + .25, Z + .9), 1.52, k.v2, seg=28) for y in (5.6, 7.2, 8.8)]
     p = liscia([(0, 5.4), (1.7, 3.6), (2.2, .4), (1.8, -3.0), (.7, -5.4), (-.7, -5.4), (-1.8, -3.0), (-2.2, .4), (-1.7, 3.6)], 5); k.prisma(p, Z - .4, Z + 3.6, k.v, .3); k.prisma(restringi(p, .42), Z + 3.5, Z + 3.7, k.vernice('pozzo', '#2b3233', usura=0), .02)
     k.anello((0, 2.9, Z + 3.6), 1.5, 0, k.v, 26, sq=(.22, .8), a0=10, a1=170); k.cil((0, .8, Z + 3.6), .5, 2.2, k.v2, seg=16); k.cil((0, -.6, Z + 3.6), .34, 3.4, k.sc, seg=12); k.cil((.7, 2.2, Z + 3.6), .42, .8, k.v2, seg=12)
-    tl = k.vernice('band_b', '#e6e1d2', usura=0, ruggine=0, sporco=.15); k.scatola((0, -2.7, Z + 3.7), (2.5, 1.9, .16), tl, .03); k.cil((0, -2.7, Z + 3.85), .66, .06, k.vernice('band_r', '#b92f27', usura=0, ruggine=0, sporco=0), seg=24, bev=0)
+    pannello(k, 0, -2.7, Z + 3.7, 2.6, 1.9)
     mitra25(k, 0, -4.6, Z + 3.2, 180, .55)
     k.cil((0, -9.6, Z), 1.35, .4, k.v2, seg=24); k.scatola((0, -9.4, Z + .4), (1.5, 1.7, .9), k.v, .2); k.tubo((0, -10.2, Z + 1.0), (0, -15.6, Z + 1.2), .38, k.sc, .28, seg=14)
     for y in (12.0, -18.5, 21.8): k.cil((0, y, Z), .55, .22, k.v2, seg=16)
@@ -230,9 +232,9 @@ def motosilurante_dead(k):
 D = dict(bruciato=.72)
 PEZZI = {
     'torpedo_boat': (34, 34, motosilurante, {}, {}, 'motosilurante circa 9x28; siluri a (-3.3,-4) e (3.3,-4)', {'tubes': [(-3.3, -4), (3.3, -4)]}),
-    'destroyer': (92, 92, fubuki, {}, {'ss': 2}, 'classe Fubuki circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno', {'turrets': [(0, -25), (0, 26)]}),
+    'destroyer': (92, 92, fubuki, {}, {'ss': 2}, 'cacciatorpediniere, circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno', {'turrets': [(0, -25), (0, 26)]}),
     'small_turret': (22, 22, torretta, {}, {}, 'torre binata da 127: perno al centro, bocche a (-1.55,-10.5) e (1.55,-10.5)', {'muzzles': [(-1.55, -10.5), (1.55, -10.5)]}),
-    'submarine': (60, 60, sommergibile, {}, {}, 'classe I in superficie, circa 8x54'),
+    'submarine': (60, 60, sommergibile, {}, {}, 'sommergibile in superficie, circa 8x54'),
     'submarine_under': (60, 60, sommergibile, {}, {'post': immerso, 'bordo': 0, 'nitido': 0, 'contrasto': 1, 'satura': 1}, 'lo stesso immerso: sagoma scura semitrasparente, da sfumare con submarine'),
     'torpedo_boat_dead': (34, 34, motosilurante_dead, dict(bruciato=.72, deforma=.25), {'quota': True, 'post': acqua(.6, 5)}, 'motosilurante spezzata'),
     'destroyer_dead': (92, 92, fubuki_dead, dict(bruciato=.66, deforma=.3), {'ss': 2, 'quota': True, 'post': acqua(1.0, 6)}, 'cacciatorpediniere spezzato in due che affonda', {'fires': [(0, -9), (1, 14)]}),

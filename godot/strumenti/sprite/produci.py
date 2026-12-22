@@ -37,10 +37,7 @@ CAMP = int(os.environ.get('CAMP', 18))
 VIRATA = list(range(-40, 41, 10))
 GIRO = list(range(60, 301, 20))
 LIMITE = 4096                      # lato massimo di un'immagine: oltre, molti telefoni non la caricano
-CARTELLE = dict(aircraft='aircraft', enemies='enemies/air', bosses='enemies/air', zombies='zombies')
-# pixel per unita' di gioco: chi e' piccolo in campo si cuoce piu' fitto, cosi' resta nitido anche su schermi grandi
-FITTO = dict(hornet=5, raptor=5, wasp=5, reaper=5, lancer=5, ghost=5.5, gunship=3.6, hammer=3.6, reaper_ace=3, reaper_ace_lunga=3, reaper_ace_ki43=3,
-             raptor_verde=5, wasp_grigio=5, hornet_grigio=5, lancer_metallo=5)   # seconde livree (mezzi/livree2.py)
+CARTELLE = dict(aircraft='aircraft', zombies='zombies')
 
 
 def punti(meta, u):
@@ -172,7 +169,7 @@ def produci(meta, costruisci):
 
 def _produci(meta, costruisci):
     t = time.time()
-    nome, cart = meta['id'], CARTELLE[meta.get('cartella', 'enemies')]
+    nome, cart = meta['id'], CARTELLE[meta['cartella']]
     os.makedirs(os.path.join(RADICE, 'assets', cart), exist_ok=True)
 
     def salva(im, coda, perdita=False):
@@ -188,13 +185,13 @@ def _produci(meta, costruisci):
     col, nor = pose(meta, virata)
     if any(tagliato(c) for c in col):
         print('ATTENZIONE', nome, ': il soggetto tocca il bordo, allarga riquadro_u')
-    fitto = FITTO.get(nome, B.PXU)
+    fitto = B.PXU
     w, h = col[0].size
     ys, xs = np.nonzero(np.asarray(col[livello].getchannel('A')) > 40)
     u = meta['apertura_u'] / meta['apertura_m'] * B.PXU / fitto
     voce = dict(file=salva(striscia(col)[0], ''), w=round(w / fitto, 2), h=round(h / fitto, 2), scale=fitto, px=[w, h], frames=len(virata), level=livello, roll_deg=virata,
                 **punti(m, u), span=round(meta['apertura_m'] * u, 1), length=round((ys.max() - ys.min() + 1) / fitto, 1),
-                prop_sprite='prop_us' if cart == 'aircraft' else 'prop_jp')
+                prop_sprite='prop_us')
     n = striscia(nor)[0]
     voce['normal'] = salva(n.resize((n.width // 2, n.height // 2), Image.BOX), '_n', True)
     if meta.get('tonneau', True):

@@ -1,5 +1,5 @@
 extends SceneTree
-## Ogni attore dei capitoli 2, 3 e 4 nella parte che gli spetta: entra, si muove davvero (niente sagome ferme in aria), non salta da un
+## Ogni velivolo del capitolo 1 e ogni attore dei capitoli 2, 3 e 4 nella parte che gli spetta: entra, si muove davvero (niente sagome ferme in aria), non salta da un
 ## punto all'altro, manda più o meno i colpi della parte che ha preso, e alla fine se ne va.
 ## godot --headless --path . --script res://tests/collaudo/prova_specie.gd
 
@@ -7,7 +7,7 @@ const Boss2D := preload("res://tests/collaudo/prova_boss.gd")
 const DT := 1.0 / 60.0
 const GAMES := 12
 ## Come si chiede al copione ognuna delle parti di volo, e il nemico del primo capitolo che la faceva.
-const CALL := {&"hornet": &"formation", &"raptor": &"jet", &"lancer": &"dart", &"gunship": &"heli", &"viper": &"fighter", &"titan": &"bomber",
+const CALL := {&"hornet": &"formation", &"wasp": &"formation", &"raptor": &"jet", &"lancer": &"dart", &"gunship": &"heli", &"viper": &"fighter", &"titan": &"bomber",
 	&"tank": &"tank", &"flak": &"turret", &"torpedo_boat": &"boat", &"hammer": &"heli"}
 
 var _rules := 0
@@ -16,7 +16,7 @@ var _errors := 0
 
 func _init() -> void:
 	for id: StringName in Roster.INFO:
-		if Roster.roles(id).is_empty():
+		if not Species.RADIUS.has(id) and Roster.roles(id).is_empty():
 			continue
 		var info := Boss2D._manifest(id)
 		_check(not info.is_empty(), "%s: è disegnato" % id, "")
@@ -24,7 +24,7 @@ func _init() -> void:
 		if not info.is_empty():
 			var half: float = (info.w + info.h) / 4.0
 			_check(Species.RADIUS[id] < half * 1.2 and Species.RADIUS[id] > half * 0.4, "%s: si colpisce dove si vede" % id, [Species.RADIUS[id], half])
-		var role: StringName = Roster.roles(id)[0]
+		var role: StringName = id if Roster.roles(id).is_empty() else Roster.roles(id)[0]
 		if role in [&"tank", &"flak", &"torpedo_boat"]:
 			continue
 		_air(id, role)

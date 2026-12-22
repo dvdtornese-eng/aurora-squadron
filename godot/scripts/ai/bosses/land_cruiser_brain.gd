@@ -44,8 +44,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 			continue
 		p.aim = K.lerp_ang(p.aim, aim(s, p.x, p.y), 1.0 - exp(-dt * 4.0))
 		if ready(p.cooldowns, &"fire", (2.0 if b.enraged else 2.7) + i * 0.13, dt):
-			var barrels := 2 if b.level > 5 else 1
-			fan(s, p.x + cos(p.aim) * 14.0, p.y + sin(p.aim) * 14.0, p.aim, barrels, 0.12, sp * 0.85)
+			bullet(s, p.x + cos(p.aim) * 14.0, p.y + sin(p.aim) * 14.0, p.aim, sp * 0.85)
 
 
 ## La granata e le schegge che la seguono.

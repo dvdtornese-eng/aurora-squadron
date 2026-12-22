@@ -139,7 +139,7 @@ func _show(v: String) -> void:
 					if v == "alarm":
 						s.scroll = s.stage_length * 1.001
 					elif v == "card":
-						s.new_threat.emit(&"titan")
+						s.new_threat.emit(&"gunship")
 					elif v == "corner":
 						s.lives = s.max_lives
 						s.points = 1236480

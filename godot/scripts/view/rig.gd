@@ -71,7 +71,7 @@ static func still(entry: SpriteLibrary.Entry) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [{"entry": entry, "at": Transform2D.IDENTITY}]
 	var under := 0
 	for d: Dictionary in entry.info.get("rig", []):
-		if d.get("somma", false) or d.get("moto", "") == "frusta":
+		if d.get("somma", false) or d.get("moto", "") in ["frusta", "scorre"]:
 			continue
 		var piece := SpriteLibrary.get_entry(StringName(d.sprite))
 		var flip := -1.0 if d.get("specchio", false) else 1.0
@@ -124,6 +124,10 @@ func _add(d: Dictionary, host: Node2D, body: Sprite2D, material: ShaderMaterial)
 		var s := Sprite2D.new()
 		_dress(s, entry)
 		p.size = entry.scale * scale
+		if p.move == &"scorre":
+			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			s.region_enabled = true
+			s.region_rect = Rect2(0.0, 0.0, entry.texture.get_width(), float(d.lungo) / p.size)
 		p.node = s
 	p.node.material = light() if p.glow else material
 	host.add_child(p.node)
@@ -141,7 +145,7 @@ static func _dress(s: Sprite2D, entry: SpriteLibrary.Entry) -> void:
 func shade(shadow: Sprite2D) -> void:
 	for p in pieces:
 		var s := p.node as Sprite2D
-		if s == null or p.glow or s.texture.get_width() * p.size < SHADE_FROM or p.move == &"mira":
+		if s == null or p.glow or p.move == &"scorre" or s.texture.get_width() * p.size < SHADE_FROM or p.move == &"mira":
 			continue
 		p.shade = Sprite2D.new()
 		p.shade.texture = s.texture
@@ -181,6 +185,8 @@ func update(dt: float, tilt: float, turned: float, aim := PI / 2.0, walked := 0.
 			&"mira":
 				a = (aims[p.part] if p.part >= 0 and p.part < aims.size() else aim) + PI / 2.0 - turned
 				p.node.position += Vector2(0.0, RECOIL * kick).rotated(a)
+			&"scorre":
+				(p.node as Sprite2D).region_rect.position.y = -fposmod(walked * p.rate / p.size, (p.node as Sprite2D).texture.get_height())
 			&"spara":
 				p.node.modulate.a = 0.2 + 0.8 * maxf(kick, charge)
 		p.node.rotation = a

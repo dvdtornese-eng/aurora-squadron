@@ -10,8 +10,6 @@ const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
 ## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
 const SAMPLES := 9
-## Secondi fra la morte di un boss e la sua distruzione, come in BossFight.
-const BOSS_FALL_TIME := 2.8
 
 @onready var camera: Camera2D = $Camera
 @onready var ground: Node2D = $Ground
@@ -278,7 +276,7 @@ func _on_stage_started(_n: int) -> void:
 
 ## Gli aerei nemici e gli attori dei capitoli sono fogli grandi: si tengono solo quelli in scena in questo quadro. Il resto pesa poco.
 static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringName]:
-	var ids: Array[StringName] = [pilot.sprite, &"prop_us", &"prop_jp"]
+	var ids: Array[StringName] = [pilot.sprite, &"prop_us"]
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
@@ -593,19 +591,12 @@ func _on_boss_arrived(b: Boss) -> void:
 
 func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
 	Vfx.play(&"explosion_bomber", Vector2(p.x, p.y), 0.8)
-	var ace := boss.wingman(p)
-	if ace != null:
-		falling.add(ace, Vector2(0.0, 70.0), true)
 	boss.break_part(p)
 
 
 ## La catena segue ciò che sta morendo e finisce con l'esplosione grande, poco prima che il boss sia dato per distrutto.
 func _on_boss_dying(b: Boss) -> void:
-	var ace := falling.last_plunge(BOSS_FALL_TIME) if b.type == &"reapers" else null
-	if ace != null:
-		Vfx.play(&"boss_death", ace.position, 0.75, 0.0, Vector2.ZERO, ace)
-	else:
-		Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss.body())
+	Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss.body())
 
 
 func _on_boss_destroyed(_b: Boss) -> void:

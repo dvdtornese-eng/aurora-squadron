@@ -32,7 +32,7 @@ func setup(id: StringName, shadow_layer: Node2D, altitude := 1.0) -> AircraftVie
 	shadow.scale *= 0.9
 	sprite = make_sprite(entry, self)
 	_prop_points = entry.points("props")
-	var disc := SpriteLibrary.get_entry(StringName(entry.info.get("prop_sprite", "prop_jp")))
+	var disc := SpriteLibrary.get_entry(StringName(entry.info.get("prop_sprite", "prop_us")))
 	for i in _prop_points.size():
 		var p := make_sprite(disc, self, false)
 		p.scale = Vector2.ONE * disc.scale * float(entry.info.props[i].d) / float(disc.info.d)

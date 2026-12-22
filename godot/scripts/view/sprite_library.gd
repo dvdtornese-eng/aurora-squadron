@@ -4,7 +4,7 @@ extends RefCounted
 ## Tutte le misure del manifest sono in unità logiche, con l'origine al centro e il muso verso l'alto.
 
 const FOLDERS: Array[String] = [
-	"res://assets/aircraft/", "res://assets/enemies/air/", "res://assets/enemies/ground/",
+	"res://assets/aircraft/", "res://assets/enemies/raiders/", "res://assets/enemies/ground/",
 	"res://assets/enemies/sea/", "res://assets/bosses/", "res://assets/effects/", "res://assets/ui/icons/",
 	"res://assets/enemies/rig/", "res://assets/enemies/mutation/", "res://assets/enemies/machines/", "res://assets/enemies/invasion/",
 	"res://assets/enemies/rocks/", "res://assets/zombies/",
@@ -48,15 +48,12 @@ class Entry extends RefCounted:
 static var _entries: Dictionary[StringName, Entry] = {}
 ## Cartelle ancora da leggere: nel browser quella degli zombie arriva con il suo pacco, anche dopo il primo volo.
 static var _unread: Array[String] = FOLDERS.duplicate()
-## Livree del quadro in corso: chi chiede il nemico di base riceve il foglio con la vernice del posto (vedi Liveries).
-static var _livery: Dictionary = {}
 ## Immagini lette mentre si vola, che fanno saltare dei fotogrammi: deve restare a zero (vedi `prepare`).
 static var late: Array[String] = []
 static var _preparing := false
 
 
 static func get_entry(id: StringName) -> Entry:
-	id = _livery.get(id, id)
 	if not has(id):
 		push_error("Sprite sconosciuto: %s" % id)
 		return _entries[&"hornet"]
@@ -82,7 +79,6 @@ static func sheet(e: Entry, key: String) -> Texture2D:
 ## Da chiamare a schermo nero, prima di un quadro: legge tutto ciò che può comparire e lascia andare i fogli grandi che non servono più.
 static func prepare(ids: Array[StringName]) -> void:
 	_preparing = true
-	_livery = Liveries.of_stage(Game.sim.stage.number) if Game.sim != null else {}
 	var kept: Dictionary[StringName, bool] = {}
 	for id in ids:
 		var e := get_entry(id)
@@ -97,11 +93,11 @@ static func prepare(ids: Array[StringName]) -> void:
 			_entries[id].sheets.clear()
 
 
-## I file che `prepare` leggerà per questi soggetti nel quadro dato.
-static func files(ids: Array[StringName], stage: int) -> PackedStringArray:
+## I file che `prepare` leggerà per questi soggetti.
+static func files(ids: Array[StringName]) -> PackedStringArray:
 	var out := PackedStringArray()
 	for id in ids:
-		var info := info_of(Liveries.of_stage(stage).get(id, id))
+		var info := info_of(id)
 		for d: Dictionary in [info, info.get("roll", {}), info.get("debris", {}), info.get("damaged", {})]:
 			for key: String in ["file", "normal"]:
 				if d.has(key):

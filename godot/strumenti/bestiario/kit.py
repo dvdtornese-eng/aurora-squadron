@@ -396,10 +396,11 @@ def emblema(x, y, z, r, spec=False, ruota=0):
     s.b.inputs['Roughness'].default_value = .5
 
     def fa(q):
-        o = F._maglia('emblema', [(-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0)], [(0, 1, 2, 3)], s.m)
+        giro = [(np.cos(v), np.sin(v)) for v in np.linspace(0, 2 * np.pi, 48, endpoint=False)]      # tondo: un quadrato farebbe ombra anche agli angoli
+        o = F._maglia('emblema', [(r * c, r * d, 0) for c, d in giro], [tuple(range(48))], s.m)
         u = o.data.uv_layers.new()
-        for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
-            u.data[i].uv = c
+        for i, (c, d) in enumerate(giro):
+            u.data[i].uv = (.5 + c / 2, .5 + d / 2)
         o.location, o.rotation_euler = (q * x, y, z), (0, 0, np.radians(ruota))
         return o
     return _coppia(fa, spec)
