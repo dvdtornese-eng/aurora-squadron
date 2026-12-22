@@ -2,9 +2,7 @@
 	"never": [
 		"assets/ui/icons/icon_1024.png",
 		"assets/audio/musica/*",
-		"assets/audio/effetti/*.ogg",
-		"assets/audio/effetti*/arma_siluro_*",
-		"assets/audio/effetti*/bomba_sgancio_*"
+		"assets/audio/effetti/*.ogg"
 	],
 	"menu": [
 		"assets/audio/musica_web/menu_*",
@@ -53,6 +51,8 @@
 		"assets/environments/levels/aleutians/*",
 		"assets/environments/levels/guadalcanal/*",
 		"assets/environments/levels/eastern_solomons/*",
+		"assets/audio/effetti_web/arma_siluro_*",
+		"assets/audio/effetti_web/bomba_sgancio_*",
 		"assets/audio/effetti_web/pioggia_*",
 		"assets/audio/effetti_web/vento_*",
 		"assets/audio/effetti_web/fuoco_*",
@@ -87,7 +87,8 @@
 		"assets/enemies/air/titan*.webp",
 		"assets/enemies/air/viper*.webp",
 		"assets/enemies/air/wasp*.webp",
-		"assets/bosses/carrier_shokaku*.png"
+		"assets/bosses/carrier_shokaku*.png",
+		"assets/bosses/transport*.png"
 	],
 	"music_late": [
 		"assets/audio/musica_web/teatro_02_*",
@@ -112,7 +113,6 @@
 		"assets/environments/levels/ironbottom_sound/*",
 		"assets/bosses/battleship*.png",
 		"assets/bosses/cruiser*.png",
-		"assets/bosses/transport*.png",
 		"assets/bosses/carrier_zuikaku*.png"
 	]
 }

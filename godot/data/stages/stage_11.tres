@@ -1,6 +1,17 @@
 [gd_resource type="Resource" script_class="StageData" format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_wy708"]
+[ext_resource type="Script" path="res://scripts/campaign/mission_data.gd" id="2_wy708"]
+
+[sub_resource type="Resource" id="mission"]
+script = ExtResource("2_wy708")
+title = "LAST CONVOY"
+orders = "Four transports must cross the sound tonight. Every ship that gets through counts."
+start = 8000.0
+length = 1450.0
+speed = 32.0
+raids = "torpedo:2 torpedo:2 fighters torpedo:2 bomb heavy rest torpedo:3 mini torpedo:2 rest bomb:2 torpedo:3"
+ships = 4
 
 [resource]
 script = ExtResource("1_wy708")
@@ -11,4 +22,5 @@ world = 2
 look = &"storm"
 boss_type = &"dread"
 boss_name = "IJN KIRISHIMA BATTLESHIP"
-screenplay = "fleet air:spiral fighters subs flotilla lull air:dloop bomber heli darts fleet lull air:twin fighters subs bomber air:cross mix finale"
+screenplay = "fleet air:spiral fighters subs flotilla lull air:dloop bomber mission heli darts fleet lull air:twin fighters subs bomber air:cross mix finale"
+mission = SubResource("mission")

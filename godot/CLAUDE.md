@@ -25,6 +25,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
+| `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/assi_bloccati.gd` | il boss a due assi cade sempre, con ogni pilota e ogni arma |
 | `res://tests/collaudo/regole_partita.gd` | «Continue», monete, primati, dissolvenza, cadenza, dito, salvataggio rovinato, mezzi fuori campo |

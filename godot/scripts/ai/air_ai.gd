@@ -3,6 +3,9 @@ extends RefCounted
 ## Decisioni degli aerei nemici: rotta, ritmo di fuoco, contatto con il giocatore.
 
 const Kind := Enemy.Kind
+## Distanza a cui un assalitore sgancia.
+const TORPEDO_RANGE := 150.0
+const BOMB_RANGE := 78.0
 
 
 static func step(s: Sim, dt: float) -> void:
@@ -14,7 +17,10 @@ static func step(s: Sim, dt: float) -> void:
 			Kind.HELI:
 				_floatplane(s, e, dt)
 			_:
-				_single(s, e, dt)
+				if e.payload > 0 or e.prey != null:
+					_raider(s, e, dt)
+				else:
+					_single(s, e, dt)
 		Flight.update_attitude(e, dt)
 		if s.playing and not e.dead and s.inv <= 0.0 \
 				and Vector2(e.x - s.player.x, e.y - s.player.y).length() < e.r + s.pilot.hit_radius + 3.0:
@@ -79,6 +85,43 @@ static func _floatplane(s: Sim, e: Enemy, dt: float) -> void:
 					s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed, 4.0, spread)
 			else:
 				s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed)
+
+
+## Chi va a colpire un alleato: punta su di lui, sgancia e se ne va dritto. Non spara al giocatore.
+static func _raider(s: Sim, e: Enemy, dt: float) -> void:
+	e.t += dt
+	if e.payload > 0 and (e.prey == null or e.prey.dead or e.prey.y > Mission.AIM_BOTTOM + 40.0):
+		e.prey = s.mission.pick(s)
+	var armed := e.payload > 0 and e.prey != null
+	var to := Vector2(e.prey.x - e.x, e.prey.y - e.y) if armed else Vector2(0.0, 1.0)
+	# Non risale mai: chi ha sganciato, o ha superato il bersaglio, va via dritto.
+	if armed and to.y > 0.0:
+		e.aim = K.lerp_ang(e.aim, to.angle(), 1.0 - exp(-dt * 2.0))
+	var v := e.v0 * (1.0 if e.payload > 0 else 1.5)
+	e.x += cos(e.aim) * v * dt
+	e.y += sin(e.aim) * v * dt
+	if e.y > s.field_h + 50.0 or e.x < -60.0 or e.x > K.W + 60.0:
+		e.gone = true
+	e.cd -= dt
+	if not armed or e.y < 24.0 or e.x < 16.0 or e.x > K.W - 16.0 or e.cd > 0.0:
+		return
+	var far := to.length()
+	if e.torpedo and far < TORPEDO_RANGE and _water_ahead(s, e):
+		e.payload -= 1
+		Mission.launch_torpedo(s, e.x, e.y + 10.0, e.prey)
+	elif far < BOMB_RANGE:
+		e.payload -= 1
+		e.cd = 0.3
+		Mission.drop_bomb(s, e.x, e.y, e.prey, Vector2(0.0, e.prey.half.y * 0.5 * (1.0 if e.payload % 2 == 0 else -1.0)))
+
+
+## Tra l'aereo e la nave c'è solo acqua. Altrimenti il siluro resta a bordo e si sgancia da vicino, come una bomba.
+static func _water_ahead(s: Sim, e: Enemy) -> bool:
+	for i in 8:
+		var p := Vector2(e.x, e.y).lerp(Vector2(e.prey.x, e.prey.y), i / 8.0)
+		if not s.terrain.is_water(p.x, s.scroll + K.H - p.y):
+			return false
+	return true
 
 
 static func _single(s: Sim, e: Enemy, dt: float) -> void:
