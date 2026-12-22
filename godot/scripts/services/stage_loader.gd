@@ -6,7 +6,7 @@ extends RefCounted
 
 const VIEW := "res://scenes/gameplay/game_view.tscn"
 ## Millisecondi di lettura per fotogramma: il resto serve a tenere viva la schermata d'attesa.
-const SLICE := 14
+const SLICE := 30
 
 var _files := PackedStringArray()
 var _pictures := PackedStringArray()

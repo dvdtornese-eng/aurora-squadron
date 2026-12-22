@@ -29,7 +29,10 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
   all'altro: `SpriteLibrary.prepare` lascia andare i fogli che non servono più.
 - Scatti in volo: la scheda grafica compila uno shader la prima volta che lo disegna, e di nuovo la prima volta che una luce lo tocca. `Vfx.warm` e
   `ShaderWarmup` li fanno compilare tutti prima del decollo. Chi aggiunge uno shader al volo aggiunge un campione lì; `tests/platforms/prova_shader.sh
-  11 20` dice se ne manca uno (2 minuti; con i quadri 2, 7 e 11 passa).
+  11 20` dice se ne manca uno (2 minuti; con i quadri 2, 7 e 11 passa, e con la qualità dei telefoni nei quadri 1 e 11). Pioggia, cenere e
+  braci hanno gli shader più lenti: si preparano solo prima del quadro che le usa.
+- Attesa prima del primo volo: senza luci (telefoni) il mondo si disegna una volta sola dietro all'attesa, poi si nasconde finché gli shader non
+  sono pronti. In Chromium senza scheda grafica, con le impostazioni dei telefoni, il decollo arriva dopo 10 secondi invece di 15.
 - Il disegno è alla risoluzione dello schermo, tranne il terreno (vedi `SCENARI.md`). Il modo «viewport» di Godot la abbasserebbe, ma ingrandisce senza sfumare e i contorni
   vengono seghettati (provato). Se un telefono vero non regge nemmeno la qualità Low, la strada è disegnare il mondo in un `SubViewport` più
   piccolo e lasciare l'interfaccia a piena risoluzione.

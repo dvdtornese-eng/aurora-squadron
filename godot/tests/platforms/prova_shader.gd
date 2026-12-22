@@ -1,10 +1,10 @@
 extends SceneTree
 ## Decolla dal menu, vola un quadro con il pilota automatico e poi lo ricomincia; scrive a che punto è, per prova_shader.sh.
-## -- quadro=1 secondi=110
+## -- quadro=1 secondi=110 qualita=3      le luci ci sono da 3 (alta) in su; 2 è quella dei telefoni
 
 const AGAIN := 25.0      # secondi del secondo volo
 
-var _opt := {"quadro": "1", "secondi": "110"}
+var _opt := {"quadro": "1", "secondi": "110", "qualita": "3"}
 var _main: Node
 var _sim: Sim
 var _flights := 0
@@ -14,8 +14,7 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		_opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	root.size = Vector2i(270, 480)
-	var settings := root.get_node("Settings")
-	settings.quality = settings.Quality.HIGH      # le luci ci sono da High in su
+	root.get_node("Settings").quality = int(_opt.qualita)
 	root.get_node("Profile").tutorial_done = true
 	_main = (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)

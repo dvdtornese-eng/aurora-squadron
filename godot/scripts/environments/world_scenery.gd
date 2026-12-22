@@ -29,11 +29,13 @@ const SOIL_SIZES: PackedInt32Array = [512, 512, 1024]   ## lato dei suoli per qu
 ## Pixel per unità di gioco del terreno, per qualità: metà del lavoro della scheda grafica è qui. Se lo schermo è più fitto, il terreno
 ## si disegna in piccolo su una tela a parte e si ingrandisce; aerei, oggetti e nuvole restano nitidi. 0: sempre come lo schermo.
 const GROUND_DETAIL: PackedFloat32Array = [1.0, 1.3, 0.0]
-## Bordo della tela del terreno. Le scosse più forti vanno oltre per un attimo: lì si ripete l'ultimo pixel.
-const GROUND_EDGE := 16.0
+## La foschia non ha dettagli fini: su una tela a parte bastano pochissimi pixel.
+const VEIL_DETAIL: PackedFloat32Array = [0.25, 0.25, 0.0]
+## Bordo delle tele a parte. Le scosse più forti vanno oltre per un attimo: lì si ripete l'ultimo pixel.
+const CANVAS_EDGE := 16.0
 
-## Falso dove la tela a parte ha già dato problemi (lo dice la pagina web, vedi AutoQuality).
-static var small_ground := true
+## Falso dove una tela a parte ha già dato problemi (lo dice la pagina web, vedi AutoQuality).
+static var small_canvases := true
 static var _shaders: Dictionary[String, Shader] = {}
 
 var map: SceneryMap
@@ -58,9 +60,8 @@ var _flash := 0.0
 var _next_flash := 6.0
 var _rng := RandomNumberGenerator.new()
 var _flare: MeshInstance2D
-var _ground_quad: Polygon2D
-var _ground_canvas: SubViewport   ## la tela piccola del terreno; null se si disegna direttamente
-var _ground_picture: Sprite2D
+var _quads: Array[Polygon2D] = []          ## quello che copre tutto lo schermo: terreno e foschia
+var _canvases: Array[SmallCanvas] = []     ## le tele a parte; nessuna se si disegna direttamente
 
 @onready var ground: Node2D = $Ground
 @onready var strip_layer: Node2D = $Strips
@@ -98,6 +99,15 @@ func setup(level_id: StringName, view: Vector2 = Vector2(360, 640), level_qualit
 	set_scroll(0.0)
 
 
+## Il tempo di tutto il quadro, dall'inizio alla fine: pioggia, cenere, braci…
+func weathers() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for t in [_source, _source.later]:
+		if t != null and t.weather != &"" and t.weather not in out:
+			out.append(t.weather)
+	return out
+
+
 ## Le risorse di un teatro e, a parte, le immagini che si aprono da sé (SceneryMap.picture): per leggerle prima di `setup`.
 static func files(level_id: StringName) -> PackedStringArray:
 	var level := SceneryMap.level_name(level_id)
@@ -124,9 +134,9 @@ func set_view(view: Vector2) -> void:
 	view_size = view
 	for m: ShaderMaterial in _graded:
 		m.set_shader_parameter(&"view_size", view_size)
-	for quad: Polygon2D in [_ground_quad, veil.get_child(0)]:
+	for quad in _quads:
 		quad.polygon = _outline()
-	_px = 0.0      # la tela del terreno va rifatta su misura
+	_px = 0.0      # le tele a parte vanno rifatte su misura
 	for layer: Node2D in [strip_layer, shadow_layer, prop_layer, glow_layer, smoke_layer]:
 		for n: Node2D in layer.get_children():
 			_fix_rect(n)
@@ -199,7 +209,7 @@ func _clear() -> void:
 		for c: Node in layer.get_children():
 			c.free()
 	clouds._items.clear(); clouds._shades.clear(); above._items.clear()
-	_slots.clear(); _strips.clear(); _mats.clear(); _graded.clear()
+	_slots.clear(); _strips.clear(); _quads.clear(); _canvases.clear(); _mats.clear(); _graded.clear()
 
 
 ## Gli shader restano in memoria da un livello all'altro: se si liberassero, la scheda grafica dovrebbe ricompilarli ogni volta.
@@ -246,12 +256,10 @@ func _update_detail() -> void:
 	if is_equal_approx(px, _px):
 		return
 	_px = px
-	if _ground_canvas != null:
+	for canvas in _canvases:
+		canvas.fit(view_size, px)
+	if not _canvases.is_empty():
 		px = minf(px, GROUND_DETAIL[quality])
-		_ground_canvas.size = Vector2i(((view_size + Vector2.ONE * GROUND_EDGE * 2.0) * px).ceil())
-		_ground_canvas.canvas_transform = Transform2D(0.0, Vector2.ONE * px, 0.0, Vector2.ONE * GROUND_EDGE * px)
-		_ground_picture.region_rect = Rect2(Vector2.ONE * (GROUND_EDGE - MARGIN) * px, (view_size + Vector2.ONE * MARGIN * 2.0) * px)
-		_ground_picture.scale = Vector2.ONE / px
 	var soil: float = SOIL_SIZES[quality] / 256.0
 	_mats[&"ground"].set_shader_parameter(&"soil_lod", clampf(log(soil / px) / log(2.0) - 0.35, 0.0, 3.0))
 	_mats[&"ground"].set_shader_parameter(&"wave_lod", clampf(log(4.0 / px) / log(2.0), 0.0, 3.0))
@@ -278,31 +286,19 @@ func _outline() -> PackedVector2Array:
 	return PackedVector2Array([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)])
 
 
-func _quad(parent: Node, mat: ShaderMaterial) -> Polygon2D:
-	var p := Polygon2D.new()
-	p.polygon = _outline()
-	p.material = mat
-	parent.add_child(p)
-	return p
-
-
-func _build_ground() -> void:
-	_ground_canvas = null
-	if GROUND_DETAIL[quality] == 0.0 or not small_ground:
-		_ground_quad = _quad(ground, _mats[&"ground"])
+## Uno strato grande come lo schermo: direttamente, oppure in piccolo su una tela a parte se `detail` (pixel per unità) non è zero.
+func _full_layer(layer: Node2D, mat: ShaderMaterial, detail: float, transparent: bool) -> void:
+	var quad := Polygon2D.new()
+	quad.polygon = _outline()
+	quad.material = mat
+	_quads.append(quad)
+	if detail == 0.0 or not small_canvases:
+		layer.add_child(quad)
 		return
-	_ground_canvas = SubViewport.new()
-	_ground_canvas.disable_3d = true
-	_ground_canvas.gui_disable_input = true
-	ground.add_child(_ground_canvas)
-	_ground_quad = _quad(_ground_canvas, _mats[&"ground"])
-	_ground_picture = Sprite2D.new()
-	_ground_picture.texture = _ground_canvas.get_texture()
-	_ground_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_ground_picture.region_enabled = true
-	_ground_picture.centered = false
-	_ground_picture.position = Vector2.ONE * -MARGIN
-	ground.add_child(_ground_picture)
+	var canvas := SmallCanvas.new(quad, detail, transparent)
+	_canvases.append(canvas)
+	layer.add_child(canvas)
+	layer.add_child(canvas.picture)
 
 
 func _mesh_node(parent: Node2D, mat: ShaderMaterial) -> MeshInstance2D:
@@ -319,8 +315,8 @@ func _fix_rect(n: Node2D) -> void:
 
 
 func _build_nodes() -> void:
-	_build_ground()
-	_quad(veil, _mats[&"veil"])
+	_full_layer(ground, _mats[&"ground"], GROUND_DETAIL[quality], false)
+	_full_layer(veil, _mats[&"veil"], VEIL_DETAIL[quality], true)
 	# tratti visibili insieme: si riusano sempre gli stessi nodi, cambiando la maglia
 	for i in SLOTS:
 		var slot: Dictionary = {}
@@ -448,3 +444,34 @@ func _lightning(delta: float) -> void:
 	if not reduced_flashes:
 		_flash = strength * 0.8
 	lightning_struck.emit(strength)
+
+
+## Una tela piccola dove si disegna uno strato intero, e l'immagine che la mostra ingrandita sul campo.
+class SmallCanvas extends SubViewport:
+	## Sulla tela trasparente i colori restano già moltiplicati per l'opacità. Condiviso: il suo shader si compila una volta sola.
+	static var _see_through := CanvasItemMaterial.new()
+
+	var picture := Sprite2D.new()
+	var _detail: float
+
+	func _init(content: Node2D, detail: float, transparent: bool) -> void:
+		_detail = detail
+		gui_disable_input = true
+		transparent_bg = transparent
+		add_child(content)
+		picture.texture = get_texture()
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		picture.region_enabled = true
+		picture.centered = false
+		picture.position = Vector2.ONE * -MARGIN
+		if transparent:
+			_see_through.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+			picture.material = _see_through
+
+	## view: quanto campo si vede. px: pixel dello schermo per unità di gioco.
+	func fit(view: Vector2, px: float) -> void:
+		px = minf(px, _detail)
+		size = Vector2i(((view + Vector2.ONE * CANVAS_EDGE * 2.0) * px).ceil())
+		canvas_transform = Transform2D(0.0, Vector2.ONE * px, 0.0, Vector2.ONE * CANVAS_EDGE * px)
+		picture.region_rect = Rect2(Vector2.ONE * (CANVAS_EDGE - MARGIN) * px, (view + Vector2.ONE * MARGIN * 2.0) * px)
+		picture.scale = Vector2.ONE / px

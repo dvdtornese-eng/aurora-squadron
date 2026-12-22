@@ -10,56 +10,55 @@ const SPRITES: Array[Shader] = [ActorView.FX, ActorView.SHADOW, ShipWake.SHADER,
 		preload("res://shaders/ui/vignette.gdshader")]
 const TRAIL := preload("res://shaders/vfx/trail.gdshader")
 const TRACER := preload("res://shaders/vfx/tracer.gdshader")
-## Uno per ogni tipo di particelle continue: gocce, turbolenza, turbolenza luminosa.
-const WEATHER: Array[StringName] = [&"rain", &"ash", &"embers"]
 const SIDE := 4.0
 const GROUP := 2
-## Passi per vedere una volta tutti i 22 campioni.
-const ROUND := 11
 
 ## Godot butta lo shader di un materiale di serie quando nessuno lo usa più, e poi lo ricompila: questi restano.
 static var _kept: Array[Material] = []
 
 var done := 0
+var steps := 0
+var _round := 0
 
 
-func setup(scenery: WorldScenery) -> ShaderWarmup:
-	for shader in SPRITES:
-		_sprite(_material(shader))
-	for id in ["cloud", "cloud_shadow"]:
-		_sprite(_material(scenery.shader(id)))
-	_kept.clear()
-	var beam := CanvasItemMaterial.new()      # fari, fiamme degli scarichi
-	beam.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_sprite(beam)
-	_kept.append(beam)
-	for id in ["props", "props_shadow", "glow", "smoke_column", "strip"]:
-		_mesh(scenery.shader(id))
-	_mesh(TRAIL)
-	_multimesh(TRACER)
-	_frame()
-	_shapes()
-	for kind in WEATHER:
+## weather: i tipi di tempo da preparare (VfxAmbient.shaders_of). Hanno gli shader più lenti di tutti: solo quelli del quadro che comincia.
+func setup(scenery: WorldScenery, weather: Array[StringName], only_weather: bool) -> ShaderWarmup:
+	if not only_weather:
+		_kept.clear()
+		_everything(scenery)
+	for kind in weather:
 		var drops := Vfx.ambient_sample(kind)
 		_kept.append(drops.material)
 		if drops is GPUParticles2D:
 			_kept.append((drops as GPUParticles2D).process_material)
 		add_child(drops)
-	assert(ceili(get_child_count() / float(GROUP)) == ROUND)
+	_round = ceili(get_child_count() / float(GROUP))
+	steps = _round * (2 if Vfx.has_lights() else 1)
 	return self
 
 
-static func steps() -> int:
-	return ROUND * 2 if Vfx.has_lights() else ROUND
+func _everything(scenery: WorldScenery) -> void:
+	for shader in SPRITES:
+		_sprite(_material(shader))
+	var beam := CanvasItemMaterial.new()      # fari, fiamme degli scarichi
+	beam.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_sprite(beam)
+	_kept.append(beam)
+	for id in ["cloud", "cloud_shadow", "props", "props_shadow", "glow", "smoke_column", "strip"]:
+		_mesh(scenery.shader(id))
+	_mesh(TRAIL)
+	_multimesh(TRACER)
+	_frame()
+	_shapes()
 
 
 ## Mostra i prossimi campioni. Falso quando sono passati tutti.
 func step() -> bool:
-	if done >= steps():
+	if done >= steps:
 		return false
 	for i in get_child_count():
-		(get_child(i) as CanvasItem).visible = i / GROUP == done % ROUND
-	Vfx.light_all(global_position, done < ROUND)
+		(get_child(i) as CanvasItem).visible = i / GROUP == done % _round
+	Vfx.light_all(global_position, done < _round)
 	done += 1
 	return true
 
