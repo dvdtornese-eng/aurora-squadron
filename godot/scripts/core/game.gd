@@ -17,6 +17,8 @@ var sim: Sim
 var last_run: Dictionary = {}
 ## Altezza visibile del campo in unità logiche (640..800): la decide lo schermo.
 var field_h := K.H
+## Monete di questa partita già contate nel profilo.
+var _coins_banked := 0
 
 
 func _ready() -> void:
@@ -68,6 +70,8 @@ func resume() -> void:
 
 
 func to_menu() -> void:
+	if sim != null and sim.take_defeat():      # si esce mentre l'aereo sta cadendo: la partita vale lo stesso
+		_record(false)
 	_set_state(State.MENU)
 
 
@@ -79,9 +83,10 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 	sim = Sim.new(Campaign.pilot(Profile.pilot))
 	sim.field_h = field_h
 	sim.stage_started.connect(_on_stage_started)
-	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.score))
+	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.stage_points()))
 	sim.tutorial_changed.connect(_on_tutorial_changed)
 	sim.finished.connect(_on_finished)
+	_coins_banked = int(ck.get("coins", 0))
 	run_started.emit()
 	sim.start(stage, ck, training)
 	_set_state(State.PLAY)
@@ -89,7 +94,18 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 
 func _on_stage_started(n: int) -> void:
 	if n > 1:
-		Profile.reach_stage(n, sim.checkpoint)
+		save_progress(n, sim.checkpoint)
+
+
+## Il punto di ripresa porta con sé le monete, quindi si contano in quel momento e non di nuovo a fine partita.
+func save_progress(n: int, ck: Dictionary) -> void:
+	_bank_coins()
+	Profile.reach_stage(n, ck)
+
+
+func _bank_coins() -> void:
+	Profile.add_coins(maxi(0, sim.coin_count - _coins_banked))
+	_coins_banked = sim.coin_count
 
 
 func _on_tutorial_changed(step: StringName) -> void:
@@ -98,13 +114,18 @@ func _on_tutorial_changed(step: StringName) -> void:
 
 
 func _on_finished(won: bool) -> void:
+	_record(won)
+	_set_state(State.OVER)
+	run_ended.emit(last_run)
+
+
+func _record(won: bool) -> void:
+	_bank_coins()
 	last_run = {
 		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.level,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
 	}
 	last_run.record = Profile.record_run(last_run)
-	_set_state(State.OVER)
-	run_ended.emit(last_run)
 
 
 func _set_state(s: State) -> void:

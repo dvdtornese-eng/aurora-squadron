@@ -67,13 +67,16 @@ func _run() -> void:
 	for i in 10:
 		await process_frame
 	_check(game.sim.time == t and paused, "il tempo si ferma")
+	_check(_loops_paused(true), "motore, mare e nemici tacciono")
 	game.resume()
 	for i in 10:
 		await process_frame
 	_check(game.sim.time > t and not paused, "e riparte")
+	_check(_loops_paused(false), "con i suoi rumori")
 	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	_check(paused, "cambiando finestra o scheda si ferma da solo")
-	game.resume()
+	game.retry_stage()
+	_check(_loops_paused(false), "ricominciare dalla pausa riaccende i rumori")
 
 	print("Impostazioni")
 	var settings: Node = root.get_node("Settings")
@@ -103,8 +106,11 @@ func _run() -> void:
 	_check(profile.runs_played == 1 and profile.top_runs.size() == 1 and profile.best_score == ended[0].score, "la partita è tra i primati")
 	game.retry_stage()
 	_check(game.state == game.State.PLAY and game.sim.level == 2 and game.sim.lives > 0, "ripeti riparte dal quadro 2")
+	root.get_node("Audio").suona(&"sirena_allarme")
+	game.pause()
 	game.to_menu()
 	await process_frame
+	_check(_loops_off() and root.get_node("Audio").voci.attive(&"sirena_allarme") == 0, "dalla pausa al menu: nessun suono della partita resta acceso")
 	_check(game.state == game.State.MENU and view.sim == null and view.player == null, "torna al menu")
 
 	print("Salvataggi")
@@ -124,6 +130,7 @@ func _run() -> void:
 	_to_boss()
 	_check(await _until(func() -> bool: return game.state == game.State.OVER, 120.0, _beat_boss), "battuto l'ultimo boss la campagna finisce")
 	_check(ended[-1].won and profile.campaign_won, "ed è una vittoria")
+	_check(root.get_node("Audio").cicli.ciclo(&"motore") == null, "a missione finita il motore si spegne")
 	game.to_menu()
 
 	print("Memoria")
@@ -143,6 +150,20 @@ func _run() -> void:
 	_check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) < 5, "nessun nodo orfano (%d)" % int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
 	quit(1 if _errors > 0 else 0)
+
+
+## Vero se i rumori continui della partita ci sono e sono tutti fermi (o tutti accesi).
+func _loops_paused(want: bool) -> bool:
+	var loops: Node = root.get_node("Audio").cicli
+	for id: StringName in [&"motore", &"ambiente", &"nemici"]:
+		var c: RefCounted = loops.ciclo(id)
+		if c == null or c.fisso.stream_paused != want or (not want and not c.fisso.playing):
+			return false
+	return true
+
+
+func _loops_off() -> bool:
+	return root.get_node("Audio").cicli.quanti_attivi() == 0
 
 
 func _trainee() -> void:

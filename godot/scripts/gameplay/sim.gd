@@ -325,8 +325,7 @@ func step(dt: float) -> void:
 func _step_phase(dt: float) -> void:
 	if _over:
 		_over_t += dt
-		if _over_t >= OVER_DELAY:
-			_over = false
+		if _over_t >= OVER_DELAY and take_defeat():
 			finished.emit(false)
 	if not playing:
 		return
@@ -547,6 +546,13 @@ func show_banner(title: String, sub: String, seconds: float) -> void:
 	banner = title
 	banner_sub = sub
 	banner_t = seconds
+
+
+## Vero, una volta sola, se l'aereo è abbattuto e la fine della partita non è ancora stata annunciata.
+func take_defeat() -> bool:
+	var pending := _over
+	_over = false
+	return pending
 
 
 func lose() -> void:

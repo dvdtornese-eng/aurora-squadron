@@ -127,8 +127,7 @@ func show_menu() -> void:
 func _on_state(state: Game.State) -> void:
 	if state == Game.State.MENU:
 		show_menu()
-	elif state == Game.State.PAUSE:
-		input.release()
+	Audio.pausa(state == Game.State.PAUSE)      # per ultima: ciò che il menu ha spento non deve riprendere
 
 
 func _on_run_started() -> void:
@@ -136,6 +135,7 @@ func _on_run_started() -> void:
 	sim = Game.sim
 	sim.terrain_factory = _load_scenery
 	input.sim = sim
+	input.release()
 	items.sim = sim
 	bars.sim = sim
 	sim.stage_started.connect(_on_stage_started)
@@ -261,7 +261,7 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 func _next_is_ready() -> bool:
 	if ExtraPack.missing_for(sim.level + 1):
 		if not ExtraPack.is_waiting():
-			Profile.reach_stage(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
+			Game.save_progress(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
 			ExtraPack.wait_for(sim.level + 1)
 		return false
 	if _loader == null:
@@ -355,8 +355,11 @@ func _set_light(light: Color) -> void:
 	wrecks.modulate = light
 	if absf(light.r - _light.r) + absf(light.g - _light.g) + absf(light.b - _light.b) > 0.02:
 		_light = light
-		# più la scena è buia, più la luna segna i bordi di aerei e navi
-		ActorView.fx_material().set_shader_parameter(&"rim", Color(0.62, 0.80, 1.0, smoothstep(0.96, 0.80, light.get_luminance())))
+		# più la scena è buia, più la luna segna i bordi di aerei e navi; di giorno resta un filo di sole, che stacca il verde dalla giungla
+		var dark := smoothstep(0.96, 0.80, light.get_luminance())
+		var rim := Color(1.0, 0.95, 0.84).lerp(Color(0.62, 0.80, 1.0), dark)
+		rim.a = maxf(0.32, dark)
+		ActorView.fx_material().set_shader_parameter(&"rim", rim)
 		Vfx.set_lighting(Color(1.25, 1.15, 1.0) * light, Color(0.32, 0.38, 0.46) * light)
 
 

@@ -5,7 +5,10 @@ extends Node
 signal changed
 
 const PATH := "user://profile.json"
-const VERSION := 1
+## 2: i primati dei quadri sono i punti del solo quadro (prima era il totale della partita).
+const VERSION := 2
+const RUN_NUMBERS: Array[String] = ["score", "distance", "gun", "stage", "combo", "coins"]
+const CHECKPOINT_NUMBERS: Array[String] = ["points", "distance", "bombs", "missiles", "coins", "combo"]
 
 var pilot: StringName = &"vega"
 ## Quadro più alto raggiunto: da qui in giù si può scegliere da dove partire.
@@ -40,27 +43,33 @@ func load_from(path: String) -> void:
 	pilot = StringName(str(d.get("pilot", "vega")))
 	if not pilot in Campaign.PILOT_IDS:
 		pilot = &"vega"
-	stage_reached = clampi(int(d.get("stage_reached", 1)), 1, Campaign.STAGE_COUNT)
-	tutorial_done = bool(d.get("tutorial_done", false))
-	campaign_won = bool(d.get("campaign_won", false))
-	best_score = maxi(0, int(d.get("best_score", 0)))
-	best_distance = maxi(0, int(d.get("best_distance", 0)))
-	best_combo = maxi(0, int(d.get("best_combo", 0)))
-	runs_played = maxi(0, int(d.get("runs_played", 0)))
-	total_coins = maxi(0, int(d.get("total_coins", 0)))
+	stage_reached = clampi(_count(d, "stage_reached"), 1, Campaign.STAGE_COUNT)
+	tutorial_done = d.get("tutorial_done") is bool and d.tutorial_done
+	campaign_won = d.get("campaign_won") is bool and d.campaign_won
+	best_score = _count(d, "best_score")
+	best_distance = _count(d, "best_distance")
+	best_combo = _count(d, "best_combo")
+	runs_played = _count(d, "runs_played")
+	total_coins = _count(d, "total_coins")
 	stage_best.clear()
-	var per_stage: Variant = d.get("stage_best", {})
-	if per_stage is Dictionary:
-		for k: Variant in per_stage:
-			stage_best[int(k)] = int(per_stage[k])
+	var per_stage: Variant = d.get("stage_best")
+	if per_stage is Dictionary and _count(d, "version") >= 2:
+		for k: String in per_stage:
+			if int(k) >= 1 and int(k) <= Campaign.STAGE_COUNT:
+				stage_best[int(k)] = _count(per_stage, k)
 	top_runs.clear()
-	var runs: Variant = d.get("top_runs", [])
+	var runs: Variant = d.get("top_runs")
 	if runs is Array:
 		for r: Variant in runs:
-			if r is Dictionary and r.has("score"):
-				top_runs.append(r)
-	var ck: Variant = d.get("checkpoint", {})
-	checkpoint = ck if ck is Dictionary else {}
+			if r is Dictionary and _count(r, "score") > 0:
+				top_runs.append(_numbers(r, RUN_NUMBERS))
+				top_runs[-1].pilot = str(r.get("pilot", ""))
+				top_runs[-1].won = r.get("won") is bool and r.won
+	checkpoint = {}
+	var ck: Variant = d.get("checkpoint")
+	if ck is Dictionary and _count(ck, "stage") >= 1 and _count(ck, "stage") <= Campaign.STAGE_COUNT:
+		checkpoint = _numbers(ck, CHECKPOINT_NUMBERS)
+		checkpoint.stage = _count(ck, "stage")
 
 
 func save() -> void:
@@ -98,14 +107,13 @@ func select_pilot(id: StringName) -> void:
 		save()
 
 
-## Registra una partita finita. Restituisce true se è un nuovo primato di punti.
+## Registra una partita finita. Restituisce true se è un nuovo primato di punti. Le monete le conta `add_coins`.
 func record_run(run: Dictionary) -> bool:
 	var record: bool = run.score > best_score
 	best_score = maxi(best_score, run.score)
 	best_distance = maxi(best_distance, run.distance)
 	best_combo = maxi(best_combo, run.combo)
 	runs_played += 1
-	total_coins += int(run.get("coins", 0))
 	campaign_won = campaign_won or bool(run.get("won", false))
 	top_runs.append(run)
 	top_runs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.score > b.score)
@@ -117,10 +125,17 @@ func record_run(run: Dictionary) -> bool:
 	return record
 
 
+## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti.
 func reach_stage(n: int, state: Dictionary) -> void:
 	stage_reached = maxi(stage_reached, n)
-	checkpoint = state
+	var kept: int = checkpoint.get("stage", 0)
+	if n > kept or (n == kept and int(state.points) >= int(checkpoint.points)):
+		checkpoint = state
 	save()
+
+
+func add_coins(n: int) -> void:
+	total_coins += n
 
 
 func record_stage(n: int, points: int) -> void:
@@ -139,6 +154,19 @@ func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary or _count(json.data, "stage_reached") < 1:
 		return {}
 	return json.data
+
+
+## Numero intero da 0 in su; 0 se il valore manca o è rovinato.
+static func _count(d: Dictionary, key: String) -> int:
+	var v: Variant = d.get(key)
+	return int(clampf(v, 0.0, 1e12)) if (v is float and is_finite(v)) or v is int else 0
+
+
+static func _numbers(d: Dictionary, keys: Array[String]) -> Dictionary:
+	var out := {}
+	for k in keys:
+		out[k] = _count(d, k)
+	return out

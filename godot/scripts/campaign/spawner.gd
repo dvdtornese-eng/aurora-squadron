@@ -201,6 +201,11 @@ static func _tank(s: Sim, heavy: bool, x: float, wy: float, cd: float, points: i
 	return e
 
 
+## Strade e binari passano anche fuori dal campo: lì un mezzo non si vedrebbe mai. NAN dove la strada non c'è.
+static func _in_sight(x: float) -> bool:
+	return x >= 14.0 and x <= K.W - 14.0
+
+
 ## `what`: tank, turret o truck. In mare ogni mezzo diventa la nave corrispondente.
 static func ground(s: Sim, rng: Mulberry, what: StringName) -> void:
 	if s.stage.is_sea():
@@ -233,7 +238,7 @@ static func ground(s: Sim, rng: Mulberry, what: StringName) -> void:
 		t.dir = dir
 		s.add_ground(t)
 		return
-	if what == &"tank" and map.road_on(wy) and map.type_at(map.road_x(wy), wy) > TerrainMap.Ground.SHALLOW:
+	if what == &"tank" and _in_sight(map.road_x(wy)) and map.type_at(map.road_x(wy), wy) > TerrainMap.Ground.SHALLOW:
 		var t := _tank(s, s.level >= 6, map.road_x(wy), wy, 1.5, 150)
 		t.r = 13.0
 		t.on_road = true
@@ -274,11 +279,11 @@ static func column(s: Sim, rng: Mulberry, trucks: int, tanks: int) -> void:
 static func train(s: Sim, rng: Mulberry) -> void:
 	var wy := s.spawn_line()
 	var map := s.terrain
-	if not map.rail_on(wy) or map.type_at(map.rail_x(wy), wy) <= TerrainMap.Ground.SHALLOW:
+	var n := 4 + mini(3, s.level / 3)
+	if not _in_sight(map.rail_x(wy)) or not _in_sight(map.rail_x(wy + (n - 1) * 25.0)) or map.type_at(map.rail_x(wy), wy) <= TerrainMap.Ground.SHALLOW:
 		column(s, rng, 2, 1)
 		return
 	s.announce(&"train")
-	var n := 4 + mini(3, s.level / 3)
 	var toward := rng.randf() < 0.55
 	var tr := Enemy.Train.new()
 	tr.v = -_pick(rng, 12.0, 26.0) if toward else _pick(rng, 10.0, 34.0)

@@ -21,7 +21,7 @@ INVIO=36; ESC=53; SPAZIO=49
 avvia 1; scatta titolo
 tasto $INVIO; sleep 4; scatta menu
 tasto $INVIO; sleep 4; scatta hangar
-tasto $INVIO; sleep 15; scatta volo
+tasto $INVIO; sleep 30; scatta volo
 tasto $SPAZIO; sleep 8; scatta volo_comandi
 tasto $ESC; sleep 3; scatta pausa
 # «Esci» dal menu del Mac: Godot risponde «annullato» al sistema e poi si chiude da solo
