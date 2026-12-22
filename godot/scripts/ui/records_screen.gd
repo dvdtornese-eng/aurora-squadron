@@ -92,7 +92,9 @@ func _fill() -> void:
 		_lines.add_child(label("No sorties on record.\nYour first flight goes here.", &"TypedLabel"))
 	for i in Profile.top_runs.size():
 		var r: Dictionary = Profile.top_runs[i]
-		_line(i + 1, int(r.score), Campaign.pilot(StringName(str(r.get("pilot", "")))).plane_name, int(r.get("stage", 1)), false)
+		var mode := Difficulty.of(StringName(str(r.get("mode", ""))))
+		_line(i + 1, int(r.score), Campaign.pilot(StringName(str(r.get("pilot", "")))).plane_name + ("" if mode.id == &"normal" else " · " + mode.title),
+				int(r.get("stage", 1)), false)
 
 
 func _fill_board() -> void:

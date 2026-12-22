@@ -11,6 +11,8 @@ var look: StringName
 var level := 1
 var x := K.W / 2.0
 var y := -180.0
+## Velocità dei suoi colpi rispetto a quella di base, secondo la difficoltà.
+var shot_speed := 1.0
 ## Quota a cui si ferma.
 var hover_y := 150.0
 var t := 0.0

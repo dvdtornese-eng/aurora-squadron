@@ -37,14 +37,7 @@ func bind(s: Sim) -> void:
 	banner.sim = s
 	cards.bind(s)
 	tutorial.sim = s
-	s.player_hurt.connect(_buzz.bind(70))
-	s.player_destroyed.connect(_buzz.bind(220))
-	s.bomb_dropped.connect(func(_at: Vector2) -> void: _buzz(120))
 	arrange()
-
-
-func _buzz(ms: int) -> void:
-	ui.buzz(ms)
 
 
 func button_at(at: Vector2) -> bool:

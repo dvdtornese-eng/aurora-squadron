@@ -48,7 +48,8 @@ func build() -> void:
 	sens.high = 2.0
 	c.add_child(sens)
 	c.add_child(_switch("Left-handed buttons", &"left_handed"))
-	c.add_child(_switch("Vibration", &"haptics"))
+	if Haptics.available():
+		c.add_child(_switch("Vibration", &"haptics"))
 	_section(c, "COMFORT")
 	c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, "Screen shake", Settings.screen_shake, func(v: float) -> void: Settings.screen_shake = v))
 	c.add_child(_switch("Reduce flashes", &"reduced_flashes"))

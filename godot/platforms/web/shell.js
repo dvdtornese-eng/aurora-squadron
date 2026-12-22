@@ -33,6 +33,22 @@
 		},
 	};
 
+	// Vibrazione (scripts/ui/haptics.gd). Il motore di Godot nel browser fa vibrare solo il telefono: al controller pensa la pagina.
+	// Safari su iPhone non permette né l'una né l'altra, Firefox su computer nemmeno: lì l'interruttore non compare.
+	window.auroraHaptics = {
+		can() {
+			return 'vibrate' in navigator || ('Gamepad' in window && 'vibrationActuator' in Gamepad.prototype);
+		},
+		phone(ms) {
+			if (navigator.vibrate) navigator.vibrate(ms);
+		},
+		pad(index, ms, weak, strong) {
+			const pad = navigator.getGamepads()[index];
+			const motor = pad && pad.vibrationActuator;
+			if (motor) motor.playEffect('dual-rumble', { duration: ms, weakMagnitude: weak, strongMagnitude: strong }).catch(() => {});
+		},
+	};
+
 	function fail(text) {
 		box.classList.add('failed');
 		note.textContent = text;
@@ -46,7 +62,7 @@
 	// Il sito manda circa mezzo MB al secondo e ogni tanto si ferma: i file stanno in pezzi da circa 1 MB, compressi. Un pezzo
 	// fermo o caduto si richiede da solo; quelli arrivati restano nella memoria del browser, quindi ricaricando la pagina o
 	// tornando un altro giorno non si riscaricano (nel nome c'è l'impronta: dopo un aggiornamento cambia solo ciò che è cambiato).
-	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, parts: [[file, byte], …] } }.
+	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, xz, parts: [[file, byte], …] } }.
 	const PARALLEL = 4;             // pezzi in viaggio insieme
 	const STALL = 6000;             // millisecondi senza ricevere niente prima di richiedere il pezzo
 	const ANSWER = 12000;           // e prima che il sito cominci a rispondere: a ogni tentativo si aspetta di più
@@ -165,7 +181,7 @@
 				out.enqueue(new Uint8Array(await (await part.done).arrayBuffer()));
 				part.done = null;
 			},
-		}).pipeThrough(new DecompressionStream('gzip'));
+		}).pipeThrough(config.packs[pack.name].xz ? window.auroraXz() : new DecompressionStream('gzip'));
 	}
 
 	// Il motore chiede i suoi due file con il nome di sempre: riceve quelli a pezzi.
