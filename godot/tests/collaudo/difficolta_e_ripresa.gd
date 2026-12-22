@@ -78,6 +78,15 @@ func _batti(s: Sim) -> void:
 		s.step(DT)
 
 
+## Fa andare la partita finché il quadro cambia.
+func _al_prossimo(s: Sim) -> void:
+	var quadro := s.stage.number
+	var fino := s.time + 20.0
+	while s.stage.number == quadro and s.time < fino:
+		s.inv = 1.0
+		s.step(DT)
+
+
 func _perdi(s: Sim) -> void:
 	s.step(DT)
 	s.lose()
@@ -242,10 +251,13 @@ func _premio() -> void:
 	_batti(r)
 	_regola(intero - r.points == 5000 * 3, "Il premio STAGE CLEAR va solo a chi vola il quadro intero", [intero, r.points])
 	_regola(r.banner == "STAGE 3 CLEAR" and r.banner_sub == "BOSS DESTROYED", "e la scritta non promette punti che non ci sono", r.banner_sub)
-	while r.level == 3 and r.time < 60.0:
-		r.step(DT)
-	_regola(r.level == 4 and not r.checkpoint.has("boss") and _profile.checkpoint.stage == 4 and not _profile.checkpoint.has("boss"),
+	_al_prossimo(r)
+	_regola(r.stage.number == Campaign.next_of(3) and not r.checkpoint.has("boss") and _profile.checkpoint.stage == 4 and not _profile.checkpoint.has("boss"),
 			"Battuto il boss si riprende dal quadro dopo", _profile.checkpoint)
+	if r.stage.bonus:
+		_al_boss(r)      # un bonus finisce con la strada: niente boss
+		_al_prossimo(r)
+	_regola(r.stage.number == 4 and _profile.checkpoint.stage == 4, "e finito il bonus si vola proprio quello", [r.stage.number, _profile.checkpoint])
 	_al_boss(r)
 	var prima := r.points
 	_batti(r)
