@@ -31,6 +31,10 @@ func bind(s: Sim) -> void:
 	s.new_threat.connect(func(id: StringName) -> void: _queue.append(id))
 
 
+func showing() -> bool:
+	return _card != &""
+
+
 func _process(delta: float) -> void:
 	if sim == null or not is_visible_in_tree():
 		return

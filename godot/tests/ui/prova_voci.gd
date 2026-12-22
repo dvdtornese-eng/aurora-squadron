@@ -103,10 +103,24 @@ func _in_flight() -> void:
 	_check(seen.size() >= 2 and seen[0].begins_with("Good morning") and seen[1] == "Second.", "La prima battuta si legge, la seconda aspetta la fine della prima", seen)
 	_check(s.scroll > from + 200.0, "Mentre parlano si vola")
 	_check(not card_too, "Volto e scheda del nemico nuovo non stanno insieme")
-	for i in 60 * 8:
+	var until := s.time + 8.0
+	while s.time < until:
 		s.inv = 9.0
 		await process_frame
 	_check(not radio.busy() and not radio.face.visible, "Poi il riquadro se ne va")
+	s.new_threat.emit(&"raptor")
+	await process_frame
+	await process_frame
+	radio.say(&"nova", "Third.")
+	var both := false
+	var heard := false
+	until = s.time + 6.0
+	while s.time < until:
+		s.inv = 9.0
+		both = both or radio.face.visible and _main.ui.hud.cards.showing()
+		heard = heard or radio._words == "Third."
+		await process_frame
+	_check(heard and not both, "Se c'è già una scheda aperta, chi parla aspetta che si chiuda", [heard, both])
 	game.to_menu()
 	await process_frame
 

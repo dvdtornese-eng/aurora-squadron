@@ -14,6 +14,8 @@ const PLATE := Vector2(600, 148)
 const SIZE := 36
 
 var sim: Sim
+## Le schede dei nemici nuovi, nello stesso angolo: chi parla aspetta che quella aperta si chiuda.
+var cards: HudCards
 var left := 30.0
 var top := 300.0
 ## Larghezza libera di fianco al campo: se basta, volto e parole stanno lì, uno sopra l'altro.
@@ -77,7 +79,7 @@ func _process(delta: float) -> void:
 	_queue = _queue.filter(func(q: Dictionary) -> bool: return q.t < STALE)
 	# In silenzio finché il quadro non si vede e quando il giocatore non vola più.
 	var quiet := sim.fade > 0.5 or sim.phase == Sim.Phase.TUTORIAL
-	if _who == &"" and not _queue.is_empty() and not quiet:
+	if _who == &"" and not _queue.is_empty() and not quiet and not cards.showing():
 		_start(_queue.pop_front())
 	if _who == &"":
 		return

@@ -30,6 +30,7 @@ func _ready() -> void:
 	resized.connect(arrange)
 	Settings.changed.connect(_on_setting)
 	cards.radio = radio
+	radio.cards = cards
 	arrange()
 
 

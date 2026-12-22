@@ -11,7 +11,7 @@ import sys
 
 import numpy as np
 import torch
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 import ui_illustrazioni as ui
 
@@ -90,10 +90,50 @@ def varianti(nomi):
         print("fatto", n, seme, flush=True)
 
 
+def sfuma(disegna, raggio):
+    """Maschera morbida, da 0 a 1, disegnata a mano sulle misure della bozza."""
+    m = Image.new("L", (LATO, LATO), 0)
+    disegna(ImageDraw.Draw(m))
+    return np.asarray(m.filter(ImageFilter.GaussianBlur(raggio)), np.float32)[..., None] / 255.0
+
+
+def leggi(n):
+    return np.asarray(Image.open(bozza(n, SEMI.get(n, 1942))).convert("RGB"), np.float32)
+
+
+def ritocca(n):
+    """Mentre parlano si deve muovere solo la bocca: del disegno nuovo si tiene quel pezzo, il resto viene dal volto fermo."""
+    im = leggi(n)
+    if n == "bolt_parla":
+        m = sfuma(lambda d: d.ellipse((276, 396, 506, 548), fill=255), 6)
+        return leggi("bolt") * (1 - m) + im * m
+    occhi = sfuma(lambda d: [d.ellipse((x - 34, 262, x + 34, 304), fill=255) for x in (298, 472)], 14)
+    if n == "octopus_parla":
+        # La bocca umana non c'entra con una piovra: si alzano due tentacoli e si accendono gli occhi.
+        m = sfuma(lambda d: [d.rectangle((88, 388, 236, 496), fill=255), d.rectangle((512, 330, 700, 502), fill=255)], 7)
+        im = leggi("octopus") * (1 - m) + im * m
+        return im * (1 + 0.45 * occhi) + np.array((60, 20, 90), np.float32) * occhi
+    if n == "ombra":
+        # Il modello ha lasciato in luce mezza figura: la sagoma si annerisce tutta, restano gli occhi e un filo di luce sul bordo.
+        def sagoma(d):
+            d.ellipse((206, 40, 562, 390), fill=255)
+            d.rectangle((176, 214, 596, 322), fill=255)
+            d.polygon([(214, 340), (556, 340), (580, 430), (640, 500), (625, 440), (650, 428), (694, 470), (690, 530), (640, 580), (752, 592),
+                       (768, 660), (768, 768), (0, 768), (0, 640), (24, 590), (140, 565), (96, 530), (82, 480), (112, 434), (150, 456),
+                       (140, 500), (200, 430)], fill=255)
+        base = leggi("octopus")
+        m = sfuma(sagoma, 5)
+        nebbia = np.asarray(Image.fromarray(im.astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), np.float32) * 0.8
+        buio = base * np.array((0.10, 0.08, 0.16), np.float32)
+        im = nebbia * (1 - m) + buio * m
+        return im * (1 - occhi) + (base * 1.5 + np.array((40, 0, 70), np.float32)) * occhi
+    return im
+
+
 def finisci():
     USCITA.mkdir(parents=True, exist_ok=True)
     for n in [*SOGGETTI, *VARIANTI]:
-        im = Image.open(bozza(n, SEMI.get(n, 1942))).convert("RGB").resize((FINALE, FINALE), Image.LANCZOS)
+        im = Image.fromarray(np.clip(ritocca(n), 0, 255).astype(np.uint8)).resize((FINALE, FINALE), Image.LANCZOS)
         im = im.filter(ImageFilter.UnsharpMask(radius=1.0, percent=60, threshold=2))
         im = Image.fromarray(ui.grana(np.asarray(im, np.float32), 1.2).astype(np.uint8))
         im.save(USCITA / f"{n}.webp", "WEBP", quality=86, method=6)
