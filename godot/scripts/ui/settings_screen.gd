@@ -37,10 +37,12 @@ func build() -> void:
 	_section(c, "PICTURE")
 	c.add_child(OptionRow.create(OptionRow.Kind.CHOICE, "Quality", Settings.quality, func(v: float) -> void: Settings.quality = roundi(v),
 			["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]))
-	if not OS.has_feature("mobile"):
+	# Safari su iPhone non ha lo schermo intero per le pagine.
+	if not OS.has_feature("mobile") and not OS.has_feature("web_ios"):
 		c.add_child(_switch("Full screen", &"fullscreen"))
 	c.add_child(_switch("Show frame rate", &"show_fps"))
 	_section(c, "CONTROLS")
+	c.add_child(UiButton.create("SHOW AND CHANGE CONTROLS", ui.open.bind(&"controls")))
 	var sens := OptionRow.create(OptionRow.Kind.SLIDER, "Touch sensitivity", Settings.touch_sensitivity, func(v: float) -> void: Settings.touch_sensitivity = v)
 	sens.low = 0.6
 	sens.high = 2.0
@@ -53,9 +55,18 @@ func build() -> void:
 	c.add_child(_switch("Reduce motion", &"reduced_motion"))
 	_section(c, "ABOUT")
 	c.add_child(UiButton.create("CREDITS AND LICENSES", ui.open.bind(&"credits")))
+	if Game.state == Game.State.MENU:
+		c.add_child(UiButton.create("ERASE PROGRESS", ui.open.bind(&"confirm", {
+			"title": "ERASE ALL PROGRESS?", "text": "Stages, records and the flight log on this device go back to zero. This cannot be undone.",
+			"yes": "ERASE", "action": _erase})))
 	var end := Control.new()
 	end.custom_minimum_size.y = 20
 	c.add_child(end)
+
+
+func _erase() -> void:
+	Profile.erase()
+	ui.show_menu()
 
 
 func _section(c: VBoxContainer, words: String) -> void:

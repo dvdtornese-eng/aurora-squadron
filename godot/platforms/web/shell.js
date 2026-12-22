@@ -19,9 +19,17 @@
 			get: () => Math.min(limit, own && own.get ? own.get.call(window) : real()),
 		});
 	} catch (e) { /* il browser non lo permette: si resta alla densità piena */ }
+	const edge = document.body.appendChild(document.createElement('div'));
+	edge.id = 'edge';
 	window.auroraDisplay = {
 		setLimit(value) { limit = value; window.dispatchEvent(new Event('resize')); },
 		getLimit() { return limit; },
+		// Tacca e barra di casa: sinistra, alto, destra, basso, in frazioni della pagina (lo legge GameUI.safe_area).
+		safe() {
+			const p = getComputedStyle(edge);
+			const w = window.innerWidth || 1, h = window.innerHeight || 1;
+			return [parseFloat(p.paddingLeft) / w, parseFloat(p.paddingTop) / h, parseFloat(p.paddingRight) / w, parseFloat(p.paddingBottom) / h].join(',');
+		},
 	};
 
 	function fail(text) {

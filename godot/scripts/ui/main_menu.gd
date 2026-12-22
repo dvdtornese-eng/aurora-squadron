@@ -8,6 +8,8 @@ var _logo: Logo
 var _menu: VBoxContainer
 var _play: UiButton
 var _touch: Label
+var _quick: QuickBar
+var _leave: UiButton
 var _t := 0.0
 
 
@@ -47,12 +49,19 @@ func build() -> void:
 	_logo = Logo.new()
 	add_child(_logo)
 	_build_menu()
-	_touch = label("TAP TO START", &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_touch = label("TAP TO START" if ui.device == PlayerInput.Device.TOUCH else "PRESS ANY KEY", &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	_touch.add_theme_font_size_override(&"font_size", 46)
 	_touch.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	add_child(_touch)
 	_touch.visible = not ui.greeted
 	_menu.visible = ui.greeted
+	_quick = QuickBar.new()
+	_quick.visible = ui.greeted
+	add_child(_quick)
+	if ui.on_site():
+		_leave = UiButton.create("TORNIL", ui.leave_site, false, &"ui_arrow_left")
+		_leave.visible = ui.greeted
+		add_child(_leave)
 
 
 func _build_menu() -> void:
@@ -76,10 +85,13 @@ func _build_menu() -> void:
 	last.add_child(UiButton.create("TRAINING", func() -> void: ui.training_requested.emit(), false, &"", 124))
 	last.add_child(UiButton.create("RECORDS", ui.open.bind(&"records"), false, &"", 124))
 	last.add_child(UiButton.symbol(&"ui_settings", ui.open.bind(&"settings"), 124))
+	if OS.has_feature("pc"):
+		last.add_child(UiButton.create("QUIT", ui.ask_quit, false, &"", 124))
 	_menu.add_child(last)
 
 
 func arrange() -> void:
+	_arrange_corners()
 	var menu_h := tall(_menu)
 	var logo_h := Logo.HEIGHT
 	if wide:
@@ -99,6 +111,18 @@ func arrange() -> void:
 		place(_touch, Rect2(x, y + 150.0, w, 60))
 		var top := area.position.y + 30.0
 		place(_plane, Rect2(0, top, size.x, _logo.position.y - top + 30.0))
+
+
+func hints() -> Array:
+	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["QUIT", [JOY_BUTTON_B] if OS.has_feature("pc") else [], ["ESC"] if OS.has_feature("pc") else []]]
+
+
+## Audio e schermo intero a destra, ritorno al sito a sinistra.
+func _arrange_corners() -> void:
+	var s := _quick.get_combined_minimum_size() * big
+	place_big(_quick, Rect2(area.end.x - s.x - 36.0, area.position.y + 32.0, s.x, s.y))
+	if _leave != null:
+		place_big(_leave, Rect2(area.position.x + 36.0, area.position.y + 32.0, 290.0 * big, tall(_leave)))
 
 
 func first_focus() -> Control:
@@ -121,6 +145,9 @@ func _input(event: InputEvent) -> void:
 		Audio.suona(&"ui_conferma")
 		_touch.hide()
 		_menu.show()
+		_quick.show()
+		if _leave != null:
+			_leave.show()
 		var parts: Array[Control] = []
 		parts.assign(_menu.get_children())
 		enter(parts)

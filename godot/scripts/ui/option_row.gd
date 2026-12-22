@@ -67,11 +67,16 @@ func _nudge(by: int) -> void:
 		Kind.CHOICE: _set_value(wrapf(value + by, 0.0, names.size()))
 
 
+## Il tasto tenuto giù ripete; la levetta vale una volta per spinta, anche se trema.
+func _pressed(event: InputEvent, action: StringName) -> bool:
+	return Input.is_action_just_pressed_by_event(action, event) if event is InputEventJoypadMotion else event.is_action_pressed(action, true)
+
+
 func _gui_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_left", true):
+	if _pressed(event, &"ui_left"):
 		_nudge(-1)
 		accept_event()
-	elif event.is_action_pressed(&"ui_right", true):
+	elif _pressed(event, &"ui_right"):
 		_nudge(1)
 		accept_event()
 	elif event.is_action_pressed(&"ui_accept") and kind != Kind.SLIDER:

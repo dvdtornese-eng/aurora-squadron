@@ -93,6 +93,10 @@ func first_focus() -> Control:
 	return _go
 
 
+func hints() -> Array:
+	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["THEATRE", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+
+
 func _step(by: int) -> void:
 	_select(wrapi(stage + by, 1, Campaign.STAGE_COUNT + 1))
 
