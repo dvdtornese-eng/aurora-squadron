@@ -178,6 +178,7 @@ func set_scroll(new_distance: float, side: float = 0.0, delta: float = 0.0) -> v
 	_mats[&"cloud"].set_shader_parameter(&"flash", _flash)
 	_mats[&"cloud_high"].set_shader_parameter(&"flash", _flash)
 	_update_detail()
+	_hold_ground(wrapped)
 	_light_flare(cam, loop)
 	_place_chunks(wrapped, loop)
 	clouds.update(cam, view_size, PERSP)
@@ -263,6 +264,15 @@ func _update_detail() -> void:
 	var soil: float = SOIL_SIZES[quality] / 256.0
 	_mats[&"ground"].set_shader_parameter(&"soil_lod", clampf(log(soil / px) / log(2.0) - 0.35, 0.0, 3.0))
 	_mats[&"ground"].set_shader_parameter(&"wave_lod", clampf(log(4.0 / px) / log(2.0), 0.0, 3.0))
+
+
+## Sulla tela piccola il terreno avanza a pixel interi e il resto lo fa l'immagine ingrandita: così ogni pixel resta attaccato allo stesso
+## punto del mondo. Senza, sabbia e onde tremolano mentre si vola.
+func _hold_ground(cam: Vector2) -> void:
+	if _canvases.is_empty():
+		return
+	var held := _canvases[0].hold(cam)
+	_mats[&"ground"].set_shader_parameter(&"cam", held)
 
 
 ## Sei suoli in un solo campionatore: i telefoni hanno pochi posti per le texture.
@@ -453,6 +463,7 @@ class SmallCanvas extends SubViewport:
 
 	var picture := Sprite2D.new()
 	var _detail: float
+	var _px := 1.0
 
 	func _init(content: Node2D, detail: float, transparent: bool) -> void:
 		_detail = detail
@@ -475,3 +486,10 @@ class SmallCanvas extends SubViewport:
 		canvas_transform = Transform2D(0.0, Vector2.ONE * px, 0.0, Vector2.ONE * CANVAS_EDGE * px)
 		picture.region_rect = Rect2(Vector2.ONE * (CANVAS_EDGE - MARGIN) * px, (view + Vector2.ONE * MARGIN * 2.0) * px)
 		picture.scale = Vector2.ONE / px
+		_px = px
+
+	## Il punto più vicino a `cam` che cade su un pixel intero della tela; l'immagine si sposta di quello che manca.
+	func hold(cam: Vector2) -> Vector2:
+		var held := (cam * _px).round() / _px
+		picture.position = Vector2.ONE * -MARGIN + Vector2(held.x - cam.x, cam.y - held.y)
+		return held
