@@ -17,10 +17,10 @@ dest_files=["res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc2
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=1
+compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

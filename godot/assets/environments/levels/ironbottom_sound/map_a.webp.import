@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://doeubx2v6gcat"
-path="res://.godot/imported/map_a.webp-f28fb9e48fe96da7fa814f56b1151c34.image"
-
-[deps]
-
-source_file="res://assets/environments/levels/ironbottom_sound/map_a.webp"
-dest_files=["res://.godot/imported/map_a.webp-f28fb9e48fe96da7fa814f56b1151c34.image"]
-
-[params]
-
+importer="keep"

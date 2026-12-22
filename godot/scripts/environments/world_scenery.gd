@@ -214,7 +214,7 @@ func _update_detail() -> void:
 func _soil_array() -> Texture2DArray:
 	var images: Array[Image] = []
 	for soil: String in _source.soils:
-		var img: Image = (load(GROUND + soil + ".webp") as Image).duplicate()
+		var img: Image = SceneryMap.picture(GROUND + soil + ".webp")
 		if img.get_width() != SOIL_SIZES[quality]:
 			img.resize(SOIL_SIZES[quality], SOIL_SIZES[quality], Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_RGBA8)

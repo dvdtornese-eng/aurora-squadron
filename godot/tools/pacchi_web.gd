@@ -1,9 +1,11 @@
 extends SceneTree
 ## Crea i pacchi che la versione web scarica a gioco avviato: tutto ciò che l'esportazione «Web» lascia fuori dalle
 ## cartelle assets/. Un file va nel primo pacco di platforms/web/pacchi.json che lo nomina, altrimenti in «flight».
+## «never» è l'elenco di ciò che sul web non serve proprio.
 ## godot --headless --path . --script res://tools/pacchi_web.gd -- <cartella di arrivo>
 
 const REST := "flight"
+const NEVER := "never"
 
 
 func _initialize() -> void:
@@ -30,6 +32,8 @@ func _initialize() -> void:
 			continue
 		for id: String in plan:
 			if _matches(name, plan[id], used):
+				if id == NEVER:
+					break
 				if not packs.has(id):
 					packs[id] = PCKPacker.new()
 					ok = packs[id].pck_start(OS.get_cmdline_user_args()[0].path_join(id + ".pck")) == OK and ok
@@ -54,14 +58,17 @@ func _matches(file: String, patterns: Array, used: Dictionary) -> bool:
 	return false
 
 
-## Di una risorsa importata servono il file .import e i suoi file pronti; l'originale resta fuori.
+## Di una risorsa importata servono il file .import e i suoi file pronti; l'originale resta fuori. Fanno eccezione quelle segnate «keep»,
+## che si leggono così come sono.
 func _add(pack: PCKPacker, file: String) -> bool:
-	if not file.ends_with(".import"):
-		return true if FileAccess.file_exists(file + ".import") else pack.add_file(file, file) == OK
+	var info := ConfigFile.new()
+	var imported := file.ends_with(".import")
+	if info.load(file if imported else file + ".import") == OK and (info.get_value("remap", "importer", "") == "keep") == imported:
+		return true
 	if pack.add_file(file, file) != OK:
 		return false
-	var info := ConfigFile.new()
-	info.load(file)
+	if not imported:
+		return true
 	for made: String in info.get_value("deps", "dest_files", []):
 		if pack.add_file(made, made) != OK:
 			return false

@@ -64,7 +64,15 @@ func _add_path(path: StringName, flat: Array, step: int, width: float) -> void:
 
 
 func texture(file: String) -> Texture2D:
-	return ImageTexture.create_from_image(load(FOLDER % level + file) as Image)
+	return ImageTexture.create_from_image(picture(FOLDER % level + file))
+
+
+## Suoli e mappe restano nel pacco come file WebP: convertiti da Godot peserebbero il quintuplo da scaricare.
+static func picture(path: String) -> Image:
+	var img := Image.new()
+	var err := img.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
+	assert(err == OK, path)
+	return img
 
 
 static func loop_shift(loop: int) -> float:

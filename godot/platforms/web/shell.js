@@ -43,12 +43,15 @@
 
 	// ---- scaricamento a pezzi ----
 	// Il sito manda circa mezzo MB al secondo e ogni tanto si ferma: i file stanno in pezzi da circa 1 MB, compressi. Un pezzo
-	// fermo o caduto si richiede da solo, quelli già arrivati restano nel browser anche se si ricarica la pagina.
+	// fermo o caduto si richiede da solo; quelli arrivati restano nella memoria del browser, quindi ricaricando la pagina o
+	// tornando un altro giorno non si riscaricano (nel nome c'è l'impronta: dopo un aggiornamento cambia solo ciò che è cambiato).
 	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, parts: [[file, byte], …] } }.
 	const PARALLEL = 4;             // pezzi in viaggio insieme
-	const STALL = 12000;            // millisecondi senza ricevere niente prima di richiedere il pezzo
+	const STALL = 6000;             // millisecondi senza ricevere niente prima di richiedere il pezzo
+	const ANSWER = 12000;           // e prima che il sito cominci a rispondere
 	const LOADING = 0, READY = 1, OFFLINE = 2, LOST = 3;
 	const plainFetch = window.fetch.bind(window);
+	const shelf = 'caches' in window ? caches.open('aurora-squadron-2d').catch(() => null) : Promise.resolve(null);
 	const packs = {};
 	const queue = [];               // i pacchi da scaricare, il primo ha la precedenza
 	let running = 0;
@@ -58,8 +61,8 @@
 		const spec = config.packs[name];
 		packs[name] = {
 			name, size: spec.size, status: LOADING, next: 0, data: null,
-			parts: spec.parts.map(([file]) => {
-				const part = { file, got: 0 };
+			parts: spec.parts.map(([file, size]) => {
+				const part = { file, size, got: 0 };
 				part.done = new Promise((resolve, reject) => { part.resolve = resolve; part.reject = reject; });
 				part.done.catch(() => {});
 				return part;
@@ -84,11 +87,17 @@
 	}
 
 	async function fetchPart(pack, part) {
+		const store = await shelf;
+		const kept = store && await store.match(part.file).then((answer) => answer && answer.blob()).catch(() => null);
+		if (kept && kept.size === part.size) {
+			part.got = kept.size;
+			return kept;
+		}
 		for (let attempt = 0; ; attempt++) {
 			const stop = new AbortController();
-			let watch = setTimeout(() => stop.abort(), STALL * 2);
+			let watch = setTimeout(() => stop.abort(), ANSWER);
 			try {
-				const answer = await plainFetch(part.file, { signal: stop.signal, credentials: 'same-origin' });
+				const answer = await plainFetch(part.file, { signal: stop.signal, credentials: 'same-origin', cache: 'no-store' });
 				// File sparito (versione nuova pubblicata) o pagina di accesso al suo posto: riprovare non serve.
 				if (answer.status === 404 || answer.redirected || (answer.headers.get('Content-Type') || '').startsWith('text/html')) {
 					throw Object.assign(new Error(part.file + ' non disponibile'), { final: true });
@@ -103,10 +112,13 @@
 					watch = setTimeout(() => stop.abort(), STALL);
 					chunks.push(value);
 					part.got += value.byteLength;
+					failures = 0;
+					for (const p of Object.values(packs)) if (p.status === OFFLINE) p.status = LOADING;
 				}
-				failures = 0;
-				if (pack.status === OFFLINE) pack.status = LOADING;
-				return new Blob(chunks);
+				if (part.got !== part.size) throw new Error(part.file + ' incompleto');
+				const whole = new Blob(chunks);
+				if (store) store.put(part.file, new Response(whole)).catch(() => {});
+				return whole;
 			} catch (err) {
 				clearTimeout(watch);
 				part.got = 0;
@@ -168,18 +180,30 @@
 	} : undefined;
 
 	function fetchLater() {
-		for (const name of later) {
+		const all = later.map((name) => {
 			const pack = packs[name];
 			queue.push(pack);
-			new Response(unpacked(pack)).arrayBuffer().then((data) => {
+			return new Response(unpacked(pack)).arrayBuffer().then((data) => {
 				pack.data = data;
 				pack.status = READY;
-			}, (err) => {
+			}).catch((err) => {
 				console.warn('Pack ' + name + ': ' + err.message);
 				pack.status = LOST;
+				throw err;
 			});
-		}
+		});
+		Promise.all(all).then(clearShelf).catch(() => {});
 		pump();
+	}
+
+	// Arrivato tutto, i pezzi delle versioni passate non servono più.
+	async function clearShelf() {
+		const store = await shelf;
+		if (!store) return;
+		const good = new Set(Object.values(packs).flatMap((pack) => pack.parts.map((part) => part.file)));
+		for (const kept of await store.keys()) {
+			if (!good.has(kept.url.split('/').pop())) store.delete(kept);
+		}
 	}
 
 	// ---- avvio ----
@@ -187,7 +211,8 @@
 	const total = first.reduce((sum, pack) => sum + pack.size, 0);
 	queue.push(...first);
 	pump();
-	fetchLater();     // in coda: partono quando i primi due hanno finito i pezzi da chiedere
+	// Gli altri pacchi partono solo a primi due arrivati, per non rubare linea.
+	Promise.all(first.flatMap((pack) => pack.parts.map((part) => part.done))).then(fetchLater, () => {});
 
 	const meter = setInterval(() => {
 		const got = first.reduce((sum, pack) => sum + received(pack), 0);

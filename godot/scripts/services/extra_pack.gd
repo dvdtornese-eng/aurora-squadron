@@ -11,11 +11,19 @@ signal completed
 
 enum Status { LOADING, READY, OFFLINE, LOST }
 
-## Hangar, carta, esiti e tutto il quadro 1.
+const HANGAR := &"hangar"
+## Tutto il quadro 1: serve per qualunque volo.
 const FLIGHT := &"flight"
+## Carta della campagna ed esiti.
+const CHARTS := &"charts"
 ## I quadri dal 2 al 6 e dal 7 in poi.
 const FRONT := &"front"
 const FAR_FRONT := &"far_front"
+## Nell'ordine in cui si scaricano. Che cosa si dice a chi aspetta.
+const PACKS: Dictionary[StringName, String] = {
+	HANGAR: "OPENING THE HANGAR", FLIGHT: "PREPARING THE SQUADRON", CHARTS: "UNROLLING THE CHARTS",
+	FRONT: "LOADING THE NEXT THEATRE", FAR_FRONT: "LOADING THE NEXT THEATRE",
+}
 const POLL := 0.25
 
 var complete := true
@@ -35,7 +43,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_page = JavaScriptBridge.get_interface("auroraPacks")
 	if _page != null:
-		_missing = [FLIGHT, FRONT, FAR_FRONT]
+		_missing.assign(PACKS.keys())
 	complete = _missing.is_empty()
 	set_process(not complete)
 
@@ -107,7 +115,7 @@ func _update_wait() -> void:
 		Status.LOST:
 			_label.text = "A NEW VERSION IS OUT\nPLEASE RELOAD THE PAGE"
 		_:
-			_label.text = "PREPARING THE SQUADRON" if _awaited == FLIGHT else "LOADING THE NEXT THEATRE"
+			_label.text = PACKS[_awaited]
 	_bar.value = float(_page.progress(String(_awaited)))
 	_amount.text = String(_page.amount(String(_awaited)))
 

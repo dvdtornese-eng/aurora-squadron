@@ -1,0 +1,65 @@
+{
+	"never": [
+		"assets/ui/icons/icon_1024.png"
+	],
+	"hangar": [
+		"assets/hangar/*",
+		"assets/ui/art/hangar_*",
+		"assets/ui/art/portraits/*",
+		"assets/audio/musica/hangar_*"
+	],
+	"charts": [
+		"assets/ui/map/*",
+		"assets/ui/art/defeat_*",
+		"assets/ui/art/victory_*",
+		"assets/audio/musica/finale_*"
+	],
+	"front": [
+		"assets/environments/levels/port_moresby/*",
+		"assets/environments/levels/midway/*",
+		"assets/environments/levels/aleutians/*",
+		"assets/environments/levels/guadalcanal/*",
+		"assets/environments/levels/eastern_solomons/*",
+		"assets/audio/musica/teatro_02_*",
+		"assets/audio/musica/teatro_03_*",
+		"assets/audio/musica/teatro_04_*",
+		"assets/audio/musica/teatro_05_*",
+		"assets/audio/musica/teatro_06_*",
+		"assets/environments/ground/sand_grey.webp",
+		"assets/environments/ground/tundra.webp",
+		"assets/environments/ground/rock_dark.webp",
+		"assets/environments/ground/mud.webp",
+		"assets/environments/ground/snow.webp",
+		"assets/environments/ground/grass_dry.webp",
+		"assets/environments/ground/coral.webp",
+		"assets/audio/musica/boss_caccia_*",
+		"assets/audio/musica/boss_bombardieri_*",
+		"assets/enemies/air/ghost*.webp",
+		"assets/enemies/air/gunship*.webp",
+		"assets/enemies/air/hammer*.webp",
+		"assets/enemies/air/lancer*.webp",
+		"assets/enemies/air/nightwing*.webp",
+		"assets/enemies/air/reaper*.webp",
+		"assets/enemies/air/titan*.webp",
+		"assets/enemies/air/viper*.webp",
+		"assets/enemies/air/wasp*.webp",
+		"assets/bosses/carrier_shokaku*.png"
+	],
+	"far_front": [
+		"assets/environments/levels/henderson_field/*",
+		"assets/environments/levels/santa_cruz/*",
+		"assets/environments/levels/cape_esperance/*",
+		"assets/environments/levels/buna_gona/*",
+		"assets/environments/levels/ironbottom_sound/*",
+		"assets/audio/musica/teatro_07_*",
+		"assets/audio/musica/teatro_08_*",
+		"assets/audio/musica/teatro_09_*",
+		"assets/audio/musica/teatro_10_*",
+		"assets/audio/musica/teatro_11_*",
+		"assets/audio/musica/boss_corazzata_*",
+		"assets/bosses/battleship*.png",
+		"assets/bosses/cruiser*.png",
+		"assets/bosses/transport*.png",
+		"assets/bosses/carrier_zuikaku*.png"
+	]
+}

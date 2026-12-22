@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 
 ## Il bordo del foglio non entra mai nella parte libera dello schermo; sotto la scheda può finire, e lì si vede il tavolo.
 func _clamp_camera() -> void:
-	var ts := _tex.get_size()
+	var ts := _sheet_size()
 	var free := clear_area if clear_area.has_area() else Rect2(Vector2.ZERO, size)
 	_zoom = maxf(_zoom, maxf(size.x / ts.x, size.y / ts.y))
 	var c := _centre()
@@ -103,6 +103,11 @@ func _clamp_camera() -> void:
 
 
 ## Dove si trova sullo schermo la bandierina di un quadro.
+## Le posizioni sono in punti della carta originale, larga 4096: l'immagine può essere più piccola, per pesare meno.
+func _sheet_size() -> Vector2:
+	return _tex.get_size() * (4096.0 / _tex.get_width())
+
+
 func pin_at(n: int) -> Vector2:
 	return _to_screen(_pos(n))
 
@@ -149,7 +154,7 @@ func _draw() -> void:
 	if _tex == null:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), TABLE)
-	var sheet := Rect2(_to_screen(Vector2.ZERO), _tex.get_size() * _zoom)
+	var sheet := Rect2(_to_screen(Vector2.ZERO), _sheet_size() * _zoom)
 	for i in 4:
 		draw_rect(sheet.grow(6.0 + 9.0 * i), Color(0, 0, 0, 0.13))
 	draw_texture_rect(_tex, sheet, false)

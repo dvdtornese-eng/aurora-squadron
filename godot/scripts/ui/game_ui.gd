@@ -31,8 +31,10 @@ const SCREENS := {
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &"finale": &"finale"}
-## Le schermate che si possono aprire anche prima che sia arrivato il pacco di volo (vedi ExtraPack).
-const LIGHT: Array[StringName] = [&"main", &"settings", &"controls", &"credits", &"confirm"]
+## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
+const PACKS: Dictionary[StringName, StringName] = {
+	&"hangar": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
+}
 const FADE := 0.16
 
 var device := PlayerInput.first_device()
@@ -118,7 +120,7 @@ func top() -> UiScreen:
 
 
 func open(id: StringName, args: Dictionary = {}) -> UiScreen:
-	if not LIGHT.has(id) and not ExtraPack.has(ExtraPack.FLIGHT):
+	if PACKS.has(id) and not ExtraPack.has(PACKS[id]):
 		_open_later(id, args)
 		return null
 	var s: UiScreen = (load(SCREENS[id]) as PackedScene).instantiate()
@@ -139,9 +141,9 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	return s
 
 
-## Sul web, appena aperta la pagina: la schermata si apre quando le sue immagini sono arrivate.
+## Sul web: la schermata si apre quando le sue immagini sono arrivate.
 func _open_later(id: StringName, args: Dictionary) -> void:
-	await ExtraPack.wait(ExtraPack.FLIGHT)
+	await ExtraPack.wait(PACKS[id])
 	open(id, args)
 
 

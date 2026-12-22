@@ -1,14 +1,3 @@
 [remap]
 
-importer="image"
-type="Image"
-uid="uid://ua3s1lhbcp2"
-path="res://.godot/imported/coral.webp-ade1906afb0aeff59354454fee08e6fa.image"
-
-[deps]
-
-source_file="res://assets/environments/ground/coral.webp"
-dest_files=["res://.godot/imported/coral.webp-ade1906afb0aeff59354454fee08e6fa.image"]
-
-[params]
-
+importer="keep"
