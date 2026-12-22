@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc1wnrqvl11pm"
-path="res://.godot/imported/kraken_club.webp-4b241d7d96221a08ff637af81e18c3af.ctex"
+uid="uid://ber7t27occixv"
+path="res://.godot/imported/octopus_visor.webp-99c54e361ef27cc362bbcd63af58cd4a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/mutation/kraken_club.webp"
-dest_files=["res://.godot/imported/kraken_club.webp-4b241d7d96221a08ff637af81e18c3af.ctex"]
+source_file="res://assets/enemies/invasion/octopus_visor.webp"
+dest_files=["res://.godot/imported/octopus_visor.webp-99c54e361ef27cc362bbcd63af58cd4a.ctex"]
 
 [params]
 

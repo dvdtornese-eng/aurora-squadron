@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/collaudo/prova_boss.gd
 
 const DT := 1.0 / 60.0
-const TYPES: Array[StringName] = [&"zeppelin", &"land_cruiser", &"flagship", &"kraken", &"queen", &"drowned_king", &"hammerhead", &"arachne", &"overseer", &"harvester", &"hive_mind"]
+const TYPES: Array[StringName] = [&"zeppelin", &"land_cruiser", &"flagship", &"magnatoll", &"queen", &"drowned_king", &"hammerhead", &"arachne", &"overseer", &"harvester", &"hive_mind", &"octopus"]
 ## Secondi di avviso prima di un colpo che non è un proiettile.
 const WARNING := 0.75
 
@@ -99,7 +99,7 @@ static func _manifest(id: StringName) -> Dictionary:
 ## Il quadro di questo boss.
 func _home(type: StringName) -> int:
 	for n in range(1, Campaign.STAGE_COUNT + 1):
-		if Campaign.stage(n).boss_type == type:
+		if Campaign.stage(n).boss_type == type or Campaign.stage(n).boss_after == type:
 			return n
 	return 8
 

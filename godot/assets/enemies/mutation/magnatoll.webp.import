@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1x4dow80nwi4"
-path="res://.godot/imported/kraken_tendril.webp-251688fe5cc9ed2337263f1ee8277818.ctex"
+uid="uid://dt2gjqw7sanq4"
+path="res://.godot/imported/magnatoll.webp-c66e58a936cdcf146379671bae0d864f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/mutation/kraken_tendril.webp"
-dest_files=["res://.godot/imported/kraken_tendril.webp-251688fe5cc9ed2337263f1ee8277818.ctex"]
+source_file="res://assets/enemies/mutation/magnatoll.webp"
+dest_files=["res://.godot/imported/magnatoll.webp-c66e58a936cdcf146379671bae0d864f.ctex"]
 
 [params]
 

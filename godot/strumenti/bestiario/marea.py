@@ -9,45 +9,150 @@ ARIA = 'enemies/raiders'
 VIR = (-34, -17, 0, 17, 34)
 
 
-@soggetto('hornet', ARIA, 40, 36, pxu=5, virate=VIR,
-          rig=[dict(sprite='rotor3', x=0, y=-1.5, z=6, scala=.84, moto='gira', ritmo=2.6)])
+# ---------- equipaggi umani, e gli stessi aerei rifatti a macchina ----------
+def _pilota(k, x, y, z, r=1.5):
+    """La testa di chi pilota, vista dall'alto: casco di cuoio e occhialoni sulla fronte."""
+    k.palla(x, y - .9, z - r * .9, r * 1.15, k.pelle('#8a6a44', '#4a3520', grana=.7, umido=.2), (1.35, .9, .7))
+    k.palla(x, y, z, r, k.pelle('#a8743c', '#5c3a1c', grana=.6, umido=.3))
+    for q in (-1, 1):
+        k.palla(x + q * r * .5, y + r * .72, z + r * .35, r * .36, k.lucido('#c8ecff', bordo='#ffffff'))
+
+
+def _abitacolo(k, M, x, y, z, mezzo, lungo, umano=True):
+    """Umano: pozzetto aperto con chi pilota sotto una calotta. Rifatto: lamiera imbullonata e un occhio rosso."""
+    k.palla(x, y, z - 1.0, mezzo, M.nero, (1, lungo / mezzo, .45))
+    if umano:
+        _pilota(k, x, y - .2, z + .6)
+        k.palla(x, y, z - .3, mezzo * 1.08, k.velo('#bfe4ff', .24, .02), (1, lungo / mezzo, .95))
+        k.tubo([(x, y + lungo * .98, z - .1), (x, y + lungo * .1, z + mezzo * .98), (x, y - lungo * .98, z - .1)], .2, M.ferro)
+    else:
+        k.palla(x, y, z - .5, mezzo * 1.12, k.vernice('#8d949a', usura=.95, sporco=.8, metallo=.85, seme=41), (1, lungo / mezzo, .9))
+        k.anello(x, y + lungo * .2, z + mezzo * .62, mezzo * .58, .42, M.brunito)
+        k.palla(x, y + lungo * .2, z + mezzo * .5, mezzo * .46, k.acceso('#ff2a20', 2.0, '#ffd0c0'), (1, 1, .7))
+        for q in (-1, 1):
+            k.palla(x + q * mezzo * .8, y - lungo * .35, z + mezzo * .2, .45, M.ferro)
+
+
+def _rattoppi(k, M, pezzi, seme=0):
+    """Lamiere nude imbullonate di traverso: pezzi = (lista di punti, z)."""
+    lamiera = k.vernice('#9ca3a8', usura=.95, sporco=.75, metallo=.8, scala=3.5, seme=50 + seme)
+    ruggine = k.vernice('#8a5232', usura=.9, sporco=.8, metallo=.5, scala=3, seme=60 + seme)
+    for i, (pts, z) in enumerate(pezzi):
+        k.piastra(pts, z, z + .45, lamiera if i % 3 != 2 else ruggine, .15)
+        cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        for x, y in pts:
+            k.palla(x + (cx - x) * .24, y + (cy - y) * .24, z + .5, .32, M.brunito, seg=10)
+
+
+def _caccia(k, M, umano):
+    k.scafo([(15.2, 1.7, 1.7, -1.6, 2), (13.4, 3.0, 2.9, -2.5, 2.1), (9, 3.2, 3.1, -2.7, 2.2), (1, 2.7, 2.8, -2.3, 2.4),
+             (-9, 1.4, 1.7, -1.3, 2.3), (-15, .6, .9, -.6, 2)], M.scocca)
+    k.anello(0, 13.6, 0, 3.0, .42, M.segno, asse='y')
+    k.cil((0, 14.8, 0), (0, 17.2, 0), 1.25, M.chiara, r2=.25)
+    for q in (-1, 1):
+        for i in range(3):
+            k.cil((q * 2.7, 11 - i * 1.5, .6), (q * 3.7, 10 - i * 1.5, .6), .45, M.brunito, lati=8)
+    k.piastra([(2.4, 6.4), (18.6, 3.6), (19.6, 1.4), (17.8, -.8), (2.4, -3.8)], -.8, .5, M.scocca, .35, spec=True)
+    k.piastra([(15.2, 3.8), (18.6, 3.4), (19.3, 1.6), (17.8, -.4), (15.2, -.9)], .5, .62, M.segno, .1, spec=True)
+    k.emblema(11.0, 1.4, .72, 2.6, spec=True)
+    k.cil((7.4, 9.0, -.1), (7.4, 4.6, -.1), .42, M.brunito, spec=True)
+    k.piastra([(.8, -10.6), (8.0, -12.6), (7.8, -14.8), (.8, -14.0)], 0, .7, M.chiara, .25, spec=True)
+    k.piastra([(-.42, -8.6), (.42, -8.6), (.42, -15.8), (-.42, -15.8)], .8, 4.4, M.segno, .2)
+
+
+def _bimotore(k, M, umano):
+    k.scafo([(19.4, .6, .8, -.5, 2), (15, 2.1, 2.3, -1.7, 2.2), (6, 2.8, 2.9, -2.3, 2.3), (-6, 2.1, 2.2, -1.7, 2.4), (-18, .7, 1.1, -.7, 2)], M.scocca)
+    k.piastra([(2.2, 6.4), (21.6, 4.0), (22.8, 1.6), (20.8, -.6), (2.2, -4.6)], -.8, .4, M.scocca, .35, spec=True)
+    k.piastra([(18.2, 4.3), (21.4, 3.8), (22.4, 1.8), (20.8, -.2), (18.2, -.8)], .4, .52, M.segno, .1, spec=True)
+    for q in (-1, 1):
+        k.scafo([(10.8, 1.3, 1.5, -1.3, 2), (8.6, 2.6, 2.7, -2.3, 2.2), (1, 2.3, 2.4, -2.0, 2.3), (-7.4, .7, 1.0, -.7, 2)], M.chiara, x=q * 9.2)
+        k.anello(q * 9.2, 8.8, 0, 2.55, .38, M.segno, asse='y')
+        k.cil((q * 9.2, 10.4, 0), (q * 9.2, 12.4, 0), .95, M.brunito, r2=.2)
+    k.emblema(15.0, 1.8, .6, 2.4, spec=True)
+    k.piastra([(.8, -12.6), (11.6, -13.4), (11.4, -16.2), (.8, -16.0)], .1, .7, M.scocca, .25, spec=True)
+    k.piastra([(10.4, -11.6), (11.2, -11.6), (11.2, -18.4), (10.4, -18.4)], .5, 4.6, M.segno, .2, spec=True)
+    for q in (-1, 1):
+        k.cil((q * 1.1, 21.0, -.2), (q * 1.1, 16.4, -.2), .38, M.brunito)
+
+
+def _elica(*posti):
+    return [dict(x=x, y=y, z=0, d=d) for x, y, d in posti]
+
+
+@soggetto('hornet', ARIA, 42, 38, pxu=5, virate=VIR, voce=dict(props=_elica((0, -16.6, 13.5))))
 def hornet(k):
-    """Autogiro da ricognizione: guscio tondo, rotore grande, motore a spinta dietro."""
+    """Caccia a elica con il suo pilota: un aereo di uomini, come ne ha chi e' appena cominciata la guerra."""
     M = k.Vernici()
-    k.scafo([(13, .5, 1.2, -.8, 2), (11, 2.6, 2.6, -2.2, 2.2), (6, 4.2, 3.6, -3.2, 2.4), (0, 4.0, 3.4, -3, 2.4), (-5, 2.4, 2.2, -1.8, 2.2), (-7, 1.2, 1.2, -.9, 2)], M.scocca)
-    k.palla(0, 7.6, 1.4, 3.1, k.lucido('#20333c', bordo='#9fc4d2'), (1, 1.25, .95))
-    k.piastra([(-2.2, 3.6), (2.2, 3.6), (1.6, -1), (-1.6, -1)], 3.2, 3.9, M.segno, .3)
-    # ali corte con le armi in punta
-    k.piastra([(3, 4.2), (13, 2.4), (13.6, .2), (3, -.6)], -.6, .4, M.chiara, .25, spec=True)
-    k.cil((13, 6.4, -.2), (13, -1.6, -.2), .95, M.brunito, spec=True)
-    k.cil((13, 6.6, -.2), (13, 5.6, -.2), .55, M.nero, spec=True)
-    k.piastra([(9.2, 3.2), (11.2, 2.8), (11.2, .1), (9.2, 0)], .4, .5, M.segno, .1, spec=True)
-    # travi di coda e impennaggi
-    k.tubo([(2.6, -2, .6), (4.6, -8, .8), (4.8, -13.5, .8)], [.7, .55, .5], M.ferro, spec=True)
-    k.piastra([(-6.4, -12), (6.4, -12), (5.6, -15), (-5.6, -15)], .4, 1.2, M.segno, .25)
-    k.piastra([(4.5, -10.5), (5.1, -10.5), (5.1, -15.6), (4.5, -15.6)], .8, 4, M.scura, .15, spec=True)
-    k.cil((0, -4, 1.4), (0, -8.4, 1.2), 1.9, M.brunito, r2=1.5)
-    k.anello(0, -8.2, 1.2, 1.5, .3, M.ferro, asse='y')
-    k.cil((0, -1.5, 3), (0, -1.5, 6.4), .8, M.ferro)
+    _caccia(k, M, True)
+    _abitacolo(k, M, 0, 2.6, 3.0, 2.1, 3.7)
 
 
-@soggetto('raptor', ARIA, 48, 44, pxu=5, virate=VIR,
-          rig=[dict(sprite='rotor5', x=-8.6, y=4.4, z=0, scala=.20, moto='gira', ritmo=3.2), dict(sprite='rotor5', x=8.6, y=4.4, z=0, scala=.20, moto='gira', ritmo=-3.2)])
+@soggetto('raptor', ARIA, 50, 46, pxu=5, virate=VIR, voce=dict(props=_elica((-9.2, -12.0, 11.5), (9.2, -12.0, 11.5))))
 def raptor(k):
-    """Caccia ad ali di gabbiano rovesciate in avanti, due ventole intubate nelle ali."""
+    """Caccia a due motori con pilota e mitragliere di coda."""
     M = k.Vernici()
-    k.scafo([(19, .3, .5, -.3, 2), (15, 1.6, 1.8, -1.2, 2.1), (8, 2.8, 3.0, -2.2, 2.3), (0, 3.0, 2.8, -2.4, 2.5), (-9, 2.2, 2.0, -1.8, 2.5), (-14, 1.7, 1.5, -1.3, 2.4)], M.scocca)
-    k.scafo([(9.5, .3, 2.8, 2.4, 2), (7, 1.5, 4.3, 2, 2), (3, 1.6, 4.4, 2, 2), (-1.5, .4, 3.0, 2, 2)], k.lucido('#2a1a10', bordo='#ffb066'))
-    # ali a freccia negativa
-    k.piastra([(2.4, 3), (14, 9.4), (21, 12.4), (21.6, 9.2), (14, 1.2), (2.6, -7)], -.8, .5, M.scocca, .35, spec=True)
-    k.piastra([(15.8, 10.4), (18, 11.3), (18.6, 6.9), (16.4, 4.2)], .5, .62, M.segno, .1, spec=True)
-    k.ventola(8.6, -4.4, .4, 3.9, M, 2.2, spec=True)
-    k.cil((20.8, 15.4, -.1), (20.8, 7.6, -.1), .55, M.brunito, spec=True)
-    k.piastra([(1.4, -9), (7.6, -14.6), (7.2, -17.2), (1.2, -14.6)], .2, .9, M.chiara, .25, spec=True)
-    k.piastra([(5.2, -12.4), (7.6, -14.6), (7.2, -17.2), (5.6, -16.4)], .9, 1.0, M.segno, .1, spec=True)
-    k.cil((0, -12, 0), (0, -16.4, 0), 1.7, M.ferro, r2=1.35)
-    k.cil((0, -16.2, 0), (0, -16.6, 0), 1.15, k.acceso('#ff8a2a', 3.0, '#fff2c0'))
-    k.emblema(0, -4.2, 3.05, 2.1)
+    _bimotore(k, M, True)
+    _abitacolo(k, M, 0, 7.6, 2.8, 2.0, 3.4)
+    _abitacolo(k, M, 0, -2.6, 2.6, 1.8, 2.4)
+    k.cil((0, -4.6, 3.0), (0, -10.2, 3.0), .42, M.brunito)
+
+
+def _occhi_rossi(y, x=0.0):
+    return dict(sprite='glow_red', x=x, y=y, z=7, scala=.62, moto='pulsa', ritmo=2.2, ampiezza=.28, somma=True)
+
+
+@soggetto('hornet_mk2', ARIA, 42, 38, pxu=5, virate=VIR, rig=[_occhi_rossi(-3.4)], voce=dict(props=_elica((0, -16.6, 13.5))))
+def hornet_mk2(k):
+    """Lo stesso caccia senza piu' il pilota: al suo posto lamiera, cavi e un occhio rosso."""
+    M = k.Vernici(seme=21)
+    _caccia(k, M, False)
+    _abitacolo(k, M, 0, 2.6, 3.0, 2.3, 3.7, umano=False)
+    _rattoppi(k, M, (([(4, 4.6), (12, 3.6), (11, -.6), (4.6, -1.4)], .55), ([(-13.6, 3.4), (-7, 4.6), (-6, .4), (-12, -.2)], .55),
+                     ([(-2.2, -4.2), (2.6, -5.0), (1.8, -9.6), (-1.8, -8.8)], 2.2), ([(12.6, 2.8), (17, 2.2), (16, -.4), (12, -.2)], .55)), 1)
+    for q in (-1, 1):
+        k.tubo([(q * 1.6, .2, 3.4), (q * 4.8, -1.4, 2.0), (q * 7.4, 2.6, 1.0), (q * 7.4, 6.6, .4)], .42, M.brunito)
+        k.palla(q * 19.2, 1.4, .6, .75, k.acceso('#ff2a20', 2.4, '#ffd0c0'))
+    k.cil((0, -3.4, 2.4), (0, -5.0, 6.6), .28, M.ferro, lati=8)
+    k.palla(0, -5.0, 6.7, .6, k.acceso('#ff2a20', 2.4, '#ffd0c0'))
+
+
+@soggetto('raptor_mk2', ARIA, 50, 46, pxu=5, virate=VIR, rig=[_occhi_rossi(-8.4)], voce=dict(props=_elica((-9.2, -12.0, 11.5), (9.2, -12.0, 11.5))))
+def raptor_mk2(k):
+    """Il bimotore rifatto: niente equipaggio, un occhio rosso in prua e una torretta a occhio dietro."""
+    M = k.Vernici(seme=23)
+    _bimotore(k, M, False)
+    _abitacolo(k, M, 0, 7.6, 2.8, 2.2, 3.4, umano=False)
+    _abitacolo(k, M, 0, -2.6, 2.6, 1.9, 2.4, umano=False)
+    k.cil((0, -4.6, 3.0), (0, -10.2, 3.0), .62, M.brunito)
+    _rattoppi(k, M, (([(3.4, 4.8), (8, 4.2), (6, -2.6), (2.8, -3.2)], .45), ([(-19.6, 3.6), (-13, 4.6), (-12.4, .8), (-18.4, .2)], .45),
+                     ([(11.6, 3.8), (17.6, 3.2), (16.4, -.2), (11.8, .4)], .45), ([(-1.8, -9), (1.8, -10), (1.4, -15), (-1.4, -14.4)], 1.6)), 4)
+    for q in (-1, 1):
+        k.tubo([(q * 1.7, 2.4, 3.2), (q * 5.2, .6, 2.6), (q * 9.2, 3.8, 3.0), (q * 9.2, 7.4, 2.4)], .5, M.brunito)
+        k.palla(q * 22.4, 1.6, .6, .75, k.acceso('#ff2a20', 2.4, '#ffd0c0'))
+
+
+@figura('soldier', ARIA, 12, 12, pxu=6, verso=1)
+def soldier(px):
+    """Un soldato della Black Tide visto dall'alto: elmetto, spalle, zaino e fucile. Il gioco lo fa camminare."""
+    n = px[0] * 4
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    u = n / 12.0
+
+    def e(x, y, rx, ry, c):
+        d.ellipse([(x - rx) * u, (y - ry) * u, (x + rx) * u, (y + ry) * u], fill=c)
+    d.line([(7.9 * u, 9.4 * u), (9.1 * u, 1.6 * u)], fill=(20, 22, 24, 255), width=int(.85 * u))     # fucile
+    e(6, 7.1, 3.9, 2.4, (26, 30, 34, 255))
+    e(6, 6.9, 3.4, 2.0, (82, 92, 100, 255))
+    e(6, 8.4, 2.2, 1.6, (58, 52, 40, 255))                  # zaino
+    e(3.2, 5.0, 1.0, 1.0, (222, 168, 126, 255))             # mani
+    e(8.4, 3.9, 1.0, 1.0, (222, 168, 126, 255))
+    e(6, 5.9, 2.5, 2.5, (22, 26, 30, 255))
+    e(6, 5.8, 2.1, 2.1, (105, 116, 124, 255))
+    e(5.4, 5.2, .9, .9, (150, 162, 170, 255))
+    d.arc([3.9 * u, 3.7 * u, 8.1 * u, 7.9 * u], 25, 155, fill=(232, 115, 28, 255), width=int(.7 * u))
+    return im.resize(px, Image.LANCZOS)
 
 
 @soggetto('wasp', ARIA, 48, 40, pxu=5, virate=VIR,

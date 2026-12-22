@@ -46,7 +46,7 @@ func bind(s: Sim) -> void:
 	_in = 0.0
 	face.hide()
 	s.mission_started.connect(func(_m: Mission) -> void: _moment("mission"))
-	s.boss_arrived.connect(func(_b: Boss) -> void: _moment("boss"))
+	s.boss_arrived.connect(func(b: Boss) -> void: _moment("octopus" if b.type == &"octopus" else "boss"))
 	s.boss_enraged.connect(func(_b: Boss) -> void: _moment("rage"))
 	s.prisoners_seen.connect(func(_c: Captive) -> void: _moment("cage"))
 	s.prisoners_freed.connect(func(_c: Captive) -> void: _moment("freed"))

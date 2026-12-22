@@ -296,6 +296,8 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
+	if stage.number <= 3:
+		ids.append(&"soldier")
 	for id in Roster.on_stage(stage):
 		for part in SpriteLibrary.set_of(id):
 			if part not in ids:
@@ -309,6 +311,8 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 		ids.append_array(ItemsLayer.WAVE_ICONS.values())
 	elif stage.has_boss():
 		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
+		if stage.boss_after != &"":
+			ids.append_array(BossView.sprites(stage.boss_after, &""))
 	return ids
 
 
@@ -509,7 +513,7 @@ func _draw_shots() -> void:
 func _on_enemy_added(e: Enemy) -> void:
 	var v: ActorView
 	if e.is_ground():
-		v = GroundView.new().setup(e)
+		v = GroundView.new().setup(e, sim.stage.number <= 3)
 		ground_actors.add_child(v)
 	elif e.kind == Enemy.Kind.ROCK:
 		v = RockView.new().setup(e, shadows)

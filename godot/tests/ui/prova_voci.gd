@@ -6,7 +6,9 @@ extends SceneTree
 
 const MAX_LETTERS := 76
 const MAX_PER_STAGE := 3
-const MOMENTS: Array[String] = ["start", "mission", "boss", "rage", "cage", "freed"]
+## L'ultimo quadro ha due boss.
+const MAX_LAST := 4
+const MOMENTS: Array[String] = ["start", "mission", "boss", "rage", "octopus", "cage", "freed"]
 const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2340), Vector2i(1536, 2048), Vector2i(1920, 1080)]
 
 var _errors := 0
@@ -45,7 +47,7 @@ func _texts() -> void:
 	for n: int in Campaign.ORDER + [Survival.STAGE]:
 		var stage := Campaign.stage(n)
 		var lines := Speaker.lines(stage)
-		if lines.size() > MAX_PER_STAGE:
+		if lines.size() > (MAX_LAST if n == Campaign.STAGE_COUNT else MAX_PER_STAGE):
 			wrong.append("quadro %d: %d battute" % [n, lines.size()])
 		if not stage.bonus and n != Survival.STAGE and lines.any(func(l: Speaker.Line) -> bool: return l.moment == "start"):
 			greeted += 1

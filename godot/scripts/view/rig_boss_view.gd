@@ -5,12 +5,14 @@ extends BossView
 
 ## Arti delle parti libere: braccio (vuoto se non c'è), punta, e quanto è spesso il braccio.
 const LIMBS := {
-	&"kraken": [&"kraken_arm", &"kraken_club", 0.9],
 	&"drowned_king": [&"king_arm", &"king_claw", 1.0],
 	&"harvester": [&"", &"harvester_node", 1.0],
+	&"magnatoll": [&"magnatoll_arm", &"magnatoll_hand", 1.0],
+	&"octopus": [&"octopus_arm", &"octopus_claw", 1.0],
 }
 ## Colore dei raggi, per capitolo del boss che li usa.
-const BEAMS := {&"harvester": Color(0.55, 0.6, 1.0), &"hive_mind": Color(0.45, 0.95, 1.0)}
+const BEAMS := {&"harvester": Color(0.55, 0.6, 1.0), &"hive_mind": Color(0.45, 0.95, 1.0),
+		&"magnatoll": Color(0.4, 1.0, 0.8), &"octopus": Color(0.75, 0.35, 1.0)}
 const BEAM_RED := Color(1.0, 0.24, 0.14)
 const LIMB_POINTS := 14
 ## Ombra di chi vola e di chi cammina.
@@ -42,6 +44,8 @@ var _marks: Node2D
 var _t := 0.0
 var _walked := 0.0
 var _last := Vector2.ZERO
+var _foam: Node2D
+var _splash := 0.0
 var _aims := PackedFloat32Array()
 
 
@@ -81,6 +85,11 @@ func setup(b: Boss, shadow_layer: Node2D) -> BossView:
 			_rig.shade(_shadow)
 	if LIMBS.has(b.type):
 		_grow_limbs(LIMBS[b.type], material)
+	if b.type == &"magnatoll":      # sta nell'acqua: la schiuma si allarga tutto intorno
+		_foam = Node2D.new()
+		_foam.draw.connect(_draw_foam)
+		add_child(_foam)
+		move_child(_foam, 0)
 	_marks = Node2D.new()
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
@@ -115,6 +124,9 @@ func update(delta: float) -> void:
 	var moved := at - _last
 	_last = at
 	position = at
+	if _foam != null:
+		_emerge(delta)
+		_foam.queue_redraw()
 	if boss.place == Boss.Place.LAND:
 		# a terra il suolo scorre: i passi e i cingoli seguono anche quello
 		_walked += moved.length() * 0.8 + delta * 9.0
@@ -136,6 +148,30 @@ func update(delta: float) -> void:
 	_hull.set_instance_shader_parameter(&"damage", worn)
 	_update_rays()
 	_marks.queue_redraw()
+
+
+## Sale dal mare: piccola e scura sott'acqua, poi a galla fra gli spruzzi.
+func _emerge(delta: float) -> void:
+	if boss.phase != Boss.Phase.ENTER:
+		if boss.phase == Boss.Phase.FIGHT:
+			scale = Vector2.ONE
+			modulate = Color.WHITE
+		return
+	var up := smoothstep(0.05, 0.9, boss.t / 3.0)
+	scale = Vector2.ONE * lerpf(0.55, 1.0, up)
+	modulate = Color(0.08, 0.3, 0.38, 0.2).lerp(Color.WHITE, up)
+	_splash -= delta
+	if _splash <= 0.0 and up > 0.08:
+		_splash = 0.22
+		var off := Vector2(randf_range(-110.0, 110.0), randf_range(-70.0, 100.0))
+		Vfx.play(&"splash_large", position + off * scale.x, 1.1)
+
+
+func _draw_foam() -> void:
+	_foam.draw_set_transform(Vector2(0.0, 8.0), 0.0, Vector2(1.0, 0.92))
+	for i in 3:
+		var k := fposmod(_t * 0.33 + i / 3.0, 1.0)
+		_foam.draw_arc(Vector2.ZERO, lerpf(96.0, 148.0, k), 0.0, TAU, 48, Color(0.86, 0.98, 1.0, 0.42 * (1.0 - k)), 3.0 + 4.0 * k, true)
 
 
 ## Il braccio parte dallo scafo, si gonfia di lato e arriva alla punta: quando colpisce si tende.

@@ -29,6 +29,9 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 @export var boss_name: String
 ## Quale nave o aereo si vede (nome nel manifest). Vuoto: quello di base del suo tipo.
 @export var boss_look: StringName
+## Un secondo boss, che arriva appena cade il primo (il finale). Vuoto: nessuno.
+@export var boss_after: StringName
+@export var boss_after_name: String
 @export_group("Copione")
 ## Sequenza delle azioni del quadro (vedi scripts/campaign/screenplay.gd). Ogni nemico nuovo ha la sua azione `debut:<nome>`.
 @export_multiline var screenplay: String

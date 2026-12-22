@@ -3,7 +3,7 @@ extends Node
 ## Traduce ciò che succede nella partita in suoni e musica. I nomi degli eventi sono in scripts/audio/catalogo.gd.
 
 const BOSS_MUSIC := {&"zeppelin": &"boss_portaerei", &"land_cruiser": &"boss_corazzata", &"flagship": &"boss_portaerei",
-	&"kraken": &"boss_corazzata", &"queen": &"boss_caccia", &"drowned_king": &"boss_corazzata",
+	&"magnatoll": &"boss_corazzata", &"octopus": &"boss_octopus", &"queen": &"boss_caccia", &"drowned_king": &"boss_corazzata",
 	&"hammerhead": &"boss_caccia", &"arachne": &"boss_corazzata", &"overseer": &"boss_bombardieri",
 	&"harvester": &"boss_bombardieri", &"hive_mind": &"boss_corazzata"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
@@ -88,13 +88,13 @@ func update(_delta: float) -> void:
 	Audio.pericolo(sim.playing and sim.lives <= 1)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
-		Audio.musica(_boss_song(), &"battuta", &"boss_portaerei")
+		Audio.musica(_boss_song(), &"battuta", &"boss_corazzata" if sim.second_boss else &"boss_portaerei")
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
 			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
 
 
 func _boss_song() -> StringName:
-	return BOSS_MUSIC.get(sim.stage.boss_type, &"boss_portaerei")
+	return BOSS_MUSIC.get(sim.boss_type(), &"boss_portaerei")
 
 
 ## Il ronzio delle squadriglie: cresce con gli aerei in vista, e c'è sempre se il boss vola.
@@ -147,6 +147,7 @@ func _on_stage(_n: int) -> void:
 func _on_phase(p: Sim.Phase) -> void:
 	match p:
 		Sim.Phase.WARN:
+			_boss_music = false
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
 		Sim.Phase.CLEAR:

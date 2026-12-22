@@ -144,6 +144,8 @@ var pickups: Array[Pickup] = []
 var coins: Array[Coin] = []
 var boss: Boss
 var boss_brain: BossBrain
+## Vero da quando, caduto il primo boss, tocca al secondo (`StageData.boss_after`).
+var second_boss := false
 var director := Director.new()
 
 # ---- giocatore ----
@@ -277,6 +279,7 @@ func _skip_to_boss(from: Dictionary) -> void:
 	boost = maxi(int(from.get("gun", 1)), BOSS_RETRY_GUN) - 1
 	boost_t = boost_time + BOSS_ENTRY
 	lives = max_lives
+	second_boss = int(from.get("second", 0)) == 1
 	scroll = stage_length
 	next_cue = script_cues.size()
 	speed = Campaign.speed_max(level)
@@ -289,10 +292,32 @@ func _skip_to_boss(from: Dictionary) -> void:
 func _meet_boss() -> void:
 	checkpoint.boss = _equipment()
 	checkpoint.boss.gun = gun_level()
+	if second_boss:
+		checkpoint.boss.second = 1
 	set_phase(Phase.WARN)
 	show_banner("WARNING", "GIANT ENEMY INBOUND", 3.2)
 	if mission != null:
 		mission.resupply(self)
+
+
+## Caduto il primo, suona di nuovo l'allarme per il secondo. Un attimo di respiro, con un aiuto a chi ne ha bisogno.
+func next_boss() -> void:
+	second_boss = true
+	enemy_shots.clear()
+	if lives < max_lives:
+		add_pickup(&"med", K.W / 2.0 - 30.0, -10.0)
+	add_pickup(&"bomb", K.W / 2.0 + 30.0, -30.0)
+	add_pickup(&"shield", K.W / 2.0, -50.0)
+	_meet_boss()
+
+
+## Il nome e il tipo del boss che sta per arrivare, o che è in campo.
+func boss_type() -> StringName:
+	return stage.boss_after if second_boss else stage.boss_type
+
+
+func boss_title() -> String:
+	return stage.boss_after_name if second_boss else stage.boss_name
 
 
 ## Un quadro senza boss finisce con la strada.
@@ -421,6 +446,7 @@ func _clear_field() -> void:
 	pops.clear()
 	boss = null
 	boss_brain = null
+	second_boss = false
 	if rescue != null:
 		for c in rescue.captives:
 			prisoners_removed.emit(c)
