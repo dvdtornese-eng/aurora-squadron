@@ -102,34 +102,11 @@
 			return kept;
 		}
 		for (let attempt = 0; ; attempt++) {
-			const stop = new AbortController();
-			const patience = 1 + Math.min(attempt, 4);
-			let watch = setTimeout(() => stop.abort(), ANSWER * patience);
 			try {
-				const answer = await plainFetch(part.file, { signal: stop.signal, credentials: 'same-origin', cache: 'no-store' });
-				// File sparito (versione nuova pubblicata) o pagina di accesso al suo posto: riprovare non serve.
-				if (answer.status === 404 || answer.redirected || (answer.headers.get('Content-Type') || '').startsWith('text/html')) {
-					throw Object.assign(new Error(part.file + ' non disponibile'), { final: true });
-				}
-				if (!answer.ok) throw new Error('HTTP ' + answer.status);
-				const reader = answer.body.getReader();
-				const chunks = [];
-				for (;;) {
-					const { done, value } = await reader.read();
-					clearTimeout(watch);
-					if (done) break;
-					watch = setTimeout(() => stop.abort(), STALL * patience);
-					chunks.push(value);
-					part.got += value.byteLength;
-					failures = 0;
-					for (const p of Object.values(packs)) if (p.status === OFFLINE) p.status = LOADING;
-				}
-				if (part.got !== part.size) throw new Error(part.file + ' incompleto');
-				const whole = new Blob(chunks);
+				const whole = await download(part, attempt + pack.repairs);
 				if (store) store.put(part.file, new Response(whole)).catch(() => {});
 				return whole;
 			} catch (err) {
-				clearTimeout(watch);
 				part.got = 0;
 				if (err.final) throw err;
 				failures++;
@@ -137,6 +114,45 @@
 				await new Promise((resolve) => setTimeout(resolve, Math.min(8000, 500 * 2 ** attempt)));
 			}
 		}
+	}
+
+	// Con XMLHttpRequest, non leggendo fetch() un poco per volta: Safari 26 si tiene i byte già arrivati quando la pagina è occupata,
+	// e qui intanto gira il gioco. Il pezzo non finiva mai (https://bugs.webkit.org/show_bug.cgi?id=322545).
+	function download(part, attempt) {
+		return new Promise((resolve, reject) => {
+			const call = new XMLHttpRequest();
+			const patience = 1 + Math.min(attempt, 4);
+			let watch = 0;
+			const wait = (ms) => {
+				const due = performance.now() + ms;
+				clearTimeout(watch);
+				// Se la pagina era ferma l'orologio suona in ritardo, prima delle notizie già arrivate: si aspetta ancora.
+				watch = setTimeout(() => (performance.now() - due > 500 ? wait(ms) : call.abort()), ms);
+			};
+			const fail = (text, final) => { clearTimeout(watch); reject(Object.assign(new Error(part.file + ' ' + text), { final })); };
+			// Dal secondo tentativo il nome cambia, per non riprendere un pezzo guasto dalla memoria del browser.
+			call.open('GET', part.file + (attempt ? '?r=' + Date.now() : ''));
+			call.responseType = 'blob';
+			call.onprogress = (news) => {
+				part.got = Math.min(news.loaded, part.size);
+				failures = 0;
+				for (const p of Object.values(packs)) if (p.status === OFFLINE) p.status = LOADING;
+				wait(STALL * patience);
+			};
+			call.onerror = call.onabort = () => fail('interrotto');
+			call.onload = () => {
+				// File sparito (versione nuova pubblicata) o pagina di accesso al suo posto: riprovare non serve.
+				const page = (call.getResponseHeader('Content-Type') || '').startsWith('text/html');
+				if (call.status === 404 || page || !call.responseURL.split('?')[0].endsWith('/' + part.file)) return fail('non disponibile', true);
+				if (call.status !== 200) return fail('HTTP ' + call.status);
+				if (call.response.size !== part.size) return fail('incompleto');
+				clearTimeout(watch);
+				part.got = part.size;
+				resolve(call.response);
+			};
+			wait(ANSWER * patience);
+			call.send();
+		});
 	}
 
 	// I pezzi in fila, già aperti: si leggono mentre gli altri stanno ancora arrivando.
