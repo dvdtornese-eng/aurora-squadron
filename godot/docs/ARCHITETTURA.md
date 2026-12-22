@@ -31,7 +31,9 @@ fissi: gli stessi nemici arrivano nello stesso punto a ogni partita. `Spawner` e
 ### La campagna in crescendo
 Capitoli, storia, quadri bonus e attori: `CAMPAGNA.md`. Qui ci sono le regole del ritmo.
 
-Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto).
+Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto). La sera stessa,
+dopo averli provati: «forse l'hai rallentato troppo». Da allora il primo quadro scorre circa il 17% più in fretta e l'ultimo il 5%, gli aerei
+nemici volano dal 14 al 4% più veloci (`Campaign.briskness`), il volo prima del boss è un po' più corto e la pattuglia dei primi quadri più fitta.
 - `Campaign`: andatura, difficoltà e secondi di volo di ogni quadro. Ogni quadro riparte un po' sotto la fine del precedente.
 - `Roster`: il quadro in cui debutta ogni nemico. In quel quadro il copione ha l'azione `debut:<nome>`: il nemico arriva da solo, senza
   pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
@@ -52,17 +54,17 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 
 | Quadro | Novità | Andatura | Volo |
 |---|---|---|---|
-| 1 | ricognitori, caccia, motovedetta | 34-50 | 1:45 |
-| 2 | camion, carro, contraerea | 37-57 | 1:55 |
-| 3 | seconda squadriglia, motosilurante, idrovolante | 39-64 | 2:04 |
-| 4 | seme volante, vespa, serpente di mare | 42-71 | 2:14 |
-| 5 | razza volante, granchio, fiore acido, la prima missione (scorta) e i siluri | 44-78 | 2:23 |
-| 6 | cacciatorpediniere, bestia alata, sommergibile | 47-85 | 2:33 |
-| 7 | quadricottero, elicottero robot, treno | 50-92 | 2:42 |
-| 8 | drone a reazione, robot a quattro zampe, torre laser | 52-99 | 2:52 |
-| 9 | hovercraft, elicottero a due rotori, fabbrica di droni | 55-106 | 3:01 |
-| 10 | scheggia di luce, treppiede, disco, monolite | 57-113 | 3:11 |
-| 11 | sfera con gli anelli, lancia, incrociatore alieno | 60-120 | 3:20 |
+| 1 | ricognitori, caccia, motovedetta | 40-59 | 1:38 |
+| 2 | camion, carro, contraerea | 42-66 | 1:47 |
+| 3 | seconda squadriglia, motosilurante, idrovolante | 45-72 | 1:56 |
+| 4 | seme volante, vespa, serpente di mare | 47-79 | 2:05 |
+| 5 | razza volante, granchio, fiore acido, la prima missione (scorta) e i siluri | 49-86 | 2:14 |
+| 6 | cacciatorpediniere, bestia alata, sommergibile | 52-92 | 2:23 |
+| 7 | quadricottero, elicottero robot, treno | 54-99 | 2:32 |
+| 8 | drone a reazione, robot a quattro zampe, torre laser | 56-106 | 2:41 |
+| 9 | hovercraft, elicottero a due rotori, fabbrica di droni | 58-113 | 2:50 |
+| 10 | scheggia di luce, treppiede, disco, monolite | 61-119 | 2:59 |
+| 11 | sfera con gli anelli, lancia, incrociatore alieno | 63-126 | 3:08 |
 
 ### Le missioni
 Obiettivi diversi dal solo sparare (richiesta del 22/12/2026). Scorta di un convoglio ai quadri 5 e 11, difesa di una base al 7 e al 10; i

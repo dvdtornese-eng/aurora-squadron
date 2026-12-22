@@ -7,7 +7,10 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 
 @export var number := 1
 @export var title: String
+## Due righe per la mappa e per l'attesa prima del volo.
 @export_multiline var brief: String
+## Chi parla in volo e quando: «momento personaggio parole» (vedi `Speaker`). Poche e brevi, non in ogni quadro.
+@export var calls := PackedStringArray()
 @export var world := World.ISLANDS
 ## Cartella dello scenario in assets/environments/levels/.
 @export var scenery: StringName

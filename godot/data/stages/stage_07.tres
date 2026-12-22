@@ -7,7 +7,6 @@
 script = ExtResource("2_fwui5")
 kind = 1
 title = "DEFEND THE AIRFIELD"
-orders = "Bombers are coming for the airfield. Stop them before they reach the buildings with the blue bars."
 start = 1630.0
 length = 1060.0
 speed = 24.0
@@ -19,7 +18,8 @@ site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel
 script = ExtResource("1_fwui5")
 number = 7
 title = "SCRAP DESERT · THE DEPOT"
-brief = "Machines built to clean the world have started with us. Hold the depot: it is all the fuel we have left."
+brief = "Black Tide planes, rebuilt with nobody inside. Hold the depot: it is all the fuel we have left."
+calls = PackedStringArray("mission nova Bombers! Protect the buildings with the blue bars.", "boss bolt Beep! Hammerhead turns slowly. Go round it!", "freed bolt Humans saved! Bolt is happy. Beep!")
 world = 1
 scenery = &"scrap_desert"
 boss_type = &"hammerhead"

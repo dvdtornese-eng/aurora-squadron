@@ -181,9 +181,6 @@ var banner_sub := ""
 var banner_t := 0.0
 var message := ""
 var message_t := 0.0
-var brief_t := 0.0
-## Testo dell'ordine di missione: quello del quadro, poi quello della scorta o della difesa.
-var orders := ""
 var multiplier_flash := 0.0
 var flash_t := 0.0
 var hurt_t := 0.0
@@ -245,7 +242,6 @@ func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
 		_skip_to_boss(from.boss)
 	elif with_tutorial and number == 1:
 		tutorial = Tutorial.new()
-		brief_t = 0.0
 		banner_t = 0.0
 		set_phase(Phase.TUTORIAL)
 		tutorial_changed.emit(tutorial.current())
@@ -277,7 +273,6 @@ func _skip_to_boss(from: Dictionary) -> void:
 	speed = Campaign.speed_max(level)
 	intensity = 1.0
 	difficulty = Campaign.difficulty_max(level)
-	brief_t = 0.0
 	_meet_boss()
 
 
@@ -397,9 +392,7 @@ func next_checkpoint() -> Dictionary:
 
 
 func _introduce() -> void:
-	show_banner(stage.title, stage.heading(), 4.5)
-	orders = stage.brief
-	brief_t = 6.0
+	show_banner(stage.place(), stage.heading(), 2.4)
 
 
 func _clear_field() -> void:
@@ -544,7 +537,6 @@ func _step_timers(dt: float) -> void:
 	shield = maxf(0.0, shield - dt)
 	message_t = maxf(0.0, message_t - dt)
 	banner_t = maxf(0.0, banner_t - dt)
-	brief_t = maxf(0.0, brief_t - dt)
 	hurt_t = maxf(0.0, hurt_t - dt)
 	flash_t = maxf(0.0, flash_t - dt)
 	multiplier_flash = maxf(0.0, multiplier_flash - dt)

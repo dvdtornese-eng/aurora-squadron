@@ -6,7 +6,6 @@
 [sub_resource type="Resource" id="mission"]
 script = ExtResource("2_wy708")
 title = "LAST CONVOY"
-orders = "Four transports must cross the sound tonight. Every ship that gets through counts."
 start = 8000.0
 length = 1450.0
 speed = 32.0
@@ -17,7 +16,8 @@ ships = 4
 script = ExtResource("1_wy708")
 number = 11
 title = "HIVE WORLD · LAST STAND"
-brief = "The mother ship hangs over the sea with four of our transports below it. Nobody turns back tonight."
+brief = "The mother ship hangs over the sea, and Octopus is giving the orders. Nobody turns back tonight."
+calls = PackedStringArray("start nova This is it, everyone. Nobody turns back tonight.", "mission nova Four ships have to cross. Every one counts!", "boss octopus Fifteen little planes against the sky itself. Adorable.")
 world = 2
 scenery = &"hive_world"
 boss_type = &"hive_mind"

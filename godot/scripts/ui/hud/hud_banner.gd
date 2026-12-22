@@ -1,6 +1,6 @@
 class_name HudBanner
 extends Control
-## Titoli al centro: nome del teatro, allarme del boss, quadro superato con il conto dei punti.
+## Titoli al centro: nome del posto, allarme del boss, quadro superato con il conto dei punti.
 
 var sim: Sim
 var centre := 540.0
@@ -41,20 +41,13 @@ func _ease() -> float:
 	return 1.0 - pow(1.0 - _shown, 3.0)
 
 
+## Una striscia bassa e veloce: il nome del posto passa senza coprire il volo.
 func _draw_title() -> void:
 	var k := _ease()
-	var parts := _title.split(" · ")
-	UiStyle.band(self, Rect2(centre - 540.0, y - 150.0, 1080.0, 250.0), Color(UiStyle.NAVY, 0.62 * k))
-	var w := 330.0 * k
-	var sub := UiStyle.spaced(UiStyle.BOLD, 5)
-	var gap := maxf(170.0, sub.get_string_size(sim.banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x / 2.0 + 28.0)
-	for side: float in [-1.0, 1.0]:
-		draw_line(Vector2(centre + side * gap, y - 106.0), Vector2(centre + side * maxf(gap, 170.0 + w * 0.8), y - 106.0), Color(UiStyle.BRASS, k), 4.0)
-	UiStyle.text(self, sub, Vector2(centre, y - 95.0), sim.banner_sub, 32, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
-	var fs := UiStyle.fit(UiStyle.TITLE, parts[0], 960.0, 112)
-	UiStyle.text(self, UiStyle.TITLE, Vector2(centre - 26.0 * (1.0 - k), y), parts[0], fs, Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 14)
-	if parts.size() > 1:
-		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 6), Vector2(centre + 26.0 * (1.0 - k), y + 58.0), parts[1], 38, Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
+	UiStyle.band(self, Rect2(centre - 420.0, y - 104.0, 840.0, 130.0), Color(UiStyle.NAVY, 0.5 * k))
+	var sub := UiStyle.spaced(UiStyle.BOLD, 4)
+	UiStyle.text(self, sub, Vector2(centre + 26.0 * (1.0 - k), y - 62.0), sim.banner_sub, UiStyle.fit(sub, sim.banner_sub, 820.0, 28), Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
+	UiStyle.text(self, UiStyle.TITLE, Vector2(centre - 26.0 * (1.0 - k), y), _title, UiStyle.fit(UiStyle.TITLE, _title, 820.0, 70), Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 12)
 
 
 func _draw_alarm() -> void:

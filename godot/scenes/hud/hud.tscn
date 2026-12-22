@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud/hud_tutorial.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/ui/hud/hud_button.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/hud/hud_objective.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/ui/hud/hud_radio.gd" id="13"]
 [ext_resource type="Shader" path="res://shaders/ui/vignette.gdshader" id="8"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_pause.webp" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/bomb.webp" id="10"]
@@ -60,6 +61,12 @@ layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4")
+
+[node name="Radio" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("13")
 
 [node name="Banner" type="Control" parent="."]
 layout_mode = 3

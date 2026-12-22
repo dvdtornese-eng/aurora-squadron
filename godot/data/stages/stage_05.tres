@@ -6,7 +6,6 @@
 [sub_resource type="Resource" id="mission"]
 script = ExtResource("2_tanw7")
 title = "PROTECT THE CONVOY"
-orders = "Three transports need cover. Shoot down the torpedo bombers, or hit their torpedoes in the water."
 start = 3650.0
 length = 1250.0
 speed = 30.0
@@ -18,6 +17,7 @@ script = ExtResource("1_tanw7")
 number = 5
 title = "MUTANT JUNGLE · THE LAST SHIPS"
 brief = "Three ships carry the survivors past a jungle that hunts. Bring them to open water."
+calls = PackedStringArray("mission nova Three ships, all survivors. Keep those torpedo planes away!", "rage doc Clip her wings and she slows down. Basic zoology!", "freed nova More of our people going home. Thank you!")
 scenery = &"mutant_jungle"
 boss_type = &"queen"
 boss_name = "THE WASP QUEEN"

@@ -1,0 +1,51 @@
+class_name Speaker
+extends RefCounted
+## I personaggi che parlano al giocatore, in volo (`HudRadio`) e tra un capitolo e l'altro (`StoryScreen`). Chi sono: docs/CAMPAGNA.md.
+
+## `art` quando il volto non porta il nome di chi parla; `tint` colora cornice e nome.
+const CAST := {
+	&"nova": {"name": "NOVA", "tint": Color("f8bd3d")},
+	&"doc": {"name": "DOC FIZZ", "tint": Color("93d18a")},
+	&"bolt": {"name": "BOLT", "tint": Color("86d3ea")},
+	&"octopus": {"name": "OCTOPUS", "tint": Color("b58cff")},
+	# Octopus prima che si faccia vedere: una voce che entra nella radio.
+	&"shadow": {"name": "UNKNOWN SIGNAL", "tint": Color("b58cff"), "art": &"ombra"},
+}
+const ART := "res://assets/ui/art/radio/%s.webp"
+
+
+## Una battuta scritta nella scheda di un quadro: «momento personaggio parole».
+## Momenti: `start`, `mission`, `boss` (quando arriva), `rage` (quando si infuria), `cage` (la prima gabbia di prigionieri), `freed`
+## (la prima aperta) o un numero, la percentuale di strada fatta.
+class Line extends RefCounted:
+	var moment: String
+	var who: StringName
+	var words: String
+
+
+static func lines(stage: StageData) -> Array[Line]:
+	var out: Array[Line] = []
+	for text in stage.calls:
+		var parts := text.split(" ", false, 2)
+		var l := Line.new()
+		l.moment = parts[0]
+		l.who = StringName(parts[1])
+		l.words = parts[2]
+		out.append(l)
+	return out
+
+
+static func display_name(who: StringName) -> String:
+	return CAST[who].name
+
+
+static func tint(who: StringName) -> Color:
+	return CAST[who].tint
+
+
+## Il volto a bocca chiusa o aperta; nulla se il suo pacco non è ancora arrivato (versione web).
+static func face(who: StringName, talking := false) -> Texture2D:
+	var file: String = ART % CAST[who].get("art", who)
+	if talking and ResourceLoader.exists(ART % (who + "_parla")):
+		file = ART % (who + "_parla")
+	return load(file) if ResourceLoader.exists(file) else null

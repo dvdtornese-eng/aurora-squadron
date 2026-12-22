@@ -10,6 +10,9 @@ const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
 ## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
 const SAMPLES := 9
+## Quanto la vista segue l'aereo di lato, in unità del campo, e in quanto tempo ci arriva.
+const SWAY := 11.0
+const SWAY_RATE := 2.6
 
 @onready var camera: Camera2D = $Camera
 @onready var ground: Node2D = $Ground
@@ -36,6 +39,7 @@ var _allies: Dictionary[Ally, AllyView] = {}
 var _style := {}
 var _weather: StringName
 var _hit_t := 0.0
+var _sway := 0.0
 var _light := Color(0, 0, 0, 0)
 ## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
 var _warm_up := WARM_FRAMES
@@ -82,7 +86,7 @@ func _fit() -> void:
 	# In verticale comanda la larghezza (360 unità), in orizzontale l'altezza (640).
 	var zoom := minf(size.x / K.W, size.y / K.H)
 	camera.zoom = Vector2.ONE * zoom
-	camera.position = Vector2(K.W / 2.0, maxf(K.H, Game.field_h) / 2.0)
+	camera.position = Vector2(K.W / 2.0 + _sway, maxf(K.H, Game.field_h) / 2.0)
 	var view := visible_field()
 	# Lo scenario si centra su metà del campo di riferimento: se la camera è più in basso gli si chiede di più.
 	var extra := (camera.position.y - K.H / 2.0) * 2.0
@@ -391,9 +395,17 @@ func _process(delta: float) -> void:
 	sound.update(delta)
 
 
+## La vista accompagna l'aereo di lato: il campo si muove poco, nuvole, alberi e palazzi di più, e la quota si sente.
+func _follow_player(dt: float) -> void:
+	var want := 0.0 if Settings.reduced_motion else (sim.player.x / K.W - 0.5) * 2.0 * SWAY
+	_sway = lerpf(_sway, want, 1.0 - exp(-SWAY_RATE * dt))
+	camera.position.x = K.W / 2.0 + _sway
+
+
 func _draw_world(dt: float) -> void:
 	scenery.set_progress(clampf(sim.progress(), 0.0, 1.0))
-	scenery.set_scroll(sim.scroll, 0.0, dt)
+	_follow_player(dt)
+	scenery.set_scroll(sim.scroll, _sway, dt)
 	if scenery.theme.weather != _weather:
 		_weather = scenery.theme.weather
 		Vfx.ambient(_weather)

@@ -12,6 +12,7 @@ var sim: Sim
 @onready var gauges: HudGauges = $Gauges
 @onready var objective: HudObjective = $Objective
 @onready var cards: HudCards = $Cards
+@onready var radio: HudRadio = $Radio
 @onready var banner: HudBanner = $Banner
 @onready var tutorial: HudTutorial = $Tutorial
 @onready var pause_button: HudButton = $Pause
@@ -28,6 +29,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(arrange)
 	Settings.changed.connect(_on_setting)
+	cards.radio = radio
 	arrange()
 
 
@@ -38,6 +40,7 @@ func bind(s: Sim) -> void:
 	objective.sim = s
 	banner.sim = s
 	cards.bind(s)
+	radio.bind(s)
 	tutorial.sim = s
 	arrange()
 
@@ -68,10 +71,11 @@ func arrange() -> void:
 	objective.centre = c
 	objective.top = top
 	banner.centre = c
-	banner.y = size.y * 0.30
-	cards.centre = c
-	cards.brief_y = size.y * 0.30 + 130.0
-	cards.card_at = Vector2(left - 6.0, top + 270.0)
+	banner.y = size.y * 0.36
+	cards.card_at = Vector2(left - 6.0, top + 290.0)
+	radio.left = left - 6.0
+	radio.top = top + 286.0
+	radio.margin = c - FIELD / 2.0 - radio.left - 20.0
 	tutorial.centre = c
 	tutorial.y = top + 170.0
 	pause_button.size = Vector2(124, 124)

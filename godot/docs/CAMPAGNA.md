@@ -6,13 +6,32 @@ sotto sono quelli che la campagna usa**. Le regole della simulazione restano in 
 
 ## La storia
 
-Il nemico è la **Black Tide**, un'armata di predoni senza bandiera che si è presa il Pacifico. Insegna: onda nera su tondo arancione. Niente
-nazioni, niente simboli storici, niente nomi di navi o reparti veri.
+Decisa con Davide il 22/12/2026 (sera). È il 1944, nell'Indo-Pacifico: quindici piloti di ogni parte del mondo si trovano su un'isola, ognuno per
+un motivo suo. È un gioco per ragazzi, una mischia alla Street Fighter ma in volo. Niente nazioni nemiche, niente simboli storici, niente nomi
+di navi o reparti veri. Dietro a tutto c'è un avversario solo, **Octopus**, che lavora nell'ombra e si scopre poco a poco.
 
-1. **Pacific.** La Black Tide avanza con aerei e navi rubati. L'ammiraglia porta una bomba mai provata: affonda, e la bomba esplode.
-2. **Mutation.** Il lampo ha cambiato il mare e tutto quello che ci vive. Bestie, piante e rottami si sono fusi insieme.
-3. **Machines.** Macchine costruite per ripulire il mondo hanno deciso che l'infezione siamo noi.
-4. **Invasion.** Quel lampo si è visto da molto lontano, e qualcuno è venuto a rispondere.
+1. **Pacific.** Nemici umani: la **Black Tide**, predoni senza bandiera (onda nera su tondo arancione), con aerei, navi e carri. La loro
+   ammiraglia porta una bomba mai provata: affonda, e la bomba esplode. Chi gliel'ha data?
+2. **Mutation.** Il lampo ha cambiato il mare e tutto quello che ci vive. Dalla baia si alza un mostro grande come un'isola (quadro 4).
+   Verso la fine ricompaiono gli aerei della Black Tide, modificati, senza nessuno a bordo.
+3. **Machines.** Qualcuno li ricostruisce: aerei modificati, poi robot veri. Obbediscono tutti a una voce, che ogni tanto entra nella radio.
+4. **Invasion.** La voce è Octopus: la Black Tide, la bomba e le macchine erano sue. Ha chiamato gli alieni. L'ultimo scontro è con lui.
+
+### Chi parla
+Niente messaggi a tutto schermo all'inizio dei quadri: Davide non li vuole. Al loro posto parlano dei personaggi, con una o due righe in un
+angolo, **solo in certi momenti** (sei quadri su undici cominciano in silenzio o quasi). Volti in `assets/ui/art/radio/`, elenco in `Speaker`.
+
+| Chi | Che cosa fa |
+|---|---|
+| Nova | operatrice radio dell'isola: missioni, incoraggiamento |
+| Doc Fizz | scienziato: spiega mutanti e mostri |
+| Bolt | robot scappato dalla fabbrica: dal capitolo 3 dice come si battono le macchine |
+| Octopus | prima solo due occhi nel buio («Unknown signal», quadri 3, 8 e 9), poi in persona |
+
+- Le battute di un quadro stanno in `calls` della sua scheda: «momento personaggio parole», al massimo tre e di 76 lettere. Momenti: `start`,
+  `mission`, `boss`, `rage`, `cage` e `freed` (la prima gabbia vista e la prima aperta), oppure la percentuale di strada (`45`). Le regole le controlla `tests/ui/prova_voci.gd`.
+- La storia tra un capitolo e l'altro la racconta uno di loro (`opening_by`, `turn_by` nella scheda del capitolo).
+- Per far parlare qualcuno da un'altra parte del gioco: un segnale di `Sim`, agganciato in `HudRadio.bind`.
 
 ## I quadri
 
@@ -22,7 +41,7 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 2 | 1 | `pacifico` | `port_moresby` | giungla | `land_cruiser`, carro armato grande come una nave | |
 | 3 | 1 | `pacifico` | `midway` | mare | `flagship`, l'ammiraglia con la bomba (l'unica portaerei) | |
 | 12 | 1, bonus | `vulcano` | `volcano` | terra | nessuno | |
-| 4 | 2 | `mutazione` | `toxic_bay` | isole | `kraken`, piovra mutante | |
+| 4 | 2 | `mutazione` | `toxic_bay` | isole | mostro marino gigante | |
 | 5 | 2 | `mutazione` | `mutant_jungle` | isole | `queen`, vespa regina | scorta |
 | 6 | 2 | `mutazione` | `dead_fleet` | mare | `drowned_king`, corazzata e granchio in un corpo solo | |
 | 13 | 2, bonus | `ghiacci` | `glacier` | terra | nessuno | |
@@ -31,7 +50,7 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 9 | 3 | `macchine` | `machine_core` | isole | `overseer`, fabbrica volante | |
 | 14 | 3, bonus | `luna` | `moon` | terra | nessuno | |
 | 10 | 4 | `invasione` | `alien_shore` | terra e fiume | `harvester`, disco che risucchia | difesa |
-| 11 | 4 | `invasione` | `hive_world` | mare | `hive_mind`, nave madre, ultimo scontro | scorta |
+| 11 | 4 | `invasione` | `hive_world` | mare | `hive_mind`, nave madre, poi Octopus, ultimo scontro | scorta |
 | 15 | 4, bonus | `spazio` | `deep_space` | vuoto | nessuno | |
 
 - Il **numero** non cambia mai: è la chiave dei salvataggi (da 1 a 11 come prima, i bonus sono 12-15). L'ordine in cui si volano sta in

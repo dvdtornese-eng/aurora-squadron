@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_cjmfg")
 title = "CORAL SEA · FIRST WAVE"
-brief = "The Black Tide is an armada without a flag. It takes the islands one by one. Stop its first wave over the reef."
+brief = "Raiders with no flag are taking the islands one by one. Stop the first wave over the reef."
+calls = PackedStringArray("start nova Good morning, squadron! Raiders over the reef. Show them the way out.", "boss nova That airship is huge. Take out its engines first!")
 scenery = &"coral_sea"
 boss_type = &"zeppelin"
 boss_name = "THE IRON WHALE"

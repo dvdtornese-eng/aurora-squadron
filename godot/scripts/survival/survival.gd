@@ -157,8 +157,6 @@ func begin(s: Sim) -> void:
 	s.enemy_destroyed.connect(_on_destroyed.bind(weakref(s)))
 	s.boss_arrived.connect(_on_boss)
 	s.show_banner(s.stage.title, "SURVIVE THE WAVES", 3.4)
-	s.orders = s.stage.brief
-	s.brief_t = 5.0
 	rest(s, FIRST_BREAK)
 
 
