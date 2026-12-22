@@ -64,11 +64,11 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
   10-14 (quadro 11), come nell'originale (misura di prima della campagna in crescendo e dei boss più corti). Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
 - Calcolo per fotogramma, senza disegno: medio 1,1-1,6 ms con l'interfaccia, 99% sotto 5,5 ms, peggiore 7-11 ms. Fluidità su un telefono vero [DA VERIFICARE].
-- Versione web: 6,0 MB prima del menu (motore 4,1), poi in quest'ordine hangar 2,6, volo e quadro 1 6,2, prime musiche 1,6, carta 1,1,
-  quadri 2-6 10,8, altre musiche 8,1 e quadri 7-11 3. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12). Le immagini le ricomprime
+- Versione web: 3,8 MB prima del menu (motore 2,9), poi in quest'ordine menu 0,5, hangar 0,8, volo e quadro 1 4,6, prime musiche 1,6,
+  gli altri cinque aerei 0,7 e le loro giostre 1,8, carta 1,1, quadri 2-6 9,1, altre musiche 8,1 e quadri 7-11 2. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12). Le immagini le ricomprime
   `tools/alleggerisci_web.py` durante l'esportazione: nel progetto e nelle altre versioni restano piene. Per volare la musica non si
   aspetta, entra quando arriva. I file sono divisi in pezzi da 1 MB,
-  compressi; `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
+  compressi (motore e primo pacco in XZ, aperti da `platforms/web/xz.js` in circa 0,4 secondi; gli altri in gzip); `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
   iOS 16.4 o dopo). `scripts/services/extra_pack.gd` li apre e fa aspettare chi arriva prima. Provata in Chromium con linea lenta, cadute,
   ricarica a metà, accesso scaduto, pezzi guasti e versione cambiata mentre si gioca (la pagina si ricarica da sola). Telefono vero [DA VERIFICARE].
 - Decollo: `scripts/services/stage_loader.gd` legge le immagini del quadro poco per fotogramma e `GameView.prepare` costruisce lo scenario e

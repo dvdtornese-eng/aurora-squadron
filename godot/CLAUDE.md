@@ -37,10 +37,14 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 «Funziona» vuol dire provato nel gioco avviato. La fluidità si dichiara solo dopo una misura su un dispositivo vero.
 - Proprietà `@export` di tipo `Packed...Array`: valore iniziale `:= PackedFloat32Array()`, mai `= []`, altrimenti nelle versioni
   esportate i valori delle risorse si perdono (`tools/esporta_web.sh` lo controlla).
-- Versione web: il primo pacco porta solo il menu (6 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
+- Versione web: il primo pacco porta solo il menu (3,8 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
   che non serve al menu va coperta da `exclude_filter` del profilo «Web»; `platforms/web/pacchi.json` dice in quale pacco arriva dopo
   (se non la nomina, «flight»). `tests/platforms/prova_pacchi.sh` controlla che ogni quadro trovi tutto.
   Le immagini le ricomprime `tools/alleggerisci_web.py` (serve `pip install -r tools/requisiti_web.txt`): le regole per cartella sono in cima.
+- Motore e primo pacco sono compressi in XZ, quasi un terzo meno di gzip: li apre `platforms/web/xz.js` (si rifà con
+  `tools/compila_xz_web.sh`). Gli altri pacchi restano in gzip, che il browser apre senza fermare il gioco.
+- Il pilota di partenza (il primo di `Campaign.PILOT_IDS`) deve avere il suo aereo nei pacchi `index.pck`, `hangar` e `flight`; gli altri cinque
+  arrivano dopo (`menu`, `gallery`, `planes`). Se cambia, si scambiano i nomi in `pacchi.json` e in `export_presets.cfg`.
 - I pezzi si scaricano con XMLHttpRequest, mai leggendo `fetch().body` un poco per volta: Safari 26 non consegna la fine se la pagina è
   occupata, e il secondo scaricamento non finiva mai (https://bugs.webkit.org/show_bug.cgi?id=322545).
 - `platforms/web/motore.zip` è Godot senza le parti che il gioco non usa (fisica, navigazione, 3D, SVG, OpenType avanzato…): se ne serve

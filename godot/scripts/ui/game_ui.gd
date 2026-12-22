@@ -199,7 +199,7 @@ func _drop() -> void:
 	_focus(t)
 
 
-## Sul web hangar e crediti arrivano dopo: finché non ci sono resta la musica del menu.
+## Sul web tutte arrivano dopo, quella del menu per prima: finché manca un'altra resta quella del menu.
 func _play_music(screen: StringName) -> void:
 	if MUSIC.has(screen):
 		Audio.musica(MUSIC[screen], &"sfuma", &"menu")

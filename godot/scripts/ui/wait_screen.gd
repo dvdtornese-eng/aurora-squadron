@@ -4,7 +4,8 @@ extends UiScreen
 ## se si sta per volare, e un consiglio alla volta. Usa solo immagini del primo pacco. Argomento: stage, 0 se non si parte.
 
 const WORDS: Dictionary[StringName, String] = {
-	ExtraPack.HANGAR: "OPENING THE HANGAR", ExtraPack.FLIGHT: "PREPARING THE SQUADRON", ExtraPack.CHARTS: "UNROLLING THE CHARTS",
+	ExtraPack.HANGAR: "OPENING THE HANGAR", ExtraPack.FLIGHT: "PREPARING THE SQUADRON", ExtraPack.PLANES: "PREPARING THE SQUADRON",
+	ExtraPack.CHARTS: "UNROLLING THE CHARTS",
 	ExtraPack.FRONT: "MOVING TO THE NEXT THEATRE", ExtraPack.FAR_FRONT: "MOVING TO THE NEXT THEATRE",
 }
 ## Icona, titolo, testo. Ogni frase segue le regole in `scripts/combat`: se cambiano, vanno cambiate anche qui.

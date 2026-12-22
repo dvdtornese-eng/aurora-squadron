@@ -692,6 +692,10 @@ func _packs() -> void:
 	ui.play_requested.emit(2, &"vega")
 	await _wait()
 	_check(_top() == "wait" and page.wanted.slice(0, 2) == ["flight", "front"], "il decollo aspetta il volo e poi il quadro")
+	var pilot: StringName = root.get_node("Profile").pilot
+	root.get_node("Profile").pilot = &"marco"
+	_check(packs.packs_for(1) == [&"flight", &"planes"], "con un altro pilota si aspetta anche il suo aereo")
+	root.get_node("Profile").pilot = pilot
 	await _key(KEY_ENTER)
 	page.arrived.append("flight")
 	await _wait(30)
@@ -703,7 +707,7 @@ func _packs() -> void:
 	page.arrived.append("front")
 	await _until_flying()
 	_check(_top() == "" and game.state == game.State.PLAY and ui.hud.visible, "con tutti e due si vola")
-	page.arrived.append_array(["music", "music_late"])
+	page.arrived.append_array(["menu", "music", "planes", "gallery", "music_late"])
 	await _wait(30)
 	_check(packs.has(&"music") and not packs.has(&"music_late"), "le prime musiche entrano anche in volo, le altre dopo")
 	packs.wait_for(8)

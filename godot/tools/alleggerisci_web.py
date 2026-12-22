@@ -24,15 +24,15 @@ Image.MAX_IMAGE_PIXELS = None
 # Prima regola che corrisponde: percorso, scala, qualità del colore, qualità della trasparenza. None: si ricomprime senza perdita.
 REGOLE = [
     ("*_n.*", 1, None, None),                                   # rilievo per le luci: dati, non colori
-    ("assets/enemies/sea/wake_noise.png", 1, None, None),
-    ("assets/effects/flipbook_motion.png", 1, None, None),      # spostamenti, non colori
-    ("assets/environments/levels/*/map_?.webp", 1, 95, 80),     # coste, quote e boschi: dati che sopportano un livello di errore
+    ("assets/enemies/sea/wake_noise.png", 1, 95, 80),
+    ("assets/effects/flipbook_motion.png", 0.5, None, None),    # spostamenti, non colori
+    ("assets/environments/levels/*/map_?.webp", 1, 88, 70),     # coste, quote e boschi: sotto, l'errore cresce; sopra, solo il peso
     ("assets/environments/ground/water.png", 1, 80, 60),
     ("assets/environments/ground/noise.png", 1, 80, 60),
-    ("assets/environments/ground/*", 0.75, 75, 40),             # sul web il terreno usa suoli da 768 pixel (WorldScenery.SOIL_SIZES)
+    ("assets/environments/ground/*", 0.75, 60, 30),             # sul web il terreno usa suoli da 768 pixel (WorldScenery.SOIL_SIZES)
     ("assets/environments/sky/*", 0.5, 75, 60),
-    ("assets/environments/*", 0.75, 75, 60),
-    ("assets/effects/flipbook_light.webp", 2 / 3, 70, 60),
+    ("assets/environments/*", 0.75, 65, 50),
+    ("assets/effects/flipbook_light.webp", 2 / 3, 60, 50),
     ("assets/aircraft/*", 0.75, 80, 70),
     ("assets/enemies/*", 0.75, 80, 70),
     ("assets/bosses/*", 0.8, 80, 70),
@@ -89,7 +89,9 @@ def blocco(dati):
 def scrivi_blocco(livelli, tipo, colore, trasparenza, vecchi=None):
     out = struct.pack("<IHHII", WEBP, *livelli[0].size, len(livelli) - 1, tipo)
     for i, img in enumerate(livelli):
-        nuovo = webp(img, colore, trasparenza)
+        # Le copie rimpicciolite si vedono solo da lontano: insieme peserebbero più dell'immagine
+        meno = 10 * min(i, 3)
+        nuovo = webp(img, colore and colore - meno, trasparenza and max(20, trasparenza - meno))
         if vecchi and len(vecchi[i]) <= len(nuovo):
             nuovo = vecchi[i]
         out += struct.pack("<I", len(nuovo)) + nuovo
@@ -151,7 +153,7 @@ def ricomprimi(nome, origine, dati):
             return out
         out, at = dati[:36], 36
         for _ in range(strati):
-            nuovo = rifai(dati[at:], 1, colore, trasparenza)
+            nuovo = rifai(dati[at:], scala, colore, trasparenza)
             if nuovo is None:
                 return dati
             out += nuovo[0]

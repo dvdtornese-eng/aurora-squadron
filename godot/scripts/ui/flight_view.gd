@@ -1,10 +1,12 @@
 class_name FlightView
 extends Control
 ## L'aereo in volo del menu: un'immagine sola che entra da sinistra e poi resta a mezz'aria, con il respiro del vento.
+## Sul web può non essere ancora arrivata: entra quando c'è.
 
 const FOLDER := "res://assets/ui/art/flight/%s.webp"
 const ENTRY := 1.6
 
+var _file := ""
 var _tex: Texture2D
 var _t := 0.0
 var _in := 0.0
@@ -12,14 +14,26 @@ var _in := 0.0
 
 static func create(sprite: StringName) -> FlightView:
 	var v := FlightView.new()
-	v._tex = load(FOLDER % sprite)
+	v._file = FOLDER % sprite
 	v._in = 1.0 if Settings.reduced_motion else 0.0
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return v
 
 
+func _ready() -> void:
+	if not _find():
+		ExtraPack.mounted.connect(_find.unbind(1))
+
+
+func _find() -> bool:
+	if _tex == null and ResourceLoader.exists(_file):
+		_tex = load(_file)
+		queue_redraw()
+	return _tex != null
+
+
 func _process(delta: float) -> void:
-	if Settings.reduced_motion:
+	if Settings.reduced_motion or _tex == null:
 		return
 	_t += delta
 	_in = minf(1.0, _in + delta / ENTRY)
@@ -27,6 +41,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _tex == null:
+		return
 	var ts := _tex.get_size()
 	var k := minf(size.x / ts.x, size.y / ts.y)
 	var late := pow(1.0 - _in, 3.0)
