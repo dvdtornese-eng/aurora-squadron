@@ -28,6 +28,28 @@ Leggibilità: le nuvole alte si aprono attorno al giocatore (`WorldScenery.clear
 `TUTORIAL` (solo la prima volta) → `RUN` → `WARN` → `BOSS` → `CLEAR` → quadro dopo. Il copione (`Screenplay`) nasce dai dati del quadro con semi
 fissi: gli stessi nemici arrivano nello stesso punto a ogni partita. `Spawner` esegue le comparse, `Director` regola tensione e difficoltà.
 
+### La campagna in crescendo
+Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto).
+- `Campaign`: andatura, difficoltà e secondi di volo di ogni quadro. Ogni quadro riparte un po' sotto la fine del precedente.
+- `Roster`: il quadro in cui debutta ogni nemico. In quel quadro il copione ha l'azione `debut:<nome>`: il nemico arriva da solo, senza
+  pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
+- `Screenplay._many(pochi, tanti)`: quante comparse porta un'azione, dal primo quadro all'ultimo. `lull` è il respiro: conviene metterlo prima di un debutto.
+- Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
+- `tests/prova_progressione.gd` vola tutti i quadri e ferma le modifiche che rompono queste regole; stampa la tabella per regolarle.
+
+| Quadro | Novità | Andatura | Volo |
+|---|---|---|---|
+| 1 | ricognitori E7K, caccia A6M2, motovedetta | 34-50 | 1:45 |
+| 2 | camion, carro leggero, contraerea | 37-57 | 1:55 |
+| 3 | A6M3, torpediniera, idrovolante F1M | 39-64 | 2:04 |
+| 4 | Ki-43, aerosilurante B5N, burrasca | 42-71 | 2:14 |
+| 5 | cacciatorpediniere, bombardiere G4M | 44-78 | 2:23 |
+| 6 | H6K, sommergibile, idrovolante pesante E13A | 47-85 | 2:33 |
+| 7 | carro medio, treno corazzato | 50-92 | 2:42 |
+| 8 | A6M5 | 52-99 | 2:52 |
+| 9 | la notte, l'incrociatore | 55-106 | 3:01 |
+| 10, 11 | tutto insieme | 57-120 | 3:11, 3:20 |
+
 A schermo nero, prima di ogni quadro, `GameView` fa leggere tutte le immagini che possono comparire (`SpriteLibrary.prepare`), libera i
 fogli grandi che non servono più, prepara musica, allarme e brano del boss, e la prima volta disegna ogni effetto per far compilare gli
 shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuoto (lo stampa `prova_prestazioni`).
@@ -37,7 +59,7 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 
 ## Risultati del 22 dicembre 2026
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
-  10-14 (quadro 11), come nell'originale. Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
+  10-14 (quadro 11), come nell'originale (misura di prima della campagna in crescendo e dei boss più corti). Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
 - Calcolo per fotogramma, senza disegno: medio 1,1-1,6 ms con l'interfaccia, 99% sotto 5,5 ms, peggiore 7-11 ms. Fluidità su un telefono vero [DA VERIFICARE].
 - Versione web: 9,3 MB prima del menu (motore 5,4), poi in quest'ordine hangar 5,4, volo e quadro 1 19, carta 3,6, quadri 2-6 34 e quadri
   7-11 19. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in circa 20 secondi. I file sono divisi in pezzi da 1 MB,
@@ -50,9 +72,9 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 ## Dove si cambia
 | Cosa | Dove |
 |---|---|
-| Piloti e quadri | `data/pilots`, `data/stages` (rigenerati da `tools/dati/genera_dati.gd` solo se cambia l'originale) |
+| Piloti e quadri | `data/pilots`, `data/stages` (`tools/dati/genera_dati.gd` li rifà dall'originale, copioni esclusi) |
 | Nemici: vita, punti, quadro d'esordio | `scripts/campaign/roster.gd`, `spawner.gd` |
-| Curve di difficoltà | `scripts/campaign/campaign.gd` |
+| Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |
 
@@ -63,9 +85,8 @@ si provano senza schermo e pesano meno di un millesimo di secondo a fotogramma. 
 ## Inventario della migrazione
 Riferimento: `../js/src` (resta finché la versione Godot non è approvata).
 
-- **Identici** (verificato da `prova_confronto_js.gd`): i copioni degli 11 quadri, 1499 comparse con punto e seme.
 - **Portati e provati**: 6 piloti, armi a 5 livelli, missili, bomba, scudo, monete, combo, 4 boss, punteggi, ripresa dal quadro raggiunto.
-- **Cambiati di proposito**: addestramento interattivo a passi al posto della scritta; su «isole», se nel punto non c'è terra, arriva una
+- **Cambiati di proposito**: i copioni degli 11 quadri e le curve di velocità (l'originale aveva tanti nemici al minuto al quadro 1 quanti all'11); addestramento interattivo a passi al posto della scritta; su «isole», se nel punto non c'è terra, arriva una
   barca invece di niente; i mezzi si fermano dove la strada finisce; corazza dei piloti in numeri interi; i boss navali arrivano in mare aperto.
 - **Non portati perché inutilizzati** nel gioco originale: boss di fantasia del vecchio tema (scorpion, thunder, kraken, serpent, hive, glacier,
   leviathan, citadel), tetti di città, barche di fiume, mimetiche variabili.

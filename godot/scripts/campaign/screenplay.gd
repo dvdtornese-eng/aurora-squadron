@@ -2,12 +2,28 @@ class_name Screenplay
 extends RefCounted
 ## Copione di un quadro: una sequenza scritta di azioni («beat») che dividono la durata in parti uguali.
 ## Ogni comparsa ha un seme fisso: gli stessi nemici arrivano nello stesso punto a ogni partita,
-## così chi riprova può imparare il quadro. Aria, terra, acqua e momenti quieti si alternano.
+## così chi riprova può imparare il quadro.
+##
+## La campagna cresce in tre modi: ogni azione porta più nemici di quadro in quadro (`_many`), tra un'azione e l'altra aumenta
+## la pattuglia, e ogni nemico nuovo si presenta da solo, con la sua azione `debut:<nome>`, prima di mescolarsi agli altri.
+## Un'azione che chiede un nemico non ancora presentato ne fa arrivare uno più semplice.
 
-const START := 0.006
+const START := 0.02
 const END := 0.965
-const PATROL: Array[StringName] = [&"mini", &"jet", &"pair", &"gnd", &"mini", &"jet", &"gnd2", &"pair"]
+const PATROL: Array[StringName] = [&"mini", &"jet", &"pair", &"light", &"mini", &"jet", &"guard", &"pair"]
 const MINI_PATHS: Array[StringName] = [&"snake", &"zig", &"split", &"swoop"]
+## Chi arriva al posto di un nemico non ancora presentato, dal più simile al più semplice.
+const INSTEAD := {
+	&"viper": &"raptor", &"lancer": &"raptor", &"gunship": &"raptor", &"titan": &"gunship", &"raptor": &"hornet",
+	&"destroyer": &"torpedo_boat", &"submarine": &"torpedo_boat", &"torpedo_boat": &"gunboat", &"gunboat": &"raptor",
+	&"flak": &"tank", &"tank": &"truck", &"truck": &"raptor",
+}
+const SHIPS := {
+	&"gunboat": Enemy.Ship.GUNBOAT, &"torpedo_boat": Enemy.Ship.TORPEDO,
+	&"destroyer": Enemy.Ship.DESTROYER, &"submarine": Enemy.Ship.SUBMARINE,
+}
+## In mare aperto ogni mezzo diventa la nave corrispondente.
+const AT_SEA := {&"tank": &"torpedo_boat", &"flak": &"destroyer", &"truck": &"gunboat"}
 
 
 ## Una comparsa: quando (0..1 del quadro), con quale seme, che cosa.
@@ -19,18 +35,25 @@ class Cue extends RefCounted:
 	var action: StringName
 	var arg: Variant
 	var arg2: int
+	## Fin dove può arrivare la variante: tipo di squadriglia, oppure 1 se carri e idrovolanti possono essere pesanti.
+	var tier: int
+	## Vero: arriva di sicuro la variante più forte (serve a presentarla).
+	var top: bool
 
 
 var _rng: Mulberry
 var _cues: Array[Cue] = []
 var _beat: StringName
+var _stage: StageData
+## Nemici già presentati, in questo quadro o in uno prima.
+var _known: Dictionary[StringName, bool] = {}
 
 
 static func build(stage: StageData) -> Array[Cue]:
 	return Screenplay.new()._build(stage)
 
 
-func _add(at: float, action: StringName, arg: Variant = null, arg2 := 0) -> void:
+func _add(at: float, action: StringName, arg: Variant = null, arg2 := 0, tier := 0) -> Cue:
 	var c := Cue.new()
 	c.at = at
 	c.order = _cues.size()
@@ -39,132 +62,209 @@ func _add(at: float, action: StringName, arg: Variant = null, arg2 := 0) -> void
 	c.action = action
 	c.arg = arg
 	c.arg2 = arg2
+	c.tier = tier
 	_cues.append(c)
+	return c
 
 
 func _build(stage: StageData) -> Array[Cue]:
-	var n := stage.number
-	_rng = Mulberry.new(n * 7919 + 17)
-	var sea := stage.is_sea()
-	var rail := stage.has_rail() and n >= 2
-	var extra := n / 4
+	_stage = stage
+	_rng = Mulberry.new(stage.number * 7919 + 17)
+	for id: StringName in Roster.INFO:
+		if Roster.first_stage(id) < stage.number:
+			_known[id] = true
 	var beats := stage.screenplay.split(" ", false)
 	var span := (END - START) / beats.size()
 	for bi in beats.size():
 		var a := START + bi * span
 		var word := beats[bi].split(":")
+		var arg := StringName(word[1] if word.size() > 1 else "")
 		_beat = StringName(word[0])
-		_write_beat(n, a, span, word[1] if word.size() > 1 else "", sea, rail, extra)
-		_write_patrol(n, bi, a, span, sea)
+		if _beat == &"debut":
+			_write_debut(a, span, arg)
+			continue
+		_write_beat(a, span, arg)
+		if _beat != &"lull":
+			_write_patrol(bi, bi / maxf(1.0, beats.size() - 1.0), a, span)
 	_cues.sort_custom(func(p: Cue, q: Cue) -> bool: return p.at < q.at or (p.at == q.at and p.order < q.order))
 	return _cues
 
 
-func _write_beat(n: int, a: float, s: float, arg: String, sea: bool, rail: bool, extra: int) -> void:
-	var flak := &"turret" if n >= 2 else &"tank"
+## Quanti: `few` nel primo quadro, `lots` nell'ultimo.
+func _many(few: int, lots: int) -> int:
+	return roundi(lerpf(few, lots, Campaign.ramp(_stage.number)))
+
+
+# ================= comparse =================
+
+func _formation(at: float, path: StringName, count := 0) -> void:
+	var tier := 0
+	for i in Spawner.SQUAD_IDS.size():
+		if _known.has(Spawner.SQUAD_IDS[i]):
+			tier = i
+	_add(at, &"formation", path, count, tier)
+
+
+## Squadriglia piccola, quella che tiene vivo lo schermo.
+func _mini(at: float, path: StringName) -> void:
+	_formation(at, path, _many(4, 5))
+
+
+## Un nemico per nome, o quello più semplice che ne prende il posto.
+func _one(at: float, id: StringName) -> void:
+	if _stage.is_sea() and AT_SEA.has(id):
+		id = AT_SEA[id]
+	elif not _stage.has_water() and SHIPS.has(id):
+		id = &"tank"
+	while not _known.has(id):
+		id = INSTEAD[id]
+		if _stage.is_sea() and AT_SEA.has(id):
+			id = AT_SEA[id]
+	match id:
+		&"hornet": _mini(at, &"snake")
+		&"raptor": _add(at, &"jet")
+		&"lancer": _add(at, &"dart")
+		&"viper": _add(at, &"fighter")
+		&"titan": _add(at, &"bomber")
+		&"gunship": _add(at, &"heli", null, 0, 1 if _known.has(&"hammer") else 0)
+		&"flak": _add(at, &"ground", &"turret")
+		&"tank": _add(at, &"ground", &"tank", 0, 1 if _known.has(&"tank_heavy") else 0)
+		&"truck": _add(at, &"ground", &"truck")
+		_: _add(at, &"ship", SHIPS[id])
+
+
+## `count` comparse distribuite su tutta l'azione, prendendo i nomi a turno.
+func _series(a: float, s: float, count: int, ids: Array[StringName]) -> void:
+	for i in count:
+		_one(a + s * (0.06 + i * 0.88 / count), ids[i % ids.size()])
+
+
+func _column(at: float, trucks: int, tanks: int) -> void:
+	if _stage.has_land_war() and _known.has(&"tank"):
+		_add(at, &"column", trucks, tanks, 1 if _known.has(&"tank_heavy") else 0)
+	else:
+		for i in 2:
+			_one(at + i * 0.004, &"torpedo_boat")
+
+
+# ================= azioni =================
+
+## Un nemico nuovo: prima uno solo, con lo schermo libero per guardarlo, poi un secondo incontro.
+func _write_debut(a: float, s: float, id: StringName) -> void:
+	_known[id] = true
+	var first := _cues.size()
+	var again := a + s * 0.52
+	match id:
+		&"hornet", &"wasp", &"ghost", &"reaper":
+			_mini(a + s * 0.05, &"snake")
+			_mini(again, &"zig")
+		&"raptor":
+			_one(a + s * 0.05, id)
+			_add(again, &"pair")
+		&"hammer":
+			_one(a + s * 0.05, &"gunship")
+		&"tank_heavy":
+			_one(a + s * 0.05, &"tank")
+			_one(again, &"tank")
+		&"train":
+			_add(a + s * 0.05, &"train")
+		&"titan":
+			_one(a + s * 0.05, id)
+		_:
+			_one(a + s * 0.05, id)
+			_one(again, id)
+	for i in range(first, _cues.size()):
+		_cues[i].top = true
+
+
+func _write_beat(a: float, s: float, arg: StringName) -> void:
 	match _beat:
 		&"air":
-			for i in 3 + (1 if n >= 6 else 0):
-				_add(a + s * (0.06 + i * 0.24), &"formation", StringName(arg))
+			var waves := _many(2, 4)
+			for i in waves:
+				_formation(a + s * (0.06 + i * 0.9 / waves), arg)
 		&"jets":
-			for i in 3 + extra:
-				_add(a + s * (0.08 + i * 0.2), &"jet")
+			_series(a, s, _many(3, 5), [&"raptor"])
+		&"darts":
+			_series(a, s, _many(2, 5), [&"lancer"])
 		&"ground":
-			var order: Array[StringName] = [&"tank", flak, &"tank", &"truck"]
-			for i in 3 + extra:
-				_add(a + s * (0.06 + i * 0.22), &"ground", order[i % 4])
-		&"column":
-			_add(a + s * 0.05, &"column", 2 + extra, 2)
-			_add(a + s * 0.55, &"formation", &"snake")
-		&"convoy":
-			_add(a + s * 0.05, &"ground", &"truck")
-			_add(a + s * 0.25, &"jet")
-			_add(a + s * 0.4, &"ground", &"truck")
-			_add(a + s * 0.6, &"jet")
+			_series(a, s, _many(2, 5), [&"tank", &"flak", &"tank", &"truck"])
 		&"flak":
-			for i in 3:
-				_add(a + s * (0.06 + i * 0.25), &"ground", &"turret" if Roster.available(&"flak", n) else &"tank")
-		&"naval":
-			if sea:
-				for i in 3 + extra:
-					_add(a + s * (0.08 + i * 0.24), &"ship", Enemy.Ship.TORPEDO if i % 2 == 1 else Enemy.Ship.GUNBOAT)
-				_add(a + s * 0.5, &"jet")
-			else:
-				_add(a + s * 0.08, &"ground", &"tank")
-				_add(a + s * 0.3, &"jet")
-				_add(a + s * 0.55, &"ground", &"tank")
-				_add(a + s * 0.75, &"jet")
-		&"fleet":
-			_add(a + s * 0.05, &"ship", Enemy.Ship.DESTROYER)
-			_add(a + s * 0.25, &"ship", Enemy.Ship.TORPEDO)
-			_add(a + s * 0.4, &"ship", Enemy.Ship.TORPEDO)
-			_add(a + s * 0.6, &"formation", &"snake")
-			_add(a + s * 0.8, &"ship", Enemy.Ship.GUNBOAT)
-		&"subs":
-			_add(a + s * 0.05, &"ship", Enemy.Ship.SUBMARINE)
-			_add(a + s * 0.3, &"jet")
-			_add(a + s * 0.45, &"ship", Enemy.Ship.SUBMARINE)
-			_add(a + s * 0.7, &"formation", &"zig")
-		&"flotilla":
-			for i in 4 + extra:
-				_add(a + s * (0.06 + i * 0.16), &"ship", Enemy.Ship.TORPEDO)
-			_add(a + s * 0.5, &"jet")
+			_series(a, s, _many(2, 4), [&"flak"])
+		&"column":
+			_column(a + s * 0.05, _many(2, 4), _many(1, 2))
+			_mini(a + s * 0.55, &"snake")
+		&"convoy":
+			_one(a + s * 0.05, &"truck")
+			_one(a + s * 0.25, &"raptor")
+			_one(a + s * 0.45, &"truck")
+			_one(a + s * 0.65, &"raptor")
 		&"train":
-			if rail:
+			if _stage.has_rail() and _known.has(&"train"):
 				_add(a + s * 0.05, &"train")
 			else:
-				_add(a + s * 0.05, &"column", 2, 1)
-			_add(a + s * 0.6, &"formation", &"zig")
+				_column(a + s * 0.05, 2, 1)
+			_mini(a + s * 0.6, &"zig")
+		&"naval":
+			_series(a, s, _many(1, 5), [&"gunboat", &"torpedo_boat"])
+			_one(a + s * 0.5, &"raptor")
+		&"flotilla":
+			_series(a, s, _many(2, 6), [&"torpedo_boat"])
+			_one(a + s * 0.5, &"raptor")
+		&"fleet":
+			_one(a + s * 0.05, &"destroyer")
+			_series(a + s * 0.2, s * 0.4, _many(1, 3), [&"torpedo_boat"])
+			_mini(a + s * 0.6, &"snake")
+			_one(a + s * 0.8, &"gunboat")
+		&"subs":
+			_one(a + s * 0.05, &"submarine")
+			_one(a + s * 0.3, &"raptor")
+			_one(a + s * 0.45, &"submarine")
+			_mini(a + s * 0.7, &"zig")
 		&"heli":
-			var k := &"heli" if Roster.available(&"gunship", n) else &"jet"
-			_add(a + s * 0.05, k)
-			_add(a + s * 0.4, k)
-			_add(a + s * 0.7, &"ground", &"tank")
+			_series(a, s * 0.7, _many(1, 3), [&"gunship"])
+			_one(a + s * 0.7, &"tank")
 		&"fighters":
-			var k := &"fighter" if Roster.available(&"viper", n) else &"jet"
-			_add(a + s * 0.05, k)
-			_add(a + s * 0.35, k)
-			_add(a + s * 0.65, &"formation", &"swoop")
-		&"darts":
-			for i in 3 + extra:
-				_add(a + s * (0.06 + i * 0.22), &"dart" if Roster.available(&"lancer", n) else &"jet")
+			_series(a, s * 0.65, _many(1, 3), [&"viper"])
+			_mini(a + s * 0.65, &"swoop")
 		&"bomber":
-			_add(a + s * 0.05, &"bomber" if Roster.available(&"titan", n) else &"heli")
-			_add(a + s * 0.15, &"jet")
-			_add(a + s * 0.25, &"jet")
+			_one(a + s * 0.05, &"titan")
+			_series(a + s * 0.15, s * 0.6, _many(1, 3), [&"raptor"])
 		&"mix":
-			_add(a + s * 0.05, &"formation", &"cross")
-			_add(a + s * 0.3, &"ground", flak)
-			_add(a + s * 0.5, &"jet")
-			_add(a + s * 0.7, &"ground", &"truck")
-		&"lull":
-			_add(a + s * 0.1, &"formation", &"snake", 4)
-			_add(a + s * 0.45, &"ground", &"truck")
-			_add(a + s * 0.7, &"jet")
+			_formation(a + s * 0.05, &"cross")
+			_one(a + s * 0.3, &"flak")
+			_one(a + s * 0.5, &"raptor")
+			_one(a + s * 0.7, &"truck")
+		&"lull":      # respiro: niente pattuglia, poco da colpire
+			_mini(a + s * 0.1, &"snake")
+			_one(a + s * 0.5, &"truck")
+			if _stage.number >= 5:
+				_one(a + s * 0.8, &"raptor")
 		&"finale":
-			_add(a, &"formation", &"fan")
-			_add(a + s * 0.15, &"column", 2, 1)
-			_add(a + s * 0.3, &"fighter" if Roster.available(&"viper", n) else &"jet")
-			_add(a + s * 0.45, &"formation", &"split")
-			_add(a + s * 0.6, &"ground", flak)
-			_add(a + s * 0.75, &"heli" if Roster.available(&"gunship", n) else &"jet")
+			_formation(a, &"fan")
+			_one(a + s * 0.2, &"viper")
+			_formation(a + s * 0.4, &"split")
+			_one(a + s * 0.6, &"flak")
+			if _stage.number >= 3:
+				_column(a + s * 0.1, 2, 1)
+				_one(a + s * 0.75, &"gunship")
 
 
-## Tra un'azione e l'altra c'è sempre qualcosa di leggero sullo schermo.
-func _write_patrol(n: int, bi: int, a: float, s: float, sea: bool) -> void:
+## Tra un'azione e l'altra passa qualcosa di leggero: quasi niente nei primi quadri, sempre di più verso il boss e verso la fine.
+## `far` è il punto del quadro, da 0 a 1.
+func _write_patrol(bi: int, far: float, a: float, s: float) -> void:
 	_beat = &"patrol"
-	for i in 4:
-		var kind := PATROL[(bi * 4 + i) % PATROL.size()]
-		var at := a + s * (0.14 + i * 0.23)
-		match kind:
+	var count := roundi(lerpf(_many(1, 2), _many(2, 4), far))
+	for i in count:
+		var at := a + s * (0.14 + i * 0.86 / count)
+		match PATROL[(bi * 4 + i) % PATROL.size()]:
 			&"mini":
-				_add(at, &"formation", MINI_PATHS[(bi + i) % 4], 4)
+				_mini(at, MINI_PATHS[(bi + i) % 4])
 			&"jet":
-				_add(at, &"jet")
+				_one(at, &"raptor")
 			&"pair":
-				_add(at, &"pair")
-			&"gnd":
-				_add(at, &"ground", &"tank")
-			_:
-				var flak := n >= 2 and bi % 2 == 1
-				_add(at, &"ground", &"truck" if sea else (&"turret" if flak else &"tank"))
+				_add(at, &"pair") if _known.has(&"raptor") else _mini(at, &"zig")
+			&"light":
+				_one(at, &"truck" if _stage.is_sea() else &"tank")
+			&"guard":
+				_one(at, &"tank" if _stage.is_sea() or bi % 2 == 0 else &"flak")

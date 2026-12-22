@@ -1,6 +1,7 @@
 extends SceneTree
 ## Crea data/pilots e data/stages dai dati della campagna JavaScript (usato una volta, per la migrazione).
 ## godot --headless --path . --script res://tools/dati/genera_dati.gd -- /percorso/campagna.json
+## I copioni non li tocca: dal 22/12/2026 quelli buoni sono in data/stages, scritti per una campagna in crescendo.
 
 const SPRITES := {"vega": "wildcat", "marco": "warhawk", "kofi": "dauntless", "zyx": "lightning", "aiko": "airacobra", "rafael": "devastator"}
 ## Navi e assi diversi da quello di base del loro tipo, per numero di quadro.
@@ -47,6 +48,7 @@ func _init() -> void:
 		g.boss_type = StringName(s.bossType)
 		g.boss_name = s.boss
 		g.boss_look = BOSS_LOOKS.get(i + 1, &"")
-		g.screenplay = d.SCREENPLAY[i]
-		ResourceSaver.save(g, "res://data/stages/stage_%02d.tres" % (i + 1))
+		var path := "res://data/stages/stage_%02d.tres" % (i + 1)
+		g.screenplay = (load(path) as StageData).screenplay if ResourceLoader.exists(path) else String(d.SCREENPLAY[i])
+		ResourceSaver.save(g, path)
 	quit()
