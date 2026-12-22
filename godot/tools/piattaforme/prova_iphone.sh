@@ -41,11 +41,12 @@ for modello in "iPhone 1[0-9] Pro " "iPad Pro 11"; do      # il primo ha la tacc
 	open -a Simulator --args -CurrentDeviceUDID "$id"
 	xcrun simctl install "$id" "$app"
 	xcrun simctl launch --stdout="$foto/ios_$nome.txt" --stderr="$foto/ios_$nome.txt" "$id" "$pacco" --accessibility disabled --accessibility-driver dummy
-	sleep "${ATTESA:-40}"; scatta 1_titolo
-	tasto $INVIO 10; scatta 2_menu
-	tasto $INVIO 15; scatta 3_hangar
-	tasto $INVIO 45; scatta 4_volo
-	tasto $ESC 8; scatta 5_pausa
+	sleep "${ATTESA:-90}"; scatta 1_titolo
+	tasto $INVIO 25; scatta 2_menu
+	tasto $INVIO 25; scatta 3_hangar
+	tasto $INVIO 60; scatta 4_volo      # il telefono simulato disegna con il processore: per decollare ci mette minuti
+	for volta in b c d e; do sleep 45; scatta "4_volo_$volta"; done
+	tasto $ESC 20; scatta 5_pausa
 	xcrun simctl shutdown "$id"
 done
 if grep -nE "ERROR" "$foto"/ios_*.txt | head -20 | grep .; then echo "Errori nel registro del gioco"; exit 1; fi

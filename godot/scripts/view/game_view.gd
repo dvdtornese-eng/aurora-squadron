@@ -43,6 +43,9 @@ var _prepared := 0
 var _warm_step := 0
 ## Legge le immagini del prossimo quadro.
 var _loader: StageLoader
+## Campioni degli shader di scenario e attori ancora da disegnare, e qualità dello scenario per cui si sono fatti.
+var _samples: ShaderWarmup
+var _warm_quality := -1
 
 
 func _ready() -> void:
@@ -166,12 +169,14 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 		if _warm_up == WARM_FRAMES:
 			air_actors.add_child(AircraftView.new().setup(pilot.sprite, shadows))
 		return true
-	if _warm_up < WARM_FRAMES:
-		return false
-	if _warm_step < Vfx.warm_steps():
+	if _warm_step < Vfx.warm_steps() and _warm_up == WARM_FRAMES:
 		Vfx.warm(_warm_step, camera.position)
 		_warm_step += 1
 		return true
+	if _warm_samples():
+		return true
+	if _warm_up < WARM_FRAMES:
+		return false
 	forget_prepared()
 	_prepared = stage.number
 	_warm_up -= 1
@@ -180,7 +185,28 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 
 ## Da 0 a 1.
 func prepared() -> float:
-	return 1.0 if _warm_up < WARM_FRAMES else _warm_step / float(Vfx.warm_steps())
+	if _warm_up < WARM_FRAMES:
+		return 1.0
+	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + ShaderWarmup.STEPS)
+
+
+## Un passo dell'assaggio di scenario e attori. Si rifà quando cambia la qualità dello scenario, che ha shader diversi. Falso quando ha finito.
+func _warm_samples() -> bool:
+	if _warm_quality != scenery.quality:
+		_warm_quality = scenery.quality
+		if _samples != null:
+			_samples.queue_free()
+		_samples = ShaderWarmup.new().setup(scenery)
+		_samples.position = camera.position
+		air_actors.add_child(_samples)
+	if _samples == null:
+		return false
+	if _samples.step():
+		return true
+	_samples.queue_free()
+	_samples = null
+	Vfx.clear()
+	return false
 
 
 ## Il giocatore è tornato indietro, oppure la preparazione è finita.
@@ -246,7 +272,10 @@ func _next_is_ready() -> bool:
 ## Vero finché gli effetti si stanno preparando; il gioco intanto aspetta.
 func _warming() -> bool:
 	if _warm_up <= 0:
-		return false
+		if not _warm_samples():
+			return false
+		black.color.a = 1.0
+		return true
 	if _warm_up == WARM_FRAMES:
 		for id in Vfx.effect_ids():
 			Vfx.play(id, camera.position)

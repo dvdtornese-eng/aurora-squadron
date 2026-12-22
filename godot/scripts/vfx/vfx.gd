@@ -232,6 +232,11 @@ func ambient(kind: StringName) -> void:
 		_ambient.set_kind(kind, quality)
 
 
+## Una sola particella di quell'effetto, per prepararne gli shader prima del volo (vedi ShaderWarmup).
+func ambient_sample(kind: StringName) -> Node2D:
+	return _ambient.sample(kind, quality)
+
+
 func set_quality(value: Quality) -> void:
 	quality = value
 	_apply_settings()
@@ -488,6 +493,14 @@ func _light(at: Vector2, radius: float, energy: float, color: Color, duration: f
 	l.energy = energy
 	l.visible = true
 	_light_state[best] = Vector2(energy, 1.0 / maxf(duration, 0.02))
+
+
+## Una luce su tutto lo schermo, oppure nessuna luce: serve a preparare gli shader nelle due versioni (vedi ShaderWarmup).
+func light_all(at: Vector2, on: bool) -> void:
+	for l: PointLight2D in _lights:
+		l.visible = false
+	if on:
+		_light(at, 1000.0, 1.0, Color.WHITE, 10.0)
 
 
 func _tick_lights(delta: float) -> void:

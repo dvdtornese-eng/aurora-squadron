@@ -26,6 +26,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/environments/…`, `vfx/…`, `audio/…` | scenari, effetti, suoni (vedi i rispettivi documenti) |
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
+| `tests/platforms/prova_shader.sh [quadro] [secondi]` (si lancia da solo, Linux) | nessuno shader compilato a volo iniziato: ognuno è uno scatto |
 | `res://tests/prova_visiva.gd` (con `xvfb-run`, senza `--headless`) | immagini da guardare |
 
 «Funziona» vuol dire provato nel gioco avviato. La fluidità si dichiara solo dopo una misura su un dispositivo vero.
