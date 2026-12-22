@@ -21,7 +21,7 @@ void fragment() {
 	float n = noise(vec2(UV.x * 16.0, UV.y * 2.0)) * 0.65 + noise(vec2(UV.x * 37.0, UV.y * 5.0)) * 0.35;
 	float edge = 1.0 - abs(v) - (n - 0.35) * (0.3 + age * 0.7);
 	float a = smoothstep(0.0, 0.55, edge) * COLOR.a;
-	float hot = smoothstep(hot_part, 0.0, age) * smoothstep(0.75, 0.15, abs(v));
+	float hot = (1.0 - smoothstep(0.0, hot_part, age)) * (1.0 - smoothstep(0.15, 0.75, abs(v)));
 	float light = 0.86 - 0.22 * v + (n - 0.5) * 0.3;
 	COLOR = vec4(mix(COLOR.rgb * light, heat.rgb * 1.25, hot), max(a, hot));
 }

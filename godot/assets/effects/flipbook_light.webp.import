@@ -24,6 +24,6 @@ compress/rdo_quality_loss=4.0
 compress/hdr_compression=1
 compress/channel_pack=1
 mipmaps/generate=true
-mipmaps/limit=3
+mipmaps/limit=2
 slices/horizontal=1
 slices/vertical=6

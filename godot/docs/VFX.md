@@ -84,10 +84,28 @@ I campi danno lo stesso risultato su tutti e tre i renderer.
 | Onda d'urto a schermo | no | no | sì | sì |
 | Luci dinamiche | 0 | 0 | 4 | 8 |
 | Effetti ambientali | CPUParticles2D | GPU | GPU | GPU |
+| Raggio degli aloni | 65% | 82% | 100% | 100% |
+| Durata dei segni al suolo | 50% | 75% | 100% | 100% |
 
 Se la scena è affollata gli effetti meno importanti si diradano da soli (`priority`). La scossa ha un tetto e torna sempre a zero;
 lo scenario va disegnato almeno 20 unità oltre i bordi del campo, altrimenti durante la scossa si vede il vuoto. L'hit-stop è
 limitato a 0,16 s per ogni secondo di tempo reale (più la riserva iniziale), i lampi a schermo a 3 al secondo.
+
+### Pixel disegnati
+
+Su telefono il costo maggiore è il riempimento, quindi ogni campo disegna una forma aderente e non un quadrato:
+
+- **flipbook**: ottagono per fotogramma attorno alla nube (`scripts/vfx/vfx_flipbook_bounds.gd`). Va rigenerato se cambiano
+  le texture: lo fa `bake_flipbooks.py pack`, oppure da solo `python3 tools/vfx/bake_flipbooks.py bounds`. Una prova
+  controlla che il poligono non tagli la nube.
+- **lampi**: ottagono; l'alone si stringe man mano che si spegne. **Anelli**: corona senza il centro vuoto. **Segni**: disco.
+- **onda a schermo**: il rettangolo copre solo gli anelli accesi.
+
+`tests/vfx/overdraw_vfx.tscn` misura l'area disegnata per effetto e qualità, in schermi × secondo, e vale su ogni computer:
+
+```bash
+xvfb-run -a godot --path . --resolution 270x480 res://tests/vfx/overdraw_vfx.tscn
+```
 
 ### Texture su telefono
 
@@ -116,6 +134,7 @@ Il tempo della scheda grafica è `[DA VERIFICARE]` su un telefono vero: qui è s
 godot --path . res://scenes/effects/vfx_lab.tscn                      # laboratorio: ogni effetto, battaglia, carico massimo
 godot --headless --path . --fixed-fps 60 res://tests/vfx/test_vfx.tscn # prove automatiche
 godot --path . res://tests/vfx/bench_vfx.tscn                         # misura del costo
+godot --path . --resolution 270x480 res://tests/vfx/overdraw_vfx.tscn  # area disegnata per effetto
 ```
 
 Per rifare i flipbook: `python3 tools/vfx/bake_flipbooks.py sim` e poi `pack` (circa 15 minuti su 4 core).

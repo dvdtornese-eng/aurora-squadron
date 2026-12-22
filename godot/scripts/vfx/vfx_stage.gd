@@ -32,6 +32,9 @@ var unit: float = 1.0
 var _drift: Vector2 = Vector2.ZERO
 
 static var _quad: ArrayMesh
+static var _octagon: ArrayMesh
+static var _disc: ArrayMesh
+static var _ring: ArrayMesh
 
 
 static func quad() -> ArrayMesh:
@@ -46,6 +49,59 @@ static func quad() -> ArrayMesh:
 	return _quad
 
 
+## Forma di ogni campo: più aderente del quadrato al disegno, quindi meno pixel da calcolare.
+static func mesh_for(field: VfxLayer.Field) -> ArrayMesh:
+	match field:
+		VfxLayer.Field.FLIPBOOK, VfxLayer.Field.FLASH:
+			if _octagon == null:
+				_octagon = _polygon()
+			return _octagon
+		VfxLayer.Field.RING, VfxLayer.Field.DECAL:
+			if _ring == null:
+				_ring = _annulus()
+			return _ring
+	return quad()
+
+
+## Ottagono circoscritto al cerchio di raggio 1. UV.x = numero del vertice.
+static func _polygon() -> ArrayMesh:
+	var points := PackedVector2Array()
+	var index := PackedVector2Array()
+	var triangles := PackedInt32Array()
+	for i: int in 8:
+		points.append(Vector2.from_angle(TAU * (i - 2.5) / 8.0) / cos(PI / 8.0))
+		index.append(Vector2(i, 0))
+		if i > 1:
+			triangles.append_array([0, i - 1, i])
+	return _mesh(points, index, triangles)
+
+
+## Corona di 16 lati: direzioni unitarie, lo shader decide i due raggi. UV.x = 1 sui vertici interni.
+static func _annulus() -> ArrayMesh:
+	var points := PackedVector2Array()
+	var inner := PackedVector2Array()
+	var triangles := PackedInt32Array()
+	for i: int in 16:
+		var dir: Vector2 = Vector2.from_angle(TAU * i / 16.0)
+		points.append_array([dir, dir])
+		inner.append_array([Vector2(0, 0), Vector2(1, 0)])
+		var a: int = i * 2
+		var b: int = (i + 1) % 16 * 2
+		triangles.append_array([a, b, b + 1, a, b + 1, a + 1])
+	return _mesh(points, inner, triangles)
+
+
+static func _mesh(points: PackedVector2Array, uv: PackedVector2Array, triangles: PackedInt32Array) -> ArrayMesh:
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = points
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = triangles
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return mesh
+
+
 func _init() -> void:
 	for f: VfxLayer.Field in SHADERS:
 		var m := ShaderMaterial.new()
@@ -53,9 +109,10 @@ func _init() -> void:
 		if f == VfxLayer.Field.FLIPBOOK:
 			m.set_shader_parameter(&"book_light", load(BOOK_LIGHT))
 			m.set_shader_parameter(&"book_motion", load(BOOK_MOTION))
+			m.set_shader_parameter(&"frame_bounds", PackedVector4Array(VfxFlipbookBounds.DATA))
 		var field := VfxField.new()
 		field.name = VfxLayer.Field.find_key(f)
-		field.setup(quad(), m, CAPACITY[f])
+		field.setup(mesh_for(f), m, CAPACITY[f])
 		add_child(field)
 		fields[f] = field
 		materials.append(m)

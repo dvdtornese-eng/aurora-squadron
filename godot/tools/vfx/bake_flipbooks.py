@@ -10,6 +10,7 @@ contiene dati di luce che lo shader ricompone in tempo reale, così la stessa es
 
 Uso:  python3 bake_flipbooks.py sim VARIANTE [--n 192]     simula una variante in --cache
       python3 bake_flipbooks.py pack                       impacchetta le varianti in assets/effects/
+      python3 bake_flipbooks.py bounds                     rifà solo i limiti dei fotogrammi (scripts/vfx/vfx_flipbook_bounds.gd)
 Dipendenze: numpy, scipy, numba, Pillow. Nessuna risorsa esterna: tutto il materiale è originale.
 """
 import argparse
@@ -23,13 +24,14 @@ import numpy as np
 from numba import njit, prange
 from PIL import Image
 from scipy import fft as sfft
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 GRID = 6                 # fotogrammi per lato
 FRAMES = GRID * GRID
 FRAME_PX = 128           # oltre, il guadagno a schermo non si vede e il gioco pesa di più da scaricare
 MOTION_PX = 64
 MOTION_RANGE = 0.10      # spostamento massimo codificato, in frazione di fotogramma
+BOUNDS_PAD = 5.0 / FRAME_PX      # copre il secondo livello ridotto (mipmaps/limit=2: un texel ne vale 4), usato dagli sbuffi piccoli
 
 # Ordine = indice dello strato nella Texture2DArray (vedi VfxFlipbookLayer.Book)
 VARIANTS = {
@@ -337,9 +339,56 @@ def sheet(arr):
     return light, motion
 
 
+def bounds(out):
+    """Ottagono che racchiude ciò che ogni coppia di fotogrammi disegna davvero: lo shader non paga il vuoto attorno.
+
+    Segue la lettura di flipbook.gdshader (moto compreso, per più istanti della fusione). Per ogni (strato, fotogramma)
+    due vettori: (xmin, ymin, xmax, ymax) e (min x+y, max x+y, min x−y, max x−y), in coordinate di texture 0..1.
+    """
+    L = np.asarray(Image.open(f"{out}/flipbook_light.webp").convert("RGBA"))[..., 3].astype(np.float32) / 255
+    M = np.asarray(Image.open(f"{out}/flipbook_motion.png").convert("RGB"))[..., :2].astype(np.float32) / 255
+    y, x = (np.mgrid[0:FRAME_PX, 0:FRAME_PX] + .5) / FRAME_PX
+
+    def cell(img, layer, f, px):
+        r, c = divmod(f, GRID)
+        r += layer * GRID
+        return img[r * px:(r + 1) * px, c * px:(c + 1) * px]
+
+    def sample(img, u, v, px):
+        return map_coordinates(img, [np.clip(v, .004, .996) * px - .5, np.clip(u, .004, .996) * px - .5], order=1, mode="nearest")
+
+    data = []
+    for layer in range(len(VARIANTS)):
+        for f in range(FRAMES):
+            a0, a1 = (cell(L, layer, g, FRAME_PX) for g in (f, min(f + 1, FRAMES - 1)))
+            mv = [(sample(cell(M, layer, f, MOTION_PX)[..., i], x, y, MOTION_PX) - .5) * 2 * MOTION_RANGE for i in (0, 1)]
+            used = (sample(a0, x, y, FRAME_PX) > .5 / 255) | (sample(a1, x, y, FRAME_PX) > .5 / 255)     # senza fusione
+            for k in (0, .25, .5, .75, 1):
+                al = sample(a0, x - mv[0] * k, y - mv[1] * k, FRAME_PX) * (1 - k) + sample(a1, x + mv[0] * (1 - k), y + mv[1] * (1 - k), FRAME_PX) * k
+                used |= al > .5 / 255
+            if not used.any():
+                data += [(.5, .5, .5, .5), (1., 1., 0., 0.)]     # fotogramma vuoto: poligono di area nulla
+                continue
+            u, v = x[used], y[used]
+            h, p = .5 / FRAME_PX + BOUNDS_PAD, BOUNDS_PAD * 2 + 1 / FRAME_PX
+            x0, y0, x1, y1 = max(u.min() - h, 0), max(v.min() - h, 0), min(u.max() + h, 1), min(v.max() + h, 1)
+            data.append((x0, y0, x1, y1))
+            data.append((max((u + v).min() - p, x0 + y0), min((u + v).max() + p, x1 + y1),
+                         max((u - v).min() - p, x0 - y1), min((u - v).max() + p, x1 - y0)))
+    path = os.path.join(out, "../../scripts/vfx/vfx_flipbook_bounds.gd")
+    with open(os.path.normpath(path), "w") as fh:
+        fh.write("class_name VfxFlipbookBounds\n## Generato da tools/vfx/bake_flipbooks.py (comando bounds): non modificare a mano.\n"
+                 "## Due vettori per (strato, fotogramma): riquadro e diagonali di ciò che il flipbook disegna.\n\n"
+                 "const DATA: Array[Vector4] = [\n")
+        for i in range(0, len(data), 2):
+            fh.write("\t" + " ".join("Vector4(%.4f, %.4f, %.4f, %.4f)," % tuple(q) for q in data[i:i + 2]) + "\n")
+        fh.write("]\n")
+    print(os.path.normpath(path))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["sim", "pack"])
+    ap.add_argument("cmd", choices=["sim", "pack", "bounds"])
     ap.add_argument("variant", nargs="*")
     ap.add_argument("--n", type=int, default=192)
     ap.add_argument("--cache", default="/tmp/vfx-cache")
@@ -349,12 +398,16 @@ def main():
         for v in a.variant or VARIANTS:
             simulate(v, a.n, a.cache)
         return
+    if a.cmd == "bounds":
+        bounds(a.out)
+        return
     L, M = zip(*[sheet(np.load(f"{a.cache}/{v}.npy")) for v in VARIANTS])
     os.makedirs(a.out, exist_ok=True)
     Image.fromarray(np.concatenate(L)).save(f"{a.out}/flipbook_light.webp", lossless=True, method=6, exact=True)
     Image.fromarray(np.concatenate(M)).save(f"{a.out}/flipbook_motion.png")
     for f in ("flipbook_light.webp", "flipbook_motion.png"):
         print(f, os.path.getsize(f"{a.out}/{f}") // 1024, "KB")
+    bounds(a.out)
 
 
 if __name__ == "__main__":

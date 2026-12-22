@@ -31,12 +31,12 @@ void fragment() {
 	vec4 c = COLOR;
 	if (damage + burn > 0.001) {
 		float n = noise(UV * noise_scale) * 0.62 + noise(UV * noise_scale * 2.7 + 5.0) * 0.38;
-		float soot = smoothstep(0.95 - damage * 0.62, 0.62 - damage * 0.42, 1.0 - n);
+		float soot = smoothstep(0.62 - damage * 0.42, 0.95 - damage * 0.62, 1.0 - n);
 		c.rgb = mix(c.rgb, c.rgb * vec3(0.17, 0.15, 0.14), soot * step(0.001, damage) * 0.62);
-		float ember = smoothstep(0.06, 0.0, abs(n - (0.12 + damage * 0.22))) * smoothstep(0.55, 0.9, damage);
+		float ember = (1.0 - smoothstep(0.0, 0.06, abs(n - (0.12 + damage * 0.22)))) * smoothstep(0.55, 0.9, damage);
 		c.rgb += vec3(1.0, 0.32, 0.05) * ember * (0.6 + 0.4 * sin(TIME * 9.0 + n * 40.0));
 		float edge = n - burn * 1.15;
-		c.rgb = mix(c.rgb, vec3(1.3, 0.55, 0.12), smoothstep(0.12, 0.0, edge) * step(0.001, burn));
+		c.rgb = mix(c.rgb, vec3(1.3, 0.55, 0.12), (1.0 - smoothstep(0.0, 0.12, edge)) * step(0.001, burn));
 		c.a *= burn > 0.001 ? smoothstep(-0.02, 0.02, edge) : 1.0;
 	}
 	if (rim.a > 0.001) {

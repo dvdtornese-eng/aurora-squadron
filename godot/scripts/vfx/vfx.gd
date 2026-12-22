@@ -15,6 +15,9 @@ enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 const LIBRARY := "res://resources/vfx/library.tres"
 const DENSITY: Array[float] = [0.4, 0.7, 1.0, 1.3]
 const LIGHTS: Array[int] = [0, 0, 4, 8]
+## Aloni e segni al suolo sono le superfici più larghe: nelle qualità basse si riducono, la forma dello scoppio no.
+const GLOW_SIZE: Array[float] = [0.65, 0.82, 1.0, 1.0]
+const DECAL_LIFE: Array[float] = [0.5, 0.75, 1.0, 1.0]
 const HIT_FLASH_TIME: float = 0.07
 const HIT_FLASH_GAP: float = 0.10
 ## Oltre questa durata l'orologio riparte da zero appena la scena è vuota, per non perdere precisione.
@@ -342,10 +345,13 @@ func emit_layer(l: VfxLayer, stage: VfxStage, at: Vector2, size: float, angle: f
 			VfxLayer.Field.SPARK, VfxLayer.Field.DEBRIS:
 				custom = Color(r, l.param * (_rng.randf_range(0.5, 1.5) if l.field == VfxLayer.Field.DEBRIS else 1.0), l.drag, seed)
 			VfxLayer.Field.FLASH:
+				if kind == VfxLayer.Flash.GLOW:
+					r *= GLOW_SIZE[quality]
 				custom = Color(r, r * l.growth, rot, kind + seed)
 			VfxLayer.Field.RING:
 				custom = Color(r, r * l.growth, l.param, kind + seed)
 			VfxLayer.Field.DECAL:
+				life *= DECAL_LIFE[quality]
 				custom = Color(r, l.growth, _rng.randf() * TAU, kind + seed)
 		stage.spawn(l.field, _now, birth, life, from, v, custom, color)
 		if l.trail_puffs > 0 and quality >= Quality.MEDIUM:
@@ -413,12 +419,14 @@ func _keep_on_top() -> void:
 
 
 func _queue_chain(p: VfxPreset, at: Vector2, size: float, velocity: Vector2, follow: Node2D) -> void:
+	# L'effetto può partire lontano dall'origine del nodo seguito: conta solo di quanto il nodo si sposta da qui in poi.
+	var start: Vector2 = at - follow.global_position if follow != null else Vector2.ZERO
 	for i: int in p.chain_count:
-		var offset: Vector2 = Vector2.RIGHT.rotated(_rng.randf() * TAU) * sqrt(_rng.randf()) * p.chain_radius * size * _unit
+		var offset: Vector2 = start + Vector2.RIGHT.rotated(_rng.randf() * TAU) * sqrt(_rng.randf()) * p.chain_radius * size * _unit
 		var t: float = _now + p.chain_time * (i + _rng.randf_range(0.1, 0.9)) / p.chain_count
-		_queue.append({time = t, id = p.chain[_rng.randi() % p.chain.size()], at = at + offset, offset = offset, size = size * _rng.randf_range(0.75, 1.15), velocity = velocity, follow = follow})
+		_queue.append({time = t, id = p.chain[_rng.randi() % p.chain.size()], at = at + offset - start, offset = offset, size = size * _rng.randf_range(0.75, 1.15), velocity = velocity, follow = follow})
 	if p.finale != &"":
-		_queue.append({time = _now + p.chain_time, id = p.finale, at = at, offset = Vector2.ZERO, size = size, velocity = velocity, follow = follow})
+		_queue.append({time = _now + p.chain_time, id = p.finale, at = at, offset = start, size = size, velocity = velocity, follow = follow})
 	if p.chain_count > 0 or p.finale != &"":
 		_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.time < b.time)
 
