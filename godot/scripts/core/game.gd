@@ -75,9 +75,6 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 	if ExtraPack.missing_for(stage):
 		if not await ExtraPack.wait_for(stage):
 			return
-		# Il mondo di gioco nasce adesso e ferma tutto per un attimo: prima si lascia disegnare la barra piena.
-		for i in 2:
-			await get_tree().process_frame
 	run_preparing.emit()
 	sim = Sim.new(Campaign.pilot(Profile.pilot))
 	sim.field_h = field_h

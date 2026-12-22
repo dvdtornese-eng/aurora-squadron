@@ -388,18 +388,39 @@ func _back() -> void:
 	await _wait(5)
 	_check(not paused and _top() == "", "Esc dalla pausa riprende il volo")
 	_check(_heard.count(&"pause_requested") == 1 and _heard.count(&"resume_requested") == 1, "una pausa e una ripresa, senza doppioni")
-	# «Indietro» di Android arriva come tasto, come avviso del sistema o in tutti e due i modi.
-	for how: String in ["tasto", "avviso", "tasto e avviso"]:
-		var before: int = ui.device
-		if how.contains("tasto"):
-			await _key(KEY_BACK)
-		if how.contains("avviso"):
+	# Android: il gesto dal bordo manda un avviso, il tasto ne manda due (quando scende e quando risale). Contano una volta sola.
+	var before: int = ui.device
+	for how: String in ["gesto", "tasto"]:
+		for pausing: bool in [true, false]:
+			OS.delay_msec(450)
+			if how == "tasto":
+				await _phone_key()
+			else:
+				await _phone_swipe()
+			_check(paused == pausing and ui.device == before, "indietro del telefono (%s): %s" % [how, "pausa" if pausing else "riprende"])
+
+
+func _phone_swipe() -> void:
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(5)
+
+
+## Come fa Godot 4.8 (platform/android/android_input_handler.cpp).
+func _phone_key() -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_BACK
+		e.physical_keycode = KEY_BACK
+		e.pressed = down
+		if down:
+			Input.parse_input_event(e)
+			await _wait(1)
 			root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-		await _wait(12)
-		_check(paused and _top() == "pause" and ui.device == before, "indietro del telefono (%s) mette in pausa e non fa comparire i tasti" % how)
-		root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-		await _wait(12)
-		_check(not paused, "e ripremuto riprende il volo")
+			OS.delay_msec(600)      # il dito resta sul tasto
+		else:
+			root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			Input.parse_input_event(e)
+		await _wait(3)
 
 
 # ================= più dita =================
@@ -463,9 +484,13 @@ func _fingers() -> void:
 class FakePage extends RefCounted:
 	var arrived: Array[String] = []
 	var wanted: Array[String] = []
+	## Pacco guasto al primo tentativo, pacco sparito dal sito e quante volte la pagina si è ricaricata.
+	var broken := ""
+	var lost := ""
+	var renewed := 0
 
 	func status(pack: String) -> int:
-		return 1 if arrived.has(pack) else 0
+		return 3 if lost == pack else (1 if arrived.has(pack) else 0)
 
 	func received(pack: String) -> float:
 		return size(pack) * (1.0 if arrived.has(pack) else 0.4)
@@ -476,8 +501,24 @@ class FakePage extends RefCounted:
 	func want(pack: String) -> void:
 		wanted.push_front(pack)
 
-	func mount(_pack: String) -> String:
-		return "user://prova_pacco.pck"
+	func mount(pack: String) -> String:
+		return "user://manca.pck" if broken == pack else "user://prova_pacco.pck"
+
+	func again(pack: String) -> void:
+		broken = ""
+		arrived.erase(pack)
+
+	func renew() -> bool:
+		renewed += 1
+		return true
+
+
+## Le immagini del quadro si leggono in più fotogrammi, quanti dipende dal computer.
+func _until_flying() -> void:
+	for i in 600:
+		if game.state == game.State.PLAY:
+			return
+		await process_frame
 
 
 func _packs() -> void:
@@ -499,7 +540,10 @@ func _packs() -> void:
 	await _key(KEY_ESCAPE)
 	_check(_top() == "main_menu" and not packs.is_waiting(), "Esc rinuncia e torna al menu")
 	ui.open(&"hangar")
-	await _wait()
+	page.lost = "hangar"
+	await _wait(40)
+	_check(_top() == "wait" and page.renewed == 1, "se i pezzi sul sito non ci sono più, la pagina si ricarica una volta")
+	page.lost = ""
 	page.arrived.append("hangar")
 	await _wait(30)
 	_check(_top() == "hangar" and ui._stack.size() == 2, "arrivate le immagini si apre l'hangar, una volta sola")
@@ -510,8 +554,12 @@ func _packs() -> void:
 	page.arrived.append("flight")
 	await _wait(30)
 	_check(_top() == "wait" and game.state == game.State.MENU, "con un pacco solo non si parte")
+	page.broken = "front"
 	page.arrived.append("front")
 	await _wait(30)
+	_check(_top() == "wait" and not packs.has(&"front") and page.arrived == ["hangar", "flight"], "un pacco che non si apre si richiede di nuovo")
+	page.arrived.append("front")
+	await _until_flying()
 	_check(_top() == "" and game.state == game.State.PLAY and ui.hud.visible, "con tutti e due si vola")
 	packs.wait_for(8)
 	await _wait()

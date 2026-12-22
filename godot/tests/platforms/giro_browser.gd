@@ -5,6 +5,9 @@ extends Node
 const FLIGHT_SECONDS := 9.0
 const BOSS_SECONDS := 9.0
 
+var _frames := 0
+var _seconds := 1.0
+
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -15,11 +18,16 @@ func _run() -> void:
 	Profile.load_from("user://giro_browser.json")
 	Profile.tutorial_done = true
 	for stage in range(1, 12):
-		await ExtraPack.wait_for(stage)
 		print("GIRO quadro %d" % stage)
-		Game.start(stage)
+		get_tree().current_scene.ui.play_requested.emit(stage, Profile.pilot)
+		if stage == 1:
+			await get_tree().create_timer(0.5).timeout
+			print("GIRO foto attesa")
+		while Game.state != Game.State.PLAY:
+			await get_tree().process_frame
 		await _fly(FLIGHT_SECONDS, 10.0)
 		print("GIRO foto volo%d" % stage)
+		print("GIRO quadro %d: %.0f fotogrammi al secondo" % [stage, _frames / _seconds])
 		Game.sim.scroll = Game.sim.stage_length - 20.0
 		Game.sim.next_cue = Game.sim.script_cues.size()
 		await _fly(BOSS_SECONDS, 0.0)
@@ -40,6 +48,8 @@ func _run() -> void:
 ## `faster` fa scorrere il copione più in fretta del vero, per incontrare più nemici.
 func _fly(seconds: float, faster: float) -> void:
 	var t := 0.0
+	var start := Time.get_ticks_usec()
+	_frames = 0
 	while t < seconds and Game.sim != null:
 		Game.sim.lives = Game.sim.max_lives
 		Game.sim.shield = 5.0
@@ -47,3 +57,5 @@ func _fly(seconds: float, faster: float) -> void:
 			Game.sim.scroll += faster
 		t += get_process_delta_time()
 		await get_tree().process_frame
+		_frames += 1
+	_seconds = (Time.get_ticks_usec() - start) / 1e6

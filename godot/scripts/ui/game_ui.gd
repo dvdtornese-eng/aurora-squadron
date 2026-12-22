@@ -53,8 +53,8 @@ var board := SquadronBoard.new()
 var hints := HintBar.new()
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
-var _back_as_key := false
-var _back_frame := -100
+var _back_held := false
+var _back_again := 0      # millisecondi: prima di allora un altro «indietro» è la stessa pressione
 
 
 func _ready() -> void:
@@ -89,6 +89,14 @@ func show_menu() -> void:
 	hud.hide()
 	_clear()
 	open(&"main")
+
+
+## Lettura delle immagini di un quadro. `reading` dice a che punto è, da 0 a 1.
+func show_loading(stage: int, reading: Callable) -> UiScreen:
+	if not top() is WaitScreen:
+		open(&"wait", {"stage": stage})
+	(top() as WaitScreen).reading = reading
+	return top()
 
 
 func show_hud() -> void:
@@ -232,9 +240,8 @@ func _blink() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode in PHONE_KEYS:
-		if event.keycode == KEY_BACK and event.pressed and not event.echo:
-			_phone_back(true)
-			get_viewport().set_input_as_handled()
+		if event.keycode == KEY_BACK and not event.echo:
+			_back_key(event.pressed)
 		return
 	var d := device
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
@@ -305,21 +312,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_phone_back(false)
+		var now := Time.get_ticks_msec()
+		if now < _back_again:
+			return
+		_back_again = now + (2000 if _back_held else 400)
+		# Su Android «indietro» dal menu principale chiude il gioco, come in ogni altra app.
+		if top() is MainMenu:
+			get_tree().quit()
+		else:
+			_go_back(true)
 
 
-## «Indietro» di Android: secondo il telefono arriva come tasto, come avviso del sistema o in tutti e due i modi, e vale una volta sola.
-func _phone_back(as_key: bool) -> void:
-	var now := Engine.get_process_frames()
-	if as_key != _back_as_key and now - _back_frame < 10:
-		return
-	_back_as_key = as_key
-	_back_frame = now
-	# Dal menu principale chiude il gioco, come in ogni altra app.
-	if top() is MainMenu:
-		get_tree().quit()
-	else:
-		_go_back(true)
+## Con i tre tasti di Android una sola pressione di «indietro» manda due avvisi: uno quando il tasto scende e uno quando risale
+## (con il gesto dal bordo ne arriva uno). Il secondo va ignorato, altrimenti la pausa si apre e si richiude.
+func _back_key(down: bool) -> void:
+	_back_held = down
+	if not down:
+		_back_again = Time.get_ticks_msec() + 400
 
 
 ## Tasto «indietro» o pausa. Falso se non c'era nulla da fare.

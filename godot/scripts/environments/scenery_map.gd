@@ -23,6 +23,7 @@ var length := 8192.0
 var layout: Dictionary
 var open_sea := INF               ## da questa distanza in poi la terra finisce (vedi WorldScenery.set_open_sea_from)
 var sea_shape := 0.0              ## disegno dell'ultima costa
+static var _ahead: Dictionary[String, Image] = {}
 var _kind: PackedByteArray
 var _kind_w := 0
 var _kind_h := 0
@@ -69,10 +70,20 @@ func texture(file: String) -> Texture2D:
 
 ## Suoli e mappe restano nel pacco come file WebP: convertiti da Godot peserebbero il quintuplo da scaricare.
 static func picture(path: String) -> Image:
+	if _ahead.has(path):
+		var ready: Image = _ahead[path]
+		_ahead.erase(path)
+		return ready
 	var img := Image.new()
 	var err := img.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
 	assert(err == OK, path)
 	return img
+
+
+## Apre un'immagine prima che serva (vedi StageLoader): la prossima `picture` la prende da qui.
+static func read_ahead(path: String) -> void:
+	if not _ahead.has(path):
+		_ahead[path] = picture(path)
 
 
 static func loop_shift(loop: int) -> float:
