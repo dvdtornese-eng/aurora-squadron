@@ -5,7 +5,10 @@ extends BossBrain
 
 
 func _init() -> void:
-	health = 1.4
+	health = 1.7
+	pace = 1.2
+	haste = 1.15
+	crowd = 2
 	hover_y = 144.0
 	hint = "CUT THE NODES TO OPEN THE SHELL!"
 
@@ -48,6 +51,6 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		return
 	if ready(b.cooldowns, &"gaze", 5.4, dt):
 		chase_beam(s, b, Vector2(0.0, b.core_y), 12.0, 1.9)
-	if b.beams.is_empty() and ready(b.cooldowns, &"spiral", 0.3, dt):
+	if b.beams.is_empty() and ready(b.cooldowns, &"spiral", 0.42, dt):
 		for i in 2:
 			bullet(s, eye.x, eye.y, b.t * 1.3 + i * PI, sp * 0.6)

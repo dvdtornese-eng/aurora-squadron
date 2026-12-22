@@ -5,6 +5,11 @@ extends RefCounted
 
 ## Vita dello scafo rispetto agli altri boss, quota di arrivo e consiglio mostrato all'inizio.
 var health := 1.0
+## Quanto morde rispetto agli altri: ritmo degli attacchi, velocità dei colpi, colpi in più per ventaglio (il triplo nei cerchi).
+## Sono i numeri del crescendo: si cambiano qui, boss per boss, e si misurano con tests/collaudo/prova_difficolta.gd.
+var pace := 1.0
+var haste := 1.0
+var crowd := 0
 var hover_y := 150.0
 var hint := "TAKE IT DOWN!"
 var place := Boss.Place.AIR
@@ -82,12 +87,14 @@ static func bullet(s: Sim, x: float, y: float, a: float, speed: float, r := 5.0)
 
 
 static func fan(s: Sim, x: float, y: float, a: float, n: int, spread: float, speed: float) -> void:
+	n += s.boss_brain.crowd
 	for i in n:
 		bullet(s, x, y, a + (i - (n - 1) / 2.0) * spread, speed)
 
 
 ## Cerchio di `n` colpi; `gap` ne toglie alcuni di fila, a partire da quello più vicino a `gap_at`: il varco da cui passare.
 static func ring(s: Sim, x: float, y: float, n: int, phase: float, speed: float, gap := 0, gap_at := PI / 2.0, r := 5.0) -> void:
+	n += s.boss_brain.crowd * 3
 	for i in n:
 		var a := phase + i * TAU / n
 		if gap > 0 and absf(K.ang_diff(a, gap_at)) < gap * PI / n:
