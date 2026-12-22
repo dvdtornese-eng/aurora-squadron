@@ -12,6 +12,8 @@ var uid := 0
 var kind := Kind.PROP
 ## Nome nel roster e dello sprite (hornet, raptor, tank, gunboat, loco…).
 var id: StringName
+## La parte che fa nel copione: uguale al nome, finché il cast del capitolo non la dà a un attore (vedi Roster).
+var role: StringName
 var x := AWAY
 var y := AWAY
 ## Posizione lungo il terreno (cresce verso l'alto); NAN per chi vola.

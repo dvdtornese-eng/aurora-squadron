@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 3
+title = "MACHINES"
+tagline = "Built to clean the world. Of us."
+stages = PackedInt32Array(7, 8, 9)
+bonus = 14
+tint = Color(0.93, 0.55, 0.2, 1)
+opening = "Drones, walkers, factories that fly. No pilots to scare and no one to surrender. Only an order that nobody can take back."
+turn_title = "SOMEBODY SAW IT"
+turn_text = "The core is down and every machine has stopped. A minute later, so has every radio.
+
+The flash was seen from very far away. Now they have come to look."

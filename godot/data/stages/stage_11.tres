@@ -16,11 +16,11 @@ ships = 4
 [resource]
 script = ExtResource("1_wy708")
 number = 11
-title = "IRONBOTTOM SOUND · NOVEMBER 1942"
-brief = "The decisive night struggle off Guadalcanal. Break the enemy formation and secure the sea lanes for the Allied advance."
+title = "HIVE WORLD · LAST STAND"
+brief = "The mother ship hangs over the sea with four of our transports below it. Nobody turns back tonight."
 world = 2
-look = &"storm"
+scenery = &"ironbottom_sound"
 boss_type = &"dread"
-boss_name = "IJN KIRISHIMA BATTLESHIP"
+boss_name = "THE LEVIATHAN"
 screenplay = "fleet air:spiral fighters subs flotilla lull air:dloop bomber mission heli darts fleet lull air:twin fighters subs bomber air:cross mix finale"
 mission = SubResource("mission")

@@ -864,7 +864,7 @@ func _packs() -> void:
 	_check(_top() == "hangar" and ui._stack.size() == 2, "arrivate le immagini si apre l'hangar, una volta sola")
 	ui.play_requested.emit(2, &"vega")
 	await _wait()
-	_check(_top() == "wait" and page.wanted.slice(0, 2) == ["flight", "front"], "il decollo aspetta il volo e poi il quadro")
+	_check(_top() == "wait" and page.wanted.slice(0, 2) == ["flight", "chapter_1"], "il decollo aspetta il volo e poi il quadro")
 	var pilot: StringName = root.get_node("Profile").pilot
 	root.get_node("Profile").pilot = &"marco"
 	_check(packs.packs_for(1) == [&"flight", &"planes"], "con un altro pilota si aspetta anche il suo aereo")
@@ -876,11 +876,11 @@ func _packs() -> void:
 	page.arrived.append("flight")
 	await _wait(30)
 	_check(_top() == "wait" and game.state == game.State.MENU, "con un pacco solo non si parte")
-	page.broken = "front"
-	page.arrived.append("front")
+	page.broken = "chapter_1"
+	page.arrived.append("chapter_1")
 	await _wait(30)
-	_check(_top() == "wait" and not packs.has(&"front") and page.arrived == ["hangar", "flight"], "un pacco che non si apre si richiede di nuovo")
-	page.arrived.append("front")
+	_check(_top() == "wait" and not packs.has(&"chapter_1") and page.arrived == ["hangar", "flight"], "un pacco che non si apre si richiede di nuovo")
+	page.arrived.append("chapter_1")
 	await _until_flying()
 	_check(_top() == "" and game.state == game.State.PLAY and ui.hud.visible, "con tutti e due si vola")
 	page.arrived.append_array(["menu", "music", "planes", "gallery", "music_late"])
@@ -892,7 +892,7 @@ func _packs() -> void:
 	await _key(KEY_ESCAPE)
 	_check(_top() == "wait", "ed Esc non lascia la partita a metà")
 	game.pause()
-	page.arrived.append("far_front")
+	page.arrived.append_array(["chapter_2", "chapter_3", "chapter_4"])
 	await _wait(30)
 	_check(_top() == "pause" and paused, "se intanto è scattata la pausa, si trova la pausa")
 	game.resume()

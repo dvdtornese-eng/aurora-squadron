@@ -107,7 +107,7 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 	_log_line = {}
 	sim.stage_started.connect(_on_stage_started)
 	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.stage_points()))
-	sim.mission_ended.connect(func(m: Mission) -> void: Profile.record_mission(sim.level, m.saved()))
+	sim.mission_ended.connect(func(m: Mission) -> void: Profile.record_mission(sim.stage.number, m.saved()))
 	sim.phase_changed.connect(_on_phase_changed)
 	sim.tutorial_changed.connect(_on_tutorial_changed)
 	sim.finished.connect(_on_finished)
@@ -124,13 +124,20 @@ func _on_stage_started(n: int) -> void:
 
 func _on_phase_changed(phase: Sim.Phase) -> void:
 	if phase == Sim.Phase.WARN:
-		save_progress(sim.level, sim.checkpoint)
+		save_progress(sim.stage.number, sim.checkpoint)
 
 
 ## Il punto di ripresa porta con sé le monete, quindi si contano in quel momento e non di nuovo a fine partita.
+## Dai bonus non si riparte: chi esce da lì riprende dal quadro della storia che viene dopo.
 func save_progress(n: int, ck: Dictionary) -> void:
 	_bank_coins()
-	Profile.reach_stage(n, ck)
+	if Campaign.is_bonus(n):
+		n = Campaign.next_in_story(n)
+		ck = ck.merged({"stage": n}, true)
+	if n > 0:
+		Profile.reach_stage(n, ck)
+	else:
+		Profile.save()
 
 
 func _bank_coins() -> void:
@@ -152,7 +159,7 @@ func _on_finished(won: bool) -> void:
 func _record(won: bool) -> void:
 	_bank_coins()
 	last_run = {
-		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.level,
+		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.stage.number,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
 		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
 	}

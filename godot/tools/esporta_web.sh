@@ -44,8 +44,8 @@ def read(name):
 
 ASKED = ("spitfire", "shinden", "warhawk")      # si scaricano solo se il gioco li chiede: ExtraPack.ON_DEMAND
 packs, sizes = {}, {}      # nell'ordine in cui si scaricano
-for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "planes", "gallery", "charts", "front", "music_late",
-		"far_front", *ASKED):
+for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "planes", "gallery", "charts", "chapter_1", "music_late",
+		"chapter_2", "chapter_3", "chapter_4", *ASKED):
 	first = name.startswith("index.")
 	file = name if first else name + ".pck"
 	whole = read(file)

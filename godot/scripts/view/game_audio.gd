@@ -13,6 +13,11 @@ const WEATHER := {
 	&"ash": {&"fuoco_ciclo": 0.5},
 	&"embers": {&"fuoco_ciclo": 0.8},
 }
+## Il rumore del posto: nel vuoto non c'è.
+const PLACE_SOUND := {
+	StageData.World.ISLANDS: &"mare_ciclo", StageData.World.OCEAN: &"mare_ciclo", StageData.World.LAND: &"vento_ciclo",
+	StageData.World.JUNGLE: &"giungla_ciclo", StageData.World.RIVER: &"giungla_ciclo",
+}
 const LOOPS: Array[StringName] = [&"motore", &"ambiente", &"nemici", &"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]
 ## Il boss entra in scena per 3 secondi: la sua musica attacca sulla prima battuta dopo questo momento dell'entrata.
 const BOSS_MUSIC_AT := 2.0
@@ -78,9 +83,13 @@ func update(_delta: float) -> void:
 	Audio.pericolo(sim.playing and sim.lives <= 1)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
-		Audio.musica(BOSS_MUSIC[sim.stage.boss_type], &"battuta", &"boss_portaerei")
+		Audio.musica(_boss_song(), &"battuta", &"boss_portaerei")
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
 			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
+
+
+func _boss_song() -> StringName:
+	return BOSS_MUSIC.get(sim.stage.boss_type, &"boss_portaerei")
 
 
 ## Il ronzio delle squadriglie: cresce con gli aerei in vista, e c'è sempre se il boss vola.
@@ -114,19 +123,20 @@ func _stop_loops() -> void:
 		Audio.ferma_ciclo(id, 0.6)
 
 
-func _on_stage(n: int) -> void:
+func _on_stage(_n: int) -> void:
 	_stop_loops()
 	_boss_music = false
-	var world := sim.stage.world
 	Audio.avvia_ciclo(&"motore_bimotore_ciclo" if sim.pilot.sprite == &"lightning" else &"motore_giocatore_ciclo", &"motore")
-	Audio.avvia_ciclo(&"giungla_ciclo" if world == StageData.World.JUNGLE or world == StageData.World.RIVER else &"mare_ciclo", &"ambiente")
+	if PLACE_SOUND.has(sim.stage.world):
+		Audio.avvia_ciclo(PLACE_SOUND[sim.stage.world], &"ambiente")
 	Audio.avvia_ciclo(&"motore_nemici_ciclo", &"nemici")
 	Audio.regola_ciclo(&"nemici", 0.0, 1.0)
 	# Sul web la musica del quadro può arrivare a volo iniziato: entra da sola, e se tarda si sente quella del primo.
-	Audio.musica(StringName("teatro_%02d" % n), &"sfuma", &"teatro_01")
+	Audio.musica(sim.stage.song(), &"sfuma", &"teatro_01")
 	# Si preparano adesso, a schermo nero: nei browser che non sanno farlo da soli la decodifica ferma il gioco per un attimo.
 	Audio.prepara_musica(&"allarme")
-	Audio.prepara_musica(BOSS_MUSIC[sim.stage.boss_type])
+	if sim.stage.has_boss():
+		Audio.prepara_musica(_boss_song())
 
 
 func _on_phase(p: Sim.Phase) -> void:
@@ -135,7 +145,7 @@ func _on_phase(p: Sim.Phase) -> void:
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
 		Sim.Phase.CLEAR:
-			if sim.level == Campaign.STAGE_COUNT:
+			if sim.stage.number == Campaign.STAGE_COUNT:
 				Audio.musica(&"finale", &"subito", &"vittoria")
 			else:
 				Audio.musica(&"vittoria", &"subito")

@@ -28,11 +28,11 @@ const MUSIC := &"music"
 const MUSIC_LATE := &"music_late"
 ## Carta della campagna ed esiti.
 const CHARTS := &"charts"
-## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici e i terreni del pacco prima.
-const FRONT := &"front"
-const FAR_FRONT := &"far_front"
+## Un pacco per capitolo: scenari, nemici e boss. Il quadro 1 sta nel pacco del volo, e ogni capitolo usa anche i nemici di quelli prima.
+const CHAPTERS: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4"]
 ## Nell'ordine in cui si scaricano.
-const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, FRONT, MUSIC_LATE, FAR_FRONT]
+const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, CHAPTERS[0], MUSIC_LATE,
+	CHAPTERS[1], CHAPTERS[2], CHAPTERS[3]]
 ## Un aereo per pacco, con tutte le sue immagini e il ritratto del pilota: si scaricano solo se il giocatore lo guarda o lo sceglie.
 ## Il nome è quello dello sprite.
 const ON_DEMAND: Array[StringName] = [&"spitfire", &"shinden", &"warhawk"]
@@ -68,10 +68,8 @@ func packs_for(stage: int) -> Array[StringName]:
 	var plane := Campaign.pilot(Profile.pilot).pack
 	if plane != &"":
 		out.append(plane)
-	if stage >= 2:
-		out.append(FRONT)
-	if stage >= 7:
-		out.append(FAR_FRONT)
+	if stage > 1:
+		out.append_array(CHAPTERS.slice(0, Campaign.chapter_of(stage)))
 	return out
 
 

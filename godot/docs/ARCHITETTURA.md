@@ -29,6 +29,8 @@ Leggibilità: le nuvole alte si aprono attorno al giocatore (`WorldScenery.clear
 fissi: gli stessi nemici arrivano nello stesso punto a ogni partita. `Spawner` esegue le comparse, `Director` regola tensione e difficoltà.
 
 ### La campagna in crescendo
+Capitoli, storia, quadri bonus e attori: `CAMPAGNA.md`. Qui ci sono le regole del ritmo.
+
 Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto).
 - `Campaign`: andatura, difficoltà e secondi di volo di ogni quadro. Ogni quadro riparte un po' sotto la fine del precedente.
 - `Roster`: il quadro in cui debutta ogni nemico. In quel quadro il copione ha l'azione `debut:<nome>`: il nemico arriva da solo, senza

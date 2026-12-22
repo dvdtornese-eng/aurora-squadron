@@ -121,7 +121,7 @@ func _fill_board() -> void:
 func _line(n: int, score: int, who: String, stage: int, mine: bool) -> void:
 	var h := row(16)
 	for part: Array in [["%d." % n, 62, HORIZONTAL_ALIGNMENT_RIGHT], [K.fmt_int(score), 200, HORIZONTAL_ALIGNMENT_RIGHT],
-			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], ["S%d" % stage, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
+			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], ["BONUS" if Campaign.is_bonus(stage) else "S%d" % stage, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
 		var l := label(part[0], &"TypedLabel", part[2])
 		l.add_theme_font_size_override(&"font_size", 32)
 		if mine:

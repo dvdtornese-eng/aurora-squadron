@@ -7,6 +7,9 @@ extends RefCounted
 ## La campagna cresce in tre modi: ogni azione porta più nemici di quadro in quadro (`_many`), tra un'azione e l'altra aumenta
 ## la pattuglia, e ogni nemico nuovo si presenta da solo, con la sua azione `debut:<nome>`, prima di mescolarsi agli altri.
 ## Un'azione che chiede un nemico non ancora presentato ne fa arrivare uno più semplice.
+##
+## Il copione chiede delle parti (`raptor`, `flak`…): chi le fa cambia di capitolo in capitolo, con il debutto di ogni attore
+## (`Roster`). Ogni comparsa porta con sé il cast del suo momento.
 
 const START := 0.02
 const END := 0.965
@@ -22,8 +25,12 @@ const SHIPS := {
 	&"gunboat": Enemy.Ship.GUNBOAT, &"torpedo_boat": Enemy.Ship.TORPEDO,
 	&"destroyer": Enemy.Ship.DESTROYER, &"submarine": Enemy.Ship.SUBMARINE,
 }
-## In mare aperto ogni mezzo diventa la nave corrispondente.
+## In mare aperto ogni mezzo diventa la nave corrispondente, e nel vuoto mezzi e navi diventano aerei.
 const AT_SEA := {&"tank": &"torpedo_boat", &"flak": &"destroyer", &"truck": &"gunboat"}
+const IN_SPACE := {
+	&"tank": &"viper", &"flak": &"gunship", &"truck": &"raptor",
+	&"gunboat": &"raptor", &"torpedo_boat": &"viper", &"destroyer": &"titan", &"submarine": &"lancer",
+}
 
 
 ## Una comparsa: quando (0..1 del quadro), con quale seme, che cosa.
@@ -39,6 +46,8 @@ class Cue extends RefCounted:
 	var tier: int
 	## Vero: arriva di sicuro la variante più forte (serve a presentarla).
 	var top: bool
+	## Chi fa ogni parte in questo momento: { parte: attore }.
+	var cast: Dictionary[StringName, StringName]
 
 
 var _rng: Mulberry
@@ -47,6 +56,8 @@ var _beat: StringName
 var _stage: StageData
 ## Nemici già presentati, in questo quadro o in uno prima.
 var _known: Dictionary[StringName, bool] = {}
+## Non si modifica mai: a ogni cambio se ne fa uno nuovo, perché le comparse già scritte tengono il loro.
+var _cast: Dictionary[StringName, StringName] = {}
 
 
 static func build(stage: StageData) -> Array[Cue]:
@@ -63,6 +74,7 @@ func _add(at: float, action: StringName, arg: Variant = null, arg2 := 0, tier :=
 	c.arg = arg
 	c.arg2 = arg2
 	c.tier = tier
+	c.cast = _cast
 	_cues.append(c)
 	return c
 
@@ -70,16 +82,17 @@ func _add(at: float, action: StringName, arg: Variant = null, arg2 := 0, tier :=
 func _build(stage: StageData) -> Array[Cue]:
 	_stage = stage
 	_rng = Mulberry.new(stage.number * 7919 + 17)
+	_cast = Roster.cast_at(stage)
 	for id: StringName in Roster.INFO:
-		if Roster.first_stage(id) < stage.number:
-			_known[id] = true
+		if Roster.met(id, stage):
+			_learn(id)
 	var beats := stage.screenplay.split(" ", false)
 	var cut := beats.find("mission")
 	if cut < 0:
 		_write_beats(beats, 0, beats.size(), START, END)
 	else:
 		# La missione ha il suo tratto di strada: le azioni scritte prima e dopo si dividono quello che resta.
-		var length := Campaign.stage_length(stage.number)
+		var length := stage.length()
 		var from := stage.mission.start / length
 		var to := (stage.mission.start + stage.mission.length) / length
 		_write_beats(beats, 0, cut, START, from)
@@ -87,6 +100,13 @@ func _build(stage: StageData) -> Array[Cue]:
 		_write_beats(beats, cut + 1, beats.size(), to, END)
 	_cues.sort_custom(func(p: Cue, q: Cue) -> bool: return p.at < q.at or (p.at == q.at and p.order < q.order))
 	return _cues
+
+
+## Chi conosce un attore ha imparato anche la parte che fa.
+func _learn(id: StringName) -> void:
+	_known[id] = true
+	for role: StringName in Roster.roles(id):
+		_known[role] = true
 
 
 ## Le azioni da `first` a `last` (escluso) si dividono in parti uguali il tratto da `from` a `to`.
@@ -99,6 +119,9 @@ func _write_beats(beats: PackedStringArray, first: int, last: int, from: float, 
 		_beat = StringName(word[0])
 		if _beat == &"debut":
 			_write_debut(a, span, arg)
+			continue
+		if _beat == &"foe":
+			_write_foe(a, span, arg, int(word[2]) if word.size() > 2 else _many(2, 4))
 			continue
 		_write_beat(a, span, arg)
 		if _beat != &"lull":
@@ -129,7 +152,7 @@ func _write_mission(from: float, to: float, length: float) -> void:
 
 ## Quanti: `few` nel primo quadro, `lots` nell'ultimo.
 func _many(few: int, lots: int) -> int:
-	return roundi(lerpf(few, lots, Campaign.ramp(_stage.number)))
+	return roundi(lerpf(few, lots, Campaign.ramp(_stage.level())))
 
 
 # ================= comparse =================
@@ -147,16 +170,20 @@ func _mini(at: float, path: StringName) -> void:
 	_formation(at, path, _many(4, 5))
 
 
+## La parte adatta al terreno del quadro.
+func _suited(id: StringName) -> StringName:
+	if _stage.is_sea():
+		return AT_SEA.get(id, id)
+	if _stage.is_space():
+		return IN_SPACE.get(id, id)
+	return &"tank" if not _stage.has_water() and SHIPS.has(id) else id
+
+
 ## Un nemico per nome, o quello più semplice che ne prende il posto.
 func _one(at: float, id: StringName) -> void:
-	if _stage.is_sea() and AT_SEA.has(id):
-		id = AT_SEA[id]
-	elif not _stage.has_water() and SHIPS.has(id):
-		id = &"tank"
+	id = _suited(id)
 	while not _known.has(id):
-		id = INSTEAD[id]
-		if _stage.is_sea() and AT_SEA.has(id):
-			id = AT_SEA[id]
+		id = _suited(INSTEAD[id])
 	match id:
 		&"hornet": _mini(at, &"snake")
 		&"raptor": _add(at, &"jet")
@@ -187,8 +214,14 @@ func _column(at: float, trucks: int, tanks: int) -> void:
 # ================= azioni =================
 
 ## Un nemico nuovo: prima uno solo, con lo schermo libero per guardarlo, poi un secondo incontro.
+## Un attore prende da qui in poi le sue parti; se non è ancora pronto si presenta chi le fa adesso.
 func _write_debut(a: float, s: float, id: StringName) -> void:
-	_known[id] = true
+	var roles := Roster.roles(id)
+	if Roster.ready(id):
+		_learn(id)
+		_give(id, roles)
+	if not roles.is_empty():
+		id = roles[0]
 	var first := _cues.size()
 	var again := a + s * 0.52
 	match id:
@@ -212,6 +245,23 @@ func _write_debut(a: float, s: float, id: StringName) -> void:
 			_one(again, id)
 	for i in range(first, _cues.size()):
 		_cues[i].top = true
+
+
+func _give(id: StringName, roles: Array) -> void:
+	_cast = _cast.duplicate()
+	for role: StringName in roles:
+		_cast[role] = id
+
+
+## `count` nemici di un tipo preciso, anche se in questo quadro la sua parte la fa un altro.
+func _write_foe(a: float, s: float, id: StringName, count: int) -> void:
+	var roles := Roster.roles(id)
+	var role: StringName = id if roles.is_empty() else roles[0]
+	var before := _cast
+	if Roster.ready(id):
+		_give(id, [role])
+	_series(a, s, count, [role])
+	_cast = before
 
 
 func _write_beat(a: float, s: float, arg: StringName) -> void:
@@ -275,14 +325,14 @@ func _write_beat(a: float, s: float, arg: StringName) -> void:
 		&"lull":      # respiro: niente pattuglia, poco da colpire
 			_mini(a + s * 0.1, &"snake")
 			_one(a + s * 0.5, &"truck")
-			if _stage.number >= 5:
+			if _stage.level() >= 5:
 				_one(a + s * 0.8, &"raptor")
 		&"finale":
 			_formation(a, &"fan")
 			_one(a + s * 0.2, &"viper")
 			_formation(a + s * 0.4, &"split")
 			_one(a + s * 0.6, &"flak")
-			if _stage.number >= 3:
+			if _stage.level() >= 3:
 				_column(a + s * 0.1, 2, 1)
 				_one(a + s * 0.75, &"gunship")
 
