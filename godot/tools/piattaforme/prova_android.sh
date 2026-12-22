@@ -33,7 +33,7 @@ LIMITE=3000 adb logcat -v time > "$foto/tutto.log" 2>/dev/null &      # resta an
 avvia; scatta titolo
 tocca 500 900; sleep 6; scatta menu
 tocca 500 400; sleep 8; scatta hangar
-tocca 500 110; sleep 30; scatta volo
+tocca 500 110; sleep 75; scatta volo
 adb shell input swipe $((L / 2)) $((A * 3 / 5)) $((L / 5)) $((A / 2)) 1500; sleep 8; scatta volo_comandi
 adb shell input keyevent KEYCODE_BACK; sleep 4; scatta pausa
 adb shell input keyevent KEYCODE_HOME; sleep 5
