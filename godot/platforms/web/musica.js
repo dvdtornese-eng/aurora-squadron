@@ -15,6 +15,19 @@
 	const ANTICIPO = 0.02;      // secondi: gli strati partono tutti nello stesso istante, appena avanti
 	const tracce = new Map();   // nome → { stato, buffer, durata, ciclo }
 	const lettori = [null, null];
+	const APERTO = 20000;       // hertz: da qui in su il filtro è come se non ci fosse
+	let filtro = null;          // passa-basso comune: pausa, pericolo, momenti di calma
+
+	function uscita() {
+		if (!filtro) {
+			filtro = ctx.createBiquadFilter();
+			filtro.type = 'lowpass';
+			filtro.Q.value = -3;    // in decibel: nessuna gobba prima del taglio
+			filtro.frequency.value = APERTO;
+			filtro.connect(ctx.destination);
+		}
+		return filtro;
+	}
 
 	// In fondo a un ciclo ci sono «coda» secondi del suo inizio: sfumati sull'attacco, la fine ci passa sopra senza scatti.
 	function cuci(buffer, coda) {
@@ -77,7 +90,7 @@
 			const guadagni = strati.map((_, k) => {
 				const g = ctx.createGain();
 				g.gain.value = [a, b, c][k];
-				g.connect(ctx.destination);
+				g.connect(uscita());
 				return g;
 			});
 			lettori[i] = { strati, guadagni, sorgenti: [], da: 0, inizio: 0, fermo: true };
@@ -86,6 +99,9 @@
 		volumi(i, a, b, c) {
 			const l = lettori[i];
 			if (l) l.guadagni.forEach((g, k) => g.gain.setTargetAtTime([a, b, c][k], ctx.currentTime, 0.012));
+		},
+		taglio(hz) {
+			uscita().frequency.setTargetAtTime(Math.min(hz, APERTO, ctx.sampleRate / 2), ctx.currentTime, 0.012);
 		},
 		ferma(i) {
 			const l = lettori[i];

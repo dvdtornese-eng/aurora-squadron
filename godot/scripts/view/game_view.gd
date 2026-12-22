@@ -339,6 +339,7 @@ func _get_ready(next: int) -> bool:
 			ExtraPack.hurry(pack)
 		return false
 	if _loader == null:
+		ExtraPack.open_songs(next)
 		_loader = StageLoader.new(Campaign.stage(next), sim.pilot)
 	return not _loader.step()
 

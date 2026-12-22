@@ -6,7 +6,8 @@ extends UiScreen
 const PARTS := [
 	["ENGINE", "Made with Godot Engine.\nCopyright (c) 2014-present Godot Engine contributors.\nCopyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.\nReleased under the MIT license, printed at the end of this page."],
 	["ARTWORK", "Aircraft, ships, instruments and effects were made for this game.\nPilot portraits and paintings were created with a generative AI model (FLUX.2 klein) and retouched."],
-	["MUSIC AND SOUND", "Original themes, performed with a generative AI model (ACE-Step).\nEffects built from CC0 recordings collected by Craig Smith at the University of Southern California (archive.org), plus synthesis."],
+	["MUSIC", "\"Surf Shimmy\", \"District Four\", \"Aces High\", \"Funk Game Loop\", \"Hotrock\", \"Mistake the Getaway\", \"World Vice\", \"Spy Groove\", \"Laser Groove\", \"Robo-Western\", \"Hot Pursuit\", \"Fantasia Fantasia\", \"Obliteration\", \"Disco con Tutti\", \"Clash Defiant\", \"Curse of the Scarab\", \"Gustav Sting\", \"The Curtain Rises\", \"Greta Sting\"\nKevin MacLeod (incompetech.com)\n\n\"Marathon Man\", \"Bustin Loose\", \"Ectoplasm\", \"Hard Bounce\", \"Hi Fi Brutality\", \"Groovy Baby\"\nJason Shaw (audionautix.com)\n\nLicensed under Creative Commons: By Attribution 4.0\nhttp://creativecommons.org/licenses/by/4.0/\nThe tracks were shortened and looped for this game.\n\n\"Brute Force\"\nvitalezzz (opengameart.org), CC0\n\n\"Alien Shore\" was created with a generative AI model (ACE-Step)."],
+	["SOUND", "Effects built from CC0 recordings collected by Craig Smith at the University of Southern California (archive.org), plus synthesis."],
 	["TERRAIN TEXTURES", "Poly Haven (polyhaven.com), CC0."],
 	["TYPEFACES", "Saira Stencil One, Barlow Condensed and Courier Prime, under the SIL Open Font License 1.1 (openfontlicense.org)."],
 	["A NOTE ON HISTORY", "It starts over the Pacific and leaves history behind. Pilots, squadrons, enemies and events are all invented."],

@@ -10,7 +10,6 @@ brief = "Octopus was digging here long before the war. Grab what the machines le
 calls = PackedStringArray("start bolt The Moon! No air, no enemies, many coins. Beep!")
 world = 4
 scenery = &"moon"
-music = &"teatro_08"
 bonus = true
 rank = 9
 seconds = 75.0

@@ -39,6 +39,11 @@ static func display_name(who: StringName) -> String:
 	return CAST[who].name
 
 
+## Il suono che lo annuncia alla radio. La voce sconosciuta ha già quello di Octopus.
+static func sound(who: StringName) -> StringName:
+	return StringName("radio_%s" % (&"octopus" if who == &"shadow" else who))
+
+
 static func tint(who: StringName) -> Color:
 	return CAST[who].tint
 

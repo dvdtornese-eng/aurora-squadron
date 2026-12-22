@@ -186,7 +186,7 @@ func _interfaccia_e_catalogo() -> void:
 			and not AudioServer.is_bus_effect_enabled(musica_bus, 0), "passa-basso spento sulla Musica")
 	var comp := AudioServer.get_bus_effect(musica_bus, 1) as AudioEffectCompressor
 	_ok(comp != null and comp.sidechain == &"Esplosioni", "compressore con sidechain Esplosioni")
-	_ok(audio.catalogo.eventi.size() == 48, "48 eventi in catalogo (%d)" % audio.catalogo.eventi.size())
+	_ok(audio.catalogo.eventi.size() == 90, "90 eventi in catalogo (%d)" % audio.catalogo.eventi.size())
 	var senza: PackedStringArray = []
 	for e: Catalogo.Evento in audio.catalogo.eventi.values():
 		if e.varianti.is_empty():
@@ -393,12 +393,23 @@ func _musica_strati() -> void:
 				and salto < 0.1,
 				"tensione %.2f: base %.2f ritmo %.2f eroico %.2f, rampa senza salti (%.3f)" % [t, b, r, e, salto])
 	audio.tensione(0.0)
+	audio.musica(&"teatro_03", &"subito")
+	await _aspetta(1.0)
+	_ok(absf(m.taglio() - m.TAGLIO_CALMA) < 40.0 and AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"Musica"), 0),
+			"brano di un quadro senza nemici: musica velata (%.0f Hz)" % m.taglio())
+	audio.tensione(0.15)
+	await _aspetta(3.0)
+	_ok(m.taglio() == m.TAGLIO_APERTO, "bastano i primi nemici, e la musica si apre (%.0f Hz)" % m.taglio())
+	audio.tensione(0.0)
+	audio.musica(&"menu", &"subito")
+	await _aspetta(1.3)
+	_ok(m.taglio() == m.TAGLIO_APERTO, "il menu non si vela mai")
 
 
 func _musica_cambi() -> void:
 	_titolo("Musica: cambi di brano")
 	var m := audio.lettore_musica
-	for brano: StringName in [&"teatro_01", &"boss_portaerei", &"teatro_02"]:
+	for brano: StringName in [&"teatro_01", &"boss_predoni", &"teatro_02"]:
 		audio.prepara_musica(brano)
 	audio.musica(&"menu", &"subito")  # già in corso: non riparte
 	_ok(m.posizione() > 1.0, "chiedere il brano in corso non lo fa ripartire")
@@ -424,9 +435,9 @@ func _musica_cambi() -> void:
 			"cambia anche al punto di ciclo (scarto %.0f ms)" % [scarto * 1000.0])
 
 	await _aspetta(0.4)
-	audio.musica(&"boss_portaerei", &"sfuma")
+	audio.musica(&"boss_predoni", &"sfuma")
 	await _aspetta(0.6)
-	_ok(m.lettori_attivi() == 2 and audio.musica_corrente() == &"boss_portaerei", "dissolvenza incrociata")
+	_ok(m.lettori_attivi() == 2 and audio.musica_corrente() == &"boss_predoni", "dissolvenza incrociata")
 	await _aspetta(1.3)
 	_ok(m.lettori_attivi() == 1, "dissolvenza finita")
 	audio.ferma_musica(0.3)
@@ -517,7 +528,7 @@ func _file_in_ritardo() -> void:
 	_ok(audio.musica_corrente() == &"menu" and audio.lettore_musica.posizione() > 0.05, "la musica chiesta prima parte da sola")
 	_ok(_evento(&"ui_errore").varianti.size() == 1 and _evento(&"mare_ciclo").varianti.size() == 1, "i suoni ci sono")
 	audio.ferma_musica(0.0)
-	audio.musica(&"boss_caccia", &"subito")
+	audio.musica(&"boss_mutanti", &"subito")
 	audio.ferma_musica(0.0)
 	audio.file_arrivati()
 	await _aspetta(0.1)
@@ -700,7 +711,7 @@ func _musica_in_ritardo() -> void:
 		var brano: String = f.get_slice("_", 0) + "_" + f.get_slice("_", 1)
 		pesi[brano] = pesi.get(brano, 0) + FileAccess.get_file_as_bytes("res://assets/audio/musica_web/" + f).size()
 	_ok(_tracce("musica_web") == _tracce("musica"), "ogni strato ha la sua versione leggera")
-	_ok(pesi["teatro_01"] < 1200000 and pesi["menu_base.ogg"] < 400000 and pesi.values().reduce(func(a: int, b: int) -> int: return a + b) < 11000000,
+	_ok(pesi["teatro_01"] < 500000 and pesi["menu_base.ogg"] < 400000 and pesi.values().reduce(func(a: int, b: int) -> int: return a + b) < 9000000,
 			"e pesa poco: quadro 1 %d kB, menu %d kB" % [pesi["teatro_01"] / 1000, pesi["menu_base.ogg"] / 1000])
 	_arriva(WEB, "musica")
 	_arriva(WEB, "menu_base")
@@ -721,27 +732,26 @@ func _musica_in_ritardo() -> void:
 	audio.riprova_musica()
 	await _aspetta(0.2)
 	_ok(m.lettori_attivi() == 0 and m.atteso() == &"teatro_05", "poi silenzio, anche se arriva un pacco che non lo contiene")
-	for strato: String in ["base", "ritmo", "eroico"]:
-		_arriva(WEB, "teatro_05_" + strato)
+	_arriva(WEB, "teatro_05_base")
 	audio.riprova_musica()
 	await _aspetta(0.6)
 	var entrata: float = m._lettori[m._attivo].sfumo
-	_ok(audio.musica_corrente() == &"teatro_05" and m._brani[&"teatro_05"].strati.size() == 3 and entrata > 0.0 and entrata < 0.9,
-			"arriva: entra in dissolvenza coi suoi tre strati (%.2f)" % entrata)
-	audio.musica(&"boss_caccia", &"battuta", &"boss_portaerei")
+	_ok(audio.musica_corrente() == &"teatro_05" and entrata > 0.0 and entrata < 0.9,
+			"arriva: entra in dissolvenza (%.2f)" % entrata)
+	audio.musica(&"boss_mutanti", &"battuta", &"boss_predoni")
 	await _aspetta(0.2)
 	_ok(audio.musica_corrente() == &"teatro_05", "boss senza musica né riserva: continua quella del quadro")
-	_arriva(WEB, "boss_portaerei_base")
+	_arriva(WEB, "boss_predoni_base")
 	m.riprova()
-	audio.musica(&"boss_caccia", &"subito", &"boss_portaerei")
+	audio.musica(&"boss_mutanti", &"subito", &"boss_predoni")
 	await _aspetta(0.6)
 	audio.riprova_musica()
 	await _aspetta(0.6)
-	_ok(audio.musica_corrente() == &"boss_portaerei" and m.atteso() == &"boss_caccia", "con la riserva: suona subito quella")
-	_arriva(WEB, "boss_caccia_base")
+	_ok(audio.musica_corrente() == &"boss_predoni" and m.atteso() == &"boss_mutanti", "con la riserva: suona subito quella")
+	_arriva(WEB, "boss_mutanti_base")
 	audio.riprova_musica()
 	await _aspetta(0.6)
-	_ok(audio.musica_corrente() == &"boss_caccia" and m.lettori_attivi() == 2, "e il brano giusto le subentra")
+	_ok(audio.musica_corrente() == &"boss_mutanti" and m.lettori_attivi() == 2, "e il brano giusto le subentra")
 	audio.musica(&"teatro_07", &"sfuma", &"teatro_05")
 	_ok(m._attesa_riserva == m.ATTESA_RISERVA, "un brano che tarda si aspetta in silenzio")
 	m._attesa_riserva = 0.3
@@ -831,11 +841,11 @@ func _campioni() -> void:
 	await _aspetta(0.5)
 	_ok(m.lettori_attivi() == 1, "il vecchio è uscito")
 	audio.prepara_musica(&"teatro_02")
-	audio.prepara_musica(&"boss_portaerei")
+	audio.prepara_musica(&"boss_predoni")
 	await _aspetta(0.4)
 	var menu: RefCounted = m._brani[&"menu"]
 	var seq: OggPacketSequence = (menu.flussi[0] as AudioStreamOggVorbis).packet_sequence
-	_ok(not menu.decodificato and m._brani[&"teatro_01"].decodificato and m._brani[&"boss_portaerei"].decodificato,
+	_ok(not menu.decodificato and m._brani[&"teatro_01"].decodificato and m._brani[&"boss_predoni"].decodificato,
 			"si tengono in memoria il brano in corso e gli ultimi due preparati")
 	_ok(seq.get_length() > 7.0, "il brano liberato resta intero")
 	_finiti.clear()

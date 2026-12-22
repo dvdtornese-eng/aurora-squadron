@@ -44,17 +44,17 @@ func _run() -> void:
 	_game.to_menu()
 	await process_frame
 	_open("zombies")
+	_open("music_zombies")
 	await _waves()
 	var campaign: GDScript = load("res://scripts/campaign/campaign.gd")
 	var chapter := 0
 	for stage: int in campaign.ORDER:
 		if stage == 2:
-			for pack: String in ["music", "planes", "charts", "chapter_1"]:
+			for pack: String in ["music", "planes", "charts", "chapter_1", "music_1"]:
 				_open(pack)
 		elif campaign.chapter_of(stage) > maxi(chapter, 1):
-			if campaign.chapter_of(stage) == 2:
-				_open("music_late")
 			_open("chapter_%d" % campaign.chapter_of(stage))
+			_open("music_%d" % campaign.chapter_of(stage))
 		chapter = campaign.chapter_of(stage)
 		print("quadro ", stage)
 		_game.start(stage)
