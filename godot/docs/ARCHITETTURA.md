@@ -39,7 +39,7 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 - Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
 - Anche i boss crescono: la portaerei comincia con due postazioni e ne sveglia una ogni otto secondi, gli assi del quadro 2 non fanno raffiche
   finché sono in due, la fila di bombe del bombardiere ha un varco che si sposta, fino al quadro 4 il boss porta sempre un POWER UP
-  (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, sei piloti e almeno quattro partite: con meno, oscilla troppo.
+  (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, tutti i piloti e almeno quattro partite: con meno, oscilla troppo.
 - `tests/prova_progressione.gd` vola tutti i quadri e ferma le modifiche che rompono queste regole; stampa la tabella per regolarle.
 
 | Quadro | Novità | Andatura | Volo |
@@ -138,7 +138,8 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 ## Dove si cambia
 | Cosa | Dove |
 |---|---|
-| Piloti e quadri | `data/pilots`, `data/stages` (`tools/dati/genera_dati.gd` li rifà dall'originale, copioni esclusi) |
+| Piloti, aerei e armi | `data/pilots`, `scripts/combat/gun.gd`; come se ne aggiunge uno: `PILOTI.md` |
+| Quadri | `data/stages` |
 | Nemici: vita, punti, quadro d'esordio | `scripts/campaign/roster.gd`, `spawner.gd` |
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
 | Missioni | `mission` in `data/stages`, regole in `scripts/campaign/mission.gd`, disegno in `scripts/view/ally_view.gd` e `scripts/ui/hud/hud_objective.gd` |

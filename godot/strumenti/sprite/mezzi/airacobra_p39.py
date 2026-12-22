@@ -13,6 +13,11 @@ META = dict(id='airacobra', cartella='aircraft', nome='P-39 AIRACOBRA', apertura
 OLIVA, MEDIO, GRIGIO, CELESTE, BIANCO = '#4a5637', '#627843', '#a3a9a8', '#73dfff', '#eceae2'
 
 
+def insegna(t, x, y, r):
+    """La coccarda australiana del Pacifico: azzurro e bianco, senza rosso."""
+    t.coccarda(x, y, r, [(1, '#eceae2'), (.94, '#24508f'), (.50, '#eceae2')])
+
+
 def rett(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
@@ -45,7 +50,7 @@ def livrea():
         # punte d'ala celesti con filetto bianco
         t.poligono(rett(s * 4.5, -.5, s * 5.4, 2.4), CELESTE)
         t.poligono(rett(s * 4.36, -.5, s * 4.45, 2.4), BIANCO)
-        t.stella_usa(s * 3.45, .92, .68)
+        insegna(t, s * 3.45, .92, .68)
     for y in (3.55, 2.75, 1.95, -.35, -1.5, -2.2, -3.4):
         t.pannello([(-.55, y), (.55, y)])
     t.pannello([(-.27, 3.5), (-.22, 1.95)])
@@ -62,7 +67,7 @@ def livrea():
         for x in (1.05, 2.8, 4.3):
             g.pannello([(s * x, 1.85), (s * x, -.2)])
         g.poligono(rett(s * 4.5, -.5, s * 5.4, 2.4), CELESTE)
-        g.stella_usa(s * 3.45, .92, .68)
+        insegna(g, s * 3.45, .92, .68)
     g.rettangolo(-.5, -3.02, .5, -2.55, BIANCO)
     g.fuliggine(0, -.5, 2.6, .3, .6)
     g.invecchia(1)
@@ -81,7 +86,7 @@ def livrea():
     l.poligono([(.82, .46), (1.08, .13), (.82, -.2), (.56, .13)], BIANCO)          # rombo di Aiko (simmetrico: si legge dai due lati)
     l.poligono([(.82, .3), (.95, .13), (.82, -.04), (.69, .13)], '#14323c')
     l.rettangolo(-3.02, -1, -2.55, 1.0, BIANCO)
-    l.stella_usa(-1.85, .02, .42)
+    insegna(l, -1.85, .02, .42)
     l.fessura([(-4.05, .1), (-4.05, 1.45)])
     l.invecchia(.8)
     return t, g, l

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_pilot"]
+
+[resource]
+script = ExtResource("1_pilot")
+id = &"archie"
+pilot_name = "ARCHIE WHITLOCK"
+tag = "Wing Commander · Britain"
+nation = &"gb"
+bio = "He retired twice. Both times the sky called back, and he answered with polished boots, a flask of tea and impeccable aim."
+weapon = "EIGHT BROWNINGS — wing guns that cross just ahead of you"
+perk = "STIFF UPPER LIP — combos last 50% longer"
+plane_name = "SPITFIRE MK V"
+role = "Interceptor"
+sprite = &"spitfire"
+accent = Color(0.55686275, 0.65098039, 1, 1)
+bolt_color = Color(0.70588235, 0.76862745, 1, 1)
+pack = &"spitfire"
+gun = &"wings"
+speed = 1.1
+fire_rate = 1.3
+damage = 0.9
+hit_radius = 5.4
+combo_mult = 1.5
+stats = PackedInt32Array(4, 5, 2, 3)

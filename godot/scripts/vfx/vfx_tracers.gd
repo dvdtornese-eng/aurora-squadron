@@ -14,7 +14,7 @@ var _count: int = 0
 
 
 func setup(p_styles: Array[VfxTracerStyle]) -> void:
-	styles = p_styles
+	styles.assign(p_styles.map(func(s: VfxTracerStyle) -> VfxTracerStyle: return s.duplicate()))      # copie: `paint` le cambia
 	material = ShaderMaterial.new()
 	(material as ShaderMaterial).shader = preload("res://shaders/vfx/tracer.gdshader")
 	multimesh = MultiMesh.new()
@@ -36,6 +36,11 @@ func style(id: StringName) -> int:
 			return i
 	push_error("Stile di tracciante sconosciuto: %s" % id)
 	return 0
+
+
+## Cambia colore a uno stile: ogni pilota ha i suoi traccianti.
+func paint(style_index: int, color: Color) -> void:
+	styles[style_index].color = color
 
 
 func begin() -> void:

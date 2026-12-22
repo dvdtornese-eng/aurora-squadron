@@ -237,6 +237,6 @@ func _draw_combo() -> void:
 		UiStyle.text(self, UiStyle.TITLE, Vector2.ZERO, "×%s" % String.num(sim.multiplier, 1).trim_suffix(".0"), 74, hot, HORIZONTAL_ALIGNMENT_RIGHT, 14)
 		draw_set_transform(Vector2.ZERO)
 	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 2), Vector2(right, y + 40.0), "COMBO %d" % sim.combo, 34, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_RIGHT, 10)
-	var k := clampf(sim.combo_t / K.COMBO_TIME, 0.0, 1.0)
+	var k := clampf(sim.combo_t / sim.combo_time, 0.0, 1.0)
 	draw_rect(Rect2(right - 170.0, y + 52.0, 170.0, 9.0), Color(UiStyle.NAVY, 0.6))
 	draw_rect(Rect2(right - 168.0 + 166.0 * (1.0 - k), y + 54.0, 166.0 * k, 5.0), hot)

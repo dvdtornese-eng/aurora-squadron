@@ -20,7 +20,7 @@ const MENU := &"menu"
 const HANGAR := &"hangar"
 ## Tutto il quadro 1 con l'aereo del primo pilota: serve per qualunque volo.
 const FLIGHT := &"flight"
-## Gli aerei degli altri piloti, in volo e sulla giostra dell'hangar (che intanto mostra il disegno del menu).
+## Gli aerei dei primi piloti dopo quello di partenza, in volo e sulla giostra dell'hangar (che intanto mostra il disegno del menu).
 const PLANES := &"planes"
 const GALLERY := &"gallery"
 ## Musiche del quadro 1, dell'hangar e degli esiti; e tutte le altre. Per volare non si aspettano: la musica entra quando arriva.
@@ -35,8 +35,12 @@ const ZOMBIES := &"zombies"
 ## Nell'ordine in cui si scaricano.
 const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, CHAPTERS[0], MUSIC_LATE,
 	CHAPTERS[1], CHAPTERS[2], CHAPTERS[3], ZOMBIES]
+## Un aereo per pacco, con tutte le sue immagini e il ritratto del pilota: si scaricano solo se il giocatore lo guarda o lo sceglie.
+## Il nome è quello dello sprite.
+const ON_DEMAND: Array[StringName] = [&"spitfire", &"shinden", &"warhawk"]
 const POLL := 0.25
 
+## Vero quando non c'è più niente in arrivo.
 var complete := true
 var _missing: Array[StringName] = []
 var _awaited: Array[StringName] = []
@@ -52,7 +56,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_page = JavaScriptBridge.get_interface("auroraPacks")
 	if _page != null:
-		_missing.assign(PACKS)
+		_missing.assign(PACKS + ON_DEMAND)
 	complete = _missing.is_empty()
 	set_process(not complete)
 
@@ -63,8 +67,9 @@ func has(pack: StringName) -> bool:
 
 func packs_for(stage: int) -> Array[StringName]:
 	var out: Array[StringName] = [FLIGHT]
-	if Profile.pilot != Campaign.PILOT_IDS[0]:
-		out.append(PLANES)
+	var plane := Campaign.pilot(Profile.pilot).pack
+	if plane != &"":
+		out.append(plane)
 	if stage == Survival.STAGE:
 		out.append(ZOMBIES)      # il resto è già in quello del volo
 	elif stage > 1:
@@ -76,6 +81,11 @@ func packs_for(stage: int) -> Array[StringName]:
 func hurry(pack: StringName) -> void:
 	if not has(pack):
 		_page.want(String(pack))
+
+
+## Il pacco con la giostra di un aereo.
+func gallery_of(sprite: StringName) -> StringName:
+	return sprite if ON_DEMAND.has(sprite) else GALLERY
 
 
 func missing_for(stage: int) -> bool:
@@ -156,10 +166,10 @@ func _mount(pack: StringName) -> void:
 		_page.again(String(pack))
 		return
 	_missing.erase(pack)
-	complete = _missing.is_empty()
+	set_process(not _missing.is_empty())
 	mounted.emit(pack)
-	if complete:
-		set_process(false)
+	if not complete and _missing.all(ON_DEMAND.has):
+		complete = true
 		completed.emit()
 	if is_waiting() and _awaited.all(has):
 		_awaited.clear()
