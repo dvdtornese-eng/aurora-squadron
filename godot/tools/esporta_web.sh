@@ -9,6 +9,11 @@ qui="$(cd "$(dirname "$0")/.." && pwd)"
 out="$(mkdir -p "$1" && cd "$1" && pwd)"
 python3 "$qui/tools/controlla_motore_web.py"
 rm -f "$out"/*.bin "$out"/*.pck
+# Il motore ridotto non ha le funzioni superate di Godot: nell'editor vanno, sul web il volo non si aprirebbe
+if grep -rnE "Image\.create\(" "$qui/scripts"; then
+	echo "Sul web Image.create non c'è: usare Image.create_empty" >&2
+	exit 1
+fi
 rm -rf "$qui/.godot/exported"      # le risorse convertite in passato non si aggiornano se cambia uno script
 "${GODOT:-godot}" --headless --path "$qui" --export-release Web "$out/index.html"
 # Le risorse nel pacco devono avere gli stessi valori del progetto
