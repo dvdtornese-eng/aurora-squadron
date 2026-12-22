@@ -21,7 +21,7 @@ func build() -> void:
 	_panel.add_child(c)
 	var sim := Game.sim
 	var training := ui.hud.tutorial.can_skip()
-	c.add_child(label("TRAINING" if training else "STAGE %d OF %d · %s" % [sim.level, Campaign.STAGE_COUNT, sim.mode.title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	c.add_child(label("TRAINING" if training else "%s · %s" % [sim.stage.heading(), sim.mode.title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label("PAUSED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label(sim.stage.title.get_slice(" · ", 0), &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(HSeparator.new())

@@ -38,7 +38,12 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
   `Campaign.ORDER`. Il 20 è riservato alla modalità zombie, che non fa parte della campagna.
 - `Sim.stage.number` dice **quale** quadro è; `Sim.level` dice **quanto è duro** (da 1 a 11, `StageData.rank`): vite, punti e boss si regolano
   con `level`. Nei quadri della campagna i due numeri coincidono, nei bonus no.
-- Ogni quadro ha la sua scheda in `data/stages/stage_NN.tres`, ogni capitolo in `data/chapters/chapter_N.tres`.
+- Ogni quadro ha la sua scheda in `data/stages/stage_NN.tres`, ogni capitolo in `data/chapters/chapter_N.tres` (titolo, colore, testi).
+- `Campaign.drafts` elenca i quadri che aspettano ancora il loro scenario: non si volano e sulla mappa non ci sono. Così il ramo di
+  integrazione si può pubblicare in ogni momento. Oggi sono i quattro bonus.
+- `Profile.chapter_done(n)` dice se un capitolo è finito, `Profile.is_open(quadro)` se un quadro si può scegliere: chi sblocca qualcosa con
+  la campagna (aerei, modalità) chiede a loro.
+- Un quadro a parte (la modalità zombie) usa la sua scheda e `Campaign.stage(n)`: dopo non viene niente, `Campaign.next_of` risponde 0.
 
 ## Come si aggancia ogni lavoro
 
@@ -67,12 +72,18 @@ così i superstiti della Black Tide si mescolano ai primi mutanti, e il quadro c
 | `torpedo_boat`, in acqua | motosilurante | `serpent`, serpente di mare (4) | `skimmer`, hovercraft (9) | |
 
 Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima.
-- Un attore si dichiara in `Roster.INFO`: nome mostrato, tipo, quadro del debutto, parte. Finché è anche in `Roster.DRAFTS` **non esiste
+- Un attore si dichiara in `Roster.INFO`: nome mostrato, tipo, quadro del debutto, parte. Finché è anche in `Roster.drafts` **non esiste
   ancora**: il copione lo salta e la parte resta a chi c'era. Chi consegna disegno e comportamento lo toglie da lì, e il gioco lo usa subito.
 - Il comportamento è quello della parte, a meno che `Spawner.act` non ne abbia uno suo per quel nome.
 - Immagini: `assets/enemies/mutation/`, `machines/`, `invasion/`, ognuna con il suo `manifest.json`; il nome nel manifest è quello dell'attore,
   stesse misure del `CONTRATTO-ASSET.md`. I mezzi a terra e i boss del capitolo stanno nella stessa cartella.
-- Nuove parole per il copione: `foe:<nome>` e `foe:<nome>:<quanti>` chiamano un attore preciso.
+- `Sim` dà il nome dell'attore nel momento in cui il nemico entra in campo: `Enemy.role` è la parte (`raptor`), `Enemy.id` chi la fa
+  (`stinger`), e da `id` vengono disegno e annuncio. Subito dopo passa da `Spawner.dress`, vuota: lì un attore può avere vita, misura,
+  punti o rotta suoi.
+- Nelle cartelle dei capitoli i pezzi di un attore si chiamano come lui: `walker_turret`, `walker_dead`, `walker_damaged`. Si preparano da
+  soli insieme a lui (`SpriteLibrary.set_of`), e solo nei quadri dove è in scena.
+- Nuove parole per il copione: `foe:<nome>` e `foe:<nome>:<quanti>` chiamano un attore preciso, anche se la sua parte la fa ormai un altro.
+- Nel quadro del debutto il copione deve avere `debut:<nome>`: lo controlla `tests/prova_progressione.gd` appena l'attore esce da `drafts`.
 
 ### Boss
 `boss_type` sceglie il cervello (`BossBrain.for_type`), `boss_look` l'immagine, `boss_name` la scritta. Nelle schede ci sono ancora i boss già
@@ -82,6 +93,8 @@ capitoli: 3, 6, 9, 11.
 ### Peso
 Ogni capitolo ha il suo pacco nella versione web (`chapter_1` … `chapter_4` in `platforms/web/pacchi.json`) e si scarica mentre si gioca quello
 prima. Un quadro aspetta i pacchi dei capitoli fino al suo. Obiettivo: non più di 4 MB a capitolo, bonus compreso; il primo volo non deve crescere.
+Le immagini delle tre cartelle dei nemici nuovi hanno già la loro voce. **Scenari, boss e suoli nuovi vanno aggiunti al pacco del loro
+capitolo**: quello che nessuno nomina finisce nel pacco del primo volo e lo appesantisce. Le voci che cominciano con `~` possono non trovare file.
 
 ## I quadri bonus
 Uno alla fine di ogni capitolo: brevi, senza boss, pieni di monete. Si aprono finendo il capitolo e si vola subito dentro; poi restano sulla

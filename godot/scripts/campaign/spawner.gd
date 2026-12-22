@@ -11,6 +11,7 @@ const SQUAD_HP: Array[int] = [1, 2, 2, 3]
 ## Falso se per ora non c'è posto: una nave sopra un'isola, un treno dove il binario non passa.
 static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 	var rng := Mulberry.new(c.rng_seed)
+	s.cast = c.cast
 	var first_air := s.air.size()
 	var first_ground := s.ground.size()
 	if c.action == &"train" and c.top and not _rail_ready(s):
@@ -35,6 +36,12 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 	for i in range(first_ground, s.ground.size()):
 		s.ground[i].luck = rng.randf()
 	return s.air.size() > first_air or s.ground.size() > first_ground
+
+
+## Ultimo ritocco a chi entra in campo, dopo che il cast gli ha dato il nome (`e.id`) e la parte (`e.role`):
+## qui un attore può avere vita, misura o punti suoi.
+static func dress(_s: Sim, _e: Enemy) -> void:
+	pass
 
 
 static func _pick(rng: Mulberry, a: float, b: float) -> float:

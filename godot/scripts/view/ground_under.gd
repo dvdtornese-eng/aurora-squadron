@@ -29,7 +29,7 @@ var scroll := 0.0
 var _tracks: Array[Mark] = []
 var _puffs: Array[Mark] = []
 var _clock := 0.0
-var _level := -1
+var _stage := -1
 var _dirty := false
 
 
@@ -70,8 +70,8 @@ func _process(delta: float) -> void:
 	var sim: Sim = Game.sim
 	if sim != null:
 		# quadro nuovo: il terreno è un altro
-		if sim.level != _level:
-			_level = sim.level
+		if sim.stage.number != _stage:
+			_stage = sim.stage.number
 			_tracks.clear()
 			_puffs.clear()
 		scroll = sim.scroll

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 2
+title = "MUTATION"
+tagline = "The flash left something alive."
+stages = PackedInt32Array(4, 5, 6)
+bonus = 13
+tint = Color(0.55, 0.75, 0.25, 1)
+opening = "Six months later the cloud has not moved. Things grow under it. Some of them have wings, and some of them used to be aeroplanes."
+turn_title = "THE CLEANERS"
+turn_text = "Someone built machines to clean up what the flash had left. They learned fast.
+
+This morning they decided what else needs cleaning."

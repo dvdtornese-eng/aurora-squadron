@@ -27,7 +27,7 @@ func build() -> void:
 	_head = column(2)
 	_head.draw.connect(func() -> void: UiStyle.band(_head, Rect2(Vector2(-60.0, 0.0), _head.size + Vector2(120.0, 0.0)), Color(UiStyle.NAVY, 0.62)))
 	add_child(_head)
-	var fate := "ALL %d STAGES FLOWN" % Campaign.STAGE_COUNT if _won else "SHOT DOWN IN STAGE %d OF %d" % [args.stage, Campaign.STAGE_COUNT]
+	var fate := "ALL %d STAGES FLOWN" % Campaign.STAGE_COUNT if _won else "SHOT DOWN IN %s" % stage.heading()
 	var over := label("%s · %s" % [fate, Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	over.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	_head.add_child(over)
@@ -121,7 +121,7 @@ func _build_menu(stage: StageData) -> void:
 		_menu.add_child(UiButton.create("RESTART STAGE", func() -> void: ui.retry_requested.emit()))
 	else:
 		_main = UiButton.create("", func() -> void: ui.retry_requested.emit(), true, &"", 166)
-		_main.two_lines("FLY AGAIN", "STAGE %d · %s" % [stage.number, stage.title.get_slice(" · ", 0)])
+		_main.two_lines("FLY AGAIN", "%s · %s" % ["BONUS" if stage.bonus else "STAGE %d" % stage.number, stage.place()])
 		_main.sound = &"ui_avvia"
 		_menu.add_child(_main)
 	var r := row(18)

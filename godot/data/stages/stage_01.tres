@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1_cjmfg")
-title = "CORAL SEA · MAY 1942"
-brief = "Coral Sea, May 1942. Intercept the Imperial Japanese carrier strike before it reaches the Allied fleet."
+title = "CORAL SEA · FIRST WAVE"
+brief = "The Black Tide is an armada without a flag. It takes the islands one by one. Stop its first wave over the reef."
+scenery = &"coral_sea"
 boss_type = &"carrier"
-boss_name = "JAPANESE CARRIER AIR GROUP"
+boss_name = "BLACK TIDE LIGHT CARRIER"
 boss_look = &"carrier_shoho"
 screenplay = "debut:hornet air:zig debut:raptor air:split debut:gunboat lull jets air:swoop naval finale"

@@ -165,6 +165,16 @@ func reach_stage(n: int, state: Dictionary) -> void:
 	save()
 
 
+## Un capitolo è finito quando si è arrivati oltre il suo ultimo quadro; l'ultimo, vincendo la campagna.
+func chapter_done(n: int) -> bool:
+	return campaign_won or stage_reached > Campaign.chapter(n).last()
+
+
+## Si può scegliere dalla mappa: i quadri raggiunti e i bonus dei capitoli finiti.
+func is_open(stage: int) -> bool:
+	return chapter_done(Campaign.chapter_of(stage)) if Campaign.is_bonus(stage) else stage <= stage_reached
+
+
 func add_coins(n: int) -> void:
 	total_coins += n
 
@@ -231,7 +241,7 @@ static func _per_stage(from: Variant) -> Dictionary[int, int]:
 	var out: Dictionary[int, int] = {}
 	if from is Dictionary:
 		for k: String in from:
-			if int(k) >= 1 and int(k) <= Campaign.STAGE_COUNT:
+			if int(k) in Campaign.ORDER:
 				out[int(k)] = _count(from, k)
 	return out
 

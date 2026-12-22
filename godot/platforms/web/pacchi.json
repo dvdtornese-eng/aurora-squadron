@@ -45,12 +45,9 @@
 		"assets/ui/art/defeat_*",
 		"assets/ui/art/victory_*"
 	],
-	"front": [
+	"chapter_1": [
 		"assets/environments/levels/port_moresby/*",
 		"assets/environments/levels/midway/*",
-		"assets/environments/levels/aleutians/*",
-		"assets/environments/levels/guadalcanal/*",
-		"assets/environments/levels/eastern_solomons/*",
 		"assets/audio/effetti_web/arma_siluro_*",
 		"assets/audio/effetti_web/bomba_sgancio_*",
 		"assets/audio/effetti_web/pioggia_*",
@@ -69,26 +66,16 @@
 		"assets/audio/effetti_web/passaggio_aereo_6*",
 		"assets/audio/effetti_web/picchiata_nemico_3*",
 		"assets/audio/effetti_web/nemico_cannone_3*",
-		"assets/environments/ground/sand_grey.webp",
-		"assets/environments/ground/tundra.webp",
-		"assets/environments/ground/rock_dark.webp",
 		"assets/environments/ground/mud.webp",
-		"assets/environments/ground/snow.webp",
 		"assets/environments/ground/grass_dry.webp",
 		"assets/environments/ground/coral.webp",
-		"assets/enemies/air/ghost*.webp",
 		"assets/enemies/air/gunship*.webp",
-		"assets/enemies/air/hammer*.webp",
 		"assets/enemies/air/hornet_grigio*.webp",
-		"assets/enemies/air/lancer*.webp",
-		"assets/enemies/air/nightwing*.webp",
-		"assets/enemies/air/raptor_verde*.webp",
-		"assets/enemies/air/reaper*.webp",
-		"assets/enemies/air/titan*.webp",
-		"assets/enemies/air/viper*.webp",
-		"assets/enemies/air/wasp*.webp",
-		"assets/bosses/carrier_shokaku*.png",
-		"assets/bosses/transport*.png"
+		"assets/enemies/air/reaper_ace.webp",
+		"assets/enemies/air/reaper_ace_debris*.webp",
+		"assets/enemies/air/reaper_ace_n*.webp",
+		"assets/enemies/air/reaper_ace_roll*.webp",
+		"assets/enemies/air/wasp*.webp"
 	],
 	"music_late": [
 		"assets/audio/musica_web/teatro_02_*",
@@ -105,14 +92,46 @@
 		"assets/audio/musica_web/teatro_11_*",
 		"assets/audio/musica_web/boss_corazzata_*"
 	],
-	"far_front": [
+	"chapter_2": [
+		"assets/environments/levels/aleutians/*",
+		"assets/environments/levels/guadalcanal/*",
+		"assets/environments/levels/eastern_solomons/*",
+		"assets/environments/ground/sand_grey.webp",
+		"assets/environments/ground/tundra.webp",
+		"assets/environments/ground/rock_dark.webp",
+		"assets/environments/ground/snow.webp",
+		"assets/enemies/air/ghost*.webp",
+		"assets/enemies/air/hammer*.webp",
+		"assets/enemies/air/lancer*.webp",
+		"assets/enemies/air/nightwing*.webp",
+		"assets/enemies/air/raptor_verde*.webp",
+		"assets/enemies/air/reaper_ace_lunga*.webp",
+		"assets/enemies/air/titan*.webp",
+		"assets/enemies/air/viper*.webp",
+		"assets/bosses/carrier_shokaku*.png",
+		"assets/bosses/transport*.png",
+		"~assets/enemies/mutation/*.webp",
+		"~assets/enemies/mutation/*.png"
+	],
+	"chapter_3": [
 		"assets/environments/levels/henderson_field/*",
 		"assets/environments/levels/santa_cruz/*",
 		"assets/environments/levels/cape_esperance/*",
-		"assets/environments/levels/buna_gona/*",
-		"assets/environments/levels/ironbottom_sound/*",
+		"assets/enemies/air/reaper.webp",
+		"assets/enemies/air/reaper_debris*.webp",
+		"assets/enemies/air/reaper_n*.webp",
+		"assets/enemies/air/reaper_roll*.webp",
 		"assets/bosses/battleship*.png",
 		"assets/bosses/cruiser*.png",
-		"assets/bosses/carrier_zuikaku*.png"
+		"assets/bosses/carrier_zuikaku*.png",
+		"~assets/enemies/machines/*.webp",
+		"~assets/enemies/machines/*.png"
+	],
+	"chapter_4": [
+		"assets/environments/levels/buna_gona/*",
+		"assets/environments/levels/ironbottom_sound/*",
+		"assets/enemies/air/reaper_ace_ki43*.webp",
+		"~assets/enemies/invasion/*.webp",
+		"~assets/enemies/invasion/*.png"
 	]
 }
