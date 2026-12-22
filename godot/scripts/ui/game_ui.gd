@@ -51,6 +51,7 @@ var greeted := false
 ## Classifica condivisa e trofei, solo sul sito.
 var board := SquadronBoard.new()
 var hints := HintBar.new()
+var haptics := Haptics.new(self)
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
 var _back_held := false
@@ -83,6 +84,7 @@ func _ready() -> void:
 
 func bind_sim(sim: Sim) -> void:
 	hud.bind(sim)
+	haptics.bind(sim)
 
 
 func show_menu() -> void:
@@ -292,16 +294,6 @@ func _on_pad(id: int, connected: bool) -> void:
 		pause_requested.emit()
 	device = PlayerInput.first_device()
 	device_changed.emit(device)
-
-
-## Vibrazione: il controller se si gioca con quello, altrimenti il telefono.
-func buzz(ms: int) -> void:
-	if not Settings.haptics:
-		return
-	if device == PlayerInput.Device.GAMEPAD:
-		Input.start_joy_vibration(Bindings.pad, 0.5, clampf(ms / 160.0, 0.3, 1.0), ms / 1000.0)
-	else:
-		Input.vibrate_handheld(ms)
 
 
 func _unhandled_input(event: InputEvent) -> void:

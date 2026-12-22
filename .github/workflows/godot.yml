@@ -56,6 +56,8 @@ jobs:
         run: |
           timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/ui/prova_interfaccia.gd 2>&1 | tee /tmp/interfaccia.txt | tail -40
           grep -q "TUTTO BENE" /tmp/interfaccia.txt
+      - name: Prova la vibrazione
+        run: timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_vibrazione.gd
       - name: Prova copioni, scenari ed effetti
         shell: bash
         run: |
