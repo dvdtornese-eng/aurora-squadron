@@ -74,10 +74,12 @@ SOGGETTI = {
              "beard, a khaki cotton flight jacket with a soft collar, a proud and serene look.",
     "colette": "a French woman about 29 years old with short wavy chestnut hair under a tilted dark navy beret, a violet "
                "silk scarf, a black leather flight jacket, red lipstick, a daring mischievous smile with one eyebrow raised.",
-    "marsh": "a man about 45 years old changed by the sea, half human and half sea creature. One side of his face is an "
-             "ordinary weathered man with grey stubble and a kind tired smile; the other side is covered with smooth teal "
-             "fish scales with small glowing aquamarine spots, a golden fish eye and a fin instead of the ear. Small "
-             "branches of orange coral grow from his temple and shoulder. He wears a worn canvas diving suit with a brass "
+    "marsh": "a man about 45 years old changed by the sea, his face split down the middle by a clean vertical line, exactly "
+             "two eyes in all. The half on the left of the picture is an ordinary weathered man with a brown eye, grey "
+             "stubble and dark hair. The half on the right of the picture is a sea creature: smooth teal fish scales cover "
+             "the whole cheek, brow, jaw and scalp, no hair and no beard there, one round golden fish eye exactly where the "
+             "human eye would be, small glowing aquamarine spots, and a webbed fin instead of the ear. A kind tired smile. "
+             "A small branch of orange coral grows from his shoulder. He wears a worn canvas diving suit with a brass "
              "collar ring.",
     "ooma": "a gentle alien pilot, not human: smooth pearl-lilac skin, very large dark violet eyes with tiny star "
             "reflections, no hair, two elegant curved crests sweeping back from the forehead, faint glowing violet lines "
