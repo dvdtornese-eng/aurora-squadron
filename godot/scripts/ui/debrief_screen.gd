@@ -8,6 +8,7 @@ var _panel: PanelContainer
 var _head: VBoxContainer
 var _menu: VBoxContainer
 var _main: UiButton
+var _shop: UiButton
 var _score: Label
 var _stamp: Label
 var _t := 0.0
@@ -59,7 +60,7 @@ func _build_report(stage: StageData) -> void:
 	c.add_child(_score)
 	var pilot := Campaign.pilot(StringName(args.pilot))
 	for r: Array in [["Theatre", stage.title.get_slice(" · ", 0).capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
-			["Best combo", str(args.combo)], ["Coins", str(args.coins)], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]:
+			["Best combo", str(args.combo)], ["Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())]], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]:
 		var h := row(8)
 		h.add_child(label(r[0], &"TypedLabel"))
 		var dots := label("." .repeat(60), &"TypedLabel")
@@ -124,7 +125,8 @@ func _build_menu(stage: StageData) -> void:
 		_main.sound = &"ui_avvia"
 		_menu.add_child(_main)
 	var r := row(18)
-	r.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": 1 if _won else int(args.stage), "retry": not _won, "boss": args.boss})))
+	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": 1 if _won else int(args.stage), "retry": not _won, "boss": args.boss}))
+	r.add_child(_shop)
 	r.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
 	if _won:
 		r.add_child(UiButton.create("CREDITS", ui.open.bind(&"credits")))
@@ -135,6 +137,7 @@ func _build_menu(stage: StageData) -> void:
 
 
 func arrange() -> void:
+	call_to_shop(_shop)
 	# In altezza ci deve stare tutto: qui si ingrandisce solo quanto basta.
 	big = minf(big, 1.15)
 	var w := minf(940.0 * big, area.size.x - 90.0)
