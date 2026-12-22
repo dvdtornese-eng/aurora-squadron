@@ -8,6 +8,7 @@ signal run_preparing
 ## Una partita nuova è pronta: `sim` è già quella nuova.
 signal run_started
 ## Partita finita: { score, distance, gun, stage, pilot, combo, coins, mode, boss, won, record }; `boss` è vero se si può ripartire da lì.
+## Dalle ondate arrivano anche wave e kills.
 signal run_ended(run: Dictionary)
 
 enum State { MENU, PLAY, PAUSE, OVER }
@@ -60,7 +61,7 @@ func retry_stage() -> void:
 	var ck: Dictionary = sim.checkpoint.duplicate() if sim != null else {}
 	ck.erase("boss")
 	_close_defeat()
-	_begin(int(ck.get("stage", 1)), ck)
+	_begin(int(ck.get("stage", sim.stage.number if sim != null else 1)), ck)
 
 
 ## Ripete solo il boss. Vale come lo stesso volo: nel registro resta una riga sola, la migliore.
@@ -90,9 +91,9 @@ func to_menu() -> void:
 	_set_state(State.MENU)
 
 
-## Si esce o si ricomincia mentre l'aereo sta cadendo: la partita vale lo stesso.
+## Si esce o si ricomincia mentre l'aereo sta cadendo: la partita vale lo stesso. Quella a ondate vale sempre, perché non si riprende.
 func _close_defeat() -> void:
-	if sim != null and sim.take_defeat():
+	if sim != null and (sim.take_defeat() or sim.survival != null and state == State.PAUSE):
 		_record(false)
 
 
@@ -113,18 +114,28 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 	sim.finished.connect(_on_finished)
 	_coins_banked = int(ck.get("boss", ck).get("coins", 0))
 	run_started.emit()
-	sim.start(stage, ck, training)
+	if stage == Survival.STAGE:
+		sim.start_survival()
+		sim.survival.wave_cleared.connect(_on_wave_cleared)
+	else:
+		sim.start(stage, ck, training)
 	_set_state(State.PLAY)
 
 
 func _on_stage_started(n: int) -> void:
-	if n > 1:
+	if n > 1 and n != Survival.STAGE:
 		save_progress(n, sim.checkpoint)
 
 
 func _on_phase_changed(phase: Sim.Phase) -> void:
-	if phase == Sim.Phase.WARN:
+	if phase == Sim.Phase.WARN and sim.survival == null:
 		save_progress(sim.stage.number, sim.checkpoint)
+
+
+## A ondate non si riparte da dove si è arrivati: si salvano solo le monete.
+func _on_wave_cleared(_n: int) -> void:
+	_bank_coins()
+	Profile.save()
 
 
 ## Il punto di ripresa porta con sé le monete, quindi si contano in quel momento e non di nuovo a fine partita.
@@ -163,6 +174,10 @@ func _record(won: bool) -> void:
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
 		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
 	}
+	if sim.survival != null:      # primato a parte: né nel registro della campagna né nella classifica del sito
+		last_run.merge(sim.survival.summary(sim), true)
+		last_run.record = Profile.record_survival(last_run)
+		return
 	last_run.record = Profile.record_run(last_run, _log_line)
 	if _log_line.is_empty() or last_run.score >= _log_line.score:
 		_log_line = last_run

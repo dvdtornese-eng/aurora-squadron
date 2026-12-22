@@ -78,6 +78,9 @@ func _build_menu() -> void:
 		_play.two_lines("CONTINUE", "STAGE %d%s · %s" % [stage, " BOSS" if Profile.checkpoint.has("boss") else "", Campaign.stage(stage).title.get_slice(" · ", 0)])
 	_play.sound = &"ui_avvia"
 	_menu.add_child(_play)
+	var waves := UiButton.create("", ui.open.bind(&"survival"), false, &"", 164)
+	_menu.add_child(waves)
+	waves.two_lines("ROTTEN SKIES", "ZOMBIE WAVES" + (" · BEST %d" % Profile.survival.wave if Profile.survival.wave > 0 else ""))
 	var two := row(18)
 	two.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar"))

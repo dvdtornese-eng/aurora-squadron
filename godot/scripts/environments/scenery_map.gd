@@ -9,6 +9,8 @@ enum Ground { DEEP_WATER = 0, SHALLOW_WATER = 1, BEACH = 2, OPEN = 3, ROCK = 6, 
 const FOLDER := "res://assets/environments/levels/%s/"
 const LEVELS: Array[StringName] = [&"coral_sea", &"port_moresby", &"midway", &"aleutians", &"guadalcanal", &"eastern_solomons",
 	&"henderson_field", &"santa_cruz", &"cape_esperance", &"buna_gona", &"ironbottom_sound"]
+## Teatri con la mappa di un altro e colori loro: cambia solo resources/environments/<nome>.tres.
+const SAME_MAP: Dictionary[StringName, StringName] = {&"rotten_skies": &"coral_sea"}
 const FIELD := 360.0
 const HALF_MAP := 512.0
 const KIND_CELL := 4.0
@@ -37,12 +39,16 @@ static func level_name(id: StringName) -> StringName:
 	return id
 
 
+static func file(level_id: StringName, file_name: String) -> String:
+	return FOLDER % SAME_MAP.get(level_id, level_id) + file_name
+
+
 static func open(id: StringName) -> SceneryMap:
 	var m := SceneryMap.new()
 	m.level = level_name(id)
-	m.layout = (load(FOLDER % m.level + "layout.json") as JSON).data
+	m.layout = (load(file(m.level, "layout.json")) as JSON).data
 	m.length = m.layout.length
-	var img: Image = (load(FOLDER % m.level + "kind.png") as Image).duplicate()
+	var img: Image = (load(file(m.level, "kind.png")) as Image).duplicate()
 	img.convert(Image.FORMAT_L8)
 	m._kind = img.get_data()
 	m._kind_w = img.get_width()
@@ -64,8 +70,8 @@ func _add_path(path: StringName, flat: Array, step: int, width: float) -> void:
 		_paths[path].append(p)
 
 
-func texture(file: String) -> Texture2D:
-	return ImageTexture.create_from_image(picture(FOLDER % level + file))
+func texture(file_name: String) -> Texture2D:
+	return ImageTexture.create_from_image(picture(file(level, file_name)))
 
 
 ## Suoli e mappe restano nel pacco come file WebP: convertiti da Godot peserebbero il quintuplo da scaricare.

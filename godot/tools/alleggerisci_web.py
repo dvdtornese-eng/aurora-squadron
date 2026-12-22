@@ -35,6 +35,7 @@ REGOLE = [
     ("assets/effects/flipbook_light.webp", 2 / 3, 60, 50),
     ("assets/aircraft/*", 0.75, 80, 70),
     ("assets/enemies/*", 0.75, 80, 70),
+    ("assets/zombies/*", 0.75, 80, 70),
     ("assets/bosses/*", 0.8, 80, 70),
     ("assets/ui/art/menu_sky_*", 2 / 3, 75, 60),
     ("assets/ui/art/*", 0.75, 75, 60),

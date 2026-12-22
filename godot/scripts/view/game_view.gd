@@ -59,7 +59,7 @@ func _ready() -> void:
 	add_child(scenery)
 	move_child(scenery, 0)
 	Vfx.bind(ground, air, camera)
-	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss"]:
+	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
 	input.to_field = screen_to_field
 	get_viewport().size_changed.connect(_fit)
@@ -285,7 +285,12 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 				ids.append(part)
 	if stage.mission != null and stage.mission.kind == MissionData.Kind.ESCORT:
 		ids.append_array([&"transport", &"transport_dead"] as Array[StringName])
-	if stage.has_boss():
+	if stage.number == Survival.STAGE:
+		ids.append_array(Survival.TYPES.keys())
+		for b in Survival.BOSSES:
+			ids.append_array(BossView.sprites(b.type, b.look))
+		ids.append_array(ItemsLayer.WAVE_ICONS.values())
+	elif stage.has_boss():
 		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
 	return ids
 
@@ -416,6 +421,7 @@ func _update_enemy(e: Enemy, dt: float) -> void:
 	if v is AircraftView:
 		var angle := (PI / 2.0 if is_nan(e.heading) else e.heading) + PI / 2.0
 		(v as AircraftView).place(Vector2(e.x, e.y), angle, rad_to_deg(e.bank) * 1.5, dt)
+		(v as AircraftView).surface(e.rise)
 	else:
 		(v as GroundView).update()
 	if e.max_hp >= 4.0 and e.hp < e.max_hp * 0.75:
@@ -436,8 +442,9 @@ func _draw_shots() -> void:
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
 		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, 1.0, sim.player.y - 8.0 - b.y)
+	var foe: int = _style[&"enemy"] if sim.survival == null else _style[&"toxic"]
 	for b in sim.enemy_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else _style[&"enemy"], b.r / 4.0 if not b.boss else b.r / 5.0)
+		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else foe, b.r / 4.0 if not b.boss else b.r / 5.0)
 	t.commit(sim.time)
 
 
@@ -453,6 +460,8 @@ func _on_enemy_added(e: Enemy) -> void:
 		air_actors.add_child(v)
 	v.position = Vector2(e.x, e.y)
 	_views[e.uid] = v
+	if e.under and v is AircraftView:      # uno zombie che risale
+		Vfx.play(&"splash_large", v.position, 0.6)
 
 
 func _on_enemy_removed(e: Enemy) -> void:
@@ -474,6 +483,8 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 			Vfx.play(&"explosion_fighter", at, clampf(SpriteLibrary.get_entry(e.id).size.x / 42.0, 0.6, 1.4), 0.0, v)
 		Enemy.Kind.BOMBER:
 			Vfx.play(&"explosion_bomber", at, 1.0, 0.0, v)
+		Enemy.Kind.ZOMBIE:
+			Vfx.play(&"burst_zombie", at, clampf(e.r / 13.0, 0.8, 1.8), 0.0, v)
 		Enemy.Kind.SHIP:
 			Vfx.play(&"explosion_ship", at, clampf(e.r / 24.0, 0.5, 1.2))
 			wrecks.add(e)
@@ -505,6 +516,8 @@ func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
 	# Durante la fine del boss gli scoppi li fa già la catena «boss_death».
 	if kind == Sim.Blast.MISSILE:
 		Vfx.play(&"explosion_small", at, size)
+	elif kind == Sim.Blast.TOXIC:
+		Vfx.play(&"burst_toxic", at, size)
 
 
 func _on_mission_started(m: Mission) -> void:

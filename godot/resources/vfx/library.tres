@@ -31,6 +31,9 @@
 [ext_resource type="Resource" path="res://resources/vfx/presets/muzzle_flash_heavy.tres" id="28_18yjl"]
 [ext_resource type="Resource" path="res://resources/vfx/presets/smoke_puff.tres" id="29_y4cgo"]
 [ext_resource type="Resource" path="res://resources/vfx/presets/pickup.tres" id="30_lgisa"]
+[ext_resource type="Resource" path="res://resources/vfx/presets/burst_zombie.tres" id="39_burst"]
+[ext_resource type="Resource" path="res://resources/vfx/presets/burst_toxic.tres" id="40_toxic"]
+[ext_resource type="Resource" path="res://resources/vfx/tracers/toxic.tres" id="41_spit"]
 [ext_resource type="Script" path="res://scripts/vfx/vfx_library.gd" id="31_wci1b"]
 [ext_resource type="Script" path="res://scripts/vfx/vfx_tracer_style.gd" id="32_pbb5v"]
 [ext_resource type="Resource" path="res://resources/vfx/tracers/player.tres" id="33_f4dkh"]
@@ -42,6 +45,6 @@
 
 [resource]
 script = ExtResource("31_wci1b")
-presets = Array[ExtResource("9_pn0f2")]([ExtResource("10_2f1cg"), ExtResource("11_xoy68"), ExtResource("12_gvdqg"), ExtResource("13_ub8pg"), ExtResource("14_lg21r"), ExtResource("15_6ig6m"), ExtResource("16_jnvcs"), ExtResource("17_22aka"), ExtResource("18_10asi"), ExtResource("19_64rqt"), ExtResource("20_31mtk"), ExtResource("21_yb870"), ExtResource("22_e67o8"), ExtResource("23_f22k8"), ExtResource("24_6gpsk"), ExtResource("25_v3x0j"), ExtResource("26_vs485"), ExtResource("27_t0y53"), ExtResource("28_18yjl"), ExtResource("29_y4cgo"), ExtResource("30_lgisa")])
+presets = Array[ExtResource("9_pn0f2")]([ExtResource("10_2f1cg"), ExtResource("11_xoy68"), ExtResource("12_gvdqg"), ExtResource("13_ub8pg"), ExtResource("14_lg21r"), ExtResource("15_6ig6m"), ExtResource("16_jnvcs"), ExtResource("17_22aka"), ExtResource("18_10asi"), ExtResource("19_64rqt"), ExtResource("20_31mtk"), ExtResource("21_yb870"), ExtResource("22_e67o8"), ExtResource("23_f22k8"), ExtResource("24_6gpsk"), ExtResource("25_v3x0j"), ExtResource("26_vs485"), ExtResource("27_t0y53"), ExtResource("28_18yjl"), ExtResource("29_y4cgo"), ExtResource("30_lgisa"), ExtResource("39_burst"), ExtResource("40_toxic")])
 emitters = Array[ExtResource("1_mv4ku")]([ExtResource("2_vq4s2"), ExtResource("3_yeu5k"), ExtResource("4_217mq"), ExtResource("5_oj4kd"), ExtResource("6_cbwvq"), ExtResource("7_0wjn6"), ExtResource("8_esmoke"), ExtResource("8_efire")])
-tracers = Array[ExtResource("32_pbb5v")]([ExtResource("33_f4dkh"), ExtResource("34_qkxtl"), ExtResource("35_051cw"), ExtResource("36_x4ele"), ExtResource("37_6giy2"), ExtResource("38_hpfrr")])
+tracers = Array[ExtResource("32_pbb5v")]([ExtResource("33_f4dkh"), ExtResource("34_qkxtl"), ExtResource("35_051cw"), ExtResource("36_x4ele"), ExtResource("37_6giy2"), ExtResource("38_hpfrr"), ExtResource("41_spit")])

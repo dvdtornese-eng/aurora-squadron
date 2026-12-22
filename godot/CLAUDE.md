@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -22,6 +22,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/prova_partita.gd` (con `--fixed-fps 60`) | percorso completo: addestramento, pausa, boss, sconfitta, ripresa, vittoria, salvataggi |
 | `res://tests/prova_simulazione.gd -- <pilota> <quadro>` | il quadro si gioca fino in fondo sul terreno vero; partite ripetibili |
 | `res://tests/collaudo/prova_campagna.gd` | capitoli, bonus, attori e salvataggi (pochi secondi) |
+| `res://tests/collaudo/prova_ondate.gd` | modalità zombie: ondate, premi, boss, primato (pochi secondi); `-- misura=6` per la difficoltà |
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |

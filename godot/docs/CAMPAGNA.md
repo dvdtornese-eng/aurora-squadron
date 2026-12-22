@@ -35,7 +35,7 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 15 | 4, bonus | `spazio` | `deep_space` | vuoto | nessuno | |
 
 - Il **numero** non cambia mai: è la chiave dei salvataggi (da 1 a 11 come prima, i bonus sono 12-15). L'ordine in cui si volano sta in
-  `Campaign.ORDER`. Il 20 è riservato alla modalità zombie, che non fa parte della campagna.
+  `Campaign.ORDER`. Il 20 è la modalità zombie (`ZOMBIE.md`), che non fa parte della campagna.
 - `Sim.stage.number` dice **quale** quadro è; `Sim.level` dice **quanto è duro** (da 1 a 11, `StageData.rank`): vite, punti e boss si regolano
   con `level`. Nei quadri della campagna i due numeri coincidono, nei bonus no.
 - Ogni quadro ha la sua scheda in `data/stages/stage_NN.tres`, ogni capitolo in `data/chapters/chapter_N.tres` (titolo, colore, testi).
