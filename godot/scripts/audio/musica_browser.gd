@@ -39,6 +39,11 @@ func volumi(lettore: int, ampiezze: Vector3) -> void:
 		_js.volumi(lettore, ampiezze.x, ampiezze.y, ampiezze.z)
 
 
+## Il passa-basso del bus Musica, che qui non arriva.
+func taglio(hz: float) -> void:
+	_js.taglio(hz)
+
+
 func ferma(lettore: int) -> void:
 	_js.ferma(lettore)
 

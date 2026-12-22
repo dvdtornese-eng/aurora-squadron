@@ -2,11 +2,14 @@ class_name GameAudio
 extends Node
 ## Traduce ciò che succede nella partita in suoni e musica. I nomi degli eventi sono in scripts/audio/catalogo.gd.
 
-const BOSS_MUSIC := {&"zeppelin": &"boss_portaerei", &"land_cruiser": &"boss_corazzata", &"flagship": &"boss_portaerei",
-	&"magnatoll": &"boss_corazzata", &"octopus": &"boss_octopus", &"queen": &"boss_caccia", &"drowned_king": &"boss_corazzata",
-	&"hammerhead": &"boss_caccia", &"arachne": &"boss_corazzata", &"overseer": &"boss_bombardieri",
-	&"harvester": &"boss_bombardieri", &"hive_mind": &"boss_corazzata"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
+## La famiglia che ogni capitolo mette in campo: dà il nome ai suoi suoni («sparo_mutante», «morte_mutante»…). I predoni non ne hanno
+## bisogno: per loro ci sono le armi e i motori di sempre.
+const KIN: Array[StringName] = [&"", &"", &"mutante", &"macchina", &"alieno"]
+const ZOMBIE := &"zombie"
+const BOSS_MUSIC := {&"": &"boss_predoni", &"mutante": &"boss_mutanti", &"macchina": &"boss_macchine", &"alieno": &"boss_alieni"}
+## L'ultimo, dopo l'Hive Mind, ha la sua.
+const OCTOPUS_MUSIC := &"boss_octopus"
 
 ## Rumore di fondo per ogni tempo dello scenario (`SceneryTheme.weather`): cicli e volume.
 const WEATHER := {
@@ -16,30 +19,49 @@ const WEATHER := {
 	&"ash": {&"fuoco_ciclo": 0.5},
 	&"embers": {&"fuoco_ciclo": 0.8},
 }
-## Il rumore del posto: nel vuoto non c'è.
+## Il rumore del posto: quello dello scenario, se ne ha uno suo, se no quello del suo mondo.
 const PLACE_SOUND := {
-	StageData.World.ISLANDS: &"mare_ciclo", StageData.World.OCEAN: &"mare_ciclo", StageData.World.LAND: &"vento_ciclo",
-	StageData.World.JUNGLE: &"giungla_ciclo", StageData.World.RIVER: &"giungla_ciclo",
+	&"volcano": &"lava_ciclo", &"toxic_bay": &"palude_ciclo", &"mutant_jungle": &"palude_ciclo", &"dead_fleet": &"relitti_ciclo",
+	&"glacier": &"vento_ciclo", &"scrap_desert": &"vento_ciclo", &"ruined_city": &"vento_ciclo", &"machine_core": &"fabbrica_ciclo",
+	&"alien_shore": &"pianeta_ciclo", &"hive_world": &"pianeta_ciclo", &"moon": &"vuoto_ciclo", &"deep_space": &"vuoto_ciclo",
+	&"rotten_skies": &"cimitero_ciclo",
 }
+const WORLD_SOUND := {
+	StageData.World.ISLANDS: &"mare_ciclo", StageData.World.OCEAN: &"mare_ciclo", StageData.World.LAND: &"vento_ciclo",
+	StageData.World.JUNGLE: &"giungla_ciclo", StageData.World.RIVER: &"giungla_ciclo", StageData.World.SPACE: &"vuoto_ciclo",
+}
+const ENGINES := {&"lightning": &"motore_bimotore_ciclo", &"crescent": &"motore_alieno_ciclo"}
 const LOOPS: Array[StringName] = [&"motore", &"ambiente", &"nemici", &"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]
 ## Il boss entra in scena per 3 secondi: la sua musica attacca sulla prima battuta dopo questo momento dell'entrata.
 const BOSS_MUSIC_AT := 2.0
 ## Minaccia (`Director.threat`) con cui la musica arriva alla battaglia piena, e quanto aiuta l'avanzare del quadro.
 const FULL_BATTLE := 9.0
 const PROGRESS_SHARE := 0.2
+## Più stretto di così un raggio è un mirino: non brucia e non si sente.
+const BEAM_WIDTH := 4.0
+## Un colpo più giovane di così è partito in questo fotogramma (o in quello prima, se il gioco arranca).
+const NEWBORN := 0.03
 
 var sim: Sim
 var _pass_t := 0.0
 var _boss_music := false
 var _weather: StringName
+## La famiglia di ogni nemico già visto, e quella di chi comanda il quadro.
+var _kin_of: Dictionary[StringName, StringName] = {}
+var _kin: StringName
+## Raggi, raggi che bruciano e sferzate del boss al fotogramma di prima: quando crescono, si sente.
+var _beams := 0
+var _burning := 0
+var _lashes := 0
 
 
 func bind(s: Sim) -> void:
 	sim = s
+	_pass_t = 0.0      # il tempo riparte a ogni partita
 	Audio.scarta_sospesi()
 	s.stage_started.connect(_on_stage)
 	s.phase_changed.connect(_on_phase)
-	s.player_fired.connect(func(gun: int) -> void: Audio.suona(&"arma_pesante" if gun >= 5 or s.gun.pierce > 0 else &"arma_mitragliatrice", _me()))
+	s.player_fired.connect(func(gun: int) -> void: Audio.suona(_my_gun(gun), _me()))
 	s.enemy_fired.connect(_on_enemy_fire)
 	s.impact.connect(_on_impact)
 	s.enemy_destroyed.connect(_on_destroyed)
@@ -47,7 +69,8 @@ func bind(s: Sim) -> void:
 	s.boss_part_destroyed.connect(func(_b: Boss, p: Boss.Part) -> void: Audio.suona(&"esplosione_grande", Vector2(p.x, p.y)))
 	# Dura quanto l'agonia: il colpo finale cade quando il boss sparisce e parte la fanfara.
 	s.boss_dying.connect(func(b: Boss) -> void: Audio.suona(&"esplosione_boss", Vector2(b.x, b.y)))
-	s.boss_enraged.connect(func(_b: Boss) -> void: Audio.suona(&"sirena_allarme"))
+	s.boss_arrived.connect(_on_boss_arrived)
+	s.boss_enraged.connect(func(b: Boss) -> void: Audio.suona(_of(&"verso", _kin) if _kin else &"sirena_allarme", Vector2(b.x, b.y)))
 	s.player_hurt.connect(func() -> void: Audio.suona(&"giocatore_colpito"))
 	s.player_destroyed.connect(_on_lost)
 	s.shield_broken.connect(func() -> void: Audio.suona(&"scudo_fine"))
@@ -67,7 +90,7 @@ func bind(s: Sim) -> void:
 	s.bomb_released.connect(func(at: Vector2) -> void: Audio.suona(&"bomba_sgancio", at))
 	s.ally_hit.connect(func(_a: Ally, at: Vector2) -> void: Audio.suona(&"esplosione_media", at))
 	s.ally_lost.connect(_on_ally_lost)
-	s.prisoners_freed.connect(func(_c: Captive) -> void: Audio.suona(&"squadriglia"))
+	s.prisoners_freed.connect(func(_c: Captive) -> void: Audio.suona(&"prigioniero_libero"))
 
 
 func menu() -> void:
@@ -88,13 +111,40 @@ func update(_delta: float) -> void:
 	Audio.pericolo(sim.playing and sim.lives <= 1)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
-		Audio.musica(_boss_song(), &"battuta", &"boss_corazzata" if sim.second_boss else &"boss_portaerei")
+		Audio.musica(_boss_song(), &"battuta", BOSS_MUSIC[_kin])
+	if sim.boss != null:
+		_boss_attacks()
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
 			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
 
 
+## Raggi e tentacoli si sentono prima che colpiscano. La raffica si riconosce dal colpo appena nato in fondo alla lista.
+func _boss_attacks() -> void:
+	var at := Vector2(sim.boss.x, sim.boss.y)
+	var beams := 0
+	var burning := 0
+	for m in sim.boss.beams:
+		if m.width > BEAM_WIDTH:
+			beams += 1
+			burning += int(m.burning())
+	var lashes := 0
+	for p in sim.boss.parts:
+		lashes += int(p.alive and p.strike >= 0.0)
+	if burning > _burning:
+		Audio.suona(&"raggio_fuoco", at)
+	elif beams > _beams:
+		Audio.suona(&"raggio_carica", at)
+	if lashes > _lashes:
+		Audio.suona(&"sferzata", at)
+	_beams = beams
+	_burning = burning
+	_lashes = lashes
+	if not sim.enemy_shots.is_empty() and sim.enemy_shots[-1].boss and sim.enemy_shots[-1].age < NEWBORN:
+		Audio.suona(_of(&"sparo", _kin) if _kin else &"nemico_cannone", Vector2(sim.enemy_shots[-1].x, sim.enemy_shots[-1].y))
+
+
 func _boss_song() -> StringName:
-	return BOSS_MUSIC.get(sim.boss_type(), &"boss_portaerei")
+	return OCTOPUS_MUSIC if sim.boss_type() == &"octopus" else BOSS_MUSIC[_kin]
 
 
 ## Il ronzio delle squadriglie: cresce con gli aerei in vista, e c'è sempre se il boss vola.
@@ -131,10 +181,10 @@ func _stop_loops() -> void:
 func _on_stage(_n: int) -> void:
 	_stop_loops()
 	_boss_music = false
-	Audio.avvia_ciclo(&"motore_bimotore_ciclo" if sim.pilot.sprite == &"lightning" else &"motore_giocatore_ciclo", &"motore")
-	if PLACE_SOUND.has(sim.stage.world):
-		Audio.avvia_ciclo(PLACE_SOUND[sim.stage.world], &"ambiente")
-	Audio.avvia_ciclo(&"motore_nemici_ciclo", &"nemici")
+	_kin = ZOMBIE if sim.survival != null else KIN[Campaign.chapter_of(sim.stage.number)]
+	Audio.avvia_ciclo(ENGINES.get(sim.pilot.sprite, &"motore_giocatore_ciclo"), &"motore")
+	Audio.avvia_ciclo(PLACE_SOUND.get(sim.stage.scenery, WORLD_SOUND[sim.stage.world]), &"ambiente")
+	Audio.avvia_ciclo(StringName("sciame_%s_ciclo" % _kin) if _kin else &"motore_nemici_ciclo", &"nemici")
 	Audio.regola_ciclo(&"nemici", 0.0, 1.0)
 	# Sul web la musica del quadro può arrivare a volo iniziato: entra da sola, e se tarda si sente quella del primo.
 	Audio.musica(sim.stage.song(), &"sfuma", &"teatro_01")
@@ -150,6 +200,8 @@ func _on_phase(p: Sim.Phase) -> void:
 			_boss_music = false
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
+			if sim.second_boss:
+				Audio.prepara_musica(_boss_song())
 		Sim.Phase.CLEAR:
 			if sim.stage.number == Campaign.STAGE_COUNT:
 				Audio.musica(&"finale", &"subito", &"vittoria")
@@ -168,7 +220,42 @@ func _on_lost() -> void:
 	Audio.musica(&"sconfitta", &"subito")
 
 
+func _my_gun(level: int) -> StringName:
+	match sim.gun.id:
+		&"seekers":
+			return &"arma_energia"
+		&"waves":
+			return &"arma_onde"
+	return &"arma_pesante" if level >= 5 or sim.gun.pierce > 0 else &"arma_mitragliatrice"
+
+
+## La famiglia di un nemico: vuota per i predoni, che stanno in tutti i capitoli.
+func _kin_for(e: Enemy) -> StringName:
+	if e.kind == Enemy.Kind.ZOMBIE:
+		return ZOMBIE
+	if not _kin_of.has(e.id):
+		_kin_of[e.id] = &"" if Roster.roles(e.id).is_empty() else KIN[Campaign.chapter_of(Roster.first_stage(e.id))]
+	return _kin_of[e.id]
+
+
+static func _of(what: StringName, kin: StringName) -> StringName:
+	return StringName("%s_%s" % [what, kin])
+
+
+## Le creature e le macchine si presentano con il loro verso; i predoni hanno già la sirena.
+func _on_boss_arrived(b: Boss) -> void:
+	_beams = 0
+	_burning = 0
+	_lashes = 0
+	if _kin:
+		Audio.suona(_of(&"verso", _kin), Vector2(b.x, 40.0))
+
+
 func _on_enemy_fire(at: Vector2, _angle: float, e: Enemy) -> void:
+	var kin := _kin_for(e)
+	if kin:
+		Audio.suona(_of(&"sparo", kin), at)
+		return
 	match e.kind:
 		Enemy.Kind.TANK, Enemy.Kind.SHIP:
 			Audio.suona(&"nemico_cannone", at)
@@ -184,16 +271,32 @@ func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
 
 
 func _on_impact(at: Vector2, e: Enemy) -> void:
-	Audio.suona(&"impatto_corazza" if e == null or e.kind in HEAVY else &"impatto_metallo", at)
+	if e != null and e.kind == Enemy.Kind.ROCK:
+		Audio.suona(&"impatto_roccia", at)
+		return
+	match _kin if e == null else _kin_for(e):
+		&"mutante", ZOMBIE:
+			Audio.suona(&"impatto_carne", at)
+		&"alieno":
+			Audio.suona(&"impatto_scudo", at)
+		_:
+			Audio.suona(&"impatto_corazza" if e == null or e.kind in HEAVY else &"impatto_metallo", at)
 
 
 func _on_destroyed(e: Enemy) -> void:
+	if e.kind == Enemy.Kind.ROCK:
+		Audio.suona(&"roccia", Vector2(e.x, e.y))
+		return
+	var kin := _kin_for(e)
+	if kin:
+		Audio.suona(_of(&"morte", kin), Vector2(e.x, e.y))
 	var id := &"esplosione_media"
 	if e.kind == Enemy.Kind.PROP or e.kind == Enemy.Kind.ZOMBIE and not e.heavy:
 		id = &"esplosione_piccola"
 	elif e.kind == Enemy.Kind.BOMBER or e.id == &"destroyer" or e.id == &"loco" or e.heavy:
 		id = &"esplosione_grande"
-	Audio.suona(id, Vector2(e.x, e.y))
+	# Sotto la voce di chi muore lo scoppio resta, più lontano.
+	Audio.suona(id, Vector2(e.x, e.y), 0.55 if kin else 1.0)
 	if e.is_ship():
 		Audio.suona(&"esplosione_acqua", Vector2(e.x, e.y))
 
@@ -205,12 +308,18 @@ func _on_ally_lost(a: Ally) -> void:
 
 
 func _on_enemy_added(e: Enemy) -> void:
+	var kin := _kin_for(e)
+	var top := Vector2(e.x, 40.0)
 	if e.kind == Enemy.Kind.TORPEDO:
 		Audio.suona(&"arma_siluro", Vector2(e.x, e.y))
-	if e.kind == Enemy.Kind.ZOMBIE and e.under:
+	elif e.kind == Enemy.Kind.ZOMBIE and e.under:
 		Audio.suona(&"esplosione_acqua", Vector2(e.x, e.y), 0.5)
-	elif e.kind == Enemy.Kind.DART or e.kind == Enemy.Kind.FIGHTER or e.id == &"shrieker":
-		Audio.suona(&"picchiata_nemico", Vector2(e.x, 40.0))
+	elif e.id == &"shrieker":
+		Audio.suona(&"urlo_zombie", top)
+	elif e.kind == Enemy.Kind.BOMBER and kin:      # il gigante della famiglia si annuncia, più piano di un boss
+		Audio.suona(_of(&"verso", kin), top, 0.6)
+	elif e.kind == Enemy.Kind.DART or e.kind == Enemy.Kind.FIGHTER:
+		Audio.suona(_of(&"passaggio", kin) if kin else &"picchiata_nemico", top)
 	elif e.kind == Enemy.Kind.JET and sim.time - _pass_t > 1.5:
 		_pass_t = sim.time
-		Audio.suona(&"passaggio_aereo", Vector2(e.x, 40.0))
+		Audio.suona(_of(&"passaggio", kin) if kin else &"passaggio_aereo", top)

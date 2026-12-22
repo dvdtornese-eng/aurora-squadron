@@ -10,5 +10,4 @@ brief = "The flash woke the wrecks and the sunken tombs. Zombies and mummies are
 calls = PackedStringArray("start doc Zombies, mummies, and they fly! Hold on as long as you can.")
 world = 2
 scenery = &"rotten_skies"
-music = &"teatro_09"
 rank = 1

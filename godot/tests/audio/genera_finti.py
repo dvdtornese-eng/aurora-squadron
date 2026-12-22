@@ -4,6 +4,7 @@
 Uso: python3 tests/audio/genera_finti.py   (serve numpy e soundfile)
 """
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -27,13 +28,20 @@ EVENTI = {
 }
 CICLI = ["motore_giocatore_ciclo", "motore_bimotore_ciclo", "motore_nemici_ciclo", "vento_ciclo",
          "mare_ciclo", "giungla_ciclo", "pioggia_ciclo", "fuoco_ciclo", "vita_bassa_ciclo"]
+# Gli eventi del catalogo che qui sopra non ci sono: due varianti a testa.
+for evento in re.findall(r'^\t&"(\w+)": \[', (RADICE.parents[2] / "scripts/audio/catalogo.gd").read_text(), re.M):
+    if evento.endswith("_ciclo"):
+        CICLI += [evento] if evento not in CICLI else []
+    else:
+        EVENTI.setdefault(evento, 2)
 
 # brano -> (bpm, battute, strati presenti, strati dichiarati, ciclo)
 BRANI = {
     "menu": (120, 4, ["base", "ritmo", "eroico"], None, True),
     "teatro_01": (150, 4, ["base", "ritmo", "eroico"], None, True),
     "teatro_02": (160, 2, ["base"], ["base", "ritmo"], True),  # strato mancante apposta
-    "boss_portaerei": (180, 3, ["base", "ritmo", "eroico"], None, True),
+    "teatro_03": (150, 4, ["base"], None, True),
+    "boss_predoni": (180, 3, ["base", "ritmo", "eroico"], None, True),
     "vittoria": (160, 1, ["base"], None, False),
     "allarme": (240, 1, ["base", "ritmo"], None, False),
 }
@@ -68,7 +76,7 @@ def main():
             sf.write(RADICE / "musica" / f"{brano}_{strato}.ogg", np.column_stack([s, s]), FS,
                      format="OGG", subtype="VORBIS")
         scheda[brano] = {"bpm": bpm, "battute": battute, "strati": dichiarati or presenti,
-                         "ciclo": ciclo, "durata": durata}
+                         "ciclo": ciclo, "durata": durata, "calma": brano == "teatro_03"}
     (RADICE / "musica" / "musica.json").write_text(json.dumps(scheda, indent=1))
     print(f"toni finti in {RADICE}")
 

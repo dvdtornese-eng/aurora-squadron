@@ -23,9 +23,10 @@ const FLIGHT := &"flight"
 ## Gli aerei dei primi piloti dopo quello di partenza, in volo e sulla giostra dell'hangar (che intanto mostra il disegno del menu).
 const PLANES := &"planes"
 const GALLERY := &"gallery"
-## Musiche del quadro 1, dell'hangar e degli esiti; e tutte le altre. Per volare non si aspettano: la musica entra quando arriva.
+## Musiche del quadro 1, dell'hangar e degli esiti; e quelle di ogni capitolo. Per volare non si aspettano: la musica entra quando arriva.
 const MUSIC := &"music"
-const MUSIC_LATE := &"music_late"
+const SONGS: Array[StringName] = [&"music_1", &"music_2", &"music_3", &"music_4"]
+const WAVE_SONGS := &"music_zombies"
 ## Mappa della campagna, storia ed esiti.
 const CHARTS := &"charts"
 ## Un pacco per capitolo: scenari, nemici e boss. Il quadro 1 sta nel pacco del volo, e ogni capitolo usa anche i nemici di quelli prima.
@@ -33,8 +34,8 @@ const CHAPTERS: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &
 ## Zombie e boss della modalità a ondate, e la sua locandina.
 const ZOMBIES := &"zombies"
 ## Nell'ordine in cui si scaricano.
-const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, CHAPTERS[0], MUSIC_LATE,
-	CHAPTERS[1], CHAPTERS[2], CHAPTERS[3], ZOMBIES]
+const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, CHAPTERS[0], SONGS[0],
+	CHAPTERS[1], SONGS[1], CHAPTERS[2], SONGS[2], CHAPTERS[3], SONGS[3], ZOMBIES, WAVE_SONGS]
 ## Un aereo per pacco, con tutte le sue immagini e il ritratto del pilota: si scaricano solo se il giocatore lo guarda o lo sceglie.
 ## Il nome è quello dello sprite.
 const ON_DEMAND: Array[StringName] = [&"spitfire", &"shinden", &"warhawk", &"flyingfish", &"crescent",
@@ -78,6 +79,22 @@ func packs_for(stage: int) -> Array[StringName]:
 	return out
 
 
+func songs_for(stage: int) -> StringName:
+	return WAVE_SONGS if stage == Survival.STAGE else SONGS[Campaign.chapter_of(stage) - 1]
+
+
+## Le musiche del quadro che sta per cominciare. Va chiamata a schermo nero o dal menu: in volo aprire un pacco farebbe uno scatto,
+## e chi gioca di fila sentirebbe sempre la musica del primo quadro.
+func open_songs(stage: int) -> void:
+	var pack := songs_for(stage)
+	if has(pack):
+		return
+	if int(_page.status(String(pack))) == Status.READY:
+		_mount(pack)
+	else:
+		_page.want(String(pack))
+
+
 ## Un pacco che non si aspetta, ma che adesso serve più degli altri.
 func hurry(pack: StringName) -> void:
 	if not has(pack):
@@ -94,6 +111,7 @@ func missing_for(stage: int) -> bool:
 
 
 func wait_for(stage: int) -> bool:
+	open_songs(stage)
 	return await wait(packs_for(stage), stage)
 
 

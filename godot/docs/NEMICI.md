@@ -80,5 +80,5 @@ colpiscono e non sparano.
 
 ## Aggiungerne uno
 Disegno e manifest (bestiario), voce in `Roster.INFO`, misura in `Species.RADIUS`, modo in `Species.fly` o `shoot`; per un boss il cervello, la
-riga in `BossBrain.for_type`, la musica in `GameAudio.BOSS_MUSIC` e `boss_type` nella scheda del quadro. Le immagini vanno nella cartella del
+riga in `BossBrain.for_type` e `boss_type` nella scheda del quadro (la musica e il verso li dà il capitolo). Le immagini vanno nella cartella del
 capitolo: il pacco web (`platforms/web/pacchi.json`) le prende da lì. Poi le due prove qui sopra e `prova_difficolta.gd`.

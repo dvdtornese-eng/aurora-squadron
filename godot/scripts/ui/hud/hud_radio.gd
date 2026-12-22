@@ -125,7 +125,7 @@ func _start(q: Dictionary) -> void:
 	_shown_words = UiStyle.wrap(UiStyle.SEMI, _words, _plate().size.x - (56.0 if _beside() else 84.0), SIZE)
 	face.show_face(_who)
 	face.show()
-	Audio.suona(&"ui_radio_apri")
+	Audio.suona(Speaker.sound(_who))
 
 
 func _beside() -> bool:

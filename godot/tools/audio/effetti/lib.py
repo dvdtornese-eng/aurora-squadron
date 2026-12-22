@@ -405,14 +405,15 @@ def scrivi(nome, x, r=None):
         sf.write(f'{OUT}/{nome}.wav', q, SR, subtype='PCM_16')
 
 
-RUMORI = ('mare_ciclo', 'vento_ciclo', 'giungla_ciclo', 'pioggia_ciclo', 'fuoco_ciclo')  # 15 dB sotto al resto: basta meno
+RUMORI = ('mare_ciclo', 'vento_ciclo', 'giungla_ciclo', 'pioggia_ciclo', 'fuoco_ciclo', 'palude_ciclo', 'relitti_ciclo', 'fabbrica_ciclo',
+          'pianeta_ciclo', 'vuoto_ciclo', 'lava_ciclo', 'cimitero_ciclo')  # 15 dB sotto al resto: basta meno
 WEB = 32000
 
 
 def in_ogg(nome, x):
     """I suoni lunghi e i cicli, in due versioni: quella piena e quella della versione web (effetti_web/), mono e a 32 kHz (i cicli a 44,1)."""
     q = 0 if nome in RUMORI else 2
-    comprimi(nome, x, f'{OUT}/{nome}.ogg', SR, lambda w, o: ['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1',
+    codifica(nome, x, f'{OUT}/{nome}.ogg', SR, lambda w, o: ['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1',
                                                              '-fflags', '+bitexact', '-c:a', 'libvorbis', '-q:a', str(q), o])
     leggero(nome, x)
 
@@ -425,10 +426,10 @@ def leggero(nome, x):
     y, sr = (m, SR) if nome.endswith('_ciclo') else (signal.resample_poly(m, 320, 441), WEB)
     q = '-0.5' if nome in RUMORI else '-0.01'      # sotto zero ffmpeg non arriva: serve oggenc (vorbis-tools)
     os.makedirs(OUT + '_web', exist_ok=True)
-    comprimi(nome, y, f'{OUT}_web/{nome}.ogg', sr, lambda w, o: ['oggenc', '-Q', '--serial', '1', '-q', q, '-o', o, w])
+    codifica(nome, y, f'{OUT}_web/{nome}.ogg', sr, lambda w, o: ['oggenc', '-Q', '--serial', '1', '-q', q, '-o', o, w])
 
 
-def comprimi(nome, x, ogg, sr, comando):
+def codifica(nome, x, ogg, sr, comando):
     wav = ogg[:-3] + 'wav'
     prove = []
     # La compressione sporca i bordi del file. In un ciclo l'inizio si può spostare: si tiene il punto dove si sente meno.
@@ -445,7 +446,7 @@ def comprimi(nome, x, ogg, sr, comando):
     # la compressione può alzare i picchi: si riporta sotto -1 dB
     alto = np.abs(signal.resample_poly(sf.read(ogg, always_2d=True)[0], 4, 1, axis=0)).max()
     if alto > 10 ** (-1.05 / 20):
-        comprimi(nome, x * 10 ** (-1.1 / 20) / alto, ogg, sr, comando)
+        codifica(nome, x * 10 ** (-1.1 / 20) / alto, ogg, sr, comando)
 
 
 def colpo(nome, x, bersaglio, coda=0.03, rilascio=0.06, taglio=38, r=None):

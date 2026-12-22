@@ -31,12 +31,15 @@
 		"assets/ui/art/portraits/mei.*"
 	],
 	"flyingfish": [
+		"assets/audio/effetti/arma_onde_*",
 		"assets/aircraft/flyingfish*",
 		"assets/hangar/flyingfish_*",
 		"assets/ui/art/flight/flyingfish.*",
 		"assets/ui/art/portraits/marsh.*"
 	],
 	"crescent": [
+		"assets/audio/effetti/arma_energia_*",
+		"assets/audio/effetti_web/motore_alieno_*",
 		"assets/aircraft/crescent*",
 		"assets/hangar/crescent_*",
 		"assets/ui/art/flight/crescent.*",
@@ -95,12 +98,11 @@
 	],
 	"music": [
 		"assets/audio/musica_web/teatro_01_*",
-		"assets/audio/musica_web/boss_portaerei_*",
+		"assets/audio/musica_web/boss_predoni_*",
 		"assets/audio/musica_web/hangar_*",
 		"assets/audio/musica_web/allarme_*",
 		"assets/audio/musica_web/sconfitta_*",
-		"assets/audio/musica_web/vittoria_*",
-		"assets/audio/musica_web/finale_*"
+		"assets/audio/musica_web/vittoria_*"
 	],
 	"charts": [
 		"assets/ui/art/chapter_*",
@@ -111,6 +113,9 @@
 		"assets/ui/art/radio/octopus*"
 	],
 	"chapter_1": [
+		"assets/audio/effetti/impatto_roccia_*",
+		"assets/audio/effetti_web/roccia_*",
+		"assets/audio/effetti_web/lava_*",
 		"assets/environments/levels/port_moresby/*",
 		"assets/environments/levels/midway/*",
 		"assets/environments/levels/volcano/*",
@@ -146,22 +151,18 @@
 		"assets/enemies/raiders/flagship*",
 		"assets/enemies/rocks/rock_lava.webp"
 	],
-	"music_late": [
+	"music_1": [
 		"assets/audio/musica_web/teatro_02_*",
 		"assets/audio/musica_web/teatro_03_*",
-		"assets/audio/musica_web/teatro_04_*",
-		"assets/audio/musica_web/teatro_05_*",
-		"assets/audio/musica_web/teatro_06_*",
-		"assets/audio/musica_web/boss_caccia_*",
-		"assets/audio/musica_web/boss_bombardieri_*",
-		"assets/audio/musica_web/teatro_07_*",
-		"assets/audio/musica_web/teatro_08_*",
-		"assets/audio/musica_web/teatro_09_*",
-		"assets/audio/musica_web/teatro_10_*",
-		"assets/audio/musica_web/teatro_11_*",
-		"assets/audio/musica_web/boss_corazzata_*"
+		"assets/audio/musica_web/teatro_12_*"
 	],
 	"chapter_2": [
+		"assets/audio/effetti_web/raggio_*",
+		"assets/audio/effetti_web/sferzata_*",
+		"assets/audio/effetti/*_mutante_*",
+		"assets/audio/effetti_web/*_mutante_*",
+		"assets/audio/effetti_web/palude_*",
+		"assets/audio/effetti_web/relitti_*",
 		"assets/environments/levels/toxic_bay/*",
 		"assets/environments/levels/mutant_jungle/*",
 		"assets/environments/levels/dead_fleet/*",
@@ -178,7 +179,18 @@
 		"~assets/enemies/mutation/*.png",
 		"assets/enemies/rocks/rock_ice.webp"
 	],
+	"music_2": [
+		"assets/audio/musica_web/teatro_04_*",
+		"assets/audio/musica_web/teatro_05_*",
+		"assets/audio/musica_web/teatro_06_*",
+		"assets/audio/musica_web/teatro_13_*",
+		"assets/audio/musica_web/boss_mutanti_*"
+	],
 	"chapter_3": [
+		"assets/audio/effetti/*_macchina_*",
+		"assets/audio/effetti_web/*_macchina_*",
+		"assets/audio/effetti_web/fabbrica_*",
+		"assets/audio/effetti_web/vuoto_*",
 		"assets/environments/levels/scrap_desert/*",
 		"assets/environments/levels/ruined_city/*",
 		"assets/environments/levels/machine_core/*",
@@ -197,7 +209,18 @@
 		"~assets/enemies/machines/*.png",
 		"assets/enemies/rocks/rock_moon.webp"
 	],
+	"music_3": [
+		"assets/audio/musica_web/teatro_07_*",
+		"assets/audio/musica_web/teatro_08_*",
+		"assets/audio/musica_web/teatro_09_*",
+		"assets/audio/musica_web/teatro_14_*",
+		"assets/audio/musica_web/boss_macchine_*"
+	],
 	"chapter_4": [
+		"assets/audio/effetti/impatto_scudo_*",
+		"assets/audio/effetti/*_alieno_*",
+		"assets/audio/effetti_web/*_alieno_*",
+		"assets/audio/effetti_web/pianeta_*",
 		"assets/environments/levels/alien_shore/*",
 		"assets/environments/levels/hive_world/*",
 		"assets/environments/levels/deep_space/*",
@@ -207,7 +230,21 @@
 		"~assets/enemies/invasion/*.png",
 		"assets/enemies/rocks/rock_space.webp"
 	],
+	"music_4": [
+		"assets/audio/musica_web/teatro_10_*",
+		"assets/audio/musica_web/teatro_11_*",
+		"assets/audio/musica_web/teatro_15_*",
+		"assets/audio/musica_web/boss_alieni_*",
+		"assets/audio/musica_web/boss_octopus_*",
+		"assets/audio/musica_web/finale_*"
+	],
 	"zombies": [
+		"assets/audio/effetti/*_zombie_*",
+		"assets/audio/effetti_web/*_zombie_*",
+		"assets/audio/effetti_web/cimitero_*",
 		"assets/zombies/*"
+	],
+	"music_zombies": [
+		"assets/audio/musica_web/teatro_20_*"
 	]
 }

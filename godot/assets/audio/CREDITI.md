@@ -29,6 +29,11 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 - `G05-05_DC-3 2 Engine Prop Starts.wav` → ui_avvia
 - `G06-12_2 Engine Prop Steady Engine.wav` → motore_bimotore_ciclo
 
+### GOLD_TAPE_32_Electricity — CC0 1.0 (https://archive.org/details/GOLD_TAPE_32_Electricity)
+
+- `G32-10-Massive Electrical Discharges.wav` → verso_macchina
+- `G32-15-Force Field.wav` → pianeta_ciclo
+
 ### GOLD_TAPE_33_Explosions_and_War — CC0 1.0 (https://archive.org/details/GOLD_TAPE_33_Explosions_and_War)
 
 - `G33-03-Grenades Exploding.wav` → esplosione_grande, esplosione_piccola
@@ -41,7 +46,7 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### GOLD_TAPE_43_Seismic_Effects — CC0 1.0 (https://archive.org/details/GOLD_TAPE_43_Seismic_Effects)
 
-- `G43-03-Light Rockslide.wav` → bomba_giocatore, esplosione_media, esplosione_piccola
+- `G43-03-Light Rockslide.wav` → bomba_giocatore, esplosione_media, esplosione_piccola, roccia
 - `G43-14-25 Distant Explosions.wav` → nemico_contraerea
 
 ### GOLD_TAPE_46_Thunderstorm_Rain — CC0 1.0 (https://archive.org/details/GOLD_TAPE_46_Thunderstorm_Rain)
@@ -51,7 +56,17 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### Red_Library_Aircraft_Props — CC0 1.0 (https://archive.org/details/Red_Library_Aircraft_Props)
 
-- `R02-40-Prop Sputtering Engine.wav` → giocatore_abbattuto
+- `R02-40-Prop Sputtering Engine.wav` → giocatore_abbattuto, sciame_zombie_ciclo
+
+### Red_Library_Animals_Misc — CC0 1.0 (https://archive.org/details/Red_Library_Animals_Misc)
+
+- `R01-06-Big Animal Growling Performed by Human.wav` → morte_zombie
+- `R01-44-Frogs Croaking.wav` → palude_ciclo
+- `R01-47-Frog Ribbets.wav` → sparo_mutante
+- `R19-14-Fantasy Insects or Birds.wav` → pianeta_ciclo
+- `R27-36-Crickets and Flies.wav` → palude_ciclo
+- `R28-18-Single Frog Chirps.wav` → sparo_mutante, sparo_zombie
+- `R28-20-Two Frogs Chirping.wav` → sparo_mutante
 
 ### Red_Library_Explosions — CC0 1.0 (https://archive.org/details/Red_Library_Explosions)
 
@@ -63,9 +78,9 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### Red_Library_Guns_Machine — CC0 1.0 (https://archive.org/details/Red_Library_Guns_Machine)
 
-- `R12-18-Machine Gun Bursts.wav` → arma_mitragliatrice, nemico_mitragliatrice
+- `R12-18-Machine Gun Bursts.wav` → arma_mitragliatrice, nemico_mitragliatrice, sparo_zombie
 - `R30-20-Classic Slow Machine Gun.wav` → arma_mitragliatrice, arma_pesante, nemico_mitragliatrice
-- `R30-43-Rapid-Fire Machine Gun.wav` → arma_mitragliatrice, arma_pesante, nemico_mitragliatrice, ui_avvia
+- `R30-43-Rapid-Fire Machine Gun.wav` → arma_mitragliatrice, arma_pesante, nemico_mitragliatrice, sparo_zombie, ui_avvia
 
 ### SSE_Library_AIRCRAFT — CC0 1.0 (https://archive.org/details/SSE_Library_AIRCRAFT)
 
@@ -77,6 +92,10 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 - `TROPICAL/AMBTrop_Jungle background 1_CS_USC.wav` → giungla_ciclo
 - `TROPICAL/AMBTrop_Jungle background 2_CS_USC.wav` → giungla_ciclo
 
+### SSE_Library_ANIMALS — CC0 1.0 (https://archive.org/details/SSE_Library_ANIMALS)
+
+- `INSECT/ANMLInsc_Bees swarming_CS_USC.wav` → sciame_mutante_ciclo
+
 ### SSE_Library_BELLS — CC0 1.0 (https://archive.org/details/SSE_Library_BELLS)
 
 - `HANDBELL/BELLHand_Glass bell; medium size_CS_USC.wav` → combo, raccolta_moneta, raccolta_potenziamento, ui_conferma
@@ -85,6 +104,8 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 ### SSE_Library_BOATS — CC0 1.0 (https://archive.org/details/SSE_Library_BOATS)
 
 - `MILITARY/BOATMil_Navy ship classic danger whistle siren_CS_USC.wav` → sirena_allarme
+- `MISC/BOATMisc-CREAKS_Creak and roll of old sailing boat; closer;_CS_USC.wav` → relitti_ciclo
+- `SUBMARINE/BOATSub_Submarine control room_CS_USC.wav` → vuoto_ciclo
 
 ### SSE_Library_BULLETS — CC0 1.0 (https://archive.org/details/SSE_Library_BULLETS)
 
@@ -96,6 +117,24 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 ### SSE_Library_COMMUNICATIONS — CC0 1.0 (https://archive.org/details/SSE_Library_COMMUNICATIONS)
 
 - `STATIC/COMStatic_Shortwave radio with electrical noises &_CS_USC.wav` → ui_radio_apri, ui_radio_chiudi
+- `TELEMETRY/COMTelm_Muffled Intersteller radio interference_CS_USC.wav` → vuoto_ciclo
+
+### SSE_Library_CREATURES — CC0 1.0 (https://archive.org/details/SSE_Library_CREATURES)
+
+- `AVIAN/CREAAvian_Creature scream (parrot_)_CS_USC.wav` → morte_mutante, passaggio_mutante
+- `AVIAN/CREAAvian_Giant fantasy bird wings flapping_CS_USC.wav` → passaggio_mutante
+- `BEAST/CREABeast_Mythical beast groans and screams; lower_CS_USC.wav` → verso_zombie
+- `DRAGON/CREADrgn_Dragon screams (slowed horses_)_CS_USC.wav` → urlo_zombie
+- `DRAGON/CREADrgn_Two dragons scream_CS_USC.wav` → verso_mutante
+- `MISC/CREAMisc-TREE_Giant tree groans_CS_USC.wav` → sferzata
+- `MONSTER/CREAMnstr_Big baby monster calling out; dull; distant_CS_USC.wav` → cimitero_ciclo
+- `MONSTER/CREAMnstr_Deep throated growls of a big cat slowed_CS_USC.wav` → verso_zombie
+- `MONSTER/CREAMnstr_Elephant grunt and squeal slowed down to_CS_USC.wav` → verso_mutante
+- `MONSTER/CREAMnstr_Half grown monster screaming_CS_USC.wav` → verso_mutante
+- `MONSTER/CREAMnstr_Monster Growls and roars; slowed animal growl_CS_USC.wav` → verso_mutante
+- `MONSTER/CREAMnstr_Monster breathing and heartbeat; mystery_CS_USC.wav` → sciame_zombie_ciclo
+- `MONSTER/CREAMnstr_Panther growl slowed down to create a monster_CS_USC.wav` → verso_mutante
+- `MONSTER/CREAMnstr_Small monster or bats screaming (from gulls_)_CS_USC.wav` → morte_mutante, passaggio_mutante
 
 ### SSE_Library_DESTRUCTION — CC0 1.0 (https://archive.org/details/SSE_Library_DESTRUCTION)
 
@@ -107,9 +146,18 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 - `HARDWARE/DOORHdwr_Short door latch_CS_USC.wav` → ui_errore
 
+### SSE_Library_ELECTRICITY — CC0 1.0 (https://archive.org/details/SSE_Library_ELECTRICITY)
+
+- `ARC/ELECArc_Electrical arcing and sparking_CS_USC.wav` → morte_macchina
+- `ARC/ELECArc_Huge electrical arcs_CS_USC.wav` → raggio_fuoco
+- `BUZZ & HUM/ELECBuzz_Electronic noise modulation; space gun sweetener_CS_USC.wav` → sparo_macchina
+- `BUZZ & HUM/ELECBuzz_Tesla coil hum_CHS_USC.wav` → fabbrica_ciclo
+- `SPARKS/ELECSprk_Huge hissing electric sparks nearby_CS_USC.wav` → morte_macchina
+- `SPARKS/ELECSprk_Tesla coil sparking and humming_CHS_USC.wav` → raggio_carica
+
 ### SSE_Library_EXPLOSIONS — CC0 1.0 (https://archive.org/details/SSE_Library_EXPLOSIONS)
 
-- `REAL/EXPLReal_2 small muffled explosions_CS_USC.wav` → nemico_contraerea
+- `REAL/EXPLReal_2 small muffled explosions_CS_USC.wav` → morte_alieno, morte_macchina, morte_mutante, morte_zombie, nemico_contraerea, roccia, sferzata
 - `REAL/EXPLReal_Depth charge with water sounds_CS_USC.wav` → arma_siluro, esplosione_acqua
 - `REAL/EXPLReal_Dull explosion_CS_USC.wav` → esplosione_piccola
 - `REAL/EXPLReal_Dynamite explosion_CS_USC.wav` → esplosione_grande
@@ -133,40 +181,68 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 - `BURNING/FIREBurn_Fire burning in cornfield_CS_USC.wav` → fuoco_ciclo
 - `BURNING/FIREBurn_Heavy fire crackle_CS_USC.wav` → fuoco_ciclo
 
+### SSE_Library_GEOTHERMAL — CC0 1.0 (https://archive.org/details/SSE_Library_GEOTHERMAL)
+
+- `LAVA/GEOLava_Scifi lava bubbling_CS_USC.wav` → lava_ciclo, palude_ciclo
+- `LAVA/GEOLava_Volcano and lava flow_CS_USC.wav` → lava_ciclo
+
 ### SSE_Library_GUNS — CC0 1.0 (https://archive.org/details/SSE_Library_GUNS)
 
 - `ARTILLERY/GUNArtl_Bazooka shooting_CS_USC.wav` → arma_missili
 - `ARTILLERY/GUNArtl_Bazooka shot_CS_USC.wav` → arma_missili
 - `AUTOMATIC/GUNAuto_50 cal Browning machine gun_CS_USC.wav` → arma_mitragliatrice, arma_pesante, nemico_mitragliatrice
 - `AUTOMATIC/GUNAuto_50 cal machine gun with ricochets_CS_USC.wav` → arma_pesante
-- `AUTOMATIC/GUNAuto_Bren machine gun with canyon echo_CS_USC.wav` → nemico_mitragliatrice
+- `AUTOMATIC/GUNAuto_Bren machine gun with canyon echo_CS_USC.wav` → nemico_mitragliatrice, sparo_zombie
 - `CANNON/GUNCano_6 inch navel cannon fired up close_CS_USC.wav` → nemico_cannone
 - `CANNON/GUNCano_8 inch navel cannon fired with shell whines_CS_USC.wav` → nemico_cannone
 
+### SSE_Library_MACHINES — CC0 1.0 (https://archive.org/details/SSE_Library_MACHINES)
+
+- `INDUSTRIAL/MACHInd_Generator building_CS_USC.wav` → fabbrica_ciclo
+
+### SSE_Library_MAGIC — CC0 1.0 (https://archive.org/details/SSE_Library_MAGIC)
+
+- `ELEMENTAL/MAGElem_Spooky eerie ghost wind; synthesized tape_CS_USC.wav` → cimitero_ciclo, pianeta_ciclo
+
 ### SSE_Library_MECHANICAL — CC0 1.0 (https://archive.org/details/SSE_Library_MECHANICAL)
 
-- `CLICK/MECHClik_Metal clicks; several takes_CS_USC.wav` → arma_mitragliatrice, arma_pesante, bomba_sgancio, ui_avvia, ui_sposta
-- `LOCK/MECHLock_Lock opens; could be door; gun or other small_CS_USC.wav` → arma_siluro, bomba_sgancio, ui_conferma, ui_pausa
-- `SWITCH/MECHSwtch_Footsteps; turning off several light switches_CS_USC.wav` → potenza_fine, raccolta_moneta, scudo_attivo, scudo_fine, ui_avvia, ui_conferma, ui_indietro, ui_pausa, ui_radio_apri, ui_radio_chiudi, ui_sposta
+- `CLICK/MECHClik_Metal clicks; several takes_CS_USC.wav` → arma_mitragliatrice, arma_pesante, bomba_sgancio, prigioniero_libero, sparo_macchina, ui_avvia, ui_sposta
+- `LOCK/MECHLock_Lock opens; could be door; gun or other small_CS_USC.wav` → arma_siluro, bomba_sgancio, prigioniero_libero, ui_conferma, ui_pausa
+- `SWITCH/MECHSwtch_Footsteps; turning off several light switches_CS_USC.wav` → potenza_fine, raccolta_moneta, radio_bolt, record, scudo_attivo, scudo_fine, ui_avvia, ui_conferma, ui_indietro, ui_pausa, ui_radio_apri, ui_radio_chiudi, ui_sposta
 
 ### SSE_Library_METAL — CC0 1.0 (https://archive.org/details/SSE_Library_METAL)
 
-- `CRASH & DEBRIS/METLCrsh_Heavy metal objets crashing on stone floor;_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_media, esplosione_piccola, giocatore_abbattuto, giocatore_colpito
+- `CRASH & DEBRIS/METLCrsh_Heavy metal objets crashing on stone floor;_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_media, esplosione_piccola, giocatore_abbattuto, giocatore_colpito, morte_macchina, morte_zombie
 - `CRASH & DEBRIS/METLCrsh_Small metal and glass objects fall onto hard_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_media, esplosione_piccola, giocatore_abbattuto
 - `IMPACT/METLImpt_Blacksmith hitting anvil with hammer; two_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_media, esplosione_piccola, giocatore_abbattuto, impatto_corazza, impatto_metallo
 - `IMPACT/METLImpt_Car crash sweetener; sideswiping fender_CS_USC.wav` → giocatore_colpito
-- `IMPACT/METLImpt_Metal hits against metal; foley_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_media, esplosione_piccola, giocatore_abbattuto, impatto_corazza, impatto_metallo
+- `IMPACT/METLImpt_Metal hits against metal; foley_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_media, esplosione_piccola, fabbrica_ciclo, giocatore_abbattuto, impatto_corazza, impatto_metallo, morte_macchina, morte_zombie
 - `IMPACT/METLImpt_Misc metal hitting metal; good tone; bad_CS_USC.wav` → impatto_corazza, impatto_metallo
-- `MOVEMENT/METLMvmt-GIRDERS_Steel girders wrench and tear; creaking metal_CS_USC.wav` → esplosione_boss
+- `MOVEMENT/METLMvmt-GIRDERS_Steel girders wrench and tear; creaking metal_CS_USC.wav` → esplosione_boss, relitti_ciclo, verso_macchina, verso_zombie
+
+### SSE_Library_MOTORS — CC0 1.0 (https://archive.org/details/SSE_Library_MOTORS)
+
+- `TURBINE/MOTRTurb_Engine room; high whine from turbines_CS_USC.wav` → passaggio_macchina, sciame_macchina_ciclo
 
 ### SSE_Library_RAIN — CC0 1.0 (https://archive.org/details/SSE_Library_RAIN)
 
 - `INTERIOR/RAINInt_Rain on a flat roof_CS_USC.wav` → pioggia_ciclo
 
+### SSE_Library_ROCKS — CC0 1.0 (https://archive.org/details/SSE_Library_ROCKS)
+
+- `CRASH & DEBRIS/ROCKCrsh_Heavy stone falling onto stone_CS_USC.wav` → impatto_roccia, roccia
+
+### SSE_Library_SCIFI — CC0 1.0 (https://archive.org/details/SSE_Library_SCIFI)
+
+- `SPACESHIP/SCIShip_Alien hum or space ship interior_CS_USC.wav` → sciame_alieno_ciclo
+- `SPACESHIP/SCIShip_Alien spacecraft (tape delay feedback)_CHS_USC.wav` → verso_alieno
+- `SPACESHIP/SCIShip_Flying saucer; in & steady_CS_USC.wav` → motore_alieno_ciclo, passaggio_alieno, sciame_alieno_ciclo
+- `SPACESHIP/SCIShip_Power drone for space ship interior_CS_USC.wav` → motore_alieno_ciclo, vuoto_ciclo
+
 ### SSE_Library_WATER — CC0 1.0 (https://archive.org/details/SSE_Library_WATER)
 
 - `SURF/WATRSurf_Medium surf on a flat beach_CS_USC.wav` → mare_ciclo
-- `SURF/WATRSurf_Surf; medium distance; loopable_CS_USC.wav` → mare_ciclo
+- `SURF/WATRSurf_Surf; medium distance; loopable_CS_USC.wav` → cimitero_ciclo, mare_ciclo, palude_ciclo, relitti_ciclo
 
 ### SSE_Library_WEATHER — CC0 1.0 (https://archive.org/details/SSE_Library_WEATHER)
 
@@ -175,18 +251,41 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### SSE_Library_WIND — CC0 1.0 (https://archive.org/details/SSE_Library_WIND)
 
-- `GENERAL/WIND_Steady wind_CS_USC.wav` → vento_ciclo
+- `GENERAL/WIND_Steady wind_CS_USC.wav` → relitti_ciclo, vento_ciclo
 
 ## Musica
 
-Composizione: i temi (accordi, melodie, tempi) vengono dal gioco originale, `js/src/audio.js`, più cinque
-temi nuovi scritti per questa edizione (menu e finale, vittoria, sconfitta, allarme, corazzata). Sono in `tools/audio/musica/temi.json`.
+I brani sono stati accorciati, chiusi in ciclo e portati alla stessa sonorità: gli originali interi sono alle pagine indicate.
+Testo delle licenze: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 
-Esecuzione orchestrale: generata con **ACE-Step 1.5 XL turbo** a partire dalle nostre partiture guida
-(modello con licenza MIT, https://github.com/ace-step/ACE-Step-1.5; gli autori dichiarano consentito l'uso commerciale).
-Musica realizzata con intelligenza artificiale: Steam chiede di dichiararlo nel questionario dei contenuti `[DA VERIFICARE]` al momento della scheda.
+| Nel gioco | Titolo | Autore | Licenza | Pagina |
+|---|---|---|---|---|
+| `teatro_01` | «Surf Shimmy» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700018 |
+| `boss_predoni` | «District Four» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600039 |
+| `menu` | «Aces High» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100763 |
+| `hangar` | «Funk Game Loop» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100839 |
+| `teatro_02` | «Hotrock» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100201 |
+| `teatro_03` | «Marathon Man» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/rock |
+| `teatro_12` | «Bustin Loose» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/rock |
+| `boss_mutanti` | «Mistake the Getaway» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100699 |
+| `teatro_04` | «Ectoplasm» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/pop-funk |
+| `teatro_05` | «World Vice» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100649 |
+| `teatro_06` | «Spy Groove» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100372 |
+| `teatro_13` | «Laser Groove» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700017 |
+| `boss_macchine` | «Hard Bounce» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/rock |
+| `teatro_07` | «Robo-Western» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100675 |
+| `teatro_08` | «Hot Pursuit» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700084 |
+| `teatro_09` | «Brute Force» | vitalezzz (opengameart.org) | CC0 1.0 | https://opengameart.org/content/brute-force |
+| `teatro_14` | «Fantasia Fantasia» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800006 |
+| `boss_alieni` | «Hi Fi Brutality» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/hard-rock |
+| `teatro_10` | «Alien Shore» | Generato con ACE-Step 1.5 (licenza MIT) da una descrizione del progetto | del progetto | https://github.com/ace-step/ACE-Step-1.5 |
+| `teatro_11` | «Obliteration» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700042 |
+| `teatro_15` | «Disco con Tutti» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200091 |
+| `boss_octopus` | «Clash Defiant» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600003 |
+| `teatro_20` | «Curse of the Scarab» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600014 |
+| `finale` | «Groovy Baby» | Jason Shaw (audionautix.com) | CC BY 4.0 | https://audionautix.com/free-music/pop-funk |
+| `allarme` | «Gustav Sting» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100529 |
+| `vittoria` | «The Curtain Rises» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500011 |
+| `sconfitta` | «Greta Sting» | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100530 |
 
-Strumenti delle partiture guida: MuseScore General SoundFont (licenza MIT, S. Christian Collins e altri); non è nei file del gioco.
-
-Strato «ritmo» (percussioni): registrazioni di **VSCO 2 Community Edition** di Versilian Studios — CC0 1.0
-(https://github.com/sgossner/VSCO-2-CE).
+I brani generati sono contenuto realizzato con intelligenza artificiale: Steam chiede di dichiararlo nel questionario dei contenuti `[DA VERIFICARE]` al momento della scheda.

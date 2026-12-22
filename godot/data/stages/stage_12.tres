@@ -10,7 +10,6 @@ brief = "No raiders here, only the mountain. Dodge the lava bombs and take every
 calls = PackedStringArray("start nova No raiders here, only the mountain. Grab the coins!")
 world = 4
 scenery = &"volcano"
-music = &"teatro_10"
 bonus = true
 rank = 3
 seconds = 75.0

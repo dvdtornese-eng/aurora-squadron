@@ -94,6 +94,8 @@ func _in_flight() -> void:
 	var seen: Array[String] = []
 	var from := s.scroll
 	var card_too := false
+	var calls: RefCounted = root.get_node("Audio").catalogo.eventi[&"radio_nova"]
+	calls.ultimo_us = 0
 	s.new_threat.emit(&"raptor")
 	while s.time < 9.0:
 		s.inv = 9.0
@@ -103,6 +105,7 @@ func _in_flight() -> void:
 		card_too = card_too or radio.face.visible and _main.ui.hud.cards._card != &""
 		await process_frame
 	_check(seen.size() >= 2 and seen[0].begins_with("Good morning") and seen[1] == "Second.", "La prima battuta si legge, la seconda aspetta la fine della prima", seen)
+	_check(calls.ultimo_us > 0, "Nova si annuncia col suo suono")
 	_check(s.scroll > from + 200.0, "Mentre parlano si vola")
 	_check(not card_too, "Volto e scheda del nemico nuovo non stanno insieme")
 	var until := s.time + 8.0

@@ -12,18 +12,22 @@ Cartella di lavoro (registrazioni, modelli, prove): variabile `AURORA_AUDIO`, al
 
 Servono numpy, scipy, soundfile, numba, pyloudnorm, matplotlib.
 
-## `musica/` — musiche orchestrali sui temi del gioco originale
+## `musica/` — brani veri, adattati
 
-1. `temi.json`: accordi e melodie presi da `js/src/audio.js`, più cinque temi nuovi
-   (`maggiore`, `vittoria`, `sconfitta`, `allarme`, `acciaio`).
-2. `python3 brani.py` scrive le partiture guida (MIDI → fluidsynth con MuseScore General, licenza MIT) e `lavori.json`.
-   Qui si cambiano tempo, tonalità, forma e descrizione di ogni brano.
-3. `python3 genera.py lavori.json` le fa suonare a un'orchestra con ACE-Step 1.5 XL turbo (licenza MIT, via diffusers):
-   senza scheda grafica circa 4 minuti ogni 75 secondi di musica e 12 GB di memoria. Salta i file già fatti; altro `seed` = altra esecuzione.
-   Il convertitore dei pesi che mancano in diffusers è `converti_tok.py`.
-4. `python3 monta.py [brano…]` allinea gli strati, chiude il ciclo, porta alla sonorità giusta, esporta in Ogg e scrive `musica.json`.
-   Lo strato `ritmo` lo costruisce `ritmo.py` con percussioni registrate (VSCO 2 Community Edition, CC0).
+Quasi tutta la colonna sonora è fatta di brani già pubblicati dai loro autori (Kevin MacLeod, Jason Shaw, vitalezzz), con licenze che
+permettono di venderli dentro un gioco, modificarli e ripubblicarli. L'elenco, con titolo, autore, licenza e pagina, è in `brani.py`.
 
-5. `python3 leggera.py [brano…]` rifà dagli stessi FLAC la versione del web in `assets/audio/musica_web/`. Serve `oggenc` (vorbis-tools).
+1. `python3 brani.py scarica` prende gli originali dai siti degli autori.
+2. `python3 monta.py [brano…]` trova le battute, sceglie il giro che si richiude meglio (da 36 a 58 secondi), lo cuce, lo porta alla
+   sonorità giusta, esporta in Ogg e scrive `musica.json`.
+3. `python3 leggera.py [brano…]` rifà dagli stessi originali la versione del web in `assets/audio/musica_web/`. Serve `oggenc` (vorbis-tools).
+4. `python3 brani.py crediti` riscrive la tabella dei brani in `assets/audio/CREDITI.md`.
 
-`giudizio.py` misura qualità e fedeltà alla guida: aiuta a scegliere, non sostituisce l'orecchio.
+**Per cambiare un brano:** si legge la licenza sulla sua pagina (vanno bene CC0 e CC BY; no NC, ND, SA e licenze che vietano di ridistribuire
+il file, perché il repository è pubblico), si cambia la sua riga in `brani.py`, si rifanno i passi da 1 a 4 e si aggiorna il titolo in
+`scripts/ui/credits_screen.gd` e in `docs/CREDITI.md`. `da` e `a` nella riga dicono da che secondo a che secondo cercare il giro.
+`python3 giudizio.py file…` dà un voto alla qualità della registrazione: aiuta a scartare, non sostituisce l'orecchio.
+
+Un brano solo è generato (`GENERATI` in `brani.py`): `python3 brani.py lavori` e `python3 genera.py lavori.json` lo suonano con ACE-Step 1.5 XL
+turbo (licenza MIT, via diffusers), senza scheda grafica in circa 5 minuti e con 12 GB di memoria. Il convertitore dei pesi che mancano in
+diffusers è `converti_tok.py`.

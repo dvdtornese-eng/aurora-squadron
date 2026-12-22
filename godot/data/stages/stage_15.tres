@@ -10,7 +10,6 @@ brief = "The hive came from out here. The war is over, so this flight is for the
 calls = PackedStringArray("start nova The war is over. This one is just for the view.")
 world = 5
 scenery = &"deep_space"
-music = &"teatro_09"
 bonus = true
 rank = 11
 seconds = 75.0
