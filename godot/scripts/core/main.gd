@@ -65,12 +65,16 @@ func _prepare(stage: int) -> bool:
 		await get_tree().process_frame
 		if ui.top() != screen:
 			return false
+	print("@@ ", Time.get_ticks_msec(), " caricato, apro la vista")
 	_open_view()
+	print("@@ ", Time.get_ticks_msec(), " vista aperta")
 	if view.visible:      # si riprova un quadro: il mondo si vede e cambia tutto insieme
 		return true
 	view.show()
 	while view.prepare(data, pilot):
+		print("@@ ", Time.get_ticks_msec(), " passo fatto, ", view.prepared())
 		await get_tree().process_frame
+		print("@@ ", Time.get_ticks_msec(), " fotogramma dopo")
 		if ui.top() != screen:
 			view.forget_prepared()
 			view.hide()
@@ -97,3 +101,16 @@ func _on_state(state: Game.State) -> void:
 			view.show()
 			ui.show_hud()
 		Game.State.PAUSE: ui.show_pause()
+
+
+var _prima := 0
+var _n := 0
+
+
+## Solo per la prova: quanto dura ogni fotogramma e in che stato è il gioco.
+func _process(_dt: float) -> void:
+	var ora := Time.get_ticks_msec()
+	_n += 1
+	if ora - _prima > 700 or _n % 60 == 0:
+		print("@@ ", ora, " fotogramma ", _n, " di ", ora - _prima, " ms, stato ", Game.State.keys()[Game.state], ", vista ", view != null and view.visible)
+	_prima = ora

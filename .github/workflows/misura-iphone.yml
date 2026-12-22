@@ -1,0 +1,46 @@
+name: Misura iPhone (ramo temporaneo)
+on:
+  push:
+    branches: [claude/prova-scatti]
+permissions:
+  contents: read
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot
+      - run: |
+          godot/tools/installa_godot.sh ~/godot ios.zip
+          GODOT=$HOME/godot/godot godot/tools/piattaforme/esporta.sh versioni iOS
+      - uses: actions/cache/save@v4
+        with:
+          path: versioni
+          key: misura-iphone-${{ github.run_id }}
+          enableCrossOsArchive: true
+  iphone:
+    needs: costruisci
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tools
+      - uses: actions/cache/restore@v4
+        with:
+          path: versioni
+          key: misura-iphone-${{ github.run_id }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - run: |
+          unzip -q versioni/AuroraSquadron-progetto-iOS.zip
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          bash godot/tools/piattaforme/misura_iphone.sh ios foto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-iphone
+          path: foto
+          retention-days: 3
