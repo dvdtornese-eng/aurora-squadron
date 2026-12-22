@@ -24,7 +24,7 @@ a colpo d'occhio su un telefono.
 ## Colore
 | Parte | Colori |
 |---|---|
-| Alleati | blu marina `#3f5f7a`, verde oliva `#5d6844`, grigio chiaro `#b4b8b4`, metallo `#b9bdbd`; punte d'ala, cofano e fascia di coda nel colore del pilota |
+| Alleati | blu marina `#3f5f7a`, verde oliva `#5d6844`, grigio chiaro `#b4b8b4`, metallo `#b9bdbd`; punte d'ala, cofano e fascia di coda nel colore del pilota. Coccarde e simboli con i colori della bandiera di oggi (`PILOTI.md`) |
 | Marina giapponese | grigio-verde chiaro `#a3a892` (fino a metà 1942), verde scuro `#3d4f3a`, cofano nero-blu `#1c2126`, bordo d'ala giallo `#c79a2c` |
 | Esercito giapponese | verde `#4d5b3c` a chiazze su metallo nudo o grigio `#9a9c8c`, cachi `#8d7f56` per i mezzi |
 | Navi | grigio Kure `#5c6468`, ponti in legno `#a08a62`, linoleum `#6b4334`, fascia scura al galleggiamento |

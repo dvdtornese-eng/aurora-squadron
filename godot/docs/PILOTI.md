@@ -1,0 +1,46 @@
+# Piloti e aerei
+
+Richiesta di Davide del 22/12/2026: aerei di ogni nazionalità, compresi un mezzo umano e un alieno, scelti come i personaggi di un picchiaduro.
+Il gioco non è contro nessun popolo: il nemico della campagna non ha bandiera (`CAMPAGNA.md`). I personaggi sono tutti inventati da noi.
+
+## Regole
+- **Tutti aperti dal primo avvio**, con salvataggi, monete e potenziamenti in comune. Il primo di `Campaign.PILOT_IDS` è quello di partenza.
+- Ogni pilota si riconosce da cinque cose: volto, bandiera, sagoma dell'aereo, colore (accento e traccianti) e un modo di sparare o un'abilità sua.
+- Nessuno è il migliore. Chi guadagna in una cosa paga in un'altra, e la misura è sotto. Le tacche (`stats`) seguono i valori di gioco.
+- Niente persone vere, simboli di regimi o insegne storiche dell'Asse: si usano le bandiere di oggi e coccarde con i loro colori.
+
+| Pilota | Paese | Aereo | Arma (`gun`) | Abilità |
+|---|---|---|---|---|
+| Vega | Stati Uniti | F4F Wildcat | `standard` | attira i bonus da lontano |
+| Marco | Italia | C.202 Folgore | `standard` | una bomba in più; i cannoni più rapidi |
+| Kofi | Ghana | SBD Dauntless | `standard` | scudi del 50% più lunghi; colpi lenti e pesanti |
+| Zyx | Stati Uniti | P-38 Lightning | `standard` | i potenziamenti durano il 40% in più |
+| Aiko | Australia | P-39 Airacobra | `standard` | il bersaglio più piccolo |
+| Rafael | Brasile | TBD Devastator | `standard` | cinque missili al decollo, fino a otto |
+| Archie | Regno Unito | Spitfire Mk V | `wings` | le serie durano il 50% in più |
+| Sora | Giappone | J7W Shinden | `cannon` | ogni colpo attraversa due bersagli |
+| Mei | Cina | P-40 Warhawk | `fangs` | da vicino fa più male |
+
+## Le armi
+`Gun` (`scripts/combat/gun.gd`) dice da dove escono i colpi a ogni livello, quanto corrono, quanti bersagli attraversano e come cambia il danno
+con la distanza. Una raffica porta sempre lo stesso danno, livello × potenza del pilota: l'arma cambia il modo di volare, non quanto si è forti.
+Per un'arma nuova: un nome in `Gun.IDS`, il suo caso in `Gun.of` e una prova in `tests/prova_piloti.gd`.
+
+## Aggiungere un pilota
+1. **Scheda** `data/pilots/<id>.tres` (campi in `scripts/campaign/pilot_data.gd`) e il nome in `Campaign.PILOT_IDS`. `weapon` e `perk` si leggono
+   nell'hangar: «NOME — che cosa fa», al massimo una sessantina di lettere.
+2. **Aereo**: un modello in `strumenti/sprite/mezzi/` (guida in `strumenti/sprite/LEGGIMI.md`), poi `produci.py`, `giostra.py` e `volo.py`.
+   Circa dieci minuti di calcolo l'uno.
+3. **Ritratto**: descrizione in `strumenti/arte/ui_illustrazioni.py`, stessa pittura degli altri, volto al centro in alto.
+4. **Immagini piccole**: `python3 strumenti/arte/ui_piloti.py` rifà volti, bandiere e aerei fermi dell'hangar. Un paese nuovo vuole la sua bandiera lì dentro.
+5. **Pacco web**: vedi sotto.
+6. `tests/prova_piloti.gd`, `tests/ui/prova_interfaccia.gd`, `tests/platforms/prova_pacchi.sh` e la misura dell'equilibrio.
+
+## Peso sul web
+I primi sei aerei arrivano da soli, dopo il menu. Dal settimo in poi ognuno ha un pacco suo (circa 0,6 MB) che si scarica **solo se il giocatore lo
+guarda o lo sceglie** (`ExtraPack.ON_DEMAND`): si possono aggiungere piloti senza allungare l'avvio. Intanto l'hangar mostra le immagini piccole.
+Un aereo nuovo va scritto in quattro posti: `ExtraPack.ON_DEMAND`, un gruppo in `platforms/web/pacchi.json`, `ASKED` in `tools/esporta_web.sh` e, se
+`exclude_filter` del profilo «Web» non lo copre già, `export_presets.cfg`.
+
+## Equilibrio
+@@MISURA@@

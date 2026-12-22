@@ -55,6 +55,9 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
   senza A e B non si conferma niente) e applica le scelte salvate in `user://controls.cfg`.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
 - L'addestramento si salta con il pulsante SKIP, con Tab, con il pulsante VIEW del controller o dal menu di pausa.
+- L'hangar mostra tutti i piloti insieme, un volto e una bandiera per casella (`PilotCell`): si tocca o ci si sposta con le frecce, LB e RB fanno
+  scorrere. Le caselle stanno in una griglia da cinque sul telefono e in una riga sola sugli schermi larghi. Le immagini piccole si vedono subito,
+  ritratto e giostra entrano quando arriva il pacco dell'aereo. Come si aggiunge un pilota: `PILOTI.md`.
 - Le tacche dell'hangar (`stats` in `data/pilots`) seguono i valori di gioco: chi cambia `fire_rate` e gli altri aggiorna anche quelle.
 - Grilletti e levette mandano molti eventi per una spinta sola: si usa `Input.is_action_just_pressed_by_event`, mai `event.is_action_pressed`.
 - I nomi dei pulsanti seguono il controller collegato (Xbox, PlayStation, Nintendo): sempre con `Glyph`, mai scritti nel testo.

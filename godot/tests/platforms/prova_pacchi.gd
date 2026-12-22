@@ -10,6 +10,7 @@ const PLANES: Array = [[&"archie", "spitfire"], [&"sora", "shinden"], [&"mei", "
 
 var _folder: String
 var _game: Node
+var _pilots: Array = load("res://scripts/campaign/campaign.gd").PILOT_IDS
 
 
 func _initialize() -> void:
@@ -85,14 +86,14 @@ func _menus(ui: Node) -> void:
 	_open("menu")
 	_open("hangar")
 	var hangar: Object = ui.open(&"hangar")
-	for i in Campaign.PILOT_IDS.size():
+	for id: StringName in _pilots:
 		hangar._step(1)
 		await process_frame
 		var plane: Object = hangar._plane
 		if plane._sheets.is_empty() and plane._still == null:
 			printerr("ERROR: nell'hangar non si vede ", plane._sprite)
 	for turn: Array in [[&"marco", "gallery"]] + PLANES:
-		hangar._choose(Campaign.PILOT_IDS.find(turn[0]))
+		hangar._choose(_pilots.find(turn[0]))
 		if not hangar._plane._sheets.is_empty():
 			printerr("ERROR: la giostra di %s è già nei primi pacchi" % turn[0])
 		_open(turn[1])
