@@ -31,9 +31,6 @@ static func for_type(type: StringName) -> BossBrain:
 		# ---- capitolo 4 ----
 		&"harvester": return HarvesterBrain.new()
 		&"hive_mind": return HiveMindBrain.new()
-		# ---- modalità a ondate ----
-		&"hive": return HiveBrain.new()
-		&"carrion": return CarrionBrain.new()
 		_: return ZeppelinBrain.new()
 
 

@@ -18,6 +18,8 @@ const SAMPLES := 9
 @onready var shadows: Node2D = $Shadows
 @onready var air: Node2D = $Air
 @onready var air_actors: Node2D = $Air/Actors
+## Bende, corde e acqua che ribolle degli zombie, sotto gli aerei.
+var rags := RagsLayer.new()
 @onready var falling: FallingLayer = $Air/Falling
 @onready var items: ItemsLayer = $Air/Items
 @onready var bars: BarsLayer = $Air/Bars
@@ -56,6 +58,8 @@ func _ready() -> void:
 	scenery = SCENERY.instantiate()
 	add_child(scenery)
 	move_child(scenery, 0)
+	air_actors.add_sibling(rags)
+	rags.get_parent().move_child(rags, air_actors.get_index())
 	Vfx.bind(ground, air, camera)
 	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
@@ -123,6 +127,8 @@ func show_menu() -> void:
 	input.sim = null
 	items.sim = null
 	bars.sim = null
+	rags.sim = null
+	rags.queue_redraw()
 	_blacken(0.0)
 	sound.menu()
 
@@ -144,6 +150,7 @@ func _on_run_started() -> void:
 	input.release()
 	items.sim = sim
 	bars.sim = sim
+	rags.sim = sim
 	sim.stage_started.connect(_on_stage_started)
 	sim.enemy_added.connect(_on_enemy_added)
 	sim.enemy_removed.connect(_on_enemy_removed)
@@ -291,8 +298,6 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 		ids.append(stage.rocks)
 	if stage.number == Survival.STAGE:
 		ids.append_array(Survival.TYPES.keys())
-		for b in Survival.BOSSES:
-			ids.append_array(BossView.sprites(b.type, b.look))
 		ids.append_array(ItemsLayer.WAVE_ICONS.values())
 	elif stage.has_boss():
 		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
@@ -412,6 +417,7 @@ func _draw_world(dt: float) -> void:
 	wrecks.update(sim.scroll, sim.field_h, dt)
 	falling.update(dt, sim.speed)
 	items.update()
+	rags.update()
 	bars.queue_redraw()
 	_draw_shots()
 	var glare := _glare()
@@ -429,6 +435,7 @@ func _blacken(amount: float) -> void:
 func _set_light(light: Color) -> void:
 	air_actors.modulate = light
 	ground_actors.modulate = light
+	rags.modulate = light
 	wrecks.modulate = light
 	if absf(light.r - _light.r) + absf(light.g - _light.g) + absf(light.b - _light.b) > 0.02:
 		_light = light

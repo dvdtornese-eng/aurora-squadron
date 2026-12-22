@@ -531,7 +531,7 @@ func _step_scroll(dt: float) -> void:
 		if mission != null and mission.state == Mission.State.RUNNING:
 			target = mission.data.speed
 		if survival != null:
-			target = 52.0 + 34.0 * intensity
+			target = 62.0 + 38.0 * intensity
 	elif phase == Phase.CLEAR:
 		var next := Campaign.next_of(stage.number)
 		target = Campaign.speed_min(Campaign.stage(next).level() if next > 0 else level)

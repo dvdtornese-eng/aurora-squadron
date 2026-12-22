@@ -11,6 +11,3 @@ world = 2
 scenery = &"rotten_skies"
 music = &"teatro_09"
 rank = 1
-boss_type = &"hive"
-boss_name = "MOTHER ROT"
-boss_look = &"mother_rot"

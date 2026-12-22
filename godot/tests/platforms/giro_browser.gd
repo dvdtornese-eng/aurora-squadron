@@ -1,5 +1,5 @@
 extends Node
-## Ogni quadro e il suo boss, e le ondate di zombie, dentro il browser vero, con il motore ridotto e i pacchi scaricati dal sito.
+## Ogni quadro e il suo boss, e le ondate di zombie (la marea), dentro il browser vero, con il motore ridotto e i pacchi scaricati dal sito.
 ## Lo aggiunge tests/platforms/giro_browser.sh a una copia del gioco: nella versione pubblicata non c'è.
 
 const FLIGHT_SECONDS := 9.0
@@ -37,14 +37,17 @@ func _run() -> void:
 		print("GIRO quadro %d: musica «%s» a %.1f secondi, la suona %s" % [stage, music.corrente(), music.posizione(),
 				"il browser" if music.dal_browser() else "il motore"])
 		if Game.sim.survival != null:
-			Game.sim.survival.wave = Survival.BOSS_EVERY - 1
+			Game.sim.survival.wave = Survival.TIDE_EVERY - 1
 			Game.sim.survival.rest(Game.sim, 0.1)
 		else:
 			Game.sim.scroll = Game.sim.stage_length - 20.0
 			Game.sim.next_cue = Game.sim.script_cues.size()
 		await _fly(BOSS_SECONDS, 0.0)
 		print("GIRO foto boss%d" % stage)
-		if Game.sim.boss == null:
+		if Game.sim.survival != null:      # le ondate non hanno boss: deve essere arrivata la marea
+			if not Game.sim.survival.is_tide(Game.sim.survival.wave):
+				push_error("quadro %d, la marea non è arrivata" % stage)
+		elif Game.sim.boss == null:
 			push_error("quadro %d, il boss non è arrivato" % stage)
 		else:
 			BossFight.bomb(Game.sim)
