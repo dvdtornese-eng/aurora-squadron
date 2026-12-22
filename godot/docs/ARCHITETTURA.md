@@ -64,6 +64,9 @@ primi quattro quadri restano senza. Chi fallisce perde solo il premio: il quadro
   in acqua; se in mezzo c'è terra tengono il siluro e colpiscono da vicino, come i bombardieri. La bomba del giocatore ferma anche siluri e bombe.
 - Premio: 500 punti per il numero del quadro per ogni alleato salvo, il doppio se sono tutti salvi, più monete, secondo la difficoltà. Chi riparte
   dal boss salta la missione. Il primato resta nel profilo (`mission_best`).
+- All'allarme gli alleati salvati mandano una cassa di missili: difenderli ne fa consumare, e senza la cassa il giocatore medio superava il
+  quadro 7 il 36% delle volte invece del 56%. Con la cassa, prima e dopo le missioni (60-80 partite): 88 e 97% al quadro 5, 55 e 53% al 7,
+  48 e 48% al 10, 20 e 23% all'11.
 - Per regolarle: `tests/collaudo/prova_missioni.gd -- misura=5` dice quanti alleati salva ogni giocatore simulato partendo dal decollo.
   Misura del 22/12, giocatore medio: 2,5 di 3 al quadro 5, 4,4 di 5 al 7, 4,2 di 5 al 10, 2,6 di 4 all'11. Mai verificato con persone vere.
 - Immagini: la nave è `transport`, già pronta tra i boss; gli edifici sono ritagli dell'atlante dello scenario. Nessuna immagine nuova.

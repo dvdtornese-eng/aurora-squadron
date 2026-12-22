@@ -118,6 +118,12 @@ func _finish(s: Sim) -> void:
 	s.mission_ended.emit(self)
 
 
+## All'allarme del boss gli alleati salvati mandano missili: difenderli ne fa consumare, e senza il boss sarebbe più duro.
+func resupply(s: Sim) -> void:
+	if state == State.OVER and saved() > 0:
+		s.add_pickup(&"msl", K.W / 2.0, -24.0, true)
+
+
 # ================= alleati =================
 
 func _move_allies(s: Sim, dt: float) -> void:

@@ -259,6 +259,8 @@ func _meet_boss() -> void:
 	checkpoint.boss.gun = gun_level()
 	set_phase(Phase.WARN)
 	show_banner("WARNING", "GIANT ENEMY INBOUND", 3.2)
+	if mission != null:
+		mission.resupply(self)
 
 
 func skip_tutorial() -> void:

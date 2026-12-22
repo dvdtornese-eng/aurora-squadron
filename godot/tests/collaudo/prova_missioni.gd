@@ -33,6 +33,7 @@ func _vai() -> void:
 	_bomba_del_giocatore()
 	_alleato_perso()
 	_premio()
+	_rifornimento()
 	_salto()
 	_ripetibile()
 	_profilo()
@@ -265,6 +266,21 @@ func _premio() -> void:
 		_regola(s.points - prima == s.mission.reward, "Il premio scritto è quello dato («%s»)" % modo, "%d, %d" % [s.points - prima, s.mission.reward])
 		visti.append(s.mission.reward)
 	_regola(visti[0] * 2 == visti[1] and visti[2] * 2 == visti[1] * 3, "Il premio segue la difficoltà: metà, intero, una volta e mezza", visti)
+
+
+## Durante la missione i missili si consumano: chi salva qualcuno ne riceve altri all'allarme del boss, chi perde tutti no.
+func _rifornimento() -> void:
+	for persi: bool in [false, true]:
+		var s := _sim(7)
+		_alla_missione(s)
+		if persi:
+			for a in s.mission.allies:
+				a.dead = true
+		s.mission._finish(s)
+		s.pickups.clear()
+		s._meet_boss()
+		var casse := s.pickups.filter(func(p: Pickup) -> bool: return p.kind == &"msl").size()
+		_regola(casse == (0 if persi else 1), "All'allarme %s" % ("chi ha perso tutti non riceve missili" if persi else "gli alleati salvati mandano missili"), "%d casse" % casse)
 
 
 ## Chi riparte dal boss arriva con la strada già fatta: la missione non deve cominciare in ritardo.
