@@ -53,6 +53,21 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 | 9 | la notte, l'incrociatore | 55-106 | 3:01 |
 | 10, 11 | tutto insieme | 57-120 | 3:11, 3:20 |
 
+### Tre difficoltà
+`Difficulty` (`scripts/campaign/difficulty.gd`): facile, normale, asso. «Normale» è la campagna qui sopra; le altre due moltiplicano velocità
+dei colpi nemici, colpi al minuto, vita dei boss e corazza. Copioni, numero di nemici e debutti sono uguali per tutte.
+- Il giocatore la sceglie nel menu o dopo una sconfitta (`Profile.difficulty`); vale dal decollo dopo (`Sim.set_mode`), mai a metà volo.
+- I punti seguono il rischio: x0,5, x1, x1,5, moltiplicati mentre si guadagnano (`Sim.add_points`: ogni premio passa di lì). Così bastano un
+  primato e una classifica soli, e quelli già salvati restano validi. La distanza non si moltiplica.
+- Un volo porta il nome della difficoltà più facile usata dal decollo del primo quadro in poi (`Sim.flown_on`).
+
+### Ripartire dal boss
+All'allarme (`Sim._meet_boss`) il punto di ripresa riceve la voce `boss`: punti, bombe, missili, monete, serie e arma di quel momento.
+- `Game.retry_boss` e «Continue» ripartono da lì; `Game.retry_stage` rifà tutto il quadro.
+- Chi riparte ha la corazza al massimo e almeno l'arma 4 (`BOSS_RETRY_GUN`), che comincia a scadere quando il boss è in posizione. Senza questo
+  aiuto vinceva meno spesso di chi rifaceva il quadro (misurato con `prova_difficolta.gd -- dal_boss=1`).
+- Chi è ripartito dal boss non prende il premio di fine quadro. Per il registro è lo stesso volo: una riga sola, la migliore.
+
 A schermo nero, prima di ogni quadro, `GameView` fa leggere tutte le immagini che possono comparire (`SpriteLibrary.prepare`), libera i
 fogli grandi che non servono più, prepara musica, allarme e brano del boss, e la prima volta disegna ogni effetto per far compilare gli
 shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuoto (lo stampa `prova_prestazioni`).
@@ -80,6 +95,7 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 | Piloti e quadri | `data/pilots`, `data/stages` (`tools/dati/genera_dati.gd` li rifà dall'originale, copioni esclusi) |
 | Nemici: vita, punti, quadro d'esordio | `scripts/campaign/roster.gd`, `spawner.gd` |
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
+| Facile, normale, asso | `scripts/campaign/difficulty.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |
 

@@ -16,6 +16,7 @@ const TIPS: Array = [
 	[&"med", "LOOK FOR PARACHUTES", "When the sky gets crowded the fleet drops supplies. They fall straight down and never run away."],
 	[&"coin", "COINS FOLLOW THE COMBO", "The higher the multiplier, the more every coin is worth. Later theatres pay more."],
 	[&"missile", "MISSILES FIND THEIR WAY", "Launch them early: they pick their own targets and leave your guns free for the rest."],
+	[&"ui_retry", "THE SIREN IS A CHECKPOINT", "When the boss alarm sounds your progress is saved. Shot down after that? Fight the boss again right away."],
 	[&"ui_trophy", "THE CAMPAIGN WAITS FOR YOU", "Every theatre you reach is saved. Leave when you like and carry on from there."],
 ]
 const TIP_TIME := 7.0

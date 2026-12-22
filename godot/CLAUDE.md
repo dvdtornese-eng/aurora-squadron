@@ -26,7 +26,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/assi_bloccati.gd` | il boss a due assi cade sempre, con ogni pilota e ogni arma |
 | `res://tests/collaudo/regole_partita.gd` | «Continue», monete, primati, dissolvenza, cadenza, dito, salvataggio rovinato, mezzi fuori campo |
-| `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto |
+| `res://tests/collaudo/difficolta_e_ripresa.gd` | facile, normale, asso; punti, primati e registro; ripartenza dal boss |
+| `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto (`difficolta=ace`, `dal_boss=1`) |
 | `res://tests/collaudo/partita_fotografata.gd -- quadro=3` (con `xvfb-run`, senza `--headless`) | un quadro intero nella scena vera, con foto a ogni fatto |
 | `res://tests/environments/…`, `vfx/…`, `audio/…` | scenari, effetti, suoni (vedi i rispettivi documenti) |
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
