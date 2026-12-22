@@ -74,6 +74,7 @@ func _read(d: Dictionary) -> void:
 func _call(path: String, body: Variant = null) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = 12.0
+	http.accept_gzip = not OS.has_feature("web")      # il browser consegna i dati già aperti: aprirli di nuovo dà errore
 	add_child(http)
 	var head := PackedStringArray(["Accept: application/json"])
 	var how := HTTPClient.METHOD_GET

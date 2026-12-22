@@ -5,7 +5,6 @@ extends Node2D
 ## Non contiene regole di gioco: toglierlo non cambia una partita.
 
 const SCENERY := preload("res://scenes/environments/world_scenery.tscn")
-const MENU_SPEED := 55.0
 ## Passo massimo della simulazione: un fotogramma lento si divide in più passi.
 const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
@@ -33,13 +32,17 @@ var scenery: WorldScenery
 var player: PlayerView
 var boss: BossView
 var _views: Dictionary[int, ActorView] = {}
-var _menu_scroll := 0.0
 var _style := {}
 var _weather: StringName
 var _hit_t := 0.0
 var _light := Color(0, 0, 0, 0)
 ## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
 var _warm_up := WARM_FRAMES
+## A che punto è `prepare`: quadro con lo scenario già pronto e passo dell'assaggio.
+var _prepared := 0
+var _warm_step := 0
+## Legge le immagini del prossimo quadro.
+var _loader: StageLoader
 
 
 func _ready() -> void:
@@ -115,7 +118,6 @@ func show_menu() -> void:
 	items.sim = null
 	bars.sim = null
 	black.color.a = 0.0
-	_load_scenery(Campaign.stage(1))
 	sound.menu()
 
 
@@ -155,9 +157,46 @@ func _on_run_started() -> void:
 	sound.bind(sim)
 
 
+## Prepara un quadro mentre la schermata d'attesa copre il mondo, un pezzo per fotogramma: prima lo scenario, poi, la prima volta, un
+## assaggio di tutto quello che la scheda grafica dovrà disegnare. Falso quando ha finito.
+func prepare(stage: StageData, pilot: PilotData) -> bool:
+	if _prepared != stage.number:
+		_load_scenery(stage)
+		_prepared = stage.number
+		if _warm_up == WARM_FRAMES:
+			air_actors.add_child(AircraftView.new().setup(pilot.sprite, shadows))
+		return true
+	if _warm_up < WARM_FRAMES:
+		return false
+	if _warm_step < Vfx.warm_steps():
+		Vfx.warm(_warm_step, camera.position)
+		_warm_step += 1
+		return true
+	forget_prepared()
+	_prepared = stage.number
+	_warm_up -= 1
+	return true
+
+
+## Da 0 a 1.
+func prepared() -> float:
+	return 1.0 if _warm_up < WARM_FRAMES else _warm_step / float(Vfx.warm_steps())
+
+
+## Il giocatore è tornato indietro, oppure la preparazione è finita.
+func forget_prepared() -> void:
+	_prepared = 0
+	Vfx.clear()
+	for v in air_actors.get_children():
+		if v is ActorView:
+			v.remove()
+
+
 func _load_scenery(stage: StageData) -> TerrainMap:
 	_fit()
-	scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery())
+	if _prepared != stage.number:
+		scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery())
+	_prepared = 0
 	_open_sea()
 	return SceneryTerrain.new(scenery.map)
 
@@ -170,7 +209,8 @@ func _open_sea() -> void:
 
 func _on_stage_started(_n: int) -> void:
 	_clear_actors()
-	SpriteLibrary.prepare(_stage_sprites())
+	SpriteLibrary.prepare(stage_sprites(sim.stage, sim.pilot))
+	_loader = null
 	player = PlayerView.new().setup(sim, shadows)
 	player.z_index = 1      # il giocatore si vede sempre, anche dentro al fumo
 	air_actors.add_child(player)
@@ -179,16 +219,28 @@ func _on_stage_started(_n: int) -> void:
 
 
 ## Gli aerei nemici sono fogli grandi: si tengono solo quelli già in servizio in questo quadro. Il resto pesa poco.
-func _stage_sprites() -> Array[StringName]:
-	var ids: Array[StringName] = [sim.pilot.sprite, &"prop_us", &"prop_jp"]
+static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringName]:
+	var ids: Array[StringName] = [pilot.sprite, &"prop_us", &"prop_jp"]
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
 	for id: StringName in Roster.INFO:
-		if Roster.available(id, sim.level) and SpriteLibrary.has(id) and id not in ids:
+		if Roster.available(id, stage.number) and SpriteLibrary.has(id) and id not in ids:
 			ids.append(id)
-	ids.append_array(BossView.sprites(sim.stage.boss_type, sim.stage.boss_look))
+	ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
 	return ids
+
+
+## A schermo nero, tra un quadro e l'altro: sul web si aspetta il resto del gioco, poi si leggono le immagini a piccoli passi.
+func _next_is_ready() -> bool:
+	if ExtraPack.missing_for(sim.level + 1):
+		if not ExtraPack.is_waiting():
+			Profile.reach_stage(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
+			ExtraPack.wait_for(sim.level + 1)
+		return false
+	if _loader == null:
+		_loader = StageLoader.new(Campaign.stage(sim.level + 1), sim.pilot)
+	return not _loader.step()
 
 
 ## Vero finché gli effetti si stanno preparando; il gioco intanto aspetta.
@@ -225,17 +277,11 @@ func _clear_actors() -> void:
 
 func _process(delta: float) -> void:
 	if sim == null:
-		_menu_scroll += MENU_SPEED * delta
-		scenery.set_scroll(_menu_scroll, 0.0, delta)
-		Vfx.set_world_motion(Vector2(0.0, MENU_SPEED), Vector2(0.0, MENU_SPEED * 0.4))
-		return
+		return      # nel menu il mondo non si vede
 	if _warming():
 		return
-	# solo sul web: alla fine di un quadro si aspetta, a schermo nero, il resto del gioco
-	if sim.fade_dir > 0 and sim.fade > 0.95 and ExtraPack.missing_for(sim.level + 1):
+	if sim.fade_dir > 0 and sim.fade > 0.95 and sim.level < Campaign.STAGE_COUNT and not _next_is_ready():
 		black.color.a = 1.0
-		if not ExtraPack.is_waiting():
-			ExtraPack.wait_for(sim.level + 1)
 		return
 	var dt := minf(delta, 0.1) * Vfx.time_scale
 	var steps := maxi(1, ceili(dt / MAX_STEP))

@@ -12,6 +12,7 @@ signal hit_stop_ended
 
 enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 
+const WARM_GROUP := 3
 const LIBRARY := "res://resources/vfx/library.tres"
 const DENSITY: Array[float] = [0.4, 0.7, 1.0, 1.3]
 const LIGHTS: Array[int] = [0, 0, 4, 8]
@@ -262,6 +263,25 @@ func set_world_motion(ground_velocity: Vector2, air_velocity: Vector2) -> void:
 	if is_bound():
 		_ground.motion = ground_velocity
 		_air.motion = air_velocity
+
+
+## La scheda grafica prepara i suoi programmi la prima volta che disegna una cosa, e intanto ferma lo schermo: qui si prova tutto, un
+## poco per fotogramma, prima di volare. `step` da 0 a `warm_steps` escluso: ogni campo da solo, poi con una luce accesa, poi gli effetti.
+func warm(step: int, at: Vector2) -> void:
+	clear()
+	var fields: Array = _air.fields.keys()
+	if step >= fields.size() * 2:
+		for id in effect_ids().slice((step - fields.size() * 2) * WARM_GROUP, (step - fields.size() * 2 + 1) * WARM_GROUP):
+			play(id, at)
+		return
+	for stage: VfxStage in [_ground, _air]:
+		stage.spawn(fields[step % fields.size()], _now, _now, 1.0, stage.to_local(at), Vector2.ZERO, Color(20.0, 24.0, 1.0, 0.4), Color.WHITE)
+	if step >= fields.size():
+		_light(at, 120.0, 1.0, Color.WHITE, 1.0)
+
+
+func warm_steps() -> int:
+	return _air.fields.size() * 2 + ceili(effect_ids().size() / float(WARM_GROUP))
 
 
 ## Toglie subito tutto: cambio livello, riavvio, ritorno al menu.

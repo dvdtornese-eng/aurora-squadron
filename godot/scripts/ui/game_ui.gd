@@ -91,6 +91,14 @@ func show_menu() -> void:
 	open(&"main")
 
 
+## Lettura delle immagini di un quadro. `reading` dice a che punto è, da 0 a 1.
+func show_loading(stage: int, reading: Callable) -> UiScreen:
+	if not top() is WaitScreen:
+		open(&"wait", {"stage": stage})
+	(top() as WaitScreen).reading = reading
+	return top()
+
+
 func show_hud() -> void:
 	_clear()
 	hud.show()

@@ -33,6 +33,8 @@ var _awaited: Array[StringName] = []
 ## `auroraPacks` di platforms/web/shell.js. Le prove ne mettono uno finto.
 var _page: Object
 var _next_poll := 0.0
+## I pezzi non ci sono più, perché nel frattempo è uscita una versione nuova: la pagina si ricarica da sola, una volta.
+var _renewed := false
 
 
 func _ready() -> void:
@@ -119,6 +121,9 @@ func _process(delta: float) -> void:
 	if _next_poll > 0.0:
 		return
 	_next_poll = POLL
+	if is_waiting() and not _renewed and wait_status() == Status.LOST:
+		_renewed = true
+		_page.renew()
 	for pack: StringName in _missing.duplicate():
 		# Aprire un pacco ferma tutto per qualche fotogramma: mai in volo, a meno che non lo si stia aspettando.
 		if int(_page.status(String(pack))) == Status.READY and (_awaited.has(pack) or Game.state != Game.State.PLAY):
@@ -127,7 +132,8 @@ func _process(delta: float) -> void:
 
 func _mount(pack: StringName) -> void:
 	if not ProjectSettings.load_resource_pack(String(_page.mount(String(pack))), false):
-		push_error("Il pacco %s non si apre" % pack)
+		push_warning("Il pacco %s non si apre: si riscarica" % pack)
+		_page.again(String(pack))
 		return
 	_missing.erase(pack)
 	complete = _missing.is_empty()

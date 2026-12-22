@@ -243,13 +243,22 @@ func _enter_stage(number: int) -> void:
 	script_cues = Screenplay.build(stage)
 	next_cue = 0
 	_stage_points = points
-	checkpoint = {
-		"stage": level, "points": points, "distance": _distance_before, "bombs": bombs,
-		"missiles": missile_stock, "coins": coin_count, "combo": best_combo,
-	}
+	checkpoint = _checkpoint_at(level, _distance_before)
 	set_phase(Phase.RUN)
 	_introduce()
 	stage_started.emit(level)
+
+
+func _checkpoint_at(number: int, distance: float) -> Dictionary:
+	return {
+		"stage": number, "points": points, "distance": distance, "bombs": bombs,
+		"missiles": missile_stock, "coins": coin_count, "combo": best_combo,
+	}
+
+
+## Quello che si avrà all'inizio del prossimo quadro, a quadro finito.
+func next_checkpoint() -> Dictionary:
+	return _checkpoint_at(level + 1, _distance_before + scroll)
 
 
 func _introduce() -> void:

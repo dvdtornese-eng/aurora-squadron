@@ -42,7 +42,7 @@ static func sprites(type: StringName, look: StringName) -> Array[StringName]:
 
 ## La torretta di una nave, dal suo manifest.
 static func turret_of(ship: StringName) -> StringName:
-	var id := StringName(SpriteLibrary.get_entry(ship).info.get("turret", "boss_turret"))
+	var id := StringName(SpriteLibrary.info_of(ship).get("turret", "boss_turret"))
 	return id if SpriteLibrary.has(id) else &"boss_turret"
 
 
