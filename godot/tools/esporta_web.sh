@@ -1,8 +1,8 @@
 #!/bin/bash
 # Versione web pronta per una cartella del sito: tools/esporta_web.sh <cartella di arrivo>
 # Il pacco dei dati finisce in .bin perché il sito non serve file .pck; la pagina non contiene script (regole di sicurezza del sito).
-# Pacchi e motore sono compressi (gzip) e divisi in pezzi da 1 MB: li scarica e li apre platforms/web/shell.js, che se la linea cade
-# ripete solo il pezzo perso. Nel nome di ogni pezzo c'è l'impronta del contenuto: i browser li tengono, e dopo un aggiornamento
+# Pacchi e motore sono compressi (gzip, e xz per i due che si aspettano prima del menu) e divisi in pezzi da 1 MB: li scarica e li apre
+# platforms/web/shell.js, che se la linea cade ripete solo il pezzo perso. Nel nome di ogni pezzo c'è l'impronta del contenuto: i browser li tengono, e dopo un aggiornamento
 # si riscarica solo quello che è cambiato.
 set -euo pipefail
 qui="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,13 +20,17 @@ if ! diff <(valori --path "$qui") <(cd "$out" && valori --main-pack "$out/index.
 fi
 # Quello che serve solo dopo il menu sta in altri pacchi, scaricati a gioco avviato (vedi scripts/services/extra_pack.gd)
 "${GODOT:-godot}" --headless --path "$qui" --script res://tools/pacchi_web.gd -- "$out"
-cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$out/"
+# Pesano quasi solo le immagini: sul web si mandano più leggere
+"${PYTHON:-python3}" "$qui/tools/alleggerisci_web.py" "$out"
+cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$qui/platforms/web/musica.js" "$qui/platforms/web/xz.js" "$out/"
 mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
 python3 - "$out" <<'PY'
-import gzip, hashlib, json, os, re, sys
+import gzip, hashlib, json, lzma, os, re, sys
 out = sys.argv[1]
 PART = 1_000_000
+# Il dizionario non può superare i 4 MiB che apre tools/xz/apri.c
+XZ = [{"id": lzma.FILTER_LZMA2, "preset": 9 | lzma.PRESET_EXTREME, "dict_size": 1 << 22, "pb": 0}]
 
 
 def mark(data):
@@ -39,13 +43,15 @@ def read(name):
 
 
 packs, sizes = {}, {}      # nell'ordine in cui si scaricano
-for file, name in (("index.wasm", "index.wasm"), ("index.pck", "index.pck"), ("hangar.pck", "hangar"),
-		("flight.pck", "flight"), ("charts.pck", "charts"), ("front.pck", "front"), ("far_front.pck", "far_front")):
+for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "planes", "gallery", "charts", "front", "music_late",
+		"far_front"):
+	first = name.startswith("index.")
+	file = name if first else name + ".pck"
 	whole = read(file)
 	os.remove(os.path.join(out, file))
-	if name == file:
+	if first:
 		sizes[name] = len(whole)
-	small = gzip.compress(whole, 9, mtime=0)
+	small = lzma.compress(whole, check=lzma.CHECK_CRC32, filters=XZ) if first else gzip.compress(whole, 9, mtime=0)
 	parts = []
 	for i in range(0, len(small), PART):
 		piece = small[i:i + PART]
@@ -53,7 +59,7 @@ for file, name in (("index.wasm", "index.wasm"), ("index.pck", "index.pck"), ("h
 		with open(os.path.join(out, part), "wb") as f:
 			f.write(piece)
 		parts.append([part, len(piece)])
-	packs[name] = {"size": len(small), "parts": parts}
+	packs[name] = {"size": len(small), "xz": first, "parts": parts}
 	print("%-11s %5.1f MB" % (name, len(small) / 1e6))
 page = os.path.join(out, "index.html")
 text = open(page, encoding="utf-8").read()
@@ -64,7 +70,7 @@ config["fileSizes"] = sizes
 config["packs"] = packs
 text = text[:found.start(2)] + json.dumps(config, separators=(",", ":")) + text[found.end(2):]
 text = re.sub(r'<link[^>]*href="index\.icon\.png"[^>]*>\n?', "", text)    # icona doppia, da 700 kB
-for name in ("index.js", "shell.js", "shell.css"):
+for name in ("index.js", "musica.js", "xz.js", "shell.js", "shell.css"):
 	text, n = re.subn(r'(src|href)="%s"' % re.escape(name), r'\1="%s?v=%s"' % (name, mark(read(name))), text)
 	assert n == 1, name
 open(page, "w", encoding="utf-8").write(text)

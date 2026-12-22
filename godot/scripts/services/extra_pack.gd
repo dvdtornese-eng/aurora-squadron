@@ -15,16 +15,24 @@ signal wait_over(arrived: bool)
 
 enum Status { LOADING, READY, OFFLINE, LOST }
 
+## Musica del menu e i disegni degli aerei degli altri piloti: il menu si apre senza, ed entrano appena arrivano.
+const MENU := &"menu"
 const HANGAR := &"hangar"
-## Tutto il quadro 1: serve per qualunque volo.
+## Tutto il quadro 1 con l'aereo del primo pilota: serve per qualunque volo.
 const FLIGHT := &"flight"
+## Gli aerei degli altri piloti, in volo e sulla giostra dell'hangar (che intanto mostra il disegno del menu).
+const PLANES := &"planes"
+const GALLERY := &"gallery"
+## Musiche del quadro 1, dell'hangar e degli esiti; e tutte le altre. Per volare non si aspettano: la musica entra quando arriva.
+const MUSIC := &"music"
+const MUSIC_LATE := &"music_late"
 ## Carta della campagna ed esiti.
 const CHARTS := &"charts"
-## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici, i terreni e le musiche del pacco prima.
+## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici e i terreni del pacco prima.
 const FRONT := &"front"
 const FAR_FRONT := &"far_front"
 ## Nell'ordine in cui si scaricano.
-const PACKS: Array[StringName] = [HANGAR, FLIGHT, CHARTS, FRONT, FAR_FRONT]
+const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, FRONT, MUSIC_LATE, FAR_FRONT]
 const POLL := 0.25
 
 var complete := true
@@ -52,11 +60,20 @@ func has(pack: StringName) -> bool:
 
 
 func packs_for(stage: int) -> Array[StringName]:
-	if stage < 2:
-		return [FLIGHT]
-	if stage < 7:
-		return [FLIGHT, FRONT]
-	return [FLIGHT, FRONT, FAR_FRONT]
+	var out: Array[StringName] = [FLIGHT]
+	if Profile.pilot != Campaign.PILOT_IDS[0]:
+		out.append(PLANES)
+	if stage >= 2:
+		out.append(FRONT)
+	if stage >= 7:
+		out.append(FAR_FRONT)
+	return out
+
+
+## Un pacco che non si aspetta, ma che adesso serve più degli altri.
+func hurry(pack: StringName) -> void:
+	if not has(pack):
+		_page.want(String(pack))
 
 
 func missing_for(stage: int) -> bool:
@@ -125,8 +142,9 @@ func _process(delta: float) -> void:
 		_renewed = true
 		_page.renew()
 	for pack: StringName in _missing.duplicate():
-		# Aprire un pacco ferma tutto per qualche fotogramma: mai in volo, a meno che non lo si stia aspettando.
-		if int(_page.status(String(pack))) == Status.READY and (_awaited.has(pack) or Game.state != Game.State.PLAY):
+		# Aprire un pacco ferma tutto per qualche fotogramma: mai in volo, a meno che non lo si stia aspettando. Quello delle prime
+		# musiche è piccolo, e senza si volerebbe in silenzio.
+		if int(_page.status(String(pack))) == Status.READY and (_awaited.has(pack) or pack == MUSIC or Game.state != Game.State.PLAY):
 			_mount(pack)
 
 

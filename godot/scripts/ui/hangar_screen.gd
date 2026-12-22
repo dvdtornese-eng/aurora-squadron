@@ -238,7 +238,9 @@ func _draw_dots() -> void:
 
 func _done() -> void:
 	Profile.select_pilot(pilot().id)
-	if args.get("retry", false):
+	if args.get("boss", false):
+		ui.boss_retry_requested.emit()
+	elif args.get("retry", false):
 		ui.retry_requested.emit()
 	elif args.has("stage"):
 		ui.play_requested.emit(int(args.stage), pilot().id)

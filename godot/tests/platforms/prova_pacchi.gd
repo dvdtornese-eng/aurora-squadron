@@ -27,15 +27,20 @@ func _run() -> void:
 	root.get_node("Profile").load_from("user://prova_pacchi.json")
 	root.get_node("Profile").tutorial_done = true
 	await process_frame
-	for pack: String in ["hangar", "flight"]:
-		_open(pack)
-	root.add_child((load("res://scenes/boot/main.tscn") as PackedScene).instantiate())
+	var missing: Array = root.get_node("ExtraPack")._missing
+	missing.append(&"flight")      # senza, il mondo di gioco nasce subito
+	var main := (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
 	await process_frame
+	await _menus(main.ui)
+	_open("flight")
+	missing.clear()
 	for stage in range(1, 12):
 		if stage == 2:
-			_open("charts")
-			_open("front")
+			for pack: String in ["music", "planes", "charts", "front"]:
+				_open(pack)
 		elif stage == 7:
+			_open("music_late")
 			_open("far_front")
 		print("quadro ", stage)
 		_game.start(stage)
@@ -48,8 +53,35 @@ func _run() -> void:
 			printerr("ERROR: quadro %d, il boss non è arrivato" % stage)
 		_game.to_menu()
 		await process_frame
+	# In volo la musica può mancare, perché arriva dopo: alla fine però ci devono essere tutti gli strati.
+	var songs: Dictionary = load("res://assets/audio/musica_web/musica.json").data
+	for song: String in songs:
+		for layer: String in songs[song].strati:
+			if not FileAccess.file_exists("res://assets/audio/musica_web/%s_%s.ogg" % [song, layer]):
+				printerr("ERROR: in nessun pacco c'è la musica %s_%s" % [song, layer])
 	print("FINE")
 	quit()
+
+
+## Il menu e l'hangar mentre i pacchi arrivano uno alla volta: l'aereo che manca non deve fermare niente, e poi deve comparire.
+func _menus(ui: Node) -> void:
+	_open("menu")
+	_open("hangar")
+	var hangar: Object = ui.open(&"hangar")
+	for i in 6:
+		hangar._step(1)
+		await process_frame
+		var plane: Object = hangar._plane
+		if plane._sheets.is_empty() and plane._still == null:
+			printerr("ERROR: nell'hangar non si vede ", plane._sprite)
+	hangar._step(1)
+	_open("gallery")
+	await process_frame
+	if hangar._plane._sheets.is_empty():
+		printerr("ERROR: la giostra dell'hangar non è entrata quando è arrivata")
+	_game.to_menu()
+	await process_frame
+	root.get_node("Profile").pilot = &"vega"      # girando l'hangar il pilota cambia, e gli altri aerei arrivano dopo
 
 
 ## Scorre il copione più in fretta del vero, per incontrare tutti i nemici.

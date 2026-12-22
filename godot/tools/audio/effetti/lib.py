@@ -399,35 +399,53 @@ def scrivi(nome, x, r=None):
     d = (r.random(x.shape) - r.random(x.shape)) / 32768.0
     q = np.clip(np.round((x + d) * 32767), -32767, 32767).astype(np.int16)
     q[-4:] = 0
-    wav, ogg = f'{OUT}/{nome}.wav', f'{OUT}/{nome}.ogg'
-    sf.write(wav, q, SR, subtype='PCM_16')
     if len(q) / SR > LUNGO:
-        in_ogg(wav, ogg, nome)
-        os.remove(wav)
+        in_ogg(nome, q / 32768)
+    else:
+        sf.write(f'{OUT}/{nome}.wav', q, SR, subtype='PCM_16')
 
 
-def in_ogg(wav, ogg, nome):
-    # i rumori di fondo stanno 15 dB sotto al resto: basta meno
-    q = 0 if nome in ('mare_ciclo', 'vento_ciclo', 'giungla_ciclo', 'pioggia_ciclo', 'fuoco_ciclo') else 2
-    x, _ = sf.read(wav, always_2d=True)
+RUMORI = ('mare_ciclo', 'vento_ciclo', 'giungla_ciclo', 'pioggia_ciclo', 'fuoco_ciclo')  # 15 dB sotto al resto: basta meno
+WEB = 32000
+
+
+def in_ogg(nome, x):
+    """I suoni lunghi e i cicli, in due versioni: quella piena e quella della versione web (effetti_web/), mono e a 32 kHz (i cicli a 44,1)."""
+    q = 0 if nome in RUMORI else 2
+    comprimi(nome, x, f'{OUT}/{nome}.ogg', SR, lambda w, o: ['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1',
+                                                             '-fflags', '+bitexact', '-c:a', 'libvorbis', '-q:a', str(q), o])
+    leggero(nome, x)
+
+
+def leggero(nome, x):
+    x = x.reshape(len(x), -1)
+    m = x.mean(1)
+    m = m * np.sqrt((x ** 2).mean() / (m ** 2).mean())      # sommando i due canali un rumore perderebbe 3 dB
+    # i cicli restano a 44,1 kHz: il motore ricampiona con un passo arrotondato, e la giunta scatterebbe
+    y, sr = (m, SR) if nome.endswith('_ciclo') else (signal.resample_poly(m, 320, 441), WEB)
+    q = '-0.5' if nome in RUMORI else '-0.01'      # sotto zero ffmpeg non arriva: serve oggenc (vorbis-tools)
+    os.makedirs(OUT + '_web', exist_ok=True)
+    comprimi(nome, y, f'{OUT}_web/{nome}.ogg', sr, lambda w, o: ['oggenc', '-Q', '--serial', '1', '-q', q, '-o', o, w])
+
+
+def comprimi(nome, x, ogg, sr, comando):
+    wav = ogg[:-3] + 'wav'
     prove = []
     # La compressione sporca i bordi del file. In un ciclo l'inizio si può spostare: si tiene il punto dove si sente meno.
     for i in range(12 if nome.endswith('_ciclo') else 1):
-        giro = len(x) * i // 12
-        sf.write(wav, np.roll(x, -giro, axis=0), SR, subtype='PCM_24')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-map_metadata', '-1', '-fflags', '+bitexact',
-                        '-c:a', 'libvorbis', '-q:a', str(q), ogg], check=True)
+        sf.write(wav, np.roll(x, -(len(x) * i // 12), axis=0), sr, subtype='PCM_24')
+        subprocess.run(comando(wav, ogg), check=True)
         y, _ = sf.read(ogg, always_2d=True)
         assert len(y) == len(x), nome
         # sul web il ciclo riparte dal terzo campione, vedi catalogo.gd
         scatto = max(np.abs(np.diff(np.concatenate([y[-64:], y[k:k + 64]]), n=2, axis=0)).max() for k in (0, 2))
         prove.append((scatto, i, open(ogg, 'rb').read()))
+    os.remove(wav)
     open(ogg, 'wb').write(min(prove)[2])
     # la compressione può alzare i picchi: si riporta sotto -1 dB
     alto = np.abs(signal.resample_poly(sf.read(ogg, always_2d=True)[0], 4, 1, axis=0)).max()
     if alto > 10 ** (-1.05 / 20):
-        sf.write(wav, x * 10 ** (-1.1 / 20) / alto, SR, subtype='PCM_24')
-        in_ogg(wav, ogg, nome)
+        comprimi(nome, x * 10 ** (-1.1 / 20) / alto, ogg, sr, comando)
 
 
 def colpo(nome, x, bersaglio, coda=0.03, rilascio=0.06, taglio=38, r=None):

@@ -138,6 +138,29 @@ def leggi(percorso, ciclo, stereo_ok):
     return x
 
 
+def leggeri(file):
+    """effetti_web/: gli stessi suoni lunghi, mono e a 32 kHz (i cicli a 44,1), alla stessa sonorità."""
+    cartella = CARTELLA.with_name(CARTELLA.name + "_web")
+    web = {p.stem: p for p in cartella.glob("*.ogg")}
+    lunghi = {n for n, p in file.items() if p.suffix == ".ogg"}
+    controlla(set(web) == lunghi, cartella.name, f"diversi dagli originali: {sorted(set(web) ^ lunghi)}")
+    for n in sorted(set(web) & lunghi):
+        y, sr = sf.read(web[n], always_2d=True)
+        x = sf.read(file[n], always_2d=True)[0]
+        ciclo = n.endswith("_ciclo")
+        controlla(sr == (SR if ciclo else 32000) and y.shape[1] == 1, n + " (web)", f"formato {sr} {y.shape[1]} canali")
+        controlla(abs(len(y) / sr - len(x) / SR) < 0.001, n + " (web)", "durata diversa dall'originale")
+        y2 = signal.resample_poly(np.repeat(y, x.shape[1], 1), SR // 100, sr // 100, axis=0)
+        scarto = sonorita(y2, ciclo) - sonorita(x, ciclo)
+        controlla(abs(scarto) < 1, n + " (web)", f"sonorità diversa di {scarto:.1f} LU")
+        controlla(np.abs(y2).max() <= 10 ** (-0.9 / 20), n + " (web)", "picco troppo alto")
+        if ciclo:
+            giunzione(n, y)
+    peso = sum(p.stat().st_size for p in web.values())
+    controlla(peso <= 1.45e6, cartella.name, f"peso {peso / 1e6:.2f} MB")
+    return peso
+
+
 def main():
     controlla(CARTELLA.is_dir(), "cartella", f"non esiste {CARTELLA}")
     file = {p.stem: p for p in CARTELLA.iterdir() if p.suffix in (".wav", ".ogg")}
@@ -185,11 +208,12 @@ def main():
     controlla(not presenti - attesi, "cartella", f"file fuori contratto: {sorted(presenti - attesi)}")
     peso = sum(p.stat().st_size for p in file.values())
     controlla(peso <= PESO_MASSIMO * 1.02, "cartella", f"peso {peso / 1e6:.1f} MB")
+    web = leggeri(file)
     crediti = CARTELLA.parent / "CREDITI.md"
     controlla(crediti.is_file() and "## Effetti" in crediti.read_text(encoding="utf-8"), "CREDITI.md", "manca la sezione Effetti")
 
     print("\n".join(righe))
-    print(f"\n{len(presenti)} file, {peso / 1e6:.1f} MB")
+    print(f"\n{len(presenti)} file, {peso / 1e6:.1f} MB; versione web dei suoni lunghi {web / 1e6:.2f} MB")
     if errori:
         print(f"\nFALLITI {len(errori)} controlli:")
         print("\n".join("  " + e for e in errori))

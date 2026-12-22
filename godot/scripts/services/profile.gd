@@ -9,8 +9,10 @@ const PATH := "user://profile.json"
 const VERSION := 2
 const RUN_NUMBERS: Array[String] = ["score", "distance", "gun", "stage", "combo", "coins"]
 const CHECKPOINT_NUMBERS: Array[String] = ["points", "distance", "bombs", "missiles", "coins", "combo"]
+const BOSS_NUMBERS: Array[String] = ["points", "bombs", "missiles", "coins", "combo", "gun"]
 
 var pilot: StringName = &"vega"
+var difficulty: StringName = &"normal"
 ## Quadro più alto raggiunto: da qui in giù si può scegliere da dove partire.
 var stage_reached := 1
 var tutorial_done := false
@@ -22,9 +24,10 @@ var runs_played := 0
 var total_coins := 0
 ## Miglior punteggio fatto dentro ogni quadro: { quadro: punti }.
 var stage_best: Dictionary[int, int] = {}
-## Migliori partite, dalla più alta: { score, distance, gun, stage, pilot, combo, won }.
+## Migliori partite, dalla più alta: { score, distance, gun, stage, pilot, combo, mode, won }.
 var top_runs: Array[Dictionary] = []
 ## Stato all'inizio dell'ultimo quadro raggiunto, per «riprendi»; vuoto se non c'è nulla da riprendere.
+## Se si è arrivati al suo boss, sotto «boss» c'è lo stato a quel punto.
 var checkpoint: Dictionary = {}
 
 var _path := PATH
@@ -43,6 +46,7 @@ func load_from(path: String) -> void:
 	pilot = StringName(str(d.get("pilot", "vega")))
 	if not pilot in Campaign.PILOT_IDS:
 		pilot = &"vega"
+	difficulty = _mode(d, "difficulty")
 	stage_reached = clampi(_count(d, "stage_reached"), 1, Campaign.STAGE_COUNT)
 	tutorial_done = d.get("tutorial_done") is bool and d.tutorial_done
 	campaign_won = d.get("campaign_won") is bool and d.campaign_won
@@ -64,17 +68,21 @@ func load_from(path: String) -> void:
 			if r is Dictionary and _count(r, "score") > 0:
 				top_runs.append(_numbers(r, RUN_NUMBERS))
 				top_runs[-1].pilot = str(r.get("pilot", ""))
+				top_runs[-1].mode = String(_mode(r, "mode"))
 				top_runs[-1].won = r.get("won") is bool and r.won
 	checkpoint = {}
 	var ck: Variant = d.get("checkpoint")
 	if ck is Dictionary and _count(ck, "stage") >= 1 and _count(ck, "stage") <= Campaign.STAGE_COUNT:
 		checkpoint = _numbers(ck, CHECKPOINT_NUMBERS)
 		checkpoint.stage = _count(ck, "stage")
+		checkpoint.mode = String(_mode(ck, "mode"))
+		if ck.get("boss") is Dictionary:
+			checkpoint.boss = _numbers(ck.boss, BOSS_NUMBERS)
 
 
 func save() -> void:
 	var text := JSON.stringify({
-		"version": VERSION, "pilot": String(pilot), "stage_reached": stage_reached, "tutorial_done": tutorial_done,
+		"version": VERSION, "pilot": String(pilot), "difficulty": String(difficulty), "stage_reached": stage_reached, "tutorial_done": tutorial_done,
 		"campaign_won": campaign_won, "best_score": best_score, "best_distance": best_distance, "best_combo": best_combo,
 		"runs_played": runs_played, "total_coins": total_coins, "stage_best": stage_best,
 		"top_runs": top_runs, "checkpoint": checkpoint,
@@ -107,15 +115,25 @@ func select_pilot(id: StringName) -> void:
 		save()
 
 
+func select_difficulty(id: StringName) -> void:
+	if id in Difficulty.IDS and id != difficulty:
+		difficulty = id
+		save()
+
+
 ## Registra una partita finita. Restituisce true se è un nuovo primato di punti. Le monete le conta `add_coins`.
-func record_run(run: Dictionary) -> bool:
+## `line` è la riga dello stesso volo, se questa partita è ripartita dal boss: delle due resta la migliore.
+func record_run(run: Dictionary, line: Dictionary = {}) -> bool:
 	var record: bool = run.score > best_score
 	best_score = maxi(best_score, run.score)
 	best_distance = maxi(best_distance, run.distance)
 	best_combo = maxi(best_combo, run.combo)
-	runs_played += 1
 	campaign_won = campaign_won or bool(run.get("won", false))
-	top_runs.append(run)
+	if line.is_empty():
+		runs_played += 1
+	if line.is_empty() or run.score >= line.score:
+		top_runs.erase(line)
+		top_runs.append(run)
 	top_runs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.score > b.score)
 	if top_runs.size() > 10:
 		top_runs.resize(10)
@@ -125,12 +143,14 @@ func record_run(run: Dictionary) -> bool:
 	return record
 
 
-## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti.
+## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti,
+## né, a parità di punti, il boss già raggiunto.
 func reach_stage(n: int, state: Dictionary) -> void:
 	stage_reached = maxi(stage_reached, n)
 	var kept: int = checkpoint.get("stage", 0)
-	if n > kept or (n == kept and int(state.points) >= int(checkpoint.points)):
-		checkpoint = state
+	var more := int(state.points) - int(checkpoint.get("points", 0))
+	if n > kept or (n == kept and (more > 0 or (more == 0 and (state.has("boss") or not checkpoint.has("boss"))))):
+		checkpoint = state.duplicate(true)
 	save()
 
 
@@ -163,6 +183,11 @@ func _read(path: String) -> Dictionary:
 static func _count(d: Dictionary, key: String) -> int:
 	var v: Variant = d.get(key)
 	return int(clampf(v, 0.0, 1e12)) if (v is float and is_finite(v)) or v is int else 0
+
+
+## Nome di una difficoltà; «normal» se manca, come nei salvataggi di prima.
+static func _mode(d: Dictionary, key: String) -> StringName:
+	return Difficulty.of(StringName(str(d.get(key, "")))).id
 
 
 static func _numbers(d: Dictionary, keys: Array[String]) -> Dictionary:

@@ -33,8 +33,16 @@ var _plane: SpriteLibrary.Entry
 
 func _ready() -> void:
 	_data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
-	_plane = SpriteLibrary.get_entry(Campaign.pilot(Profile.pilot).sprite)
 	clip_contents = true
+	_find_plane()
+	ExtraPack.mounted.connect(_find_plane.unbind(1))
+
+
+## Sul web la carta si può aprire prima che siano arrivati gli aerei.
+func _find_plane() -> void:
+	if _plane == null and not ExtraPack.missing_for(1):
+		_plane = SpriteLibrary.get_entry(Campaign.pilot(Profile.pilot).sprite)
+		queue_redraw()
 
 
 func _of(n: int) -> Dictionary:
@@ -199,6 +207,8 @@ func _pin(n: int) -> void:
 
 
 func _aircraft() -> void:
+	if _plane == null:
+		return
 	var now := _head()
 	var back := _fly
 	_fly = minf(1.0, _fly + 0.02)

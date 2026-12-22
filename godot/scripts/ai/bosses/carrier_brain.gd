@@ -4,7 +4,7 @@ extends BossBrain
 
 
 func _init() -> void:
-	health = 1.08
+	health = 1.2
 	hover_y = 145.0
 	hint = "DISABLE THE FLIGHT DECK!"
 
@@ -24,13 +24,18 @@ func move(_s: Sim, b: Boss, _dt: float) -> void:
 
 func attack(s: Sim, b: Boss, dt: float) -> void:
 	var sp := shot_speed(b)
-	for p in b.parts:
+	# in crescendo: poche postazioni, poi una in più ogni otto secondi; al primo quadro i caccia arrivano solo nella furia
+	var awake := 2 + b.level / 3 + int(b.t / 8.0)
+	var pause := (1.6 if b.level > 5 else 2.1) * (0.7 if b.enraged else 1.0)
+	var barrels := clampi((b.level + 1) / 2, 1, 3)
+	for i in b.parts.size():
+		var p := b.parts[i]
 		if not p.alive:
 			continue
 		p.aim = aim(s, p.x, p.y)
-		if ready(p.cooldowns, &"flak", 1.15 if b.enraged else 1.7, dt):
-			fan(s, p.x, p.y, p.aim, 3, 0.12, sp * 0.8)
-	if ready(b.cooldowns, &"launch", 4.8 if b.enraged else 6.5, dt):
+		if i < awake and ready(p.cooldowns, &"flak", pause, dt):
+			fan(s, p.x, p.y, p.aim, barrels, 0.12, sp * 0.8)
+	if (b.level > 1 or b.enraged) and ready(b.cooldowns, &"launch", 4.8 if b.enraged else 6.5, dt):
 		var flying := 0
 		for e in s.air:
 			if e.from_carrier:

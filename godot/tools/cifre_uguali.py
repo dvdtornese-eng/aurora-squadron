@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Ricava da Barlow Condensed Bold il carattere dei contatori: cifre tutte della stessa larghezza e solo i segni latini di base.
 Il motore ridotto della versione web non legge le funzioni OpenType («tnum»), quindi le cifre giuste vanno messe nel file.
-    python3 tools/cifre_uguali.py        (serve fonttools)"""
+    python3 tools/cifre_uguali.py        (serve fonttools)
+Vuole il Barlow Condensed Bold originale (google/fonts): quello in assets/fonts/ è passato da caratteri_leggeri.py e non ha più le cifre pari.
+Dopo, si rilancia caratteri_leggeri.py."""
 import pathlib
 from fontTools import subset
 from fontTools.ttLib import TTFont

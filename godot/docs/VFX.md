@@ -26,7 +26,7 @@ usa `PI`. Gli effetti agganciati seguono la rotazione del nodo.
 |---|---|
 | Tempo di gioco con hit-stop | moltiplicare il proprio delta per `Vfx.time_scale` |
 | Scenario che scorre con camera ferma | `Vfx.set_world_motion(velocità_terreno, velocità_aria)`; inutile se si muove la camera |
-| Suoni e vibrazione | segnale `Vfx.played(id, position, scale)` |
+| Suoni | segnale `Vfx.played(id, position, scale)` |
 | Mondo già in pixel invece che in unità logiche | quarto argomento di `bind`: pixel per unità logica |
 | Luce dello scenario su fumo e polvere | `Vfx.set_lighting(sole, ambiente)` |
 | Qualità e accessibilità | `Vfx.set_quality(Vfx.Quality.LOW…ULTRA)`, `Vfx.set_reduced_motion(true)` |

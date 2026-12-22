@@ -152,10 +152,10 @@ func _on_run_started() -> void:
 	sim.boss_destroyed.connect(_on_boss_destroyed)
 	sim.player_fired.connect(func(gun: int) -> void: player.muzzle_flash(gun))
 	sim.player_hurt.connect(_on_player_hurt)
-	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy(); _vibrate(420))
+	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy())
 	sim.shield_broken.connect(func() -> void: Vfx.play(&"impact_shield", player.plane.position, 2.2))
 	sim.pickup_taken.connect(func(it: Pickup) -> void: Vfx.play(&"pickup", Vector2(it.x, it.y)))
-	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)); _vibrate(200))
+	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)))
 	sim.tutorial_changed.connect(func(step: StringName) -> void: if step == &"": _open_sea())
 	sound.bind(sim)
 
@@ -187,7 +187,7 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 func prepared() -> float:
 	if _warm_up < WARM_FRAMES:
 		return 1.0
-	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + ShaderWarmup.STEPS)
+	return (_warm_step + (_samples.done if _samples != null else 0)) / float(Vfx.warm_steps() + ShaderWarmup.steps())
 
 
 ## Un passo dell'assaggio di scenario e attori. Si rifà quando cambia la qualità dello scenario, che ha shader diversi. Falso quando ha finito.
@@ -420,7 +420,6 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 			Vfx.play(&"explosion_fighter", at, clampf(SpriteLibrary.get_entry(e.id).size.x / 42.0, 0.6, 1.4), 0.0, v)
 		Enemy.Kind.BOMBER:
 			Vfx.play(&"explosion_bomber", at, 1.0, 0.0, v)
-			_vibrate(80)
 		Enemy.Kind.SHIP:
 			Vfx.play(&"explosion_ship", at, clampf(e.r / 24.0, 0.5, 1.2))
 			wrecks.add(e)
@@ -477,16 +476,9 @@ func _on_boss_dying(b: Boss) -> void:
 func _on_boss_destroyed(_b: Boss) -> void:
 	boss.sink(wrecks, falling)
 	boss = null
-	_vibrate(500)
 
 
 func _on_player_hurt() -> void:
 	Vfx.play(&"explosion_small", player.plane.position, 1.3)
 	Vfx.shake(0.6)
 	Vfx.hit_stop(0.08)
-	_vibrate(120)
-
-
-func _vibrate(ms: int) -> void:
-	if Settings.haptics:
-		Input.vibrate_handheld(ms)

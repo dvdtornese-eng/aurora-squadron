@@ -8,6 +8,7 @@ signal continue_requested
 signal training_requested
 signal tutorial_skipped
 signal retry_requested
+signal boss_retry_requested
 signal pause_requested
 signal resume_requested
 signal menu_requested
@@ -28,6 +29,7 @@ const SCREENS := {
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
+	&"difficulty": "res://scenes/menus/difficulty.tscn",
 	&"wait": "res://scenes/menus/wait.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
@@ -51,6 +53,7 @@ var greeted := false
 ## Classifica condivisa e trofei, solo sul sito.
 var board := SquadronBoard.new()
 var hints := HintBar.new()
+var haptics := Haptics.new(self)
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
 var _back_held := false
@@ -83,6 +86,7 @@ func _ready() -> void:
 
 func bind_sim(sim: Sim) -> void:
 	hud.bind(sim)
+	haptics.bind(sim)
 
 
 func show_menu() -> void:
@@ -199,10 +203,10 @@ func _drop() -> void:
 	_focus(t)
 
 
-## Sul web il brano dei crediti è nel secondo pacco: finché non arriva resta la musica del menu.
+## Sul web tutte arrivano dopo, quella del menu per prima: finché manca un'altra resta quella del menu.
 func _play_music(screen: StringName) -> void:
-	if MUSIC.has(screen) and ResourceLoader.exists("res://assets/audio/musica/%s_base.ogg" % MUSIC[screen]):
-		Audio.musica(MUSIC[screen], &"sfuma")
+	if MUSIC.has(screen):
+		Audio.musica(MUSIC[screen], &"sfuma", &"menu")
 
 
 func _clear() -> void:
@@ -292,16 +296,6 @@ func _on_pad(id: int, connected: bool) -> void:
 		pause_requested.emit()
 	device = PlayerInput.first_device()
 	device_changed.emit(device)
-
-
-## Vibrazione: il controller se si gioca con quello, altrimenti il telefono.
-func buzz(ms: int) -> void:
-	if not Settings.haptics:
-		return
-	if device == PlayerInput.Device.GAMEPAD:
-		Input.start_joy_vibration(Bindings.pad, 0.5, clampf(ms / 160.0, 0.3, 1.0), ms / 1000.0)
-	else:
-		Input.vibrate_handheld(ms)
 
 
 func _unhandled_input(event: InputEvent) -> void:

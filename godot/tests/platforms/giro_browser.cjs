@@ -28,7 +28,7 @@ console.log = (...words) => {
 let beats = 0;
 (function count() { beats++; requestAnimationFrame(count); })();
 setInterval(() => {
-	const packs = window.auroraPacks && ['hangar', 'flight', 'charts', 'front', 'far_front'].map((n) => auroraPacks.status(n) + ':' + (auroraPacks.received(n) / 1e6).toFixed(1));
+	const packs = window.auroraPacks && ['menu', 'hangar', 'flight', 'music', 'planes', 'gallery', 'charts', 'front', 'music_late', 'far_front'].map((n) => auroraPacks.status(n) + ':' + (auroraPacks.received(n) / 1e6).toFixed(1));
 	const note = document.getElementById('note');
 	navigator.sendBeacon('/spia', 'GIRO battito ' + [beats, document.visibilityState, packs, note && note.textContent].join(' '));
 }, 10000);
@@ -107,7 +107,18 @@ const OPEN = {
 				await new Promise((resolve) => { setTimeout(resolve, 15000); });
 			}
 		}
-		return () => run('xcrun', 'simctl', 'shutdown', phone.udid);
+		return () => {
+			// Se Safari ha perso la scheda grafica, il telefono simulato scrive perché.
+			const reports = path.join(require('os').homedir(), 'Library/Logs/DiagnosticReports');
+			for (const name of fs.existsSync(reports) ? fs.readdirSync(reports).filter((n) => /WebKit/.test(n)) : []) {
+				const text = fs.readFileSync(path.join(reports, name), 'utf8');
+				const report = JSON.parse(text.slice(text.indexOf('\n')));
+				const thread = (report.threads || []).find((t) => t.triggered) || { frames: [] };
+				console.log('guasto: ' + [name, JSON.stringify(report.exception), JSON.stringify(report.termination), JSON.stringify(report.asi)].join(' '));
+				console.log(thread.frames.slice(0, 25).map((f) => '    ' + (f.symbol || f.imageOffset)).join('\n'));
+			}
+			run('xcrun', 'simctl', 'shutdown', phone.udid);
+		};
 	},
 };
 

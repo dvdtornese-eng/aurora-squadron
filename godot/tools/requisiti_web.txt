@@ -1,0 +1,2 @@
+# Per tools/esporta_web.sh. La versione è fissa: con un'altra cambierebbero i byte, e chi gioca riscaricherebbe tutto.
+pillow==13.0.0

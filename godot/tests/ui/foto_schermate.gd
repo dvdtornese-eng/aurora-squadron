@@ -1,12 +1,12 @@
 extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
-## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica.
-## Viste: cover main campaign hangar settings controls credits records pause confirm lost won finale title alarm clear card fight corner boss tutorial wait
+## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
+## Viste: cover main campaign hangar settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": ""}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0"}
 var _main: Node
 
 
@@ -44,7 +44,7 @@ func _run() -> void:
 	for n in int(_opt.quadro):
 		profile.stage_best[n + 1] = 12500 + n * 4200
 	for i in 4:
-		profile.top_runs.append({"score": 48250 - i * 7300, "pilot": Campaign.PILOT_IDS[i], "stage": 4 - i})
+		profile.top_runs.append({"score": 48250 - i * 7300, "pilot": Campaign.PILOT_IDS[i], "stage": 4 - i, "mode": Difficulty.IDS[i % 3]})
 	if int(_opt.quadro) > 1:
 		profile.checkpoint = {"stage": int(_opt.quadro), "points": 21000}
 	_main = (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
@@ -68,11 +68,11 @@ func _show(v: String) -> void:
 	var ui: CanvasLayer = _main.ui
 	var game := root.get_node("Game")
 	ui.greeted = v != "cover"
-	var run := {"score": 36480, "distance": 18250, "gun": 4, "stage": int(_opt.quadro), "pilot": _opt.pilota, "combo": 31, "coins": 84, "won": v == "won", "record": true}
+	var run := {"score": 36480, "distance": 18250, "gun": 4, "stage": int(_opt.quadro), "pilot": _opt.pilota, "combo": 31, "coins": 84, "mode": "normal", "boss": v == "fallen", "won": v == "won", "record": true}
 	match v:
 		"cover", "main":
 			ui.show_menu()
-		"campaign", "settings", "controls", "records", "credits":
+		"campaign", "settings", "controls", "records", "credits", "difficulty":
 			ui.show_menu()
 			ui.open(StringName(v))
 		"hangar":
@@ -86,8 +86,13 @@ func _show(v: String) -> void:
 			packs._missing.assign([packs.FLIGHT])
 			ui.show_menu()
 			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
-		"lost", "won":
+		"lost", "fallen", "won":
 			ui.show_game_over(run)
+		"retry":
+			game.start(int(_opt.quadro))
+			game.sim._meet_boss()
+			game.retry_boss()
+			await _fly(float(_opt.volo))
 		_:
 			if v == "tutorial":
 				game.start_training()

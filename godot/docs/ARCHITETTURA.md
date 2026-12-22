@@ -35,6 +35,9 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
   pattuglia attorno, e compare la scheda «NEW THREAT». Prima del debutto le azioni che lo chiedono mandano un nemico più semplice (`INSTEAD`).
 - `Screenplay._many(pochi, tanti)`: quante comparse porta un'azione, dal primo quadro all'ultimo. `lull` è il respiro: conviene metterlo prima di un debutto.
 - Una nave o un treno senza posto sul terreno aspetta il primo punto adatto (`Sim.waiting_cues`).
+- Anche i boss crescono: la portaerei comincia con due postazioni e ne sveglia una ogni otto secondi, gli assi del quadro 2 non fanno raffiche
+  finché sono in due, la fila di bombe del bombardiere ha un varco che si sposta, fino al quadro 4 il boss porta sempre un POWER UP
+  (`Loot.EARLY_STAGES`). La curva si misura con `tests/collaudo/prova_difficolta.gd`, sei piloti e almeno quattro partite: con meno, oscilla troppo.
 - `tests/prova_progressione.gd` vola tutti i quadri e ferma le modifiche che rompono queste regole; stampa la tabella per regolarle.
 
 | Quadro | Novità | Andatura | Volo |
@@ -50,6 +53,21 @@ Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta
 | 9 | la notte, l'incrociatore | 55-106 | 3:01 |
 | 10, 11 | tutto insieme | 57-120 | 3:11, 3:20 |
 
+### Tre difficoltà
+`Difficulty` (`scripts/campaign/difficulty.gd`): facile, normale, asso. «Normale» è la campagna qui sopra; le altre due moltiplicano velocità
+dei colpi nemici, colpi al minuto, vita dei boss e corazza. Copioni, numero di nemici e debutti sono uguali per tutte.
+- Il giocatore la sceglie nel menu o dopo una sconfitta (`Profile.difficulty`); vale dal decollo dopo (`Sim.set_mode`), mai a metà volo.
+- I punti seguono il rischio: x0,5, x1, x1,5, moltiplicati mentre si guadagnano (`Sim.add_points`: ogni premio passa di lì). Così bastano un
+  primato e una classifica soli, e quelli già salvati restano validi. La distanza non si moltiplica.
+- Un volo porta il nome della difficoltà più facile usata dal decollo del primo quadro in poi (`Sim.flown_on`).
+
+### Ripartire dal boss
+All'allarme (`Sim._meet_boss`) il punto di ripresa riceve la voce `boss`: punti, bombe, missili, monete, serie e arma di quel momento.
+- `Game.retry_boss` e «Continue» ripartono da lì; `Game.retry_stage` rifà tutto il quadro.
+- Chi riparte ha la corazza al massimo e almeno l'arma 4 (`BOSS_RETRY_GUN`), che comincia a scadere quando il boss è in posizione. Senza questo
+  aiuto vinceva meno spesso di chi rifaceva il quadro (misurato con `prova_difficolta.gd -- dal_boss=1`).
+- Chi è ripartito dal boss non prende il premio di fine quadro. Per il registro è lo stesso volo: una riga sola, la migliore.
+
 A schermo nero, prima di ogni quadro, `GameView` fa leggere tutte le immagini che possono comparire (`SpriteLibrary.prepare`), libera i
 fogli grandi che non servono più, prepara musica, allarme e brano del boss, e la prima volta disegna ogni effetto per far compilare gli
 shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuoto (lo stampa `prova_prestazioni`).
@@ -61,9 +79,11 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 - Tutte le 66 coppie pilota e quadro finiscono sul terreno vero. Partendo dal quadro con l'arma di base durano da 3 minuti (quadro 1) a
   10-14 (quadro 11), come nell'originale (misura di prima della campagna in crescendo e dei boss più corti). Il pilota automatico non perde mai vite: la difficoltà vera [DA VERIFICARE] giocando.
 - Calcolo per fotogramma, senza disegno: medio 1,1-1,6 ms con l'interfaccia, 99% sotto 5,5 ms, peggiore 7-11 ms. Fluidità su un telefono vero [DA VERIFICARE].
-- Versione web: 9,3 MB prima del menu (motore 5,4), poi in quest'ordine hangar 5,4, volo e quadro 1 19, carta 3,6, quadri 2-6 34 e quadri
-  7-11 19. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12): menu in circa 20 secondi. I file sono divisi in pezzi da 1 MB,
-  compressi; `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
+- Versione web: 3,8 MB prima del menu (motore 2,9), poi in quest'ordine menu 0,5, hangar 0,8, volo e quadro 1 4,6, prime musiche 1,6,
+  gli altri cinque aerei 0,7 e le loro giostre 1,8, carta 1,1, quadri 2-6 9,1, altre musiche 8,1 e quadri 7-11 2. Il sito manda circa 0,5 MB al secondo (misurato da un Mac il 22/12). Le immagini le ricomprime
+  `tools/alleggerisci_web.py` durante l'esportazione: nel progetto e nelle altre versioni restano piene. Per volare la musica non si
+  aspetta, entra quando arriva. I file sono divisi in pezzi da 1 MB,
+  compressi (motore e primo pacco in XZ, aperti da `platforms/web/xz.js` in circa 0,4 secondi; gli altri in gzip); `platforms/web/shell.js` li scarica, ripete da solo quelli caduti e li tiene nel browser (serve `DecompressionStream`: su iPhone
   iOS 16.4 o dopo). `scripts/services/extra_pack.gd` li apre e fa aspettare chi arriva prima. Provata in Chromium con linea lenta, cadute,
   ricarica a metà, accesso scaduto, pezzi guasti e versione cambiata mentre si gioca (la pagina si ricarica da sola). Telefono vero [DA VERIFICARE].
 - Decollo: `scripts/services/stage_loader.gd` legge le immagini del quadro poco per fotogramma e `GameView.prepare` costruisce lo scenario e
@@ -75,6 +95,7 @@ shader. `SpriteLibrary.late` elenca le immagini lette in volo: deve restare vuot
 | Piloti e quadri | `data/pilots`, `data/stages` (`tools/dati/genera_dati.gd` li rifà dall'originale, copioni esclusi) |
 | Nemici: vita, punti, quadro d'esordio | `scripts/campaign/roster.gd`, `spawner.gd` |
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
+| Facile, normale, asso | `scripts/campaign/difficulty.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |
 

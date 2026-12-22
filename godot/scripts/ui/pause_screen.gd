@@ -21,7 +21,7 @@ func build() -> void:
 	_panel.add_child(c)
 	var sim := Game.sim
 	var training := ui.hud.tutorial.can_skip()
-	c.add_child(label("TRAINING" if training else "STAGE %d OF %d" % [sim.level, Campaign.STAGE_COUNT], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	c.add_child(label("TRAINING" if training else "STAGE %d OF %d · %s" % [sim.level, Campaign.STAGE_COUNT, sim.mode.title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label("PAUSED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label(sim.stage.title.get_slice(" · ", 0), &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(HSeparator.new())
@@ -35,7 +35,7 @@ func build() -> void:
 			"yes": "RESTART", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	c.add_child(UiButton.create("SETTINGS", ui.open.bind(&"settings"), false, &"ui_settings"))
 	c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
-		"title": "LEAVE THE FLIGHT?", "text": "Your progress is safe up to the start of the last stage you reached.",
+		"title": "LEAVE THE FLIGHT?", "text": "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
 		"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
 	c.add_child(QuickBar.new(true))
 	enter([_panel])

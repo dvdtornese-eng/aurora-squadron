@@ -14,11 +14,12 @@ static func begin(s: Sim) -> void:
 	b.level = s.level
 	var brain := BossBrain.for_type(b.type)
 	b.hover_y = brain.hover_y
-	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8))
+	b.shot_speed = s.mode.shot_speed
+	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health)
 	brain.setup(b)
 	var total := 0.0
 	for p in b.parts:
-		p.hp = roundf(p.hp * 1.4)
+		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health)
 		p.max_hp = p.hp
 		total += p.hp
 	if b.sum_parts:
@@ -67,7 +68,7 @@ static func _fight(s: Sim, b: Boss, dt: float) -> void:
 		s.boss_enraged.emit(b)
 	s.boss_brain.move(s, b, dt)
 	_place_parts(b)
-	s.boss_brain.attack(s, b, dt * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0))
+	s.boss_brain.attack(s, b, dt * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate)
 	if not s.playing or s.inv > 0.0:
 		return
 	var p := Vector2(s.player.x, s.player.y)
@@ -93,11 +94,11 @@ static func _die(s: Sim, b: Boss, dt: float) -> void:
 
 
 static func _reward(s: Sim) -> void:
-	var bonus := 5000 * s.level
-	s.points += bonus
+	# Il premio è per chi vola il quadro intero: ripartire dal boss non deve valere quanto farcela al primo colpo.
+	var bonus := 0 if s.from_boss else s.add_points(5000 * s.level)
 	s.enemy_shots.clear()
 	s.set_phase(Sim.Phase.CLEAR)
-	s.show_banner("STAGE %d CLEAR" % s.level, "+%s POINTS" % K.fmt_int(bonus), 4.2)
+	s.show_banner("STAGE %d CLEAR" % s.level, "BOSS DESTROYED" if s.from_boss else "+%s POINTS" % K.fmt_int(bonus), 4.2)
 	if s.lives < s.max_lives:
 		s.add_pickup(&"med", K.W / 2.0, -10.0)
 	s.add_pickup(&"bomb", K.W / 2.0 - 40.0, -30.0)
@@ -110,8 +111,7 @@ static func kill(s: Sim, b: Boss) -> void:
 	b.phase = Boss.Phase.DYING
 	b.death_t = 0.0
 	s.enemy_shots.clear()
-	var v := 2000 * s.level
-	s.points += v
+	var v := s.add_points(2000 * s.level)
 	s.pop(b.x, b.y, "+" + K.fmt_int(v), Color("ffd36b"), 20, 1.2)
 	s.boss_dying.emit(b)
 
@@ -132,8 +132,7 @@ static func _damage_part(s: Sim, b: Boss, p: Boss.Part, amount: float) -> void:
 		b.hp -= dealt
 	if p.hp <= 0.0:
 		p.alive = false
-		var v := 600 * s.level
-		s.points += v
+		var v := s.add_points(600 * s.level)
 		s.pop(p.x, p.y, "+" + K.fmt_int(v), Color("ffd36b"), 16, 0.9)
 		s.boss_part_destroyed.emit(b, p)
 		if not b.sum_parts:

@@ -24,9 +24,11 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
+| `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/assi_bloccati.gd` | il boss a due assi cade sempre, con ogni pilota e ogni arma |
 | `res://tests/collaudo/regole_partita.gd` | «Continue», monete, primati, dissolvenza, cadenza, dito, salvataggio rovinato, mezzi fuori campo |
-| `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto |
+| `res://tests/collaudo/difficolta_e_ripresa.gd` | facile, normale, asso; punti, primati e registro; ripartenza dal boss |
+| `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto (`difficolta=ace`, `dal_boss=1`) |
 | `res://tests/collaudo/partita_fotografata.gd -- quadro=3` (con `xvfb-run`, senza `--headless`) | un quadro intero nella scena vera, con foto a ogni fatto |
 | `res://tests/environments/…`, `vfx/…`, `audio/…` | scenari, effetti, suoni (vedi i rispettivi documenti) |
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
@@ -37,10 +39,15 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 «Funziona» vuol dire provato nel gioco avviato. La fluidità si dichiara solo dopo una misura su un dispositivo vero.
 - Proprietà `@export` di tipo `Packed...Array`: valore iniziale `:= PackedFloat32Array()`, mai `= []`, altrimenti nelle versioni
   esportate i valori delle risorse si perdono (`tools/esporta_web.sh` lo controlla).
-- Versione web: il primo pacco porta solo il menu (circa 10 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
+- Versione web: il primo pacco porta solo il menu (3,8 MB in tutto, il sito manda mezzo MB al secondo). Una risorsa nuova in `assets/`
   che non serve al menu va coperta da `exclude_filter` del profilo «Web»; `platforms/web/pacchi.json` dice in quale pacco arriva dopo
   (se non la nomina, «flight»). `tests/platforms/prova_pacchi.sh` controlla che ogni quadro trovi tutto.
+  Le immagini le ricomprime `tools/alleggerisci_web.py` (serve `pip install -r tools/requisiti_web.txt`): le regole per cartella sono in cima.
+- Motore e primo pacco sono compressi in XZ, quasi un terzo meno di gzip: li apre `platforms/web/xz.js` (si rifà con
+  `tools/compila_xz_web.sh`). Gli altri pacchi restano in gzip, che il browser apre senza fermare il gioco.
+- Il pilota di partenza (il primo di `Campaign.PILOT_IDS`) deve avere il suo aereo nei pacchi `index.pck`, `hangar` e `flight`; gli altri cinque
+  arrivano dopo (`menu`, `gallery`, `planes`). Se cambia, si scambiano i nomi in `pacchi.json` e in `export_presets.cfg`.
 - I pezzi si scaricano con XMLHttpRequest, mai leggendo `fetch().body` un poco per volta: Safari 26 non consegna la fine se la pagina è
   occupata, e il secondo scaricamento non finiva mai (https://bugs.webkit.org/show_bug.cgi?id=322545).
 - `platforms/web/motore.zip` è Godot senza le parti che il gioco non usa (fisica, navigazione, 3D, SVG, OpenType avanzato…): se ne serve
-  una, si aggiunge in `tools/compila_motore_web.sh` e si ricompila.
+  una, si toglie da `platforms/web/motore.json` o si aggiunge in `tools/compila_motore_web.sh`, e si ricompila.

@@ -54,7 +54,7 @@ def scrivi_ciclo(nome, x, bersaglio):
     y = y - y.mean(0)
     r = rng('dither', nome)
     q = np.clip(np.round(y * 32767 + r.random(y.shape) - r.random(y.shape)), -32767, 32767).astype(np.int16)
-    sf.write(f'{OUT}/{nome}.wav', q, SR, subtype='PCM_16')
+    in_ogg(nome, q / 32768)
 
 
 def tratto(k, da, a, pulisci=0.9):

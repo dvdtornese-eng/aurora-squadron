@@ -109,7 +109,7 @@ const _SCALE: Dictionary = {&"raccolta_moneta": 1.0, &"combo": 4.0}
 var eventi: Dictionary[StringName, Evento] = {}
 ## Vero sul web in modalità Sample: i suoni si decodificano quando si caricano, non al primo colpo. Lo imposta Audio.
 var campioni: bool = false
-var _coda: Array[Array] = []  # [evento, percorso] ancora da caricare
+var _coda: Array[Array] = []  # [evento, nome del file, percorso] ancora da caricare
 var _caricati: Dictionary[String, bool] = {}
 
 
@@ -155,20 +155,26 @@ func carica(radice: String) -> void:
 
 
 ## Mette in coda i file non ancora caricati. Li carica «avanza», uno per volta.
-## I suoni corti sono WAV, quelli lunghi e i cicli Ogg. Usa solo ResourceLoader, così funziona anche esportato.
+## I suoni corti sono WAV, quelli lunghi e i cicli Ogg: per il web ce n'è una copia leggera in effetti_web/.
+## Usa solo ResourceLoader, così funziona anche esportato.
 func cerca(radice: String) -> void:
 	_coda.clear()
+	var posti: Array[String] = ["effetti/%s.wav", "effetti/%s.ogg", "effetti_web/%s.ogg"]
+	if campioni:
+		posti = ["effetti/%s.wav", "effetti_web/%s.ogg", "effetti/%s.ogg"]
 	for e: Evento in eventi.values():
-		var base: String = radice.path_join("effetti/%s" % e.nome)
-		var nomi: Array[String] = [base]
+		var nomi: Array[String] = [e.nome]
 		if not e_ciclo(e.nome):
 			nomi.clear()
 			for n: int in range(1, MASSIMO_VARIANTI + 1):
-				nomi.append("%s_%d" % [base, n])
+				nomi.append("%s_%d" % [e.nome, n])
 		for nome: String in nomi:
-			for tipo: String in [".wav", ".ogg"]:
-				if not _caricati.has(nome + tipo) and ResourceLoader.exists(nome + tipo):
-					_coda.append([e, nome + tipo])
+			if _caricati.has(nome):
+				continue
+			for posto: String in posti:
+				if ResourceLoader.exists(radice.path_join(posto % nome)):
+					_coda.append([e, nome, radice.path_join(posto % nome)])
+					break
 
 
 ## Carica il prossimo suono in coda. Falso quando sono finiti.
@@ -176,7 +182,7 @@ func avanza() -> bool:
 	if _coda.is_empty():
 		return false
 	var voce: Array = _coda.pop_front()
-	_aggiungi(voce[0], voce[1])
+	_aggiungi(voce[0], voce[1], voce[2])
 	return true
 
 
@@ -184,11 +190,11 @@ func avanza() -> bool:
 func anticipa(e: Evento) -> void:
 	for voce: Array in _coda.filter(func(v: Array) -> bool: return v[0] == e):
 		_coda.erase(voce)
-		_aggiungi(voce[0], voce[1])
+		_aggiungi(voce[0], voce[1], voce[2])
 
 
-func _aggiungi(e: Evento, percorso: String) -> void:
-	_caricati[percorso] = true
+func _aggiungi(e: Evento, nome: String, percorso: String) -> void:
+	_caricati[nome] = true
 	var flusso := load(percorso) as AudioStream
 	if flusso == null:
 		Avvisi.una_volta("file non leggibile %s" % percorso)

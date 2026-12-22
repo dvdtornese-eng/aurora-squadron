@@ -5,8 +5,8 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"wait"]
-const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "won": false, "record": true}
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"wait"]
+const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
 
@@ -71,6 +71,7 @@ func _run() -> void:
 		await _back()
 		await _fingers()
 		await _settings()
+		await _modes()
 		await _flight_signs()
 		await _packs()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
@@ -88,7 +89,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else (range(4) if id == &"controls" else (range(-1, 8) if id == &"wait" else [0])))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true] if id == &"debrief" else [0]))))
 		for v: Variant in variants:
 			if v is StringName or v is String:
 				profile.pilot = StringName(v)
@@ -121,12 +122,14 @@ func _open(id: StringName, v: Variant) -> Control:
 			return ui.top()
 		&"campaign":
 			return ui.open(id, {"stage": v})
-		&"debrief", &"finale":
+		&"debrief":
+			return ui.open(id, RUN.merged({"boss": bool(v)}, true))
+		&"finale":
 			return ui.open(id, RUN)
 		&"confirm":
 			return ui.open(id, {"title": "ERASE ALL PROGRESS?", "text": "Stages, records and medals go back to zero. This cannot be undone.", "yes": "ERASE", "action": func() -> void: pass})
 		&"wait":
-			return ui.open(id, {"stage": v + 2})      # il primo consiglio è -1: vengono i quadri da 1 a 9
+			return ui.open(id, {"stage": v + 2})      # il primo consiglio è -1: vengono i quadri da 1 a 10
 	return ui.open(id)
 
 
@@ -567,6 +570,103 @@ func _settings() -> void:
 		_check(marks == sorted, "hangar: le tacche di %s seguono i dati %s" % [field, marks])
 
 
+# ================= difficoltà e ripartenza dal boss =================
+
+## Tutto ciò che c'è scritto in una schermata.
+func _words(s: Control) -> String:
+	var out: Array[String] = []
+	for c in _visible_controls(s):
+		if (c is Label or c is Button) and c.text != "":
+			out.append(c.text)
+	return " | ".join(out)
+
+
+## Il pulsante con quella scritta, sua o di una delle sue due righe.
+func _named(s: Control, words: String) -> BaseButton:
+	for c in _visible_controls(s):
+		if c is BaseButton and (c.text == words or c.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == words)):
+			return c
+	return null
+
+
+func _modes() -> void:
+	print("Difficoltà e ripartenza dal boss")
+	profile.difficulty = &"normal"
+	profile.checkpoint = {}
+	ui.show_menu()
+	await _wait()
+	var menu: Control = ui.top()
+	_check(_named(menu, "NORMAL") != null, "il menu dice la difficoltà: " + _words(menu))
+	if _named(menu, "NORMAL") == null:
+		return
+	_named(menu, "NORMAL").pressed.emit()
+	await _wait()
+	var s: Control = ui.top()
+	_check(_top() == "difficulty" and root.gui_get_focus_owner() == _named(s, "NORMAL"), "toccandola si sceglie, partendo da quella di adesso")
+	_check(_words(s).contains("x0.5") and _words(s).contains("x1.5"), "si legge quanto valgono i punti: " + _words(s))
+	await _key(KEY_ESCAPE)
+	_check(_top() == "main_menu" and profile.difficulty == &"normal", "Esc non cambia niente")
+	_named(menu, "NORMAL").pressed.emit()
+	await _wait()
+	_named(ui.top(), "ACE").pressed.emit()
+	await _wait()
+	_check(_top() == "main_menu" and profile.difficulty == &"ace" and _named(menu, "ACE") != null, "scelto ACE si torna al menu, che lo mostra")
+
+	game.start(3)
+	await _wait(20)
+	game.pause()
+	await _wait()
+	_check(_words(ui.top()).contains("ACE"), "la pausa dice la difficoltà del volo")
+	game.resume()
+	var sim: Sim = game.sim
+	sim._meet_boss()
+	_check(not profile.checkpoint.is_empty() and profile.checkpoint.has("boss"), "l'allarme del boss salva")
+	sim.lose()
+	for i in 200:
+		await process_frame
+		if _top() == "debrief":
+			break
+	s = ui.top()
+	_check(_top() == "debrief" and _words(s).contains("ACE") and _named(s, "RETRY THE BOSS") != null and _named(s, "RESTART STAGE") != null,
+			"caduti contro il boss si può rifare solo lui o tutto il quadro: " + _words(s))
+	if _named(s, "RETRY THE BOSS") == null:
+		return
+	_check(root.gui_get_focus_owner() == _named(s, "RETRY THE BOSS"), "la prima scelta è il boss")
+	_named(s, "RETRY THE BOSS").pressed.emit()
+	await _until_flying()
+	_check(game.sim != sim and game.sim.from_boss and game.sim.level == 3, "RETRY THE BOSS riparte dal boss")
+	_check(await _music(&"allarme"), "con la sirena e la musica d'allarme")
+	ui.show_report(game.last_run)
+	await _wait()
+	_named(ui.top(), "HANGAR").pressed.emit()
+	await _wait()
+	sim = game.sim
+	_named(ui.top(), "LAUNCH").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim != sim and game.sim.from_boss, "anche passando dall'hangar, per cambiare aereo")
+	ui.show_report(game.last_run)
+	await _wait()
+	sim = game.sim
+	_named(ui.top(), "RESTART STAGE").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim != sim and not game.sim.from_boss and game.sim.level == 3, "RESTART STAGE rifà il quadro")
+	game.to_menu()
+	await _wait(40)
+	_check(_words(ui.top()).contains("STAGE 3 BOSS"), "CONTINUE dice che si riparte dal boss: " + _words(ui.top()))
+	ui.open(&"records")
+	await _wait()
+	_check(_words(ui.top()).contains("ACE"), "il registro dice la difficoltà dei voli")
+	profile.difficulty = &"normal"
+	profile.checkpoint = {}
+
+
+func _until_new(old: Sim) -> void:
+	for i in 600:
+		if game.sim != old:
+			return
+		await process_frame
+
+
 # ================= strumenti in volo =================
 
 func _flight_signs() -> void:
@@ -692,6 +792,10 @@ func _packs() -> void:
 	ui.play_requested.emit(2, &"vega")
 	await _wait()
 	_check(_top() == "wait" and page.wanted.slice(0, 2) == ["flight", "front"], "il decollo aspetta il volo e poi il quadro")
+	var pilot: StringName = root.get_node("Profile").pilot
+	root.get_node("Profile").pilot = &"marco"
+	_check(packs.packs_for(1) == [&"flight", &"planes"], "con un altro pilota si aspetta anche il suo aereo")
+	root.get_node("Profile").pilot = pilot
 	await _key(KEY_ENTER)
 	page.arrived.append("flight")
 	await _wait(30)
@@ -703,6 +807,9 @@ func _packs() -> void:
 	page.arrived.append("front")
 	await _until_flying()
 	_check(_top() == "" and game.state == game.State.PLAY and ui.hud.visible, "con tutti e due si vola")
+	page.arrived.append_array(["menu", "music", "planes", "gallery", "music_late"])
+	await _wait(30)
+	_check(packs.has(&"music") and not packs.has(&"music_late"), "le prime musiche entrano anche in volo, le altre dopo")
 	packs.wait_for(8)
 	await _wait()
 	_check(_top() == "wait" and not ui.can_go_back(), "a fine quadro si aspetta il teatro dopo, senza tasto indietro")

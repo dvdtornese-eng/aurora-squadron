@@ -56,18 +56,29 @@ jobs:
         run: |
           timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/ui/prova_interfaccia.gd 2>&1 | tee /tmp/interfaccia.txt | tail -40
           grep -q "TUTTO BENE" /tmp/interfaccia.txt
+      - name: Prova la vibrazione
+        run: timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_vibrazione.gd
       - name: Prova copioni, scenari ed effetti
         shell: bash
         run: |
           timeout 120 "$GODOT" --headless --path godot --script res://tests/prova_progressione.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/assi_bloccati.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/regole_partita.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/difficolta_e_ripresa.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
       - name: Prova ogni quadro con i soli pacchi della versione web
         run: godot/tests/platforms/prova_pacchi.sh
+      - name: Immagini già alleggerite
+        uses: actions/cache@v4
+        with:
+          path: godot/.godot/leggere
+          key: immagini-leggere-${{ hashFiles('godot/tools/alleggerisci_web.py', 'godot/assets/**') }}
+          restore-keys: immagini-leggere-
       - name: Esporta per il web
-        run: godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
+        run: |
+          python3 -m pip install --quiet --break-system-packages -r godot/tools/requisiti_web.txt
+          godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
 
       - name: Controlla i Secrets e la cartella sul server
         id: dove
