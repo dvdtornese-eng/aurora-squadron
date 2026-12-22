@@ -50,6 +50,20 @@ static func icon(id: StringName) -> Texture2D:
 	return _icons[id]
 
 
+## Come `icon`, ma delle figure che girano (la moneta) dà solo la prima posa.
+static func face(id: StringName) -> Texture2D:
+	var strip := icon(id)
+	if strip.get_width() <= strip.get_height():
+		return strip
+	var face_id := StringName("%s/face" % id)
+	if not _icons.has(face_id):
+		var one := AtlasTexture.new()
+		one.atlas = strip
+		one.region = Rect2(Vector2.ZERO, Vector2.ONE * strip.get_height())
+		_icons[face_id] = one
+	return _icons[face_id]
+
+
 ## Riquadro con gli angoli che non si deformano. `out` è quanto l'ombra esce dal rettangolo.
 static func box(file: String, margin: float, out: float, pad := Vector2(28, 18), tint := Color.WHITE) -> StyleBoxTexture:
 	var b := StyleBoxTexture.new()

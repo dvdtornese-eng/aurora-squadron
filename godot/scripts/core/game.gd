@@ -74,6 +74,9 @@ func retry_boss() -> void:
 
 func pause() -> void:
 	if state == State.PLAY:
+		if sim.tutorial == null:      # dalla pausa si può uscire: quello che si è raccolto fin qui resta
+			_bank_coins()
+			Profile.save()
 		_set_state(State.PAUSE)
 
 
@@ -98,7 +101,7 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 		if not await ExtraPack.wait_for(stage):
 			return
 	run_preparing.emit()
-	sim = Sim.new(Campaign.pilot(Profile.pilot))
+	sim = Sim.new(Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades))
 	sim.field_h = field_h
 	sim.set_mode(Difficulty.of(Profile.difficulty))
 	_log_line = {}

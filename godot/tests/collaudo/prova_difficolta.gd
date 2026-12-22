@@ -4,13 +4,14 @@ extends SceneTree
 ##   immortale=1 rimette le vite a ogni ferita: si contano tutte le ferite del quadro e del boss, senza fermarsi alla sconfitta
 ##   campagna=1  gioca dal quadro 1 all'11 e, quando perde, riprende dal boss se ci era arrivato, altrimenti dal quadro
 ##   difficolta=easy|normal|ace   dal_boss=1 comincia dall'allarme del boss, come chi ci ritenta
+##   potenziamenti=guns:1,shield:2 vola con quello che si compra nell'hangar (vedi Upgrades); senza, è l'aereo di partenza
 ## Stampa una riga JSON per ogni quadro giocato, preceduta da «DATI ».
 
 const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const MAX_TENTATIVI := 12
 
 var _opt := {"pilota": "vega", "quadro": "1", "livello": "medio", "partite": "3", "campagna": "0", "seme": "1", "campo": "640", "immortale": "0",
-	"difficolta": "normal", "dal_boss": "0"}
+	"difficolta": "normal", "dal_boss": "0", "potenziamenti": ""}
 var _d := {}
 
 
@@ -50,7 +51,10 @@ func _campagna(seme: int) -> void:
 
 ## Gioca da un quadro in avanti finché muore (o finisce il solo quadro chiesto).
 func _quadro(seme: int, da: int, ck: Dictionary, avanti: bool, tentativo := 1) -> Dictionary:
-	var s := Sim.new(Campaign.pilot(StringName(_opt.pilota)))
+	var comprati := {}
+	for voce: String in _opt.potenziamenti.split(",", false):
+		comprati[StringName(voce.get_slice(":", 0))] = int(voce.get_slice(":", 1))
+	var s := Sim.new(Upgrades.fitted(Campaign.pilot(StringName(_opt.pilota)), comprati))
 	s.set_mode(Difficulty.of(StringName(_opt.difficolta)))
 	s.field_h = float(_opt.campo)
 	s.rng.seed = seme
@@ -101,7 +105,7 @@ func _quadro(seme: int, da: int, ck: Dictionary, avanti: bool, tentativo := 1) -
 func _nuovo(s: Sim, n: int, tentativo: int) -> void:
 	_d = {"pilota": _opt.pilota, "livello": _opt.livello, "quadro": n, "tentativo": tentativo, "t": 0.0, "t_corsa": 0.0, "arma": 0.0, "colpi_max": 0,
 		"ferite": [], "scudi": 0, "t_boss": -1.0, "durata_boss": -1.0, "presi": {}, "bombe": 0, "comparsi": 0, "abbattuti": 0,
-		"superato": false, "blocco": false, "vite0": s.lives}
+		"superato": false, "blocco": false, "vite0": s.lives, "monete0": s.coin_count}
 
 
 func _stampa(s: Sim) -> void:
@@ -111,6 +115,8 @@ func _stampa(s: Sim) -> void:
 	_d.durata_boss = snappedf(_d.durata_boss, 0.1)
 	_d.erase("t_boss")
 	_d.punti = s.score
+	_d.monete = s.coin_count - _d.monete0
+	_d.erase("monete0")
 	print("DATI ", JSON.stringify(_d))
 
 

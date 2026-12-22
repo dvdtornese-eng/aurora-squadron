@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	bomb_button.maximum = sim.pilot.max_bombs
 	bomb_button.count = sim.bombs
-	missile_button.maximum = K.MAX_MISSILES
+	missile_button.maximum = sim.pilot.max_missiles
 	missile_button.count = sim.missile_stock
 	var step := tutorial.step()
 	bomb_button.pulse = step == &"bomb"
