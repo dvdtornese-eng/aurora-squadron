@@ -20,21 +20,30 @@ func build() -> void:
 	var c := column(18)
 	_panel.add_child(c)
 	var sim := Game.sim
-	c.add_child(label("STAGE %d OF %d" % [sim.level, Campaign.STAGE_COUNT], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var training := ui.hud.tutorial.can_skip()
+	c.add_child(label("TRAINING" if training else "STAGE %d OF %d" % [sim.level, Campaign.STAGE_COUNT], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label("PAUSED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label(sim.stage.title.get_slice(" · ", 0), &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(HSeparator.new())
 	_resume = UiButton.create("RESUME", func() -> void: ui.resume_requested.emit(), true, &"ui_play", 150)
 	c.add_child(_resume)
-	c.add_child(UiButton.create("RESTART STAGE", ui.open.bind(&"confirm", {
-		"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.",
-		"yes": "RESTART", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
+	if training:
+		c.add_child(UiButton.create("SKIP TRAINING", _skip, false, &"ui_arrow_right"))
+	else:
+		c.add_child(UiButton.create("RESTART STAGE", ui.open.bind(&"confirm", {
+			"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.",
+			"yes": "RESTART", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	c.add_child(UiButton.create("SETTINGS", ui.open.bind(&"settings"), false, &"ui_settings"))
 	c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
 		"title": "LEAVE THE FLIGHT?", "text": "Your progress is safe up to the start of the last stage you reached.",
 		"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
 	c.add_child(QuickBar.new(true))
 	enter([_panel])
+
+
+func _skip() -> void:
+	ui.tutorial_skipped.emit()
+	ui.resume_requested.emit()
 
 
 func arrange() -> void:

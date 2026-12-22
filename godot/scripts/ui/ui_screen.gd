@@ -133,6 +133,14 @@ func row(gap := 16) -> HBoxContainer:
 	return c
 
 
+## Lista che scorre in verticale, anche con il dito.
+func scroller() -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.scroll_deadzone = int(OptionRow.SLOP)
+	return s
+
+
 func panel(kind: StringName = &"") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.theme_type_variation = kind

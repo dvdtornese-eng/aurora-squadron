@@ -20,3 +20,4 @@
 | assets/fonts/BarlowCondensed-*.ttf | Barlow Condensed, © 2017 The Barlow Project Authors (google/fonts) | SIL OFL 1.1, testo in `assets/fonts/OFL-BarlowCondensed.txt` | non modificato; `BarlowCondensed-Bold-Digits.ttf` è ricavato da Bold con `tools/cifre_uguali.py` (cifre di pari larghezza, solo segni latini) |
 | platforms/web/avvio/barlow.woff2 | Barlow Condensed Bold, © 2017 The Barlow Project Authors | SIL OFL 1.1, stesso testo | ridotto alle lettere usate dalla pagina di avvio |
 | assets/fonts/CourierPrime-Regular.ttf | Courier Prime, © 2015 The Courier Prime Project Authors (google/fonts) | SIL OFL 1.1, testo in `assets/fonts/OFL-CourierPrime.txt` | non modificato |
+| `.claude/skills/` nella radice del repository (non è nel gioco: istruzioni per Claude Code) | Superpowers 7.1.0, © 2025 Jesse Vincent (https://github.com/obra/superpowers) | MIT, testo in `.claude/superpowers/LICENSE` | non modificato |

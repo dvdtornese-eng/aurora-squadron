@@ -9,4 +9,4 @@ brief = "Coral Sea, May 1942. Intercept the Imperial Japanese carrier strike bef
 boss_type = &"carrier"
 boss_name = "JAPANESE CARRIER AIR GROUP"
 boss_look = &"carrier_shoho"
-screenplay = "air:snake lull ground air:zig naval jets lull convoy air:split mix naval air:swoop lull jets ground air:fan finale"
+screenplay = "debut:hornet air:zig debut:raptor air:split debut:gunboat lull jets air:swoop naval finale"

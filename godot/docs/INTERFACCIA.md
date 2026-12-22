@@ -35,6 +35,10 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
   l'impaginazione larga, `big` ingrandisce i riquadri sui monitor (`place_big`, `tall`), `area` esclude tacche e barre di sistema.
 - Le etichette non vanno a capo da sole: il testo lungo si scrive con `write()`, che lo spezza prima. L'a capo automatico di Godot dà altezze sbagliate.
 - Pulsanti di almeno 120 unità di lato: 43 punti su un telefono largo 390, quanto serve a un dito.
+- Le liste lunghe si creano con `scroller()` e ciò che contengono ha `MOUSE_FILTER_PASS`, altrimenti il dito non le fa scorrere.
+  Con il dito una riga cambia solo al rilascio, e solo se non si è mosso oltre `OptionRow.SLOP`.
+- In volo niente copre l'aereo: `Hud._uncover_plane` rende trasparente il pulsante che gli sta sopra. Una scritta alla volta: le schede dei
+  nemici aspettano titolo e ordine di missione, le linee di vita (`BarsLayer`) spariscono sotto la barra del boss.
 - In volo le scritte che crescono tengono fisso il corpo e usano `draw_set_transform`: ogni corpo nuovo fa ridisegnare il carattere e può dare uno scatto.
 - Le schermate si liberano quando si chiudono: le illustrazioni grandi non restano in memoria. La carta tiene un foglio alla volta.
 - Con «Reduce motion» niente entra, ondeggia o luccica; con «Reduce flashes» niente lampeggia.
@@ -46,6 +50,8 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - `Bindings.start()` riparte dai comandi di `project.godot`, aggiunge quelli del controller nei menu (Godot di suo dà solo le direzioni:
   senza A e B non si conferma niente) e applica le scelte salvate in `user://controls.cfg`.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
+- L'addestramento si salta con il pulsante SKIP, con Tab, con il pulsante VIEW del controller o dal menu di pausa.
+- Le tacche dell'hangar (`stats` in `data/pilots`) seguono i valori di gioco: chi cambia `fire_rate` e gli altri aggiorna anche quelle.
 - Grilletti e levette mandano molti eventi per una spinta sola: si usa `Input.is_action_just_pressed_by_event`, mai `event.is_action_pressed`.
 - I nomi dei pulsanti seguono il controller collegato (Xbox, PlayStation, Nintendo): sempre con `Glyph`, mai scritti nel testo.
 - Controller scollegato in volo: pausa. In volo la freccia del mouse si vede solo sopra i pulsanti dell'HUD.

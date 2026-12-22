@@ -48,6 +48,11 @@ enum Blast { MISSILE, BOSS_CHAIN }
 
 const MAX_STEP := 0.033
 const OVER_DELAY := 1.1
+## Parte del quadro in cui la tensione sale; nell'ultimo tratto resta al massimo.
+const CLIMB := 0.92
+## Una comparsa senza posto ci riprova ogni tante unità di strada, e per quante al massimo.
+const RETRY_EVERY := 24.0
+const RETRY_FOR := 400.0
 
 # ---- impostazione ----
 var pilot: PilotData
@@ -80,6 +85,9 @@ var shot_speed := 95.0
 var fire_pause := 1.4
 var script_cues: Array[Screenplay.Cue] = []
 var next_cue := 0
+## Comparse che aspettano un posto adatto: mare libero per una nave, binario per un treno.
+var waiting_cues: Array[Screenplay.Cue] = []
+var _retry_at := 0.0
 var tutorial: Tutorial
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
@@ -242,6 +250,8 @@ func _enter_stage(number: int) -> void:
 	fade_dir = -1
 	script_cues = Screenplay.build(stage)
 	next_cue = 0
+	waiting_cues.clear()
+	_retry_at = 0.0
 	_stage_points = points
 	checkpoint = _checkpoint_at(level, _distance_before)
 	set_phase(Phase.RUN)
@@ -297,8 +307,8 @@ func step(dt: float) -> void:
 	_step_scroll(dt)
 	_step_timers(dt)
 	enemies_may_fire = playing and (phase == Phase.RUN or phase == Phase.BOSS)
-	shot_speed = 95.0 + 95.0 * minf(1.0, difficulty)
-	fire_pause = lerpf(1.4, 0.8, minf(1.0, difficulty))
+	shot_speed = 90.0 + 95.0 * minf(1.0, difficulty)
+	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.0, difficulty)))
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
 		player.move(dt, input_axis.clamp(-Vector2.ONE, Vector2.ONE), input_target, pilot.speed, field_h)
@@ -335,7 +345,7 @@ func _step_phase(dt: float) -> void:
 				_end_tutorial()
 		Phase.RUN:
 			var p := progress()
-			intensity = clampf(p / 0.92, 0.0, 1.0)
+			intensity = clampf(p / CLIMB, 0.0, 1.0)
 			difficulty = lerpf(Campaign.difficulty_min(level), Campaign.difficulty_max(level), intensity)
 			if p >= 1.0:
 				set_phase(Phase.WARN)
@@ -421,8 +431,14 @@ func _run_script() -> void:
 	if phase != Phase.RUN:
 		return
 	var p := progress()
+	if not waiting_cues.is_empty() and scroll >= _retry_at:
+		_retry_at = scroll + RETRY_EVERY
+		var still := waiting_cues.filter(func(c: Screenplay.Cue) -> bool: return not Spawner.run_cue(self, c))
+		# Chi si presenta per la prima volta aspetta quanto serve; gli altri, passato il loro momento, si saltano.
+		waiting_cues = still.filter(func(c: Screenplay.Cue) -> bool: return c.top or (p - c.at) * stage_length < RETRY_FOR)
 	while next_cue < script_cues.size() and script_cues[next_cue].at <= p:
-		Spawner.run_cue(self, script_cues[next_cue])
+		if not Spawner.run_cue(self, script_cues[next_cue]):
+			waiting_cues.append(script_cues[next_cue])
 		next_cue += 1
 
 
@@ -515,12 +531,12 @@ func add_pickup(kind: StringName, x: float, y: float, supply := false) -> void:
 	pickups.append(Pickup.new(kind, x, y, rng.randf() * 6.0, supply))
 
 
-## Primo incontro con un tipo di nemico in questa partita. Quelli del primo quadro non si annunciano.
+## Un tipo di nemico si annuncia una volta, nel quadro in cui debutta. La squadriglia che apre la campagna non si annuncia.
 func announce(id: StringName) -> void:
 	if _seen.has(id) or tutorial != null:
 		return
 	_seen[id] = true
-	if not (level == 1 and Roster.first_stage(id) == 1):
+	if id != Spawner.SQUAD_IDS[0] and Roster.first_stage(id) == level:
 		new_threat.emit(id)
 
 

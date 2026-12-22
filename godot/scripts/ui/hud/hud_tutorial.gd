@@ -40,6 +40,10 @@ func _ready() -> void:
 		skipped.emit())
 
 
+func can_skip() -> bool:
+	return step() not in [&"", &"ready"]
+
+
 func step() -> StringName:
 	return sim.tutorial.current() if sim != null and sim.tutorial != null else &""
 
@@ -54,8 +58,9 @@ func _process(delta: float) -> void:
 	_in = move_toward(_in, 1.0 if now != &"" else 0.0, delta * 4.0)
 	visible = _in > 0.0
 	if visible:
+		skip.size.x = 176.0 + (Glyph.width(skip.hint, 46.0) + 16.0 if skip.hint != null else 0.0)
 		skip.position = Vector2(centre + 460.0 - skip.size.x, y + 238.0)
-		skip.visible = now != &"" and now != &"ready"
+		skip.visible = can_skip()
 		queue_redraw()
 
 

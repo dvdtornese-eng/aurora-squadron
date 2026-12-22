@@ -16,7 +16,7 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER }
 ## Quale nave o aereo si vede (nome nel manifest). Vuoto: quello di base del suo tipo.
 @export var boss_look: StringName
 @export_group("Copione")
-## Sequenza delle azioni del quadro (vedi scripts/campaign/screenplay.gd).
+## Sequenza delle azioni del quadro (vedi scripts/campaign/screenplay.gd). Ogni nemico nuovo ha la sua azione `debut:<nome>`.
 @export_multiline var screenplay: String
 
 
@@ -26,6 +26,16 @@ func scenery_id() -> StringName:
 
 func is_sea() -> bool:
 	return world == World.OCEAN
+
+
+## Ci possono passare le navi.
+func has_water() -> bool:
+	return world == World.OCEAN or world == World.ISLANDS
+
+
+## Ci sono strade lunghe abbastanza per colonne e camion.
+func has_land_war() -> bool:
+	return world != World.OCEAN
 
 
 ## Solo nella giungla e lungo il fiume passano i treni.
