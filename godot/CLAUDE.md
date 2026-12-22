@@ -25,6 +25,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/environments/…`, `vfx/…`, `audio/…` | scenari, effetti, suoni (vedi i rispettivi documenti) |
+| `res://tests/collaudo/regole_partita.gd`, `assi_bloccati.gd` | regole della partita (ripresa, monete, cadenza, mezzi in vista, navi in acqua) e duelli che si bloccano |
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
 | `tests/platforms/prova_shader.sh [quadro] [secondi]` (si lancia da solo, Linux) | nessuno shader compilato a volo iniziato: ognuno è uno scatto |
 | `tests/platforms/giro_browser.sh <foto>` (si lancia da solo) | tutti i quadri e i boss nel browser vero; `aurora-2d-safari.yml` lo fa in Safari e sull'iPhone simulato |
