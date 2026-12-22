@@ -44,6 +44,8 @@ EVENTI = {
     "raccolta_potenziamento": (2, -20, 0.5, 1.4), "raccolta_moneta": (4, -20, 0.2, 0.6),
     "scudo_attivo": (1, -20, 0.6, 1.5), "scudo_fine": (1, -20, 0.4, 1.2), "potenza_fine": (1, -20, 0.3, 1.0),
     "combo": (4, -20, 0.3, 0.9), "squadriglia": (1, -20, 0.6, 1.6), "record": (1, -20, 1.5, 3.0),
+    "radio_nova": (1, -22, 0.3, 0.6), "radio_doc": (1, -22, 0.3, 0.6), "radio_bolt": (1, -22, 0.3, 0.6), "radio_octopus": (1, -22, 0.4, 0.9),
+    "prigioniero_libero": (2, -20, 0.8, 1.4),
     # ---- capitoli 2-4 e ondate: una voce per famiglia (gen_capitoli.py) ----
     "sparo_mutante": (4, -25, 0.15, 0.5), "sparo_macchina": (4, -25, 0.15, 0.5),
     "sparo_alieno": (3, -25, 0.15, 0.5), "sparo_zombie": (3, -25, 0.15, 0.5),

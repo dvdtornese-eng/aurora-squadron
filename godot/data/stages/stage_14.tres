@@ -9,7 +9,6 @@ title = "SEA OF DUST · THE MOON"
 brief = "The machines were digging here long before the war. Grab what they left and get out."
 world = 4
 scenery = &"moon"
-music = &"teatro_08"
 bonus = true
 rank = 9
 seconds = 75.0

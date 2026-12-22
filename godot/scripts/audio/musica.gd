@@ -19,6 +19,8 @@ const PAUSA_DB: float = -8.0
 const TAGLIO_APERTO: float = 20500.0
 const TAGLIO_PAUSA: float = 900.0
 const TAGLIO_PERICOLO: float = 2200.0
+## I brani con «calma» in musica.json: senza nemici intorno la musica è velata, e si apre quando arriva la battaglia.
+const TAGLIO_CALMA: float = 3000.0
 const SFUMATURA: float = 1.5
 const SFUMATURA_BATTUTA: float = 0.25
 ## Secondi per passare da tensione 0 a 1 e da 1 a 0: si sale in fretta, si torna alla calma piano.
@@ -39,6 +41,7 @@ const PACCHETTI_RESTO: int = 4
 class Brano:
 	var nome: StringName
 	var ciclo: bool = true
+	var calma: bool = false  # velato finché la tensione è bassa
 	var battuta_s: float = 0.0  # durata di una battuta; 0 = sconosciuta
 	var coda: float = 0.0  # secondi dell'inizio ripetuti in fondo al file: il giro riparte dopo
 	var in_attesa: Dictionary[StringName, String] = {}  # strato -> percorso in caricamento
@@ -173,6 +176,7 @@ func prepara(nome: StringName) -> Brano:
 			Avvisi.una_volta("il brano «%s» non è in musica.json" % nome)
 	else:
 		b.ciclo = scheda.get("ciclo", b.ciclo)
+		b.calma = scheda.get("calma", false)
 		b.coda = scheda.get("coda", 0.0)
 		var bpm: float = scheda.get("bpm", 0.0)
 		var battute: float = scheda.get("battute", 0.0)
@@ -748,20 +752,29 @@ func _cambia(b: Brano, transizione: StringName) -> void:
 		nuovo.nodi[i].stream_paused = false
 
 
+func _taglio_brano() -> float:
+	var b: Brano = _lettori[_attivo].brano
+	if b == null or not b.calma or b.tensione >= 0.5:
+		return TAGLIO_APERTO
+	return exp(lerpf(log(TAGLIO_CALMA), log(TAGLIO_APERTO), smoothstep(0.2, 0.5, b.tensione)))
+
+
 func _aggiorna_filtro(delta: float) -> void:
-	var calo: float = PAUSA_DB if _in_pausa else (PERICOLO_DB if campioni and _in_pericolo else 0.0)
+	var calo: float = PAUSA_DB if _in_pausa else (PERICOLO_DB if campioni and _browser == null and _in_pericolo else 0.0)
 	_attenuazione_db = move_toward(_attenuazione_db, calo, delta * 30.0)
-	var voluto: float = TAGLIO_APERTO
+	var voluto: float = _taglio_brano()
 	if _in_pausa:
 		voluto = TAGLIO_PAUSA
 	elif _in_pericolo:
-		voluto = TAGLIO_PERICOLO
+		voluto = minf(voluto, TAGLIO_PERICOLO)
 	if _taglio == voluto:
 		return
 	# Si scorre in scala logaritmica: l'orecchio sente un passaggio uniforme.
 	_taglio = exp(lerpf(log(_taglio), log(voluto), 1.0 - exp(-delta / 0.12)))
 	if absf(_taglio - voluto) < voluto * 0.02:
 		_taglio = voluto
+	if _browser != null:
+		_browser.taglio(_taglio)
 	if _filtro == null:
 		return
 	_filtro.cutoff_hz = _taglio

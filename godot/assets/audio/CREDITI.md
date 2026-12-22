@@ -255,14 +255,7 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ## Musica
 
-Composizione: i temi (accordi, melodie, tempi) vengono dal gioco originale, `js/src/audio.js`, più cinque
-temi nuovi scritti per questa edizione (menu e finale, vittoria, sconfitta, allarme, corazzata). Sono in `tools/audio/musica/temi.json`.
-
-Esecuzione orchestrale: generata con **ACE-Step 1.5 XL turbo** a partire dalle nostre partiture guida
-(modello con licenza MIT, https://github.com/ace-step/ACE-Step-1.5; gli autori dichiarano consentito l'uso commerciale).
+Tutti i brani sono generati con **ACE-Step 1.5 XL turbo** (modello con licenza MIT, https://github.com/ace-step/ACE-Step-1.5; gli autori
+dichiarano consentito l'uso commerciale) da descrizioni scritte per questo gioco (`tools/audio/musica/brani.py`), poi tagliati, chiusi in ciclo
+e portati alla stessa sonorità. Nessuna melodia, registrazione o voce di altri è stata data al modello.
 Musica realizzata con intelligenza artificiale: Steam chiede di dichiararlo nel questionario dei contenuti `[DA VERIFICARE]` al momento della scheda.
-
-Strumenti delle partiture guida: MuseScore General SoundFont (licenza MIT, S. Christian Collins e altri); non è nei file del gioco.
-
-Strato «ritmo» (percussioni): registrazioni di **VSCO 2 Community Edition** di Versilian Studios — CC0 1.0
-(https://github.com/sgossner/VSCO-2-CE).

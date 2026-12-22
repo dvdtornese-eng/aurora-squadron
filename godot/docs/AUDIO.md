@@ -29,11 +29,11 @@ Audio.regola_ciclo(&"motore", 1.0, 1.0 + 0.2 * spinta)         # volume 0..2, to
 Audio.ferma_ciclo(&"motore", 0.5)
 Audio.avvia_ciclo(&"mare_ciclo")                               # chiave = nome dell'evento
 
-Audio.prepara_musica(&"boss_corazzata")        # carica in anticipo (schermata di caricamento, inizio missione)
+Audio.prepara_musica(&"boss_macchine")         # carica in anticipo (schermata di caricamento, inizio missione)
 Audio.musica(&"teatro_01", &"sfuma")           # &"subito", &"battuta" (predefinito), &"sfuma"
 Audio.musica(&"teatro_05", &"sfuma", &"teatro_01")  # l'ultimo è la riserva, se il file non è ancora arrivato (web)
 Audio.riprova_musica()                         # è arrivato un pacco: se si aspettava un brano, entra in dissolvenza
-Audio.tensione(nemici_vivi / 20.0)             # percussioni da 0.2, orchestra di battaglia da 0.55
+Audio.tensione(nemici_vivi / 20.0)             # i brani dei quadri sono velati sotto 0.2 e aperti da 0.5
 Audio.musica_finita.connect(_su_fine_brano)    # allarme, vittoria, sconfitta
 Audio.ferma_musica()
 
@@ -57,13 +57,15 @@ Da sapere:
   (l'ascoltatore è il centro dello schermo della viewport principale).
 - Su PC la musica continua anche senza fuoco (`Audio.sospendi_senza_focus = true` per cambiarlo); su telefono si ferma.
 - File mancanti o nomi sbagliati: un avviso una volta sola, il gioco va avanti.
-- `musica.json`: per ogni brano `bpm`, `battute`, `durata`, `strati`, `ciclo`. La battuta è `durata / battute`.
+- `musica.json`: per ogni brano `bpm`, `battute`, `durata`, `strati`, `ciclo`, `calma`. La battuta è `durata / battute`.
 - Il cambio «alla battuta» ha la precisione di un blocco di mix (10-20 ms su un dispositivo).
 
 ## I brani
 
-I teatri hanno tre strati: `base` sempre, `ritmo` da tensione 0,2 e `eroico` da 0,55. Gli altri ne hanno uno.
-Il carattere è quello chiesto al modello.
+Una colonna sonora sola: funky da sala giochi anni Novanta, basso slap, fiati e chitarra. Ogni capitolo ha il suo colore, ogni famiglia di
+nemici la sua musica da boss (`BOSS_MUSIC`). Il carattere è quello chiesto al modello (`tools/audio/musica/brani.py`).
+I brani dei quadri hanno `calma` in `musica.json`: finché non ci sono nemici intorno un passa-basso a 3000 Hz li vela, poi si aprono
+(tensione da 0,2 a 0,5). `musica.gd` sa anche suonare un brano a strati (`base`, `ritmo` da 0,2, `eroico` da 0,55); oggi nessuno li usa.
 Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita `game_audio.gd`.
 
 | Nome | Carattere | bpm | Durata | Ciclo |
@@ -110,11 +112,11 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 
 ## Peso e pacchi del web
 
-- I suoni fino a 0,6 secondi sono WAV (importati in QOA), quelli più lunghi e i cicli Ogg. Le musiche sono Ogg: base qualità 2,
-  orchestra di battaglia 1,5, percussioni 0,5 (`tools/audio/musica/monta.py`). In tutto 27 MB di musica e 2,3 di effetti.
-- **Il web ha i suoi file**, rifatti dagli originali e non da questi Ogg: `musica_web/` (10,3 MB: menu 0,31, quadro 1 0,73) e
-  `effetti_web/` (solo i suoni lunghi, 1,4 MB invece di 1,9). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
-  `tools/audio/effetti/lib.py`: 32 kHz (i cicli dei suoni 44,1), qualità intorno a zero, teatri di 32 battute, percussioni di 16 in mono. Il disturbo della
+- I suoni fino a 0,6 secondi sono WAV (importati in QOA), quelli più lunghi e i cicli Ogg. Le musiche sono Ogg qualità 2
+  (`tools/audio/musica/monta.py`). In tutto PESO_PIENO MB di musica e 5,4 di effetti.
+- **Il web ha i suoi file**, rifatti dagli originali e non da questi Ogg: `musica_web/` (PESO_WEB MB: menu PESO_MENU, quadro 1 PESO_UNO) e
+  `effetti_web/` (solo i suoni lunghi, 2,3 MB). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
+  `tools/audio/effetti/lib.py`: 32 kHz (i cicli dei suoni 44,1), qualità intorno a zero, al massimo 32 battute. Il disturbo della
   compressione, pesato sull'orecchio, sale da 0,6 a circa 2,5 dB sulle musiche: dal telefono non dovrebbe notarsi `[DA VERIFICARE]`.
   Le altre versioni del gioco usano `musica/` ed `effetti/`; ogni profilo di esportazione lascia fuori i file che non usa.
 - Sul web i file arrivano a pacchi mentre si guarda il menu o si vola. Quando `ExtraPack` ne apre uno, `Audio.file_arrivati()` cerca i
@@ -123,7 +125,8 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
   - con `&"subito"` e `&"battuta"` parte subito la riserva, altrimenti resta la musica di adesso;
   - appena il file arriva il brano entra in dissolvenza (1,5 secondi), senza avvisi nel registro.
   `musica_web/musica.json` deve stare nel primo pacco. Che ogni quadro abbia la sua musica lo controlla `prova_pacchi.sh`.
-- Le musiche stanno nei pacchi `music` (quadro 1, hangar, esiti) e `music_late` (tutte le altre): per decollare non si aspettano.
+- Le musiche stanno nel pacco `music` (quadro 1, boss dei predoni, hangar, esiti) e in uno per capitolo, `music_1` … `music_4` e
+  `music_zombies`: per decollare non si aspettano. Li apre `ExtraPack.open_songs()` a schermo nero, prima di caricare il quadro.
 - I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
   quelli di una famiglia nel pacco del suo capitolo (o `zombies`), quelli di un aereo nel pacco dell'aereo.
 
@@ -141,9 +144,8 @@ il codice se ne accorge da solo (`Audio.campioni`) e compensa. Su PC e telefono 
 
 | Nativo | Web |
 |---|---|
-| un lettore con strati sincronizzati | musiche suonate da `platforms/web/musica.js`, strati avviati nello stesso istante |
+| un lettore con strati sincronizzati e passa-basso | musiche suonate da `platforms/web/musica.js`, col suo passa-basso |
 | compressore sotto le esplosioni | -4 dB da codice sotto `Audio.SOTTO` |
-| passa-basso in pausa e pericolo | solo volume (-8 / -4 dB) |
 | limitatore sul Master | -6 dB di margine sul Master |
 
 - **Le musiche le decodifica il browser** (`scripts/audio/musica_browser.gd` e `platforms/web/musica.js`), per conto suo. Un brano che
@@ -153,7 +155,7 @@ il codice se ne accorge da solo (`Audio.campioni`) e compensa. Su PC e telefono 
   di prima: per questo `prepara_musica` si chiama comunque al caricamento.
 - Le musiche non passano dai bus del motore: i cursori Master e Musica e il muto li applica `musica.gd`.
 - **Memoria:** 8 byte per campione alla frequenza del browser: a 48 kHz circa 23 MB al minuto per strato
-  (un quadro circa 50 MB). Si tengono il brano in corso e gli ultimi due preparati.
+  (un quadro circa 20 MB). Si tengono il brano in corso e gli ultimi due preparati.
 - Gli strati di un brano devono avere **la stessa durata, o una sua metà esatta** (le percussioni), altrimenti si sfasano a ogni giro.
   In fondo ai cicli di `musica_web/` ci sono 50 ms del loro inizio (`coda` in `musica.json`): servono a cucire il giro senza scatti.
 - Il cambio «alla battuta» ha la precisione di un fotogramma (con fotogrammi da 80 ms anche di 90 ms).

@@ -6,7 +6,7 @@ extends UiScreen
 const PARTS := [
 	["ENGINE", "Made with Godot Engine.\nCopyright (c) 2014-present Godot Engine contributors.\nCopyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.\nReleased under the MIT license, printed at the end of this page."],
 	["ARTWORK", "Aircraft, ships, instruments and effects were made for this game.\nPilot portraits and paintings were created with a generative AI model (FLUX.2 klein) and retouched."],
-	["MUSIC AND SOUND", "Original themes, performed with a generative AI model (ACE-Step).\nEffects built from CC0 recordings collected by Craig Smith at the University of Southern California (archive.org), plus synthesis."],
+	["MUSIC AND SOUND", "Music created with a generative AI model (ACE-Step) and edited for this game.\nEffects built from CC0 recordings collected by Craig Smith at the University of Southern California (archive.org), plus synthesis."],
 	["TERRAIN TEXTURES", "Poly Haven (polyhaven.com), CC0."],
 	["TYPEFACES", "Saira Stencil One, Barlow Condensed and Courier Prime, under the SIL Open Font License 1.1 (openfontlicense.org)."],
 	["A NOTE ON HISTORY", "It starts over the Pacific and leaves history behind. Pilots, squadrons, enemies and events are all invented."],

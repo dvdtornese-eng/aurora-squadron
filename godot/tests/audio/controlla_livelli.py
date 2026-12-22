@@ -2,7 +2,7 @@
 """Misura le registrazioni di registra_livello.gd: python3 -I controlla_livelli.py CARTELLA [quadri…]   (numpy, scipy, pyloudnorm)
 
 Per ogni quadro: passaggi tra i brani, buchi di musica, cuciture dei cicli, volumi per fase, quanto gli effetti coprono la musica,
-strati della musica usati, bilancio destra/sinistra, suoni più frequenti e quanto si ripetono.
+quanto la musica è velata o aperta, bilancio destra/sinistra, suoni più frequenti e quanto si ripetono.
 """
 import json
 import sys
@@ -79,7 +79,7 @@ def controlla(cartella, q):
     corsa = [r["tensione"] for r in stato if r["t"] < next((t for t, n, _ in fasi if n == "WARN"), durata)]
     if corsa:
         c = np.array(corsa)
-        print(f"musica in volo: calma {100 * np.mean(c < 0.2):.0f}%  percussioni {100 * np.mean((c >= 0.2) & (c < 0.55)):.0f}%  battaglia {100 * np.mean(c >= 0.55):.0f}%  (cambi {int(np.abs(np.diff((c > 0.55).astype(int))).sum())})")
+        print(f"musica in volo: velata {100 * np.mean(c < 0.2):.0f}%  a metà {100 * np.mean((c >= 0.2) & (c < 0.5)):.0f}%  aperta {100 * np.mean(c >= 0.5):.0f}%  (cambi {int(np.abs(np.diff((c > 0.5).astype(int))).sum())})")
 
     # Suoni
     suoni = Counter(r["suono"] for r in righe if "suono" in r)

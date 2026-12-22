@@ -64,6 +64,7 @@ func _run() -> void:
 		_stage(n)
 	_boss_attacks()
 	_pilots()
+	_songs()
 	_packs()
 	print("%s: %d difetti su %d regole" % ["ERRORI" if _errors else "TUTTO BENE", _errors, _rules])
 	quit(1 if _errors else 0)
@@ -212,6 +213,24 @@ func _pilots() -> void:
 		_check(audio.cicli._per_chiave[&"motore"].evento == turn[2], "%s: il suo motore" % turn[0], audio.cicli._per_chiave[&"motore"].evento)
 
 
+## Ogni quadro ha un brano tutto suo e ogni famiglia di boss il proprio. Sul web stanno nel pacco delle prime musiche o in quello del capitolo.
+func _songs() -> void:
+	var known: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/musica_web/musica.json"))
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://platforms/web/pacchi.json"))
+	var used := {}
+	for n: int in STAGES:
+		var s := _game(n)
+		var songs: Array[StringName] = [s.stage.song()]
+		if s.stage.has_boss():
+			songs.append(ear.BOSS_MUSIC[ear._kin])
+		_check(not used.has(songs[0]), "quadro %d: la sua musica è solo sua" % n, songs[0])
+		used[songs[0]] = n
+		for song in songs:
+			_check(known.has(String(song)), "quadro %d: %s esiste" % [n, song])
+			var home := _pack_of("assets/audio/musica_web/%s_base.ogg" % song, plan)
+			_check(StringName(home) in [downloads.MUSIC, downloads.songs_for(n)], "quadro %d: %s arriva col suo capitolo" % [n, song], home)
+
+
 ## Nel browser un suono che sta in un pacco non ancora arrivato non si sente: ogni famiglia sta nel pacco del suo capitolo o prima.
 func _packs() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://platforms/web/pacchi.json"))
@@ -242,11 +261,14 @@ func _packs_of(id: StringName, plan: Dictionary) -> Array:
 		for file in ResourceLoader.list_directory("res://assets/audio/" + folder):
 			if folder == "effetti" and file.ends_with(".ogg") or not file.begins_with(id):
 				continue
-			var home := "flight"
-			for pack: String in plan:
-				if plan[pack].any(func(p: String) -> bool: return ("assets/audio/%s/%s" % [folder, file]).match(p.trim_prefix("~"))):
-					home = pack
-					break
+			var home := _pack_of("assets/audio/%s/%s" % [folder, file], plan)
 			if home not in out:
 				out.append(home)
 	return out
+
+
+func _pack_of(path: String, plan: Dictionary) -> String:
+	for pack: String in plan:
+		if plan[pack].any(func(p: String) -> bool: return path.match(p.trim_prefix("~"))):
+			return pack
+	return "flight"

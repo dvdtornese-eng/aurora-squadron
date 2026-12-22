@@ -1,51 +1,79 @@
-"""Tutti i brani di Aurora Squadron: tema, tempo, tonalita', stile e descrizione per ACE-Step."""
-import os
+"""Elenco delle musiche del gioco: da dove viene ogni brano e come si taglia.
+Uso: brani.py scarica   prende gli originali e li mette in AURORA_AUDIO/brani/
+     brani.py crediti   riscrive la sezione «Musica» di assets/audio/CREDITI.md
+Quasi tutti sono brani già pubblicati dai loro autori con una licenza che permette di venderli dentro un gioco, modificarli e ripubblicarli
+(CC BY 4.0 o CC0, letta sul sito dell'autore il 22/12/2026). Prima di aggiungerne uno si controlla la licenza sulla sua pagina: niente NC, ND
+o licenze che vietano di ridistribuire il file. Un nome nuovo va anche nei crediti del gioco (scripts/ui/credits_screen.gd).
+GENERATI sono i brani suonati da ACE-Step 1.5 (genera.py), con il metodo della sua skill `acestep-songwriting`."""
+import json,os,re,subprocess,sys
+from urllib.parse import quote
 LAVORO=os.environ.get('AURORA_AUDIO','/tmp/aurora-audio')  # cartella di lavoro: registrazioni, modelli, prove
-import json,os,sys; from componi import midi,rendi
-G=LAVORO+'/guide'; O=LAVORO+'/gen'
-CAL=[('A',8,1),('B',8,1),('A',8,1),('B',8,1),('A',8,1)]; BAT=[('A',8,2),('B',8,3),('A',8,3),('B',8,3),('A',8,2)]
-def forme(nome):
-    # dal teatro 4 in poi ciclo di 32 battute (ABAB): un minuto circa, meno memoria sul web
-    return (CAL,BAT) if nome in('teatro_01','teatro_02','teatro_03') else (CAL[:4],BAT[:3]+[('B',8,2)])
-FINE=", full symphony orchestra recorded in a large scoring stage, wide stereo, polished blockbuster film score mix, World War II Pacific 1942, instrumental, no vocals"
-C="restrained, suspenseful, spacious, soft dynamics, no drum kit, "; E="epic, powerful, relentless, huge cinematic percussion with taiko, timpani and field snare, "
-# brano: tema, bpm, tonalita, stile, calma, battaglia
-TEATRI={
-'teatro_01':('sky',132,'A minor','marcia',"noble naval adventure over a bright coral sea, solo french horn and oboe melody, pulsing staccato strings, harp","heroic naval air battle theme, soaring french horns and trumpets melody, driving string ostinato"),
-'teatro_02':('jungle',122,'A minor','galoppo',"tropical jungle flight, breathy wooden flutes and alto flute melody, marimba, low hand drums, rainforest tension, pizzicato strings","jungle air battle, tribal log drums and taiko, wooden flutes doubled by horns, aggressive low brass, driving strings"),
-'teatro_03':('march',126,'G minor','marcia',"solemn military march before dawn, muted trumpet call and clarinet melody, soft field snare, low strings","triumphant dark military march, full brass section melody, marching snare drums, cymbal crashes, the decisive carrier battle"),
-'teatro_04':('glacier',116,'D minor','marcia',"icy northern fog and cold ocean, high sustained violins, celesta and glockenspiel, solo cello melody","storm over frozen islands, icy tremolo strings, bold horns melody, anvil and taiko hits, cold and majestic"),
-'teatro_05':('surf',128,'A minor','galoppo',"marines landing at sunrise, clarinet and solo trumpet melody, gentle galloping strings, warm hope","amphibious landing assault, galloping strings and trombones, brave trumpet melody, courageous and urgent"),
-'teatro_06':('peak',142,'E minor','marcia',"searching the open ocean for the enemy fleet, pizzicato and staccato strings, bassoon and flute melody, ticking pulse","fast carrier duel in the sky, virtuosic racing strings, stabbing brass, trumpets melody, breathless dogfight"),
-'teatro_07':('dune',134,'D minor','galoppo',"night watch at a jungle airfield, low woodwinds, solo viola melody, distant drums, uneasy","desperate defence of an airfield, pounding toms and taiko, fierce horns melody, snarling trombones"),
-'teatro_08':('tempest',144,'F# minor','galoppo',"dark storm clouds gathering over the sea, swirling strings, harp glissandi, english horn melody","violent thunderstorm sea battle, swirling string runs, roaring brass, wordless choir, thunderous percussion"),
-'teatro_09':('neon',108,'C minor','marcia',"night stealth mission, dark pulsing low strings, muted horns, solo bass clarinet melody, deep sub pulse, moonlit sea","night naval convoy attack, dark hybrid orchestral, heavy low brass ostinato, ominous horns melody, massive slow drums"),
-'teatro_10':('canyon',130,'E minor','marcia',"low flight along a jungle river, exotic phrygian mood, solo oboe melody, hand percussion, plucked strings","ground attack along the coast, phrygian brass melody, war drums, chopping strings, gritty and brutal"),
-'teatro_11':('abyss',138,'C minor','galoppo',"the night before the final battle, solemn male choir humming, solo cello melody, tolling bell, low strings","final decisive battle, full latin choir and orchestra, colossal brass melody, apocalyptic percussion, heroic sacrifice")}
-BOSS={
-'boss_portaerei':('boss',150,'E minor','marcia',"boss battle against a giant aircraft carrier, menacing low brass riff, relentless snare and taiko, frantic strings, alarm-like trumpets"),
-'boss_caccia':('boss2',164,'D minor','galoppo',"boss battle against an elite fighter ace squadron, lightning fast strings, sharp trumpet stabs, racing percussion, deadly dogfight"),
-'boss_bombardieri':('xeno',124,'C minor','marcia',"boss battle against a formation of giant night bombers, ominous chromatic brass, droning low strings, tritones, menacing choir, heavy marching drums"),
-'boss_corazzata':('acciaio',112,'F minor','marcia',"boss battle against a colossal battleship, crushing slow low brass, enormous anvil and taiko hits, dark choir, unstoppable steel giant")}
-SEMI={'vittoria_base':2,'sconfitta_base':2,'teatro_02_base':2,'teatro_02_eroico':2}  # esecuzioni scelte fra più prove; le altre usano il seme 1
-def tutti():
-    L=[]; os.makedirs(G,exist_ok=True)
-    def ag(nome,strato,tema,bpm,key,forma,stile,testo,pre=1,coda=1,trasp=0,extra=0.6,**k):
-        b=f'{nome}_{strato}'; d=midi(tema,bpm,trasp,forma,stile,seme=len(L)+1,coda=coda,pre=pre,fuori=f'{G}/{b}.mid')
-        L.append(dict(out=f'{O}/{b}.flac',guida=f'{G}/{b}.wav',mid=f'{G}/{b}.mid',dur=round(d+extra,2),bpm=bpm,key=key,prompt=testo+FINE,rumore=.95,seed=SEMI.get(b,1),nome=nome,strato=strato,battute=sum(x[1] for x in forma),pre=pre,**k))
-    for n,(t,bpm,key,st,c,e) in TEATRI.items():
-        cal,bat=forme(n); ag(n,'base',t,bpm,key,cal,st,C+c); ag(n,'eroico',t,bpm,key,bat,st,E+e)
-    for n,(t,bpm,key,st,e) in BOSS.items(): ag(n,'base',t,bpm,key,[('A',8,3),('B',8,3),('A',8,2),('B',8,3)],st,E+e)
-    ag('menu','base','maggiore',88,'C major',[('A',8,1),('B',8,2),('A',8,3)],'marcia',"noble main title theme, dawn over the Pacific, warm french horns melody, lush strings, gentle build to a proud heroic climax, emotional and majestic")
-    ag('hangar','base','metro',124,'Bb major',[('A',8,1),('B',8,2)],'marcia',"1940s big band swing, muted trumpets and clarinet melody, saxophone section, walking upright bass, brushed drums, warm vintage dance hall, relaxed and optimistic")
-    ag('finale','base','maggiore',96,'C major',[('A',8,2),('B',8,3),('A',8,3),('B',8,3)],'marcia',"end credits, victorious and moving, full orchestra and wordless choir, soaring melody, proud and grateful")
-    ag('vittoria','base','vittoria',112,'C major',[('A',3,3)],'marcia',"very short victory fanfare, bright trumpets and horns, timpani roll, cymbal crash, final triumphant major chord",pre=0,coda=0,extra=3)
-    ag('sconfitta','base','sconfitta',66,'A minor',[('A',5,1)],'marcia',"mournful farewell, solo trumpet over soft low strings, distant and sorrowful, slow fade",pre=0,coda=0,extra=2.5)
-    ag('allarme','base','allarme',120,'D minor',[('A',4,3)],'marcia',"urgent danger alarm, rising brass clusters, tremolo strings, accelerating war drums, tension building to a hit",pre=0,coda=0,extra=2)
-    return L
-PRIMI=['teatro_01','boss_portaerei','vittoria','allarme','sconfitta','menu']
+PROGETTO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))
+BY='CC BY 4.0'
+def macleod(titolo,bpm,isrc,**k): return dict(titolo=titolo,autore='Kevin MacLeod (incompetech.com)',licenza=BY,bpm=bpm,pagina=f'https://incompetech.com/music/royalty-free/index.html?isrc={isrc}',
+    url='https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+quote(k.pop('file',titolo+'.mp3')),**k)
+def shaw(titolo,bpm,file,genere,**k): return dict(titolo=titolo,autore='Jason Shaw (audionautix.com)',licenza=BY,bpm=bpm,pagina=f'https://audionautix.com/free-music/{genere}',url=f'https://audionautix.com/Music/{file}.mp3',**k)
+# da: secondi da cui cominciare a cercare il giro (o a tagliare, per quelli senza ciclo); a: dove smettere
+BRANI={
+ 'teatro_01':macleod('Surf Shimmy',170,'USUAN1700018'),
+ 'boss_predoni':macleod('District Four',176,'USUAN1600039'),
+ 'menu':macleod('Aces High',102,'USUAN1100763'),
+ 'hangar':macleod('Funk Game Loop',104,'USUAN1100839'),
+ 'teatro_02':macleod('Hotrock',128,'USUAN1100201'),
+ 'teatro_03':shaw('Marathon Man',96,'MarathonMan','rock'),
+ 'teatro_12':shaw('Bustin Loose',145,'BustinLoose','rock'),
+ 'boss_mutanti':macleod('Mistake the Getaway',141,'USUAN1100699'),
+ 'teatro_04':shaw('Ectoplasm',112,'Ectoplasm','pop-funk'),
+ 'teatro_05':macleod('World Vice',134,'USUAN1100649'),
+ 'teatro_06':macleod('Spy Groove',115,'USUAN1100372'),
+ 'teatro_13':macleod('Laser Groove',140,'USUAN1700017'),
+ 'boss_macchine':shaw('Hard Bounce',145,'HardBounce','rock'),
+ 'teatro_07':macleod('Robo-Western',124,'USUAN1100675'),
+ 'teatro_08':macleod('Hot Pursuit',122,'USUAN1700084'),
+ 'teatro_09':dict(titolo='Brute Force',autore='vitalezzz (opengameart.org)',licenza='CC0 1.0',bpm=110,pagina='https://opengameart.org/content/brute-force',url='https://opengameart.org/sites/default/files/brute_force_loop.mp3'),
+ 'teatro_14':macleod('Fantasia Fantasia',118,'USUAN1800006'),
+ 'boss_alieni':shaw('Hi Fi Brutality',140,'HiFiBrutality','hard-rock'),
+ 'teatro_11':macleod('Obliteration',140,'USUAN1700042'),
+ 'teatro_15':macleod('Disco con Tutti',115,'USUAN1200091'),
+ 'boss_octopus':macleod('Clash Defiant',170,'USUAN1600003'),
+ 'teatro_20':macleod('Curse of the Scarab',190,'USUAN1600014',da=70),
+ 'finale':shaw('Groovy Baby',120,'GroovyBaby','pop-funk'),
+ 'allarme':macleod('Gustav Sting',132,'USUAN1100529'),
+ 'vittoria':macleod('The Curtain Rises',112,'USUAN1500011',da=16.4),
+ 'sconfitta':macleod('Greta Sting',66,'USUAN1100530'),
+}
+GENERATI={
+ 'teatro_10':dict(titolo='Alien Shore',bpm=130,dur=92,tono='E minor',sezioni=('bubbly moog bass','cosmic funk groove','gliding synth melody'),
+  descrizione='Funky 90s Japanese arcade game music, instrumental jazz fusion, slap bass groove, punchy brass section hits, funky electric guitar, tight live drums, '
+   'cosmic p-funk synthesizers, gliding alien synth lead, bubbly moog bass, strange alien shore, wondrous and weird, bright crisp mix, polished studio production'),
+}
+UNA_VOLTA=('allarme','vittoria','sconfitta')  # senza ciclo
+NOMI=['teatro_01','boss_predoni','menu','hangar','teatro_02','teatro_03','teatro_12','boss_mutanti','teatro_04','teatro_05','teatro_06','teatro_13','boss_macchine','teatro_07','teatro_08','teatro_09',
+    'teatro_14','boss_alieni','teatro_10','teatro_11','teatro_15','boss_octopus','teatro_20','finale','allarme','vittoria','sconfitta']
+def voce(nome): return BRANI.get(nome) or GENERATI[nome]
+def sorgente(nome):
+    return f'{LAVORO}/gen/{nome}.flac' if nome in GENERATI else f'{LAVORO}/brani/{nome}.'+BRANI[nome]['url'].rsplit('.',1)[1]
+def testo(nome):
+    """Le sezioni nel formato che ACE-Step si aspetta."""
+    a,b,c=GENERATI[nome]['sezioni']; return f'[Instrumental]\n\n[Intro - {a}]\n\n[Verse - {b}]\n\n[Chorus - {c}]\n\n[Verse - {b}]\n\n[Chorus - {c}]\n\n[Solo]\n\n[Chorus - {c}]'
+def lavori(seme=1):
+    return [dict(nome=n,out=sorgente(n),prompt=g['descrizione'],testo=testo(n),dur=g['dur'],bpm=g['bpm'],key=g['tono'],seed=seme) for n,g in GENERATI.items()]
+def scarica():
+    os.makedirs(f'{LAVORO}/brani',exist_ok=True)
+    for n,b in BRANI.items():
+        o=sorgente(n)
+        if not os.path.exists(o): subprocess.run(['curl','-fsSL','-A','Mozilla/5.0','-o',o,b['url']],check=True); print(n,os.path.getsize(o)//1000,'kB',flush=True)
+def crediti():
+    F=PROGETTO+'/assets/audio/CREDITI.md'; r=['## Musica','','I brani sono stati accorciati, chiusi in ciclo e portati alla stessa sonorità: gli originali interi sono alle pagine indicate.',
+        'Testo delle licenze: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/','','| Nel gioco | Titolo | Autore | Licenza | Pagina |','|---|---|---|---|---|']
+    for n in NOMI:
+        if n in BRANI: b=BRANI[n]; r.append(f"| `{n}` | «{b['titolo']}» | {b['autore']} | {b['licenza']} | {b['pagina']} |")
+        else: r.append(f"| `{n}` | «{GENERATI[n]['titolo']}» | Generato con ACE-Step 1.5 (licenza MIT) da una descrizione del progetto | del progetto | https://github.com/ace-step/ACE-Step-1.5 |")
+    r+=['','I brani generati sono contenuto realizzato con intelligenza artificiale: Steam chiede di dichiararlo nel questionario dei contenuti `[DA VERIFICARE]` al momento della scheda.','']
+    t=open(F).read(); t=re.sub(r'## Musica\n.*?(?=\n## |\Z)',lambda m:'\n'.join(r),t,flags=re.S); open(F,'w').write(t)
 if __name__=='__main__':
-    L=tutti(); L.sort(key=lambda j:(PRIMI.index(j['nome']) if j['nome'] in PRIMI else 99))
-    from concurrent.futures import ThreadPoolExecutor as TP
-    with TP(4) as ex: list(ex.map(lambda j:rendi(j['mid'],j['guida']),L))
-    json.dump(L,open(LAVORO+'/lavori.json','w'),indent=0,ensure_ascii=False); print(len(L),'brani',round(sum(j['dur'] for j in L)/60,1),'minuti'); [print(j['nome'],j['strato'],j['dur']) for j in L]
+    c=sys.argv[1] if len(sys.argv)>1 else ''
+    if c=='scarica': scarica()
+    elif c=='crediti': crediti()
+    elif c=='lavori': json.dump(lavori(*[int(s) for s in sys.argv[2:3]]),open(LAVORO+'/lavori.json','w'),indent=1)
+    else: sys.exit(__doc__)

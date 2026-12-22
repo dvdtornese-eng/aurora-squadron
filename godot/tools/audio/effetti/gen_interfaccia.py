@@ -289,6 +289,53 @@ def raccolte():
     fine('record_1', y, -20, coda=0.6, taglio=60)
 
 
+def quadra(nota, dur, tau, scende=0.0):
+    """Voce da sala giochi: onda quadra addolcita, col tono che può scendere di `scende` semitoni."""
+    t = t_(dur)
+    fase = 2 * np.pi * np.cumsum(midi(nota - scende * t / dur)) / SR
+    y = sum(np.sin(k * fase) / k for k in (1, 3, 5, 7, 9) if midi(nota) * k < 14000)
+    return sfuma(y * np.minimum(1, t / 0.002) * np.exp(-t / tau), 0, dur * 0.25)
+
+
+def personaggi():
+    """La firma di chi parla alla radio: uno scatto e poche note, diverse per ognuno. E la gabbia che si apre."""
+    scatto = interruttore(1.55, 2.0, 0.06)
+    # Nova: sveglia, tre note che salgono
+    evento('radio_nova')
+    strati = [(scatto, -4)] + [(campanello(n, 0.34, 0.12), -2 + j, 0.05 + 0.065 * j) for j, n in enumerate((81, 84, 88))]
+    strati += [(quadra(n, 0.07, 0.05), -13, 0.05 + 0.065 * j) for j, n in enumerate((81, 84, 88))]
+    fine('radio_nova_1', riverbero(mix(0.52, *strati), 0.3, 0.5, 0.08, 0.02), coda=0.12, taglio=200)
+    # Doc: calmo, due note di vibrafono che scendono
+    evento('radio_doc')
+    strati = [(scatto, -6), (campanello(76, 0.4, 0.2, lucido=0.3), -1, 0.05), (campanello(72, 0.38, 0.22, lucido=0.3), 0, 0.19),
+              (campanello(60, 0.38, 0.2, lucido=0.2), -9, 0.19)]
+    fine('radio_doc_1', riverbero(mix(0.56, *strati), 0.35, 0.6, 0.1, 0.02), coda=0.16, taglio=150)
+    # Bolt: meccanico e veloce, quattro colpi storti
+    evento('radio_bolt')
+    strati = [(scatto, -3)] + [(quadra(n, d, 0.05, s), -2, q) for n, d, s, q in ((69, 0.06, 0, 0.04), (69, 0.05, 0, 0.115), (76, 0.07, 0, 0.17), (72, 0.17, 5, 0.255))]
+    strati += [(interruttore(3.08, 5, 0.05), -5, 0.115), (interruttore(2.28, 7, 0.05), -5, 0.255)]
+    fine('radio_bolt_1', filtro(mix(0.45, *strati), 'lp', 7500, 2), coda=0.08, taglio=200)
+    # Octopus: un tritono basso che scivola, sotto un gorgoglio
+    evento('radio_octopus')
+    r = rng('octopus')
+    t = t_(0.8)
+    gorgo = filtro(rumore(0.8, r), 'bp', [180, 900], 2)[:len(t)] * (0.5 + 0.5 * np.sin(2 * np.pi * (9 + 7 * t) * t)) ** 3 * np.exp(-t / 0.35)
+    strati = [(scatto, -8), (tromba(45, 0.3), -2, 0.04), (tromba(51, 0.5), 0, 0.2), (quadra(39, 0.62, 0.3, 3), -7, 0.16), (gorgo, -9)]
+    fine('radio_octopus_1', satura(riverbero(mix(0.8, *strati), 0.5, 0.5, 0.14, 0.02), 1.6), coda=0.25, taglio=70)
+
+    # La gabbia si apre: serratura, ferro che sbatte, e un «evviva» di trombe
+    evento('prigioniero_libero')
+    for i, (note, ferro) in enumerate([((67, 72, 76, 79), 'a'), ((69, 74, 78, 81), 'b')], 1):
+        serratura = sfuma(norm(pezzo(LOCK, 0.4 * i, 0.22, 1.0)), 0, 0.08)
+        colpo_ = sfuma(norm(intona(pezzo(CLIC, 12.69, 0.3, 1.0), -7)[:n_(0.2)]), 0, 0.12)
+        strati = [(serratura, -4), (colpo_, -5, 0.09)]
+        for j, n in enumerate(note):
+            q = 0.13 + 0.075 * j
+            lungo = 0.42 if j == 3 else 0.09
+            strati += [(tromba(n, lungo), -3 + j * 0.7, q), (tromba(n - 5 if j == 3 else n - 12, lungo), -8, q), (campanello(n + 12, 0.4, 0.12), -9, q)]
+        fine(f'prigioniero_libero_{i}', riverbero(mix(1.0, *strati), 0.4, 0.5, 0.1, 0.12), -20, coda=0.25)
+
+
 def vita_bassa():
     """Battito lento e campana di bordo smorzata: un richiamo al secondo, discreto. Il ciclo è circolare per costruzione."""
     evento('vita_bassa_ciclo')
@@ -313,7 +360,7 @@ def vita_bassa():
 
 
 def tutto():
-    for f in (interfaccia, avvia, raccolte, vita_bassa):
+    for f in (interfaccia, avvia, raccolte, personaggi, vita_bassa):
         f()
 
 

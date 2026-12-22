@@ -9,7 +9,6 @@ title = "DEEP SPACE · THE WAY HOME"
 brief = "The hive came from out here. The war is over, so this flight is for the view, and for the coins."
 world = 5
 scenery = &"deep_space"
-music = &"teatro_09"
 bonus = true
 rank = 11
 seconds = 75.0

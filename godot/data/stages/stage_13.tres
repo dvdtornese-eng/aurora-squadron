@@ -9,7 +9,6 @@ title = "WHITE SILENCE · GLACIER"
 brief = "The cold kept the mutation out. It did not keep the ice up. Mind the falling blocks."
 world = 4
 scenery = &"glacier"
-music = &"teatro_04"
 bonus = true
 rank = 6
 seconds = 75.0

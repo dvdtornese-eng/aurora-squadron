@@ -699,7 +699,7 @@ func _waves() -> void:
 	await _until_flying()
 	var sim: Sim = game.sim
 	_check(sim.survival != null and sim.stage.number == Survival.STAGE and _top() == "", "LAUNCH fa partire le ondate")
-	_check(await _music(&"teatro_09"), "con la loro musica")
+	_check(await _music(&"teatro_20"), "con la loro musica")
 	sim.lives = 5
 	sim.survival._start_wave(sim)
 	sim.survival.queue.clear()
@@ -958,9 +958,12 @@ func _packs() -> void:
 	page.arrived.append("chapter_1")
 	await _until_flying()
 	_check(_top() == "" and game.state == game.State.PLAY and ui.hud.visible, "con tutti e due si vola")
-	page.arrived.append_array(["menu", "music", "planes", "gallery", "music_late"])
+	page.arrived.append_array(["menu", "music", "planes", "gallery", "music_1"])
 	await _wait(30)
-	_check(packs.has(&"music") and not packs.has(&"music_late"), "le prime musiche entrano anche in volo, le altre dopo")
+	_check(packs.has(&"music") and not packs.has(&"music_1"), "le prime musiche entrano anche in volo, le altre dopo")
+	packs.open_songs(2)
+	_check(packs.has(&"music_1") and packs.songs_for(8) == &"music_3" and packs.songs_for(Survival.STAGE) == &"music_zombies",
+			"quelle del quadro dopo si aprono a schermo nero, fra un quadro e l'altro")
 	_check(packs.packs_for(Survival.STAGE) == [&"flight", &"zombies"], "le ondate vogliono solo il volo e gli zombie")
 	packs.wait_for(8)
 	await _wait()
@@ -968,7 +971,7 @@ func _packs() -> void:
 	await _key(KEY_ESCAPE)
 	_check(_top() == "wait", "ed Esc non lascia la partita a metà")
 	game.pause()
-	page.arrived.append_array(["chapter_2", "chapter_3", "chapter_4", "zombies"])
+	page.arrived.append_array(["chapter_2", "music_2", "chapter_3", "music_3", "chapter_4", "music_4", "zombies", "music_zombies"])
 	await _wait(30)
 	_check(_top() == "pause" and paused, "se intanto è scattata la pausa, si trova la pausa")
 	game.resume()
