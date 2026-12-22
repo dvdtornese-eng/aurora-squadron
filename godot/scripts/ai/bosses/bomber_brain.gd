@@ -10,11 +10,13 @@ func _init() -> void:
 
 
 func setup(b: Boss) -> void:
-	b.core_y = -30.0
-	b.core_r = 18.0
+	# il muso vetrato è il punto debole, dopo i motori
+	b.core_y = 78.0
+	b.core_r = 16.0
 	b.half_w = 135.0
 	b.half_h = 40.0
-	for o: Vector2 in [Vector2(-52, 8), Vector2(52, 8), Vector2(-96, -2), Vector2(96, -2)]:
+	# i cofani dei motori, davanti al bordo d'attacco
+	for o: Vector2 in [Vector2(-52, 14), Vector2(52, 14), Vector2(-96, 24), Vector2(96, 24)]:
 		b.add_part(o.x, o.y, 13.0, 30 + b.level * 9)
 
 
@@ -30,12 +32,15 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 			var k := (i - 4) / 4.0
 			s.add_enemy_shot(b.x + k * 120.0, b.y + 10.0 + absf(k) * 12.0, 0.0, sp * 0.55, 5.0, true)
 	if ready(b.cooldowns, &"fan", 2.2, dt):
-		fan(s, b.x, b.y - 30.0, aim(s, b.x, b.y - 30.0), 5, 0.14, sp)
+		fan(s, b.x, b.y + 100.0, aim(s, b.x, b.y + 100.0), 5, 0.14, sp)
 	for p in b.parts:
 		if p.alive and ready(p.cooldowns, &"fire", 2.6, dt):
 			bullet(s, p.x, p.y + 14.0, aim(s, p.x, p.y), sp * 0.9)
 
 
-## Le ali sono una fascia obliqua, non un'ellisse.
+## Le ali sono una fascia che si stringe verso le punte; la fusoliera è una striscia lunga e stretta.
 func hull_hit(b: Boss, x: float, y: float) -> bool:
-	return absf(y - b.y - (absf(x - b.x) * 0.36 - 20.0)) < 30.0 and absf(x - b.x) < 138.0
+	var dx := absf(x - b.x)
+	var dy := y - b.y
+	var k := dx / 138.0
+	return (dx < 11.0 and absf(dy) < 100.0) or (k < 1.0 and dy < 21.0 * (1.0 - k) and dy > lerpf(-29.0, -17.0, k))

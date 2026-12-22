@@ -386,7 +386,7 @@ func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
 
 func _on_boss_destroyed(b: Boss) -> void:
 	Vfx.play(&"explosion_boss", Vector2(b.x, b.y))
-	boss.remove()
+	boss.sink(wrecks, falling)
 	boss = null
 	_vibrate(500)
 

@@ -10,5 +10,5 @@ brief = "The jungle airfield is under attack. Intercept incoming bombers before 
 world = 1
 look = &"jungle"
 boss_type = &"nightwing"
-boss_name = "BETTY BOMBER FORMATION"
+boss_name = "G5N LIZ HEAVY BOMBER"
 screenplay = "air:loop flak lull train fighters air:spiral darts lull column bomber air:twin lull train fighters flak air:dloop mix finale"
