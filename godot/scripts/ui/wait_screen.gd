@@ -15,7 +15,7 @@ const TIPS: Array = [
 	[&"bomb", "BOMBS SAVE LIVES", "A bomb wipes every enemy shot off the screen. Drop it before you are cornered, not after."],
 	[&"shield", "SHIELDS TAKE ONE HIT", "A shield stops a single hit, then it breaks. Use it to reach what the others leave behind."],
 	[&"med", "LOOK FOR PARACHUTES", "When the sky gets crowded the fleet drops supplies. They fall straight down and never run away."],
-	[&"coin", "COINS FOLLOW THE COMBO", "The higher the multiplier, the more every coin is worth. Later theatres pay more."],
+	[&"coin", "COINS MAKE YOU STRONGER", "Spend them in the hangar on guns, missiles, bombs and shields. What you buy stays with the squadron."],
 	[&"missile", "MISSILES FIND THEIR WAY", "Launch them early: they pick their own targets and leave your guns free for the rest."],
 	[&"ui_retry", "THE SIREN IS A CHECKPOINT", "When the boss alarm sounds your progress is saved. Shot down after that? Fight the boss again right away."],
 	[&"ui_trophy", "THE CAMPAIGN WAITS FOR YOU", "Every theatre you reach is saved. Leave when you like and carry on from there."],
@@ -193,13 +193,7 @@ func _process(delta: float) -> void:
 
 func _say() -> void:
 	var tip: Array = TIPS[_index] if _index >= 0 else _flying()
-	var icon := UiStyle.icon(tip[0])
-	if icon.get_width() > icon.get_height():      # la moneta che gira: basta la prima faccia
-		var face := AtlasTexture.new()
-		face.atlas = icon
-		face.region = Rect2(Vector2.ZERO, Vector2.ONE * icon.get_height())
-		icon = face
-	_tip_icon.texture = icon
+	_tip_icon.texture = UiStyle.face(tip[0])
 	_tip_title.text = tip[1]
 	write(_tip_text, tip[2], _tip.size.x - 240.0 if _tip.size.x > 300.0 else 600.0)
 

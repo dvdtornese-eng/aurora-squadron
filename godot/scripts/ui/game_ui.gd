@@ -21,6 +21,7 @@ const SCREENS := {
 	&"main": "res://scenes/menus/main_menu.tscn",
 	&"campaign": "res://scenes/menus/campaign.tscn",
 	&"hangar": "res://scenes/menus/hangar.tscn",
+	&"upgrades": "res://scenes/menus/upgrades.tscn",
 	&"settings": "res://scenes/menus/settings.tscn",
 	&"records": "res://scenes/menus/records.tscn",
 	&"controls": "res://scenes/menus/controls.tscn",
@@ -36,7 +37,7 @@ const SCREENS := {
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &"finale": &"finale"}
 ## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
 const PACKS: Dictionary[StringName, StringName] = {
-	&"hangar": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
+	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
 }
 const FADE := 0.16
 ## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.

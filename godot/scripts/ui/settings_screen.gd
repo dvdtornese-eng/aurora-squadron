@@ -58,7 +58,7 @@ func build() -> void:
 	c.add_child(_button("CREDITS AND LICENSES", ui.open.bind(&"credits")))
 	if Game.state == Game.State.MENU:
 		c.add_child(_button("ERASE PROGRESS", ui.open.bind(&"confirm", {
-			"title": "ERASE ALL PROGRESS?", "text": "Stages, records and the flight log on this device go back to zero. This cannot be undone.",
+			"title": "ERASE ALL PROGRESS?", "text": "Stages, coins, upgrades and records on this device go back to zero. This cannot be undone.",
 			"yes": "ERASE", "action": _erase})))
 	var end := Control.new()
 	end.custom_minimum_size.y = 20

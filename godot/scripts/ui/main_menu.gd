@@ -7,6 +7,7 @@ var _plane: FlightView
 var _logo: Logo
 var _menu: VBoxContainer
 var _play: UiButton
+var _shop: UiButton
 var _touch: Label
 var _quick: QuickBar
 var _leave: UiButton
@@ -79,7 +80,8 @@ func _build_menu() -> void:
 	_menu.add_child(_play)
 	var two := row(18)
 	two.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
-	two.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar")))
+	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar"))
+	two.add_child(_shop)
 	two.add_child(ModeButton.new(ui))
 	_menu.add_child(two)
 	var last := row(18)
@@ -92,6 +94,7 @@ func _build_menu() -> void:
 
 
 func arrange() -> void:
+	call_to_shop(_shop)
 	_arrange_corners()
 	var menu_h := tall(_menu)
 	var logo_h := Logo.HEIGHT

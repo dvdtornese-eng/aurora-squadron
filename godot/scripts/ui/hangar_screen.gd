@@ -8,6 +8,7 @@ const STATS := ["SPEED", "FIRE RATE", "FIREPOWER", "ARMOR"]
 var _back: Backdrop
 var _plane: AircraftSpin
 var _head: HBoxContainer
+var _shop: UiButton
 var _names: VBoxContainer
 var _plane_name: Label
 var _role: Label
@@ -25,13 +26,15 @@ var _dots: Control
 var _index := 0
 
 
-## Barra di un valore da 1 a 5: cinque tacche che si accendono.
+## Barra di un valore a tacche che si accendono: cinque per i voti dei piloti.
 class StatBar extends Control:
+	var steps: int
 	var value := 0
 	var shown := 0.0
 	var tint := UiStyle.YELLOW
 
-	func _init() -> void:
+	func _init(count := 5) -> void:
+		steps = count
 		custom_minimum_size = Vector2(180, 26)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -42,8 +45,8 @@ class StatBar extends Control:
 			queue_redraw()
 
 	func _draw() -> void:
-		var w := (size.x - 4.0 * 8.0) / 5.0
-		for i in 5:
+		var w := (size.x - (steps - 1) * 8.0) / steps
+		for i in steps:
 			var r := Rect2(i * (w + 8.0), 0, w, size.y)
 			draw_rect(r, Color(UiStyle.NAVY, 0.75))
 			var k := clampf(shown - i, 0.0, 1.0)
@@ -63,6 +66,9 @@ func build() -> void:
 	add_child(_plane)
 	_head = header("HANGAR")
 	add_child(_head)
+	_shop = UiButton.create("UPGRADES", func() -> void: ui.open(&"upgrades", {"pilot": pilot().id}))
+	_shop.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_head.add_child(_shop)
 	_names = column(-8)
 	_names.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_names.draw.connect(func() -> void: UiStyle.band(_names, Rect2(Vector2(_names.size.x / 2.0 - 520.0, -20.0), Vector2(1040.0, 190.0)), Color(UiStyle.NAVY, 0.85)))
@@ -145,6 +151,7 @@ func _build_stats() -> void:
 
 
 func arrange() -> void:
+	call_to_shop(_shop)
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
 	var bar_h := tall(_bar)
 	var grid: GridContainer = _stats_card.get_node("Grid")

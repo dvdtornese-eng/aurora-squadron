@@ -1,6 +1,6 @@
 # Interfaccia
 
-Menu, campagna, hangar, impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
+Menu, campagna, hangar, potenziamenti, impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
 regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `Game`.
 
 ## Dove sta
@@ -44,6 +44,8 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - In volo le scritte che crescono tengono fisso il corpo e usano `draw_set_transform`: ogni corpo nuovo fa ridisegnare il carattere e può dare uno scatto.
 - Le schermate si liberano quando si chiudono: le illustrazioni grandi non restano in memoria. La carta tiene un foglio alla volta.
 - Con «Reduce motion» niente entra, ondeggia o luccica; con «Reduce flashes» niente lampeggia.
+- La moneta su un pulsante (`UiScreen.call_to_shop`) vuol dire una cosa sola: nell'hangar c'è un potenziamento che ci si può permettere.
+  La portano HANGAR nel menu e nel rapporto e UPGRADES nell'hangar.
 - Una risorsa nuova con attribuzione obbligatoria va scritta anche in `credits_screen.gd`, oltre che in `CREDITI.md`.
 - Illustrazioni in `assets/ui/art` e `map`: importazione con perdita, qualità 0,92 (`compress/mode=1`). Caratteri e lamiere senza perdita.
 - Un mare nuovo negli sfondi va descritto in `Backdrop.WATER`, con le navi fuori dalla fascia.
