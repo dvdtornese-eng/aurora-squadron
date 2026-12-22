@@ -148,5 +148,189 @@
   "scale": 4,
   "frames": 1,
   "note": "locomotiva distrutta"
+ },
+ "wagon_tank": {
+  "file": "wagon_tank.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "carro cisterna, circa 13x27"
+ },
+ "wagon_box": {
+  "file": "wagon_box.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "carro merci coperto in legno, circa 14x27"
+ },
+ "wagon_flat": {
+  "file": "wagon_flat.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "pianale con un carro legato sotto il telo"
+ },
+ "wagon_tank_dead": {
+  "file": "wagon_tank_dead.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "carro cisterna distrutto"
+ },
+ "wagon_box_dead": {
+  "file": "wagon_box_dead.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "carro coperto distrutto"
+ },
+ "wagon_flat_dead": {
+  "file": "wagon_flat_dead.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "pianale distrutto col carro a nudo"
+ },
+ "truck_fuel": {
+  "file": "truck_fuel.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "autocisterna Type 94"
+ },
+ "truck_open": {
+  "file": "truck_open.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "autocarro a cassone scoperto con fusti e fanti"
+ },
+ "truck_fuel_dead": {
+  "file": "truck_fuel_dead.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "autocisterna bruciata"
+ },
+ "truck_open_dead": {
+  "file": "truck_open_dead.png",
+  "w": 30,
+  "h": 30,
+  "scale": 4,
+  "frames": 1,
+  "note": "autocarro scoperto bruciato"
+ },
+ "tank_hull_nord": {
+  "file": "tank_hull_nord.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   -0.6,
+   1.2
+  ],
+  "note": "Type 95 Ha-Go, scafo circa 16x24. Perno torretta in (-0.6, 1.2) (mimetica nord)"
+ },
+ "tank_hull_giungla": {
+  "file": "tank_hull_giungla.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   -0.6,
+   1.2
+  ],
+  "note": "Type 95 Ha-Go, scafo circa 16x24. Perno torretta in (-0.6, 1.2) (mimetica giungla)"
+ },
+ "tank_turret_nord": {
+  "file": "tank_turret_nord.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0,
+    -13.2
+   ]
+  ],
+  "note": "torretta Ha-Go: perno al centro, canna in su, bocca a (0,-13) (mimetica nord)"
+ },
+ "tank_turret_giungla": {
+  "file": "tank_turret_giungla.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0,
+    -13.2
+   ]
+  ],
+  "note": "torretta Ha-Go: perno al centro, canna in su, bocca a (0,-13) (mimetica giungla)"
+ },
+ "tank_heavy_hull_nord": {
+  "file": "tank_heavy_hull_nord.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   0.4,
+   -0.6
+  ],
+  "note": "Type 97 Chi-Ha, scafo circa 20x30. Perno torretta in (0.4, -0.6) (mimetica nord)"
+ },
+ "tank_heavy_hull_giungla": {
+  "file": "tank_heavy_hull_giungla.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   0.4,
+   -0.6
+  ],
+  "note": "Type 97 Chi-Ha, scafo circa 20x30. Perno torretta in (0.4, -0.6) (mimetica giungla)"
+ },
+ "tank_heavy_turret_nord": {
+  "file": "tank_heavy_turret_nord.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0.6,
+    -17.3
+   ]
+  ],
+  "note": "torretta Chi-Ha: perno al centro, bocca a (0.6,-17) (mimetica nord)"
+ },
+ "tank_heavy_turret_giungla": {
+  "file": "tank_heavy_turret_giungla.png",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0.6,
+    -17.3
+   ]
+  ],
+  "note": "torretta Chi-Ha: perno al centro, bocca a (0.6,-17) (mimetica giungla)"
  }
 }

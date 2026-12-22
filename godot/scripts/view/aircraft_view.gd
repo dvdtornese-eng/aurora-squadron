@@ -4,10 +4,17 @@ extends ActorView
 
 const SHADOW_OFFSET := Vector2(15.0, 24.0)
 const PROP_FPS := 24.0
+## Fiammata di uno scarico, che si vede solo di notte: larghezza e lunghezza per un caccia di 32 unità.
+const FLAME := Vector2(4.2, 10.0)
+const FLAME_COLOR := Color(1.0, 0.52, 0.20)
+
+static var _glow: GradientTexture2D
+static var _glow_material: CanvasItemMaterial
 
 var entry: SpriteLibrary.Entry
 var _props: Array[Sprite2D] = []
 var _prop_points: Array[Vector3] = []
+var _flames: Array[Sprite2D] = []
 var _altitude := 1.0
 var _torn := false
 var _clock := randf()
@@ -44,19 +51,72 @@ func place(at: Vector2, angle: float, roll: float, delta: float) -> void:
 		var q := _prop_points[i]
 		_props[i].position = Vector2(q.x * cos(tilt) + q.z * sin(tilt), q.y)
 		_props[i].frame = int(_clock * PROP_FPS + i * 2) % _props[i].hframes
+	_update_flames(tilt)
 	shadow.position = at + SHADOW_OFFSET * _altitude
 	shadow.rotation = angle
 	shadow.frame = f
 
 
+## Di notte gli scarichi dei motori si vedono: una lingua di fuoco corta che trema.
+func _update_flames(tilt: float) -> void:
+	var dark := ActorView.night()
+	if dark <= 0.01 and _flames.is_empty():
+		return
+	var points := entry.points("exhausts")
+	if _flames.is_empty():
+		for q in points:
+			_flames.append(_make_flame())
+	for i in _flames.size():
+		var q := points[i]
+		var f := _flames[i]
+		var k := 0.75 + 0.25 * sin(_clock * 47.0 + i * 2.1) * sin(_clock * 31.0 + i)
+		f.position = Vector2(q.x * cos(tilt) + q.z * sin(tilt), q.y)
+		f.scale = FLAME * clampf(entry.size.x / 40.0, 0.8, 2.6) * Vector2(1.0, 0.7 + 0.5 * k) / _glow.get_width()
+		f.modulate.a = dark * k
+
+
+static func _make_glow() -> void:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	ramp.colors = PackedColorArray([Color(1.0, 0.95, 0.85), Color(1.0, 0.8, 0.6, 0.7), Color(1.0, 0.6, 0.4, 0.0)])
+	_glow = GradientTexture2D.new()
+	_glow.gradient = ramp
+	_glow.fill = GradientTexture2D.FILL_RADIAL
+	_glow.fill_from = Vector2(0.5, 0.5)
+	_glow.fill_to = Vector2(1.0, 0.5)
+	_glow.width = 32
+	_glow.height = 32
+	_glow_material = CanvasItemMaterial.new()
+	_glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+
+func _make_flame() -> Sprite2D:
+	if _glow == null:
+		_make_glow()
+	var f := Sprite2D.new()
+	f.texture = _glow
+	f.material = _glow_material
+	f.offset = Vector2(0.0, _glow.get_height() * 0.38)
+	f.modulate = FLAME_COLOR
+	add_child(f)
+	return f
+
+
 ## I mezzi grandi hanno un foglio apposta per quando sono malconci: squarci, motori bruciati, insegne annerite.
 func show_damage(health: float, reach: float) -> void:
 	super(health, reach)
-	if health < 0.45 and not _torn:
-		_torn = true
-		var hurt := SpriteLibrary.sheet(entry, "damaged")
-		if hurt != null:
-			sprite.texture = hurt
+	if health < 0.45:
+		tear()
+
+
+## Passa al foglio squarciato, se c'è.
+func tear() -> void:
+	if _torn:
+		return
+	_torn = true
+	var hurt := SpriteLibrary.sheet(entry, "damaged")
+	if hurt != null:
+		sprite.texture = hurt
 
 
 ## Punto dell'aereo (canne, scarichi, punte delle ali) nello spazio del campo.
@@ -65,7 +125,11 @@ func point(p: Vector3) -> Vector2:
 	return position + Vector2(p.x * cos(tilt) + p.z * sin(tilt), p.y).rotated(rotation)
 
 
-## Spegne l'elica di un motore distrutto.
+## Spegne l'elica di un motore distrutto e la fiamma del suo scarico.
 func stop_propeller(i: int) -> void:
-	if i < _props.size():
-		_props[i].visible = false
+	if i >= _props.size():
+		return
+	_props[i].visible = false
+	for f in _flames:
+		if absf(f.position.x - _props[i].position.x) < 8.0:
+			f.visible = false

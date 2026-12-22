@@ -4,8 +4,10 @@ extends Node2D
 
 const FX := preload("res://shaders/vfx/sprite_fx.gdshader")
 const SHADOW := preload("res://shaders/view/shadow.gdshader")
+const SURFACE_RIM := 0.3
 
 static var _fx_material: ShaderMaterial
+static var _surface_material: ShaderMaterial
 static var _shadow_material: ShaderMaterial
 
 var sprite: Sprite2D
@@ -21,6 +23,29 @@ static func fx_material() -> ShaderMaterial:
 		_fx_material = ShaderMaterial.new()
 		_fx_material.shader = FX
 	return _fx_material
+
+
+## Lo stesso materiale per chi sta a terra o in mare. La luna gli segna appena i bordi: i mezzi non devono sembrare accesi.
+static func surface_material() -> ShaderMaterial:
+	if _surface_material == null:
+		_surface_material = ShaderMaterial.new()
+		_surface_material.shader = FX
+	var rim := moon()
+	rim.a *= SURFACE_RIM
+	if _surface_material.get_shader_parameter(&"rim") != rim:
+		_surface_material.set_shader_parameter(&"rim", rim)
+	return _surface_material
+
+
+## Bordo di luna che la partita dà agli sprite quando è buio.
+static func moon() -> Color:
+	var rim: Variant = fx_material().get_shader_parameter(&"rim")
+	return rim if rim is Color else Color(0.0, 0.0, 0.0, 0.0)
+
+
+## Quanto è notte, da 0 a 1.
+static func night() -> float:
+	return smoothstep(0.45, 0.7, moon().a)
 
 
 static func shadow_material() -> ShaderMaterial:

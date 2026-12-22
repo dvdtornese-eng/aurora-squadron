@@ -14,6 +14,9 @@ Voci di META
   verso: 1 se in gioco sta col muso in su, -1 se vola col muso in giu' (la luce cotta si gira di conseguenza)
   tonneau: False per chi non fa mai il giro completo; stati: ('distrutto',) richiama costruisci(stato='distrutto')
   punti: bocche, eliche, fumo, punte_ala, scarichi, in metri nel sistema del modello (y verso il muso)
+  facoltative: virate = gradi dei fotogrammi (dispari, con lo 0 in mezzo) al posto dei 9 soliti; pxu = pixel per unita' di
+  questo soggetto; voce = campi in piu' per il manifest; pezzi_extra = [(nome, x, y, mezzo_x, mezzo_y)] in unita', pezzi
+  ovali in piu' fra i detriti
 """
 import fcntl
 import importlib
@@ -36,7 +39,8 @@ GIRO = list(range(60, 301, 20))
 LIMITE = 4096                      # lato massimo di un'immagine: oltre, molti telefoni non la caricano
 CARTELLE = dict(aircraft='aircraft', enemies='enemies/air', bosses='enemies/air')
 # pixel per unita' di gioco: chi e' piccolo in campo si cuoce piu' fitto, cosi' resta nitido anche su schermi grandi
-FITTO = dict(hornet=5, raptor=5, wasp=5, reaper=5, lancer=5, ghost=5.5, gunship=3.6, hammer=3.6, reaper_ace=3, reaper_ace_lunga=3, reaper_ace_ki43=3)
+FITTO = dict(hornet=5, raptor=5, wasp=5, reaper=5, lancer=5, ghost=5.5, gunship=3.6, hammer=3.6, reaper_ace=3, reaper_ace_lunga=3, reaper_ace_ki43=3,
+             raptor_verde=5, wasp_grigio=5, hornet_grigio=5, lancer_metallo=5)   # seconde livree (mezzi/livree2.py)
 
 
 def punti(meta, u):
@@ -86,8 +90,15 @@ def detriti(im, meta, seme=3):
     out = []
     from scipy.ndimage import distance_transform_edt, label
     presi = np.zeros((H, W), bool)
-    for nome, z in zone[::-1]:
-        if nome != 'tail':
+    extra = []
+    for nome, ex, ey, rx, ry in meta.get('pezzi_extra', ()):
+        ovale = ((X - W / 2 - ex * B.PXU) / (rx * B.PXU)) ** 2 + ((Y - H / 2 - ey * B.PXU) / (ry * B.PXU)) ** 2 < 1
+        extra.append((nome, ovale))
+        presi |= ovale
+    for nome, z in zone[::-1] + extra:
+        if nome in dict(extra):
+            pass
+        elif nome != 'tail':
             z = z & ~presi
         presi |= z
         m = z & (a > 8)
@@ -139,7 +150,7 @@ def manifest(cartella, nome, voce):
         d = json.load(open(p)) if os.path.exists(p) else {}
         vecchia = d.get(nome, {})
         # chi ha gia' misurato gli scarichi li tiene, riportati alla nuova misura
-        if not voce['exhausts'] and vecchia.get('exhausts'):
+        if voce.get('exhausts') == [] and vecchia.get('exhausts'):
             k = voce['span'] / vecchia['span']
             voce['exhausts'] = [[round(v * k, 1) for v in p3] for p3 in vecchia['exhausts']]
         d[nome] = voce
@@ -149,6 +160,15 @@ def manifest(cartella, nome, voce):
 
 
 def produci(meta, costruisci):
+    prima = B.PXU
+    B.PXU = meta.get('pxu', prima)
+    try:
+        _produci(meta, costruisci)
+    finally:
+        B.PXU = prima
+
+
+def _produci(meta, costruisci):
     t = time.time()
     nome, cart = meta['id'], CARTELLE[meta.get('cartella', 'enemies')]
     os.makedirs(os.path.join(RADICE, 'assets', cart), exist_ok=True)
@@ -161,31 +181,34 @@ def produci(meta, costruisci):
     m = costruisci() or meta
     m = {**meta, **m, 'id': nome}
     B.luce(meta.get('verso', 1))
-    col, nor = pose(meta, VIRATA)
+    virata = meta.get('virate', VIRATA)
+    livello = virata.index(0)
+    col, nor = pose(meta, virata)
     if any(tagliato(c) for c in col):
         print('ATTENZIONE', nome, ': il soggetto tocca il bordo, allarga riquadro_u')
     fitto = FITTO.get(nome, B.PXU)
     w, h = col[0].size
-    ys, xs = np.nonzero(np.asarray(col[4].getchannel('A')) > 40)
+    ys, xs = np.nonzero(np.asarray(col[livello].getchannel('A')) > 40)
     u = meta['apertura_u'] / meta['apertura_m'] * B.PXU / fitto
-    voce = dict(file=salva(striscia(col)[0], ''), w=round(w / fitto, 2), h=round(h / fitto, 2), scale=fitto, px=[w, h], frames=len(VIRATA), level=4, roll_deg=VIRATA,
+    voce = dict(file=salva(striscia(col)[0], ''), w=round(w / fitto, 2), h=round(h / fitto, 2), scale=fitto, px=[w, h], frames=len(virata), level=livello, roll_deg=virata,
                 **punti(m, u), span=round(meta['apertura_m'] * u, 1), length=round((ys.max() - ys.min() + 1) / fitto, 1),
                 prop_sprite='prop_us' if cart == 'aircraft' else 'prop_jp')
     n = striscia(nor)[0]
     voce['normal'] = salva(n.resize((n.width // 2, n.height // 2), Image.BOX), '_n', True)
     if meta.get('tonneau', True):
         voce['roll'] = dict(file=salva(striscia(pose(meta, GIRO)[0])[0], '_roll'), frames=len(GIRO), roll_deg=GIRO)
-    d = detriti(col[4], meta)
+    d = detriti(col[livello], meta)
     s, q = striscia([p for _, p, _ in d], 2)
     voce['debris'] = dict(file=salva(s, '_debris'), parts=[dict(name=a, rect=r, x=round(c[0] * B.PXU / fitto, 1), y=round(c[1] * B.PXU / fitto, 1)) for (a, _, c), r in zip(d, q)])
     if 'distrutto' in meta.get('stati', ()):
         B.nuovo(CAMP)
         costruisci(stato='distrutto')
         B.luce(meta.get('verso', 1))
-        c2, n2 = pose(meta, VIRATA)
+        c2, n2 = pose(meta, virata)
         n = striscia(n2)[0]
         voce['damaged'] = dict(file=salva(striscia(c2)[0], '_damaged'), normal=salva(n.resize((n.width // 2, n.height // 2), Image.BOX), '_damaged_n', True))
     voce['note'] = meta['nome'] + ('' if meta.get('verso', 1) > 0 else '. Muso in alto nel foglio: in gioco si gira di 180 gradi, la luce e\' gia\' cotta per quel verso')
+    voce.update(meta.get('voce', {}))
     manifest(cart, nome, voce)
     print('FATTO', nome, round(time.time() - t, 1), 's', flush=True)
 

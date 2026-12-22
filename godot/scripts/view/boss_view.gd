@@ -4,6 +4,10 @@ extends Node2D
 
 ## Aspetto di base di ogni tipo; il quadro può sceglierne un altro (StageData.boss_look).
 const LOOKS := {&"carrier": &"carrier", &"dread": &"battleship", &"reapers": &"reaper_ace", &"nightwing": &"nightwing"}
+const SINK_TIME := 5.6
+## Rinculo di una torretta che spara: quanto arretra e in quanto torna.
+const RECOIL := 1.8
+const RECOIL_TIME := 0.22
 
 var boss: Boss
 var _look: StringName
@@ -13,6 +17,10 @@ var _shadow_layer: Node2D
 var _turrets: Array[Sprite2D] = []
 var _planes: Array[AircraftView] = []
 var _fires: Array[VfxEmitter] = []
+var _wake: ShipWake
+## Per ogni torretta: quanto mancava al colpo dopo e quanto rinculo resta (da 1 a 0).
+var _reload := PackedFloat32Array()
+var _kick := PackedFloat32Array()
 var _was_flashing := false
 
 
@@ -28,7 +36,19 @@ static func sprites(type: StringName, look: StringName) -> Array[StringName]:
 			return [id]
 		&"nightwing":
 			return [id, &"nightwing_engine_dead"]
-	return [id, StringName(id + "_damaged"), &"boss_turret", &"boss_turret_dead"]
+	var turret := turret_of(id)
+	return [id, StringName(id + "_damaged"), turret, dead_turret_of(turret)]
+
+
+## La torretta di una nave, dal suo manifest.
+static func turret_of(ship: StringName) -> StringName:
+	var id := StringName(SpriteLibrary.get_entry(ship).info.get("turret", "boss_turret"))
+	return id if SpriteLibrary.has(id) else &"boss_turret"
+
+
+static func dead_turret_of(turret: StringName) -> StringName:
+	var id := StringName(turret + "_dead")
+	return id if SpriteLibrary.has(id) else &"boss_turret_dead"
 
 
 func setup(b: Boss, shadow_layer: Node2D) -> BossView:
@@ -44,13 +64,18 @@ func setup(b: Boss, shadow_layer: Node2D) -> BossView:
 		_:
 			_entry = SpriteLibrary.get_entry(_look)
 			_hull = ActorView.make_sprite(_entry, self)
-			var turret := SpriteLibrary.get_entry(&"boss_turret")
+			_hull.material = ActorView.surface_material()
+			var turret := SpriteLibrary.get_entry(turret_of(_look))
 			for p in b.parts:
 				var t := ActorView.make_sprite(turret, self)
+				t.material = ActorView.surface_material()
 				t.position = Vector2(p.ox, p.oy)
 				t.scale *= p.r / 13.0
 				_turrets.append(t)
-			add_child(ShipWake.new().setup(_look, 62.0))
+			_reload.resize(_turrets.size())
+			_kick.resize(_turrets.size())
+			_wake = ShipWake.new().setup(_look, 62.0)
+			add_child(_wake)
 	return self
 
 
@@ -64,8 +89,10 @@ func update(delta: float) -> void:
 	if _hull != null:
 		position = Vector2(boss.x, boss.y)
 		for i in _turrets.size():
-			if boss.parts[i].alive:
-				_turrets[i].rotation = boss.parts[i].aim + PI / 2.0
+			var p := boss.parts[i]
+			if p.alive:
+				_turrets[i].rotation = p.aim + PI / 2.0
+				_recoil(i, p, delta)
 	elif boss.type == &"nightwing":
 		_planes[0].place(Vector2(boss.x, boss.y), PI, -cos(boss.t * 0.3) * 9.0, delta)
 	else:
@@ -86,6 +113,18 @@ func update(delta: float) -> void:
 				_planes[i].show_damage(p.hp / p.max_hp, 34.0)
 
 
+## La ricarica della parte che risale di colpo vuol dire che ha appena sparato.
+func _recoil(i: int, p: Boss.Part, delta: float) -> void:
+	var left := 0.0
+	for key in p.cooldowns:
+		left = maxf(left, p.cooldowns[key])
+	if _reload[i] > 0.0 and left > _reload[i] + 0.2:
+		_kick[i] = 1.0
+	_reload[i] = left
+	_kick[i] = maxf(0.0, _kick[i] - delta / RECOIL_TIME)
+	_turrets[i].position = Vector2(p.ox, p.oy) - Vector2.from_angle(p.aim) * _kick[i] * _kick[i] * RECOIL
+
+
 func _show_hits() -> void:
 	var on := boss.flash > 0.0
 	if _hull != null:
@@ -102,8 +141,10 @@ func _show_hits() -> void:
 				_planes[i].flash()
 
 
-## Scafo squarciato: si cambia immagine e si accendono gli incendi.
+## Scafo o ali squarciati: si cambia immagine; sulle navi si accendono gli incendi.
 func enrage() -> void:
+	if boss.type == &"nightwing":
+		_planes[0].tear()
 	if _hull == null:
 		return
 	var hurt := SpriteLibrary.get_entry(StringName(_look + "_damaged"))
@@ -120,7 +161,8 @@ func wingman(p: Boss.Part) -> AircraftView:
 func break_part(p: Boss.Part) -> void:
 	var i := boss.parts.find(p)
 	if i < _turrets.size():
-		_turrets[i].texture = SpriteLibrary.get_entry(&"boss_turret_dead").texture
+		_turrets[i].texture = SpriteLibrary.get_entry(dead_turret_of(turret_of(_look))).texture
+		_turrets[i].position = Vector2(p.ox, p.oy)
 		_burn(self, Vector2(p.ox, p.oy), 0.9)
 	elif boss.type == &"nightwing":
 		_break_engine(p)
@@ -129,10 +171,14 @@ func break_part(p: Boss.Part) -> void:
 		_planes[i].visible = false
 
 
-## Gondola bruciata sul motore colpito e la sua elica ferma. L'aereo è girato di 180 gradi: x e y si invertono.
+## Gondola bruciata sul motore colpito e la sua elica ferma. L'aereo è girato di 180 gradi: la x si inverte.
+## La posizione esatta la dà il manifest, perché il punto da colpire e il disegno non coincidono sempre.
 func _break_engine(p: Boss.Part) -> void:
 	var plane := _planes[0]
 	var at := Vector2(-p.ox, -p.oy)
+	for e in plane.entry.points("engines"):
+		if absf(e.x + p.ox) < 6.0:
+			at = Vector2(e.x, e.y)
 	var dead := ActorView.make_sprite(SpriteLibrary.get_entry(&"nightwing_engine_dead"), plane, false)
 	dead.position = at
 	var props := plane.entry.points("props")
@@ -147,6 +193,26 @@ func _burn(on: Node2D, at: Vector2, size: float) -> void:
 		var e := Vfx.attach(id, on, at, size)
 		if e != null:
 			_fires.append(e)
+
+
+## Il boss è distrutto: una nave diventa un relitto che si spezza e affonda nello strato `wrecks`,
+## torrette comprese. Il bombardiere va in pezzi nello strato `falling`; gli assi sono già caduti uno per uno.
+func sink(wrecks: WrecksLayer, falling: FallingLayer) -> void:
+	if boss.type == &"nightwing":
+		falling.add(_planes[0], Vector2(0.0, 45.0), false)
+	if _hull == null:
+		remove()
+		return
+	var hurt := SpriteLibrary.get_entry(StringName(_look + "_damaged"))
+	var ship := SinkingShip.new().setup(hurt, ShipWake.HULL[_look], SINK_TIME)
+	ship.position = position
+	var dead := SpriteLibrary.get_entry(dead_turret_of(turret_of(_look)))
+	for i in _turrets.size():
+		var p := boss.parts[i]
+		ship.add_part(dead, Vector2(p.ox, p.oy), _turrets[i].rotation, _turrets[i].scale.x)
+	ship.add_wake(_wake)
+	wrecks.add_sinking(ship)
+	remove()
 
 
 func remove() -> void:

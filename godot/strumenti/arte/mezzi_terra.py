@@ -4,10 +4,17 @@ import numpy as np
 from mezzi_kit import *
 
 GIALLO, VERDE, BRUNO, CACHI = '#cfb257', '#5a6c3d', '#70513a', '#b09c62'
+POLVERE = '#8d7a58'
+# mimetiche dei carri per teatro: grigio-verde freddo al nord, verde scuro e bruno nella giungla
+TEATRI = {
+    'nord': dict(CACHI='#748478', VERDE='#405247', BRUNO='#505a60', GIALLO='#96a198', POLVERE='#9aa3a6'),
+    'giungla': dict(CACHI='#73774e', VERDE='#344a2b', BRUNO='#5c432d', GIALLO='#958a54', POLVERE='#6f5c3e'),
+}
 
 
-def mimetica(w, h, seme, base=CACHI, macchia=7.5, righe=True, ppu=12, giallo=GIALLO, soglia=.56):
+def mimetica(w, h, seme, base=None, macchia=7.5, righe=True, ppu=12, giallo=None, soglia=.56):
     """mimetica dell'esercito giapponese: macchie verdi e brune su cachi, divise da nastri gialli"""
+    base, giallo = base or CACHI, giallo or GIALLO
     t = Tela(w, h, ppu, base)
     a, b = t.n(macchia, seme, 2), t.n(macchia, seme + 5, 2)
     m = 1.2 / ppu / macchia * 2
@@ -15,7 +22,7 @@ def mimetica(w, h, seme, base=CACHI, macchia=7.5, righe=True, ppu=12, giallo=GIA
     if righe:
         g = np.minimum(np.abs(a - soglia), 9); t.mesci(giallo, sfuma(.040, .020, g))
     t.scala(.90 + .2 * t.n(1.2, seme + 9))
-    t.mesci('#8d7a58', .35 * sfuma(.55, .9, t.n(5, seme + 11)))       # polvere
+    t.mesci(POLVERE, .35 * sfuma(.55, .9, t.n(5, seme + 11)))       # polvere
     return t
 
 
@@ -147,8 +154,8 @@ def telone(k, x0, x1, y0, y1, z, alt, mat, archi=6, ondul=.5, sbraco=.55):
     return k._ogg(bm, mat, ang=60)
 
 
-def camion(k, relitto=False):
-    """Type 94 a sei ruote: 12 x 24 unita, telo e bandiera di riconoscimento"""
+def camion(k, relitto=False, carico='telo'):
+    """Type 94 a sei ruote: 12 x 24 unita. Carico: telo (con la bandiera di riconoscimento), botte o aperto"""
     t = Tela(k.w, k.h, 12, '#a3966a')
     t.scala(.86 + .28 * t.n(3.5, 5)); t.scala(1 - .25 * sfuma(.55, .85, t.n((.8, 7), 8)))
     for x0 in (-1,):                                                                 # hinomaru dipinto sul telo
@@ -175,11 +182,13 @@ def camion(k, relitto=False):
     k.scatola((0, 5.2, 4.8), (8.2, .5, 1.8), ve, .06, rx=-28); k.scatola((0, 5.35, 4.7), (8.8, .35, .3), v, .08)
     if not relitto:
         k.scatola((0, 2.6, 5.2), (9.2, 4.4, 1.9), v, .7, cima=.9)
-        k.scatola((0, 2.6, 7.0), (6.8, 3.2, .3), te, .15)
+        k.scatola((0, 2.6, 7.0), (6.8, 3.2, .3), te if carico == 'telo' else v, .15)
     else:
         k.scatola((0, 1.2, 4.6), (9.0, .6, 2.0), v, .15); k.scatola((-2, 2.8, 4.6), (2.4, 2.0, .8), sc, .3); k.scatola((2, 2.8, 4.6), (2.4, 2.0, .8), sc, .3)
     k.scatola((0, -5.5, 2.6), (11.0, 13.0, 1.6), k.vernice('legno', '#7d6847', ruggine=0, usura=.4), .2)
-    if not relitto:
+    if carico != 'telo':
+        (cisterna if carico == 'botte' else cassone)(k, relitto, v, fe, sc)
+    elif not relitto:
         telone(k, -5.6, 5.6, -12.0, .6, 5.2, 4.6, te, 5, .8, 1.5)
         for y in np.linspace(-11.8, .4, 6): k.scatola((0, y, 5.2), (11.6, .28, .6), k.vernice('corda', '#d3c69a', usura=0, ruggine=0), .06)
     else:
@@ -188,6 +197,40 @@ def camion(k, relitto=False):
         for y in (-11.4, -7.2, -3.2, .2): 
             k.anello((0, y, 4.2), 5.2, .24, fe, 40, a0=0, a1=180) if False else k.tubo((-5.2, y + k.r.uniform(-.8, .8), 6.4), (5.2, y + k.r.uniform(-1.4, 1.4), 6.8), .26, fe, seg=8)
         telone(k, -5.6, -.6, -12.0, -7.0, 5.0, 1.8, te, 2, 1.5); [k.scatola((k.r.uniform(-3.5, 3.5), k.r.uniform(-9, -1), 4.3), (2.4, 1.8, 1.5), le, .15, rot=k.r.uniform(0, 90)) for _ in range(4)]
+
+
+def cisterna(k, relitto, v, fe, sc):
+    """autocisterna: botte d\'alluminio sporco con fasce, boccaporti e tubo di scarico"""
+    al = k.vernice('botte', '#9aa29c', metal=.35, rough=.42, usura=.8, sporco=.65, ruggine=.3, strisce=.08)
+    ro = k.vernice('fascia', '#9c3b30', usura=.8, ruggine=.3)
+    k.tubo((0, -11.2, 6.3), (0, .2, 6.3), 4.5, al, seg=40, bev=1.3)
+    for y in (-9.0, -5.6, -2.2): k.tubo((0, y, 6.3), (0, y + .55, 6.3), 4.68, fe, seg=40)
+    k.tubo((0, -.9, 6.3), (0, -.2, 6.3), 4.62, ro, seg=40)
+    k.scatola((0, -5.4, 10.6), (1.9, 9.8, .35), sc, .1)                               # passerella
+    for y in (-7.4, -3.6): k.cil((0, y, 10.7), 1.45, .7, al, seg=22, bev=.2); k.cil((0, y, 11.4), .55, .3, sc, seg=12)
+    for q in (-1, 1): k.tubo((q * 5.0, -10.6, 4.4), (q * 5.0, -.4, 4.4), .42, sc)
+    if relitto:
+        buco_nero(k, .3, -5.6, 10.9, 3.0, 3.6)
+
+
+def cassone(k, relitto, v, fe, sc):
+    """cassone scoperto: sponde di legno, fusti dietro la cabina e fanti seduti in coda"""
+    le = k.vernice('sponda', '#8a724c', ruggine=0, usura=.7, sporco=.6)
+    for q in (-1, 1): k.scatola((q * 5.35, -5.5, 4.0), (.6, 13.0, 2.0), le, .12)
+    for y in (.75, -11.8): k.scatola((0, y, 4.0), (11.2, .6, 2.0), le, .12)
+    for i in range(10): k.scatola((-4.7 + i * 1.045, -5.5, 4.15), (.16, 12.4, .12), sc, .02)
+    ro = k.vernice('fusto', '#8c3f31', usura=.8, ruggine=.35); vr = k.vernice('fusto2', '#5f7048', usura=.8, ruggine=.3)
+    for i, (x, y) in enumerate(((-3.2, -1.4), (0, -1.3), (3.2, -1.5), (-1.7, -4.3), (1.6, -4.2))):
+        if relitto and i in (1, 3): continue
+        m = ro if i in (0, 4) else vr
+        k.cil((x, y, 4.2), 1.5, 3.0, m, seg=24, bev=.15); k.anello((x, y, 7.2), 1.3, .16, m, 24); k.cil((x + .6, y + .45, 7.2), .32, .18, fe, seg=10)
+    if not relitto:
+        di = k.vernice('divisa', '#a58d58', usura=0, ruggine=0, sporco=.5, rough=.9); el = k.vernice('elmo', '#5f6540', usura=.5, ruggine=0); pe = k.vernice('pelle', '#c89468', usura=0, ruggine=0)
+        for q in (-1, 1):
+            for y in (-7.0, -9.8): k.uomo(q * 2.9, y, 4.6, q * 90 + k.r.uniform(-12, 12), di, el, pe, 1.15)
+        for q in (-1, 1): k.tubo((q * .5, -11.0, 5.6), (q * 1.3, -6.4, 6.0), .2, sc, seg=8)      # fucili appoggiati
+    else:
+        buco_nero(k, .4, -8.0, 4.4, 3.2, 2.8)
 
 
 SACCHI = ('#b7a67c', '#a99a70', '#c2b28a', '#9d9069')
@@ -390,6 +433,84 @@ def carro_flak(k):
     for x, y in ((-3.2, 8.4), (0, 8.6), (3.2, -8.4), (-.2, -8.6)): k.scatola((x, y, 3.0), (2.8, 1.7, 1.4), ca, .15, rot=k.r.uniform(-8, 8))
 
 
+def cisterna_fs(k, relitto=False):
+    """vagone cisterna: botte scura con le testate bombate, fasce, duomo e scaletta"""
+    ferrovia_telaio(k, -12.4, 12.4, 11)
+    ne = k.vernice('botte', '#4d565a', metal=.4, rough=.38, usura=.85, sporco=.6, ruggine=.3, strisce=.1)
+    fe = k.vernice('ferro', '#6a685e'); sc = k.vernice('scuro', '#2a2b29'); ot = k.vernice('fascia', '#c9a13e', usura=.8, ruggine=.3)
+    for y in (-7.2, 7.2): k.scatola((0, y, 2.2), (11.4, 2.0, 2.8), sc, .3)          # selle
+    k.tubo((0, -10.8, 6.6), (0, 10.8, 6.6), 5.3, ne, seg=48, bev=1.8)
+    for y in (-8.0, -3.6, 3.1, 7.5): k.tubo((0, y, 6.6), (0, y + .55, 6.6), 5.48, fe, seg=48)
+    for y in (-1.9, 1.3): k.tubo((0, y, 6.6), (0, y + .6, 6.6), 5.42, ot, seg=48)
+    k.scatola((0, 0, 11.6), (2.0, 17.0, .35), sc, .1)
+    k.cil((0, 0, 11.2), 2.5, 1.5, ne, r2=2.2, seg=28, bev=.35); k.cil((0, 0, 12.7), 1.2, .4, fe, seg=18, bev=.1)
+    for y in (-6.0, 6.0): k.cil((0, y, 11.8), .7, .6, fe, seg=14)
+    for q in (-1, 1):
+        k.tubo((q * 6.3, -11.0, 4.0), (q * 6.3, 11.0, 4.0), .24, fe, seg=8)
+        for y in (-10.6, -5.3, 0, 5.3, 10.6): k.tubo((q * 5.2, y, 3.0), (q * 6.3, y, 4.2), .2, fe, seg=8)
+    if relitto:
+        buco_nero(k, .5, 4.6, 11.9, 3.8, 4.4); buco_nero(k, -1.0, -6.4, 11.8, 2.6, 2.6)
+
+
+def coperto_fs(k, relitto=False):
+    """carro merci coperto in legno: tetto a due falde di tavole di traverso, passerella e catene"""
+    ferrovia_telaio(k, -12.4, 12.4, 11)
+    le = k.vernice('fianco', '#6e4630', ruggine=0, usura=.6, sporco=.6)
+    t = Tela(k.w, k.h, 12, '#8d5b3f'); t.assi(1.9, 30, 31, .2, .55, 'x'); t.scala(.86 + .28 * t.n(4, 6))
+    t.mesci('#a9957a', .5 * sfuma(.6, .85, t.n(3.5, 17)))                              # tavole stinte dal sole
+    te = k.vernice('tetto', '#8d5b3f', img=t.salva('tetto'), usura=.3, ruggine=.08, sporco=.6, rough=.8)
+    fe = k.vernice('ferro', '#6a685e'); sc = k.vernice('scuro', '#2a2b29'); pa = k.vernice('passerella', '#b9a37a', ruggine=0, usura=.6)
+    k.scatola((0, 0, 1.8), (12.4, 24.4, 5.0), le, .15)
+    for q in (-1, 1):
+        k.scatola((q * 3.25, 0, 6.7), (6.7, 25.2, .6), te, .12, ry=q * 17)
+        k.scatola((q * 6.55, 0, 5.3), (.35, 25.4, .7), sc, .08)                        # gronda
+        for y in np.arange(-12.3, 13, 6.15): k.scatola((q * 3.25, y, 7.25), (6.7, .42, .25), sc, .06, ry=q * 17)
+    k.scatola((0, 0, 7.6), (2.3, 24.6, .5), pa, .1)
+    for y in np.arange(-10.5, 11, 3.0): k.scatola((0, y, 8.1), (2.3, .18, .12), sc, .02)
+    k.cil((0, 10.0, 8.1), 1.1, .5, fe, seg=16); k.anello((0, 10.0, 8.6), .9, .18, sc, 20)        # volantino del freno
+    if relitto:
+        buco_nero(k, -1.8, 4.6, 8.3, 4.0, 4.6); buco_nero(k, 2.4, -7.2, 8.0, 2.8, 3.2)
+        for _ in range(16): k.scatola((k.r.uniform(-8.5, 8.5), k.r.uniform(-12, 12), 8.6), (k.r.uniform(.6, 1.3), k.r.uniform(2, 5), .35), pa if k.r.random() < .4 else te, .08, rot=k.r.uniform(0, 180), rx=k.r.uniform(-25, 25))
+
+
+def pianale_fs(k, relitto=False):
+    """pianale con un carro armato legato sotto il telo (distrutto: il telo e bruciato e il carro e a nudo)"""
+    ferrovia_telaio(k, -12.4, 12.4, 11)
+    t = Tela(k.w, k.h, 12, '#8f7b58'); t.assi(1.4, 14, 41, .18, .5, 'x'); t.scala(.85 + .3 * t.n(4, 8))
+    le = k.vernice('assito', '#8f7b58', img=t.salva('pia'), ruggine=0, usura=0, sporco=.8)
+    fe = k.vernice('ferro', '#6a685e'); sc = k.vernice('scuro', '#2a2b29'); v = k.vernice('carro', '#5d6a55', usura=.8, ruggine=.25, sporco=.6)
+    co = k.vernice('corda', '#d3c69a', usura=0, ruggine=0); gi = k.vernice('cing', '#4c4842', metal=.5, usura=.9, ruggine=.3)
+    k.scatola((0, 0, 2.2), (13.0, 24.8, .9), le, .1)
+    for q in (-1, 1):
+        k.scatola((q * 6.45, 0, 2.4), (.55, 24.8, 1.1), v, .1)
+        for y in (-11.6, -5.8, 0, 5.8, 11.6): k.scatola((q * 6.6, y, 2.4), (.7, .8, 2.0), fe, .1)
+    if relitto:
+        k.spingi(0, -.6, 2.6, 4, .8); hago(k, False); k.spingi(1.0, -1.6, 5.2, -34, 1, 6, -8); torretta_hago(k); k.togli(); k.togli()
+        te = k.vernice('telo', '#6f7152', usura=0, ruggine=0, rough=.9, bump=.3)
+        telone(k, -6.0, -1.0, -11.8, -5.5, 3.2, 1.6, te, 2, 1.6)
+        return
+    for q in (-1, 1): cingolo(k, q * 4.3, -9.4, 9.0, 2.6, z=3.0, h=2.4)
+    tt = Tela(k.w, k.h, 10, '#7d8158'); tt.scala(.8 + .36 * tt.n(2.6, 9)); tt.scala(1 - .22 * sfuma(.55, .85, tt.n((7, .9), 10)))
+    te = k.vernice('telo', '#7d8158', img=tt.salva('telop'), usura=0, ruggine=0, sporco=.7, rough=.9, bump=.3)
+    telone(k, -4.5, 4.5, -10.0, 9.4, 3.4, 4.0, te, 3, 1.5, .9)
+    k.palla((0, -.6, 7.0), (3.7, 4.6, 2.6), te, 20)                                    # la torretta sotto il telo
+    k.tubo((0, 2.8, 8.0), (0, 8.6, 7.6), 1.0, te, .7); k.tubo((0, 8.4, 7.6), (0, 11.0, 7.4), .45, sc)
+    for y, z in ((-7.6, 7.6), (4.6, 7.9)):
+        k.tubo((-6.4, y - .6, 3.2), (0, y, z), .26, co, seg=8); k.tubo((0, y, z), (6.4, y - .6, 3.2), .26, co, seg=8)
+    for q in (-1, 1):
+        for y in (-10.4, 10.0): k.scatola((q * 4.3, y, 3.1), (2.8, 1.1, .9), k.vernice('zeppa', '#a5905f', ruggine=0), .1, cima=.6)
+
+
+def teatro(fn, nome):
+    """lo stesso mezzo con la mimetica di un altro teatro"""
+    def cuoci(k):
+        g = globals(); prima = {n: g[n] for n in TEATRI[nome]}
+        g.update(TEATRI[nome])
+        try: fn(k)
+        finally: g.update(prima)
+    return cuoci
+
+
 B = .85
 PEZZI = {   # nome: (w, h, funzione, opzioni del kit, opzioni dello scatto, nota)
     'tank_hull': (34, 34, hago, {}, {}, 'Type 95 Ha-Go, scafo circa 16x24. Perno torretta in (-0.6, 1.2)', {'pivot': (-.6, 1.2)}),
@@ -409,4 +530,19 @@ PEZZI = {   # nome: (w, h, funzione, opzioni del kit, opzioni dello scatto, nota
     'wagon_dead': (32, 32, vagone_dead, dict(bruciato=B, deforma=.45), {}, 'carro dei fusti distrutto'),
     'flak_car_dead': (32, 32, carro_flak_dead, dict(bruciato=.7, deforma=.3), {}, 'pianale contraereo distrutto (carro e pezzo insieme)'),
     'loco_dead': (32, 32, lambda k: locomotiva(k, True), dict(bruciato=B, deforma=.45), {}, 'locomotiva distrutta'),
+    'wagon_tank': (30, 30, cisterna_fs, {}, {}, 'carro cisterna, circa 13x27'),
+    'wagon_box': (30, 30, coperto_fs, {}, {}, 'carro merci coperto in legno, circa 14x27'),
+    'wagon_flat': (30, 30, pianale_fs, {}, {}, 'pianale con un carro legato sotto il telo'),
+    'wagon_tank_dead': (30, 30, lambda k: cisterna_fs(k, True), dict(bruciato=B, deforma=.45), {}, 'carro cisterna distrutto'),
+    'wagon_box_dead': (30, 30, lambda k: coperto_fs(k, True), dict(bruciato=B, deforma=.45), {}, 'carro coperto distrutto'),
+    'wagon_flat_dead': (30, 30, lambda k: pianale_fs(k, True), dict(bruciato=B, deforma=.35), {}, 'pianale distrutto col carro a nudo'),
+    'truck_fuel': (30, 30, lambda k: camion(k, carico='botte'), {}, {}, 'autocisterna Type 94'),
+    'truck_open': (30, 30, lambda k: camion(k, carico='aperto'), {}, {}, 'autocarro a cassone scoperto con fusti e fanti'),
+    'truck_fuel_dead': (30, 30, lambda k: camion(k, True, 'botte'), dict(bruciato=B, deforma=.4), {}, 'autocisterna bruciata'),
+    'truck_open_dead': (30, 30, lambda k: camion(k, True, 'aperto'), dict(bruciato=B, deforma=.4), {}, 'autocarro scoperto bruciato'),
 }
+# carri con la mimetica del teatro: stesse misure e stessi punti di quelli di base
+for _n in ('tank_hull', 'tank_turret', 'tank_heavy_hull', 'tank_heavy_turret'):
+    for _t in TEATRI:
+        _p = PEZZI[_n]
+        PEZZI[f'{_n}_{_t}'] = (*_p[:2], teatro(_p[2], _t), *_p[3:5], f'{_p[5]} (mimetica {_t})', *_p[6:])

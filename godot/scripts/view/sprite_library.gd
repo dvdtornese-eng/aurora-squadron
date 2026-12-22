@@ -44,6 +44,8 @@ class Entry extends RefCounted:
 
 
 static var _entries: Dictionary[StringName, Entry] = {}
+## Livree del quadro in corso: chi chiede il nemico di base riceve il foglio con la vernice del posto (vedi Liveries).
+static var _livery: Dictionary = {}
 ## Immagini lette mentre si vola, che fanno saltare dei fotogrammi: deve restare a zero (vedi `prepare`).
 static var late: Array[String] = []
 static var _preparing := false
@@ -52,6 +54,7 @@ static var _preparing := false
 static func get_entry(id: StringName) -> Entry:
 	if _entries.is_empty():
 		_load()
+	id = _livery.get(id, id)
 	if not _entries.has(id):
 		push_error("Sprite sconosciuto: %s" % id)
 		return _entries[&"hornet"]
@@ -77,14 +80,17 @@ static func sheet(e: Entry, key: String) -> Texture2D:
 ## Da chiamare a schermo nero, prima di un quadro: legge tutto ciò che può comparire e lascia andare i fogli grandi che non servono più.
 static func prepare(ids: Array[StringName]) -> void:
 	_preparing = true
+	_livery = Liveries.of_stage(Game.sim.level) if Game.sim != null else {}
+	var kept: Dictionary[StringName, bool] = {}
 	for id in ids:
 		var e := get_entry(id)
+		kept[e.id] = true
 		for key: String in ["roll", "debris", "damaged"]:
 			sheet(e, key)
 	_preparing = false
 	late.clear()
 	for id in _entries:
-		if id not in ids:
+		if not kept.has(id):
 			_entries[id].texture = null
 			_entries[id].sheets.clear()
 

@@ -11,7 +11,10 @@ Variabile MEZZI_THREADS = quanti processori usare (2 di base).
 import importlib, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 QUI = os.path.dirname(os.path.abspath(__file__)); RAD = os.path.abspath(os.path.join(QUI, '..', '..'))
-GRUPPI = {'terra': ('mezzi_terra', 'assets/enemies/ground', 4), 'mare': ('mezzi_mare', 'assets/enemies/sea', 4), 'boss': ('mezzi_boss mezzi_portaerei mezzi_incrociatore', 'assets/bosses', 3)}
+GRUPPI = {'terra': ('mezzi_terra', 'assets/enemies/ground', 4), 'mare': ('mezzi_mare', 'assets/enemies/sea', 4), 'boss': ('mezzi_boss mezzi_portaerei mezzi_incrociatore mezzi_corazzata mezzi_torrette', 'assets/bosses', 3)}
+
+# torretta che ogni nave boss monta sugli anelli (campo "turret" del manifest)
+TORRETTE = {'carrier': 'turret_aa', 'cruiser': 'turret_203', 'battleship': 'turret_356'}
 
 
 def main():
@@ -26,12 +29,15 @@ def main():
             w, h, fn, ko, so, nota = PEZZI[n][:6]; t = time.time()
             k = Kit(w, h, scala, seme=sum(map(ord, n)), **ko); fn(k)
             k.scatta(os.path.join(fuori, n + '.png'), **{**(dict(ss=2, campioni=20) if bozza else {}), **so})
+            if len(PEZZI[n]) > 7: PEZZI[n][7](os.path.join(fuori, n + '.png'))       # rifinitura propria del pezzo
             print('cotto', n, round(time.time() - t, 1), 's', flush=True)
     if not bozza:
         man = {}
         for n, p in PEZZI.items():
             if os.path.exists(os.path.join(fuori, n + '.png')):
                 man[n] = {'file': n + '.png', 'w': p[0], 'h': p[1], 'scale': scala, 'frames': 1, **(p[6] if len(p) > 6 else {}), 'note': p[5]}
+                torre = next((t for pre, t in TORRETTE.items() if n.startswith(pre)), None)
+                if torre: man[n]['turret'] = torre
         with open(os.path.join(fuori, 'manifest.json'), 'w') as f: json.dump(man, f, ensure_ascii=False, indent=1); f.write('\n')
 
 
