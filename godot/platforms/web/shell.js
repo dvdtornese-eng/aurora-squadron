@@ -33,6 +33,22 @@
 		},
 	};
 
+	// Vibrazione (scripts/ui/haptics.gd). Il motore di Godot nel browser fa vibrare solo il telefono: al controller pensa la pagina.
+	// Safari su iPhone non permette né l'una né l'altra, Firefox su computer nemmeno: lì l'interruttore non compare.
+	window.auroraHaptics = {
+		can() {
+			return 'vibrate' in navigator || ('Gamepad' in window && 'vibrationActuator' in Gamepad.prototype);
+		},
+		phone(ms) {
+			if (navigator.vibrate) navigator.vibrate(ms);
+		},
+		pad(index, ms, weak, strong) {
+			const pad = navigator.getGamepads()[index];
+			const motor = pad && pad.vibrationActuator;
+			if (motor) motor.playEffect('dual-rumble', { duration: ms, weakMagnitude: weak, strongMagnitude: strong }).catch(() => {});
+		},
+	};
+
 	function fail(text) {
 		box.classList.add('failed');
 		note.textContent = text;

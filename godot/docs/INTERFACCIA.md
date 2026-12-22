@@ -14,6 +14,7 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
 | Disegno di tasti, pulsanti del controller e mouse; riga dei suggerimenti in basso | `scripts/ui/glyph.gd`, `scripts/ui/hint_bar.gd` |
+| Vibrazione di telefono e controller | `scripts/ui/haptics.gd` |
 | Attesa dei pacchi nella versione web | `scripts/ui/wait_screen.gd`, chiamata da `scripts/services/extra_pack.gd` |
 | Pagina di avvio web, prima che parta il motore | `platforms/web/shell.html`, `shell.css`, `avvio/` |
 | Classifica condivisa e trofei del sito | `scripts/services/squadron_board.gd` |
@@ -56,6 +57,23 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - I nomi dei pulsanti seguono il controller collegato (Xbox, PlayStation, Nintendo): sempre con `Glyph`, mai scritti nel testo.
 - Controller scollegato in volo: pausa. In volo la freccia del mouse si vede solo sopra i pulsanti dell'HUD.
 
+## Vibrazione
+`Haptics` (`ui.haptics`) è l'unico posto che fa vibrare: ascolta i segnali di `Sim` e sceglie il controller, se si gioca con quello, altrimenti
+il telefono. Durate e forze sono in cima al file. Una più forte passa sopra a quella in corso, le altre si perdono: tanti abbattuti di fila
+non diventano un ronzio. Impostazioni → Vibration la spegne; dove il browser non può, la voce non compare.
+
+| Dove | Telefono | Controller |
+|---|---|---|
+| App Android e iPhone | sì, con la forza | sì, se il controller ha i motori |
+| Windows, Mac, Linux | – | sì |
+| Chrome e derivati, anche su Android | sì, solo la durata | sì |
+| Safari su Mac (da 16.4) | – | sì |
+| Safari su iPhone e iPad | no | no |
+| Firefox | no | no |
+
+Godot 4.8 nel browser non fa vibrare i controller (`start_joy_vibration` non arriva alla pagina): lo fa `auroraHaptics` in `platforms/web/shell.js`.
+Righe dei browser da caniuse.com, 22/12/2026. [DA VERIFICARE] quanto si sente su un telefono e un controller veri.
+
 ## Classifica del sito
 Solo nella versione web dentro Tornil: `SquadronBoard` legge e scrive `/apps/aurora-squadron/classifica.php`, la stessa del gioco JavaScript, con
 l'accesso già fatto. Se il sito non risponde o si è fuori dal sito, `online` è falso e restano i primati sul dispositivo. I trofei li assegna il sito.
@@ -79,9 +97,10 @@ l'accesso già fatto. Se il sito non risponde o si è fuori dal sito, `online` �
 ## Prove
 ```bash
 godot --headless --audio-driver Dummy --fixed-fps 60 --path . --script res://tests/ui/prova_interfaccia.gd
+godot --headless --path . --script res://tests/ui/prova_vibrazione.gd
 xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ```
-La prima controlla tutto da sola; `misure=1080x2400 comandi=0` ne fa una parte. La seconda scatta le immagini da guardare (l'elenco delle viste è in testa al file).
+La prima controlla tutto da sola; `misure=1080x2400 comandi=0` ne fa una parte. La seconda controlla chi vibra, quando e quanto. La terza scatta le immagini da guardare (l'elenco delle viste è in testa al file).
 
 Provato nel browser il 22/12/2026 con la versione esportata: Chromium (telefono, tablet in piedi e di lato, computer, controller simulato) e
 WebKitGTK 2.52, il motore di Safari (computer e telefono).
