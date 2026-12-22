@@ -49,16 +49,6 @@
   "span": 9.0,
   "length": 9.0
  },
- "rotor2": {
-  "file": "rotor2.webp",
-  "w": 40,
-  "h": 40,
-  "scale": 4,
-  "frames": 1,
-  "level": 0,
-  "span": 39.5,
-  "length": 36.0
- },
  "rotor3": {
   "file": "rotor3.webp",
   "w": 40,

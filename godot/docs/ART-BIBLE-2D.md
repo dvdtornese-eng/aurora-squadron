@@ -13,7 +13,7 @@ a colpo d'occhio su un telefono.
 - Campo logico 360 × 640 unità. Sprite ad almeno **4 pixel per unità**, 3 per boss e navi grandi; i nemici piccoli a 5. Il gioco ricava la scala dal manifest.
 - Nessuna immagine oltre **4096 pixel** di lato: molti telefoni non la caricano.
 - Vista ortografica dall'alto, nord in su. Muso o prua verso −Y a rotazione zero.
-- Apertura alare in campo: caccia nemico 27–29 unità (Ki-43 38), giocatore 43–56 (è il protagonista), idrovolanti 29–53, bimotore 78, assi 112. Portaerei e corazzate boss 190–236 di lunghezza.
+- Apertura alare in campo: nemici piccoli 24–32 unità, grandi 40–70, giocatore 43–56 (è il protagonista). Boss 120–250 nel lato lungo.
 
 ## Luce
 - Un sole solo, in alto a sinistra: verso il sole (x −0,48, y −0,58, z 0,66) in coordinate schermo.
@@ -25,10 +25,10 @@ a colpo d'occhio su un telefono.
 | Parte | Colori |
 |---|---|
 | Alleati | blu marina `#3f5f7a`, verde oliva `#5d6844`, grigio chiaro `#b4b8b4`, metallo `#b9bdbd`; punte d'ala, cofano e fascia di coda nel colore del pilota. Coccarde e simboli con i colori della bandiera di oggi (`PILOTI.md`) |
-| Marina giapponese | grigio-verde chiaro `#a3a892` (fino a metà 1942), verde scuro `#3d4f3a`, cofano nero-blu `#1c2126`, bordo d'ala giallo `#c79a2c` |
-| Esercito giapponese | verde `#4d5b3c` a chiazze su metallo nudo o grigio `#9a9c8c`, cachi `#8d7f56` per i mezzi |
-| Navi | grigio Kure `#5c6468`, ponti in legno `#a08a62`, linoleum `#6b4334`, fascia scura al galleggiamento |
-| Insegne | disco rosso `#b3221f`; stella bianca su disco blu `#1d3158`, senza tondo rosso |
+| Marea Nera (capitolo 1) | antracite `#525c64`, arancio `#e8731c` per bande e stemma, l'onda nera su telo arancio per mezzi e navi |
+| Mutanti, macchine, alieni | una luce per famiglia: verde, rossa o arancio, ciano o viola. Tavolozze in `strumenti/bestiario/LEGGIMI.md` |
+| Navi | grigio `#5c6468`, ponti in legno `#a08a62`, linoleum `#6b4334`, fascia scura al galleggiamento |
+| Insegne | nessuna insegna vera sui nemici; stella bianca su disco blu `#1d3158`, senza tondo rosso, per chi vola con il wildcat |
 | Fuoco e colpi | unico accento caldo e saturo della scena; il fondo resta sotto il 45% di saturazione |
 
 Amici e nemici si distinguono in tre modi insieme: insegna, colore della livrea, verso di volo. Mai solo dal colore.
@@ -37,9 +37,9 @@ Amici e nemici si distinguono in tre modi insieme: insegna, colore della livrea,
 - Prima la sagoma, poi 3 o 4 segni forti (insegna, fascia, cofano, tettuccio), poi la grana fine (pannelli, rivetti, graffi, fuliggine).
 - I pannelli si vedono ma non comandano: un filo scuro, mai un reticolo.
 - Usura credibile: vernice saltata su bordi d'entrata e radici alari, fuliggine dietro scarichi e bocche da fuoco, ruggine e colature sulle navi.
-- Stesso nemico, quadri diversi: seconda livrea (`Liveries`, `strumenti/sprite/mezzi/livree2.py`), mimetica dei carri, camion, vagoni e navi minori di tipi diversi (`GroundView.LOOKS`: ogni aspetto vuole il suo `<nome>_dead`). Conta la macchia di colore grande.
+- Stesso nemico, quadri diversi: camion, vagoni e navi minori di tipi diversi (`GroundView.LOOKS`: ogni aspetto vuole il suo `<nome>_dead`). Conta la macchia di colore grande.
 - Di notte (luce degli attori sotto 0,9 circa): scarichi accesi sugli aerei, fari sui mezzi, bordo di luna netto in volo e appena accennato a terra e in mare.
-- Niente fantascienza: tutto deve poter esistere nel 1942 (o poco dopo, se il gioco lo prevede già).
+- Materiali credibili anche per mutanti e alieni: lamiera, carne, corazza e vetro si riconoscono; niente colori piatti da cartone.
 
 ## Movimento
 - Virata: 9 pose vere da −40 a +40 gradi, non deformazioni. Il resto del giro (da 60 a 300, ogni 20) sta nel foglio `roll`, per tonneau e avvitamenti.

@@ -33,7 +33,7 @@
     26
    ]
   ],
-  "note": "classe Fubuki circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno"
+  "note": "cacciatorpediniere, circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno"
  },
  "small_turret": {
   "file": "small_turret.png",
@@ -59,7 +59,7 @@
   "h": 60,
   "scale": 4,
   "frames": 1,
-  "note": "classe I in superficie, circa 8x54"
+  "note": "sommergibile in superficie, circa 8x54"
  },
  "submarine_under": {
   "file": "submarine_under.png",

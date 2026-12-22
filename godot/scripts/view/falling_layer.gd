@@ -27,8 +27,6 @@ class Piece extends RefCounted:
 	## Solo per l'aereo intero: il giro completo come coppie (foglio, fotogramma), da ali in piano a ali in piano.
 	var roll: Array[Vector2i] = []
 	var roll_speed := 0.0
-	## Vero se allo schianto pensa già l'esplosione finale del boss.
-	var finale := false
 	var sheets: Array[Texture2D] = []
 	var counts: PackedInt32Array = []
 	var sizes: PackedFloat32Array = []
@@ -45,17 +43,6 @@ func add(view: AircraftView, velocity: Vector2, spin := randf() < SPIN_CHANCE) -
 		_spin(view, velocity)
 	elif info.has("debris"):
 		_break(view, velocity)
-
-
-## L'ultimo aereo che sta cadendo intero, con la caduta portata a `life` secondi: la fine di un asso dura quanto quella del boss.
-func last_plunge(life: float) -> Node2D:
-	for i in range(_pieces.size() - 1, -1, -1):
-		var p := _pieces[i]
-		if not p.roll.is_empty():
-			p.life = life
-			p.finale = true
-			return p.node
-	return null
 
 
 func _spin(view: AircraftView, velocity: Vector2) -> void:
@@ -145,7 +132,7 @@ func update(delta: float, drift: float) -> void:
 		p.t += delta
 		var k := p.t / p.life
 		if k >= 1.0:
-			if not p.roll.is_empty() and not p.finale:
+			if not p.roll.is_empty():
 				Vfx.play(&"explosion_small", p.node.position, 0.6)
 				Audio.suona(&"esplosione_piccola", p.node.position, 0.6)
 			_drop(i)

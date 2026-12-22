@@ -12,11 +12,7 @@ var place := Boss.Place.AIR
 
 static func for_type(type: StringName) -> BossBrain:
 	match type:
-		&"carrier": return CarrierBrain.new()
-		&"reapers": return AcesBrain.new()
-		&"nightwing": return BomberBrain.new()
 		# ---- capitolo 1 ----
-		&"zeppelin": return ZeppelinBrain.new()
 		&"land_cruiser": return LandCruiserBrain.new()
 		&"flagship": return FlagshipBrain.new()
 		# ---- capitolo 2 ----
@@ -30,9 +26,10 @@ static func for_type(type: StringName) -> BossBrain:
 		# ---- capitolo 4 ----
 		&"harvester": return HarvesterBrain.new()
 		&"hive_mind": return HiveMindBrain.new()
+		# ---- modalità a ondate ----
 		&"hive": return HiveBrain.new()
 		&"carrion": return CarrionBrain.new()
-		_: return BattleshipBrain.new()
+		_: return ZeppelinBrain.new()
 
 
 func setup(_b: Boss) -> void:

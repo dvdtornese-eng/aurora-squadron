@@ -5,10 +5,10 @@ Il gioco è rigorosamente 2D: i modelli 3D servono solo a cuocere immagini, nel 
 ## Direzione artistica (dalla ART-DIRECTION del gioco)
 Pacifico 1942, «cinematic 2D semi-realistico», qualità da gioco premium (riferimenti di livello: Sky Force Reloaded, 1945 Air Force,
 Raiden, ma con materiali storici credibili). Mare #105784/#183B59, laguna #5BC3BE/#367C9B, sabbia neutra chiara, tetti grigio-blu/grigio-verde.
-Niente fantascienza, niente rosso-marrone dominante. Arancio caldo riservato a fuoco e armi. La sagoma si deve leggere a 40 px sul telefono:
+Dal capitolo 2 entrano mutanti, macchine e alieni, con gli stessi materiali credibili. Niente rosso-marrone dominante. Arancio caldo riservato a fuoco e armi. La sagoma si deve leggere a 40 px sul telefono:
 contrasto forte tra ala, fusoliera e sfondo, bordo chiaro dal lato del sole, dettagli grandi (coccarde, bande, capottina) prima dei dettagli fini.
-Alleati: blu-grigio/verde oliva US Navy, stelle bianche su tondo blu (senza rosso al centro, senza barre). Giappone: verde scuro o grigio
-cenere con hinomaru rosso bordato di bianco.
+Alleati: blu-grigio/verde oliva US Navy, stelle bianche su tondo blu (senza rosso al centro, senza barre). Nemici: nessuna
+nazione vera. La Marea Nera è antracite e arancio con l'onda nera; mutanti, macchine e alieni in `strumenti/bestiario/LEGGIMI.md`.
 
 ## Vista e luce
 - Vista dall'alto ortografica, **muso verso l'alto** dell'immagine (−y), centro dell'immagine = centro di gioco.

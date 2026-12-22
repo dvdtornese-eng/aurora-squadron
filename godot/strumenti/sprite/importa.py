@@ -7,7 +7,7 @@ import pathlib
 import re
 A = pathlib.Path(__file__).resolve().parents[2] / 'assets'
 n = 0
-for c in ('aircraft', 'enemies/air', 'enemies/ground', 'enemies/sea', 'enemies/rig', 'enemies/mutation', 'enemies/machines', 'enemies/invasion', 'enemies/rocks', 'bosses', 'zombies', 'hangar'):
+for c in ('aircraft', 'enemies/raiders', 'enemies/ground', 'enemies/sea', 'enemies/rig', 'enemies/mutation', 'enemies/machines', 'enemies/invasion', 'enemies/rocks', 'bosses', 'zombies', 'hangar'):
     for f in sorted((A / c).glob('*.import')):
         t = v = f.read_text()
         regole = {'mipmaps/generate': 'true'}

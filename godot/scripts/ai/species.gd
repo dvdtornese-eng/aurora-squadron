@@ -7,6 +7,7 @@ extends RefCounted
 const Kind := Enemy.Kind
 ## Mezzo lato del riquadro di collisione, secondo il disegno.
 const RADIUS: Dictionary[StringName, float] = {
+	&"hornet": 12.0, &"raptor": 14.0, &"wasp": 13.0, &"gunship": 18.0,
 	&"spore": 11.0, &"stinger": 14.0, &"serpent": 13.0, &"manta": 15.0, &"crawler": 15.0, &"maw": 31.0, &"bloom": 14.0,
 	&"drone": 13.0, &"gyro": 17.0, &"razor": 13.0, &"walker": 15.0, &"pylon": 14.0, &"gyro_heavy": 21.0, &"foundry": 34.0, &"skimmer": 14.0,
 	&"wisp": 10.0, &"saucer": 15.0, &"lance": 11.0, &"strider": 14.0, &"orbiter": 17.0, &"obelisk": 14.0, &"reaver": 34.0,
@@ -14,7 +15,7 @@ const RADIUS: Dictionary[StringName, float] = {
 ## Chi non ha un muso: non gira mai verso dove va.
 const ROUND: Array[StringName] = [&"spore", &"wisp", &"saucer", &"orbiter"]
 ## Chi resta sospeso guarda il giocatore e si inclina da dove si sposta.
-const HOVER: Array[StringName] = [&"drone", &"gyro", &"gyro_heavy", &"foundry"]
+const HOVER: Array[StringName] = [&"gunship", &"drone", &"gyro", &"gyro_heavy", &"foundry"]
 ## Colpi delle squadriglie: velocità rispetto a quella di base e raggio.
 const SQUAD_SHOT := {&"spore": Vector2(0.62, 5.0), &"wisp": Vector2(1.05, 3.5)}
 const MAX_BROOD := 4

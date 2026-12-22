@@ -844,7 +844,7 @@ func _flight_signs() -> void:
 	game.start(9)
 	await _wait(10)
 	var s: Sim = game.sim
-	s.new_threat.emit(&"titan")
+	s.new_threat.emit(&"gunship")
 	var early := false
 	while s.banner_t > 0.0 or s.brief_t > 0.0:
 		s.inv = 9.0

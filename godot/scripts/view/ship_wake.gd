@@ -8,8 +8,7 @@ const NOISE := "res://assets/enemies/sea/wake_noise.png"
 const HULL := {
 	&"torpedo_boat": Vector2(9, 28), &"gunboat": Vector2(13, 34), &"submarine": Vector2(8, 54),
 	&"transport": Vector2(24, 96), &"torpedo": Vector2(4, 15),
-	&"destroyer": Vector2(14, 87), &"carrier": Vector2(54, 234), &"battleship": Vector2(50, 187),
-	&"carrier_shoho": Vector2(44, 238), &"carrier_shokaku": Vector2(52, 236), &"carrier_zuikaku": Vector2(52, 236), &"cruiser": Vector2(40, 190),
+	&"destroyer": Vector2(14, 87),
 	&"skimmer": Vector2(24, 42), &"serpent": Vector2(9, 34), &"flagship": Vector2(84, 268), &"drowned_king": Vector2(66, 208),
 }
 

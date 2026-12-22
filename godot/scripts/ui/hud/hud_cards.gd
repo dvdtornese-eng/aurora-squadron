@@ -7,7 +7,7 @@ const CARD_TIME := 3.4
 const CARD := Vector2(330, 236)
 ## Immagini che compongono la sagoma, quando non portano lo stesso nome del nemico.
 const SHAPES := {
-	&"tank": [&"tank_hull", &"tank_turret"], &"tank_heavy": [&"tank_heavy_hull", &"tank_heavy_turret"],
+	&"tank": [&"tank_hull", &"tank_turret"],
 	&"flak": [&"aa_base", &"aa_top"], &"train": [&"loco"], &"torpedo": [&"rocket"],
 }
 

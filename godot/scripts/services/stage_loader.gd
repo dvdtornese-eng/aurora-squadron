@@ -21,7 +21,7 @@ func _init(stage: StageData, pilot: PilotData) -> void:
 		_add(path, all)
 	for path in WorldScenery.files(stage.scenery_id()):
 		_add(path, all)
-	for path in SpriteLibrary.files(GameView.stage_sprites(stage, pilot), stage.number):
+	for path in SpriteLibrary.files(GameView.stage_sprites(stage, pilot)):
 		_add(path, all)
 	# Anche quelle già in memoria vanno tenute: cambiando quadro lo scenario lascia andare le sue e poi le richiede.
 	for path in all:

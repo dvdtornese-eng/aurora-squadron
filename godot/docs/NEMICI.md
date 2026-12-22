@@ -15,11 +15,13 @@ solo portaerei. Nomi, parti e quadri di debutto stanno in `scripts/campaign/rost
 ## Pezzi che si muovono (`scripts/view/rig.gd`)
 Il campo `rig` del manifest elenca i pezzi: immagine, posto, altezza e moto. `Rig` li attacca ad aerei (`AircraftView`), mezzi (`GroundView`) e
 boss (`RigBossView`). Una torretta segue la mira, una zampa la strada, una luce la ricarica del colpo. Costano un disegno ciascuno, nessuna
-animazione a fogli. Il serpente ha in più gli anelli che seguono la strada della testa (`BodyChain`, campo `catena`).
+animazione a fogli. Il moto `scorre` fa girare i cingoli: una striscia che si ripete e avanza con la strada fatta. Il serpente ha in più gli anelli che seguono la strada della testa (`BodyChain`, campo `catena`).
 
 ## Come si comportano (`scripts/ai/species.gd`)
 | Attore | Modo |
 |---|---|
+| `hornet`, `raptor`, `wasp` | rotta di squadriglia: autogiro, caccia a due eliche intubate, ala volante che scende in picchiata |
+| `gunship` | due rotori in fila: si tiene di fronte al giocatore e spara a quattro canne |
 | `spore` | rotta di squadriglia, portata dal vento; colpi lenti |
 | `stinger` | ronza sul posto col pungiglione puntato, poi si lancia |
 | `manta` | plana in una curva larga e accelera passando accanto; non spara |
@@ -46,6 +48,9 @@ Nelle missioni chi fa la parte di `lancer` o `titan` con un carico vola come inc
 ## Boss (`scripts/ai/bosses/`, uno per file)
 | Quadro | Tipo | Scontro |
 |---|---|---|
+| 1 | `zeppelin` | dirigibile corazzato: quattro motori, file di bombe con un varco, la gondola è il punto debole |
+| 2 | `land_cruiser` | carro grande come una casa: cingoli che girano, quattro torrette, un colpo di cannone annunciato dalla linea rossa |
+| 3 | `flagship` | l'unica portaerei: postazioni che si svegliano una alla volta, caccia dal ponte, la bomba che si scarica in cerchi |
 | 4 | `kraken` | quattro tentacoli che si caricano e frustano dove si è; si tagliano uno a uno |
 | 5 | `queen` | vola a otto, chiama le vespe, si raccoglie in alto e si tuffa; senza ali rallenta |
 | 6 | `drowned_king` | corazzata e granchio: due chele, due torri, un'onda di colpi con un varco |

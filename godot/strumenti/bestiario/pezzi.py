@@ -10,11 +10,6 @@ def _(px):
     return K.rotore(px[0], 3)
 
 
-@figura('rotor2', COMUNI, 40, 40)
-def _(px):
-    return K.rotore(px[0], 2, larga=.2)
-
-
 @figura('rotor5', COMUNI, 40, 40)
 def _(px):
     return K.rotore(px[0], 5, larga=.15)

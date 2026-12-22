@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/collaudo/prova_boss.gd
 
 const DT := 1.0 / 60.0
-const TYPES: Array[StringName] = [&"kraken", &"queen", &"drowned_king", &"hammerhead", &"arachne", &"overseer", &"harvester", &"hive_mind"]
+const TYPES: Array[StringName] = [&"zeppelin", &"land_cruiser", &"flagship", &"kraken", &"queen", &"drowned_king", &"hammerhead", &"arachne", &"overseer", &"harvester", &"hive_mind"]
 ## Secondi di avviso prima di un colpo che non è un proiettile.
 const WARNING := 0.75
 
@@ -89,16 +89,24 @@ func _drawing(type: StringName) -> void:
 
 ## La voce del disegno. Si legge a mano: SpriteLibrary vuole il gioco acceso, che qui non c'è.
 static func _manifest(id: StringName) -> Dictionary:
-	for folder: String in ["mutation", "machines", "invasion"]:
+	for folder: String in ["raiders", "mutation", "machines", "invasion"]:
 		var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/enemies/%s/manifest.json" % folder))
 		if all.has(String(id)):
 			return all[String(id)]
 	return {}
 
 
+## Il quadro di questo boss.
+func _home(type: StringName) -> int:
+	for n in range(1, Campaign.STAGE_COUNT + 1):
+		if Campaign.stage(n).boss_type == type:
+			return n
+	return 8
+
+
 ## Un minuto di scontro contro chi non attacca: come si muove e che cosa manda.
 func _fight(type: StringName) -> void:
-	var s := _begin(8, &"vega", type)
+	var s := _begin(_home(type), &"vega", type)
 	var b := s.boss
 	var strikes := 0
 	var shortest := INF       # avviso più breve tra quelli dati

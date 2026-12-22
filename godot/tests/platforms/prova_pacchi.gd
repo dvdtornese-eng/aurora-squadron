@@ -145,4 +145,6 @@ func _fly(seconds: float) -> void:
 		sim.shield = 5.0
 		if sim.boss == null:
 			sim.scroll += 6.0
+		else:      # si infuria ma non cade: dopo comincerebbe il quadro di un altro pacco
+			sim.boss.hp = maxf(sim.boss.hp, sim.boss.max_hp * 0.25)
 		await process_frame
