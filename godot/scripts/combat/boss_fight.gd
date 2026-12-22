@@ -138,6 +138,8 @@ static func _damage_part(s: Sim, b: Boss, p: Boss.Part, amount: float) -> void:
 		s.boss_part_destroyed.emit(b, p)
 		if not b.sum_parts:
 			b.hp -= b.max_hp * PARTS_SHARE / b.parts.size()
+		elif b.parts_alive() == 0:
+			b.hp = 0.0      # a forza di sottrarre può restare una briciola, e il boss non cadrebbe più
 	if b.hp <= 0.0:
 		kill(s, b)
 

@@ -64,6 +64,7 @@ var _flare: MeshInstance2D
 ## Prepara il teatro. Da chiamare durante la schermata di caricamento: costruisce tutte le maglie.
 ## view: quanto campo si vede, in unità di gioco (360 x 640 o più).
 func setup(level_id: StringName, view: Vector2 = Vector2(360, 640), level_quality: Quality = Quality.HIGH) -> void:
+	var _kept := _mats.duplicate()      # le immagini comuni a due teatri restano in memoria fino in fondo, senza rileggerle
 	_clear()
 	view_size = view
 	quality = level_quality
@@ -82,6 +83,25 @@ func setup(level_id: StringName, view: Vector2 = Vector2(360, 640), level_qualit
 	_progress = -1.0
 	set_progress(0.0)
 	set_scroll(0.0)
+
+
+## Le risorse di un teatro e, a parte, le immagini che si aprono da sé (SceneryMap.picture): per leggerle prima di `setup`.
+static func files(level_id: StringName) -> PackedStringArray:
+	var level := SceneryMap.level_name(level_id)
+	var out := PackedStringArray([THEMES % level, GROUND + "noise.png", GROUND + "water.png", "res://assets/environments/sky/veil.png"])
+	for file: String in ["layout.json", "kind.png"]:
+		out.append(SceneryMap.FOLDER % level + file)
+	for file: String in ["props.json", "props.webp", "props_shadow.png"]:
+		out.append(SceneryChunks.PROPS + file)
+	return out
+
+
+static func pictures(level_id: StringName) -> PackedStringArray:
+	var level := SceneryMap.level_name(level_id)
+	var out := PackedStringArray([SceneryMap.FOLDER % level + "map_a.webp", SceneryMap.FOLDER % level + "map_b.webp"])
+	for soil in (load(THEMES % level) as SceneryTheme).soils:
+		out.append(GROUND + soil + ".webp")
+	return out
 
 
 ## Nuova misura visibile (finestra ridimensionata, telefono ruotato): non ricarica nulla.

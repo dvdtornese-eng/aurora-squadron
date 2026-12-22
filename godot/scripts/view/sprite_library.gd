@@ -95,6 +95,23 @@ static func prepare(ids: Array[StringName]) -> void:
 			_entries[id].sheets.clear()
 
 
+## I file che `prepare` leggerà per questi soggetti nel quadro dato.
+static func files(ids: Array[StringName], stage: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in ids:
+		var info := info_of(Liveries.of_stage(stage).get(id, id))
+		for d: Dictionary in [info, info.get("roll", {}), info.get("debris", {}), info.get("damaged", {})]:
+			for key: String in ["file", "normal"]:
+				if d.has(key):
+					out.append(String(info.path).get_base_dir().path_join(String(d[key])))
+	return out
+
+
+## La voce del manifest, senza leggere l'immagine.
+static func info_of(id: StringName) -> Dictionary:
+	return _entries[id].info if has(id) else {}
+
+
 ## Tutti i soggetti di una cartella, per nome.
 static func ids_in(folder: String) -> Array[StringName]:
 	if _entries.is_empty():

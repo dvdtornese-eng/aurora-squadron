@@ -49,10 +49,13 @@
 	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, parts: [[file, byte], …] } }.
 	const PARALLEL = 4;             // pezzi in viaggio insieme
 	const STALL = 6000;             // millisecondi senza ricevere niente prima di richiedere il pezzo
-	const ANSWER = 12000;           // e prima che il sito cominci a rispondere
+	const ANSWER = 12000;           // e prima che il sito cominci a rispondere: a ogni tentativo si aspetta di più
+	const SHELF = 4000;             // la memoria del browser a volte non risponde: allora si scarica
+	const REPAIRS = 3;              // quante volte si riscarica un pacco arrivato guasto
 	const LOADING = 0, READY = 1, OFFLINE = 2, LOST = 3;
 	const plainFetch = window.fetch.bind(window);
-	const shelf = 'caches' in window ? caches.open('aurora-squadron-2d').catch(() => null) : Promise.resolve(null);
+	const within = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms, null))]).catch(() => null);
+	const shelf = 'caches' in window ? within(caches.open('aurora-squadron-2d'), SHELF) : Promise.resolve(null);
 	const packs = {};
 	const queue = [];               // i pacchi da scaricare, il primo ha la precedenza
 	let running = 0;
@@ -60,15 +63,19 @@
 
 	for (const name of Object.keys(config.packs)) {
 		const spec = config.packs[name];
-		packs[name] = {
-			name, size: spec.size, status: LOADING, next: 0, data: null,
-			parts: spec.parts.map(([file, size]) => {
-				const part = { file, size, got: 0 };
-				part.done = new Promise((resolve, reject) => { part.resolve = resolve; part.reject = reject; });
-				part.done.catch(() => {});
-				return part;
-			}),
-		};
+		packs[name] = { name, size: spec.size, status: LOADING, data: null, repairs: 0 };
+		arm(packs[name]);
+	}
+
+	// Mette in lista tutti i pezzi di un pacco.
+	function arm(pack) {
+		pack.next = 0;
+		pack.parts = config.packs[pack.name].parts.map(([file, size]) => {
+			const part = { file, size, got: 0 };
+			part.done = new Promise((resolve, reject) => { part.resolve = resolve; part.reject = reject; });
+			part.done.catch(() => {});
+			return part;
+		});
 	}
 
 	const received = (pack) => pack.parts.reduce((sum, part) => sum + part.got, 0);
@@ -89,14 +96,15 @@
 
 	async function fetchPart(pack, part) {
 		const store = await shelf;
-		const kept = store && await store.match(part.file).then((answer) => answer && answer.blob()).catch(() => null);
+		const kept = store && await within(store.match(part.file).then((answer) => answer && answer.blob()), SHELF);
 		if (kept && kept.size === part.size) {
 			part.got = kept.size;
 			return kept;
 		}
 		for (let attempt = 0; ; attempt++) {
 			const stop = new AbortController();
-			let watch = setTimeout(() => stop.abort(), ANSWER);
+			const patience = 1 + Math.min(attempt, 4);
+			let watch = setTimeout(() => stop.abort(), ANSWER * patience);
 			try {
 				const answer = await plainFetch(part.file, { signal: stop.signal, credentials: 'same-origin', cache: 'no-store' });
 				// File sparito (versione nuova pubblicata) o pagina di accesso al suo posto: riprovare non serve.
@@ -110,7 +118,7 @@
 					const { done, value } = await reader.read();
 					clearTimeout(watch);
 					if (done) break;
-					watch = setTimeout(() => stop.abort(), STALL);
+					watch = setTimeout(() => stop.abort(), STALL * patience);
 					chunks.push(value);
 					part.got += value.byteLength;
 					failures = 0;
@@ -174,26 +182,57 @@
 		},
 		mount(name) {
 			const path = '/tmp/' + name + '.pck';
-			engine.copyToFS(path, packs[name].data);
+			if (packs[name].data) engine.copyToFS(path, packs[name].data);
 			packs[name].data = null;
 			return path;
 		},
+		// Il motore non è riuscito ad aprirlo.
+		again(name) { repair(packs[name]).then(() => bring(packs[name])).catch(() => {}); },
+		renew,
 	} : undefined;
 
-	function fetchLater() {
-		const all = later.map((name) => {
-			const pack = packs[name];
-			queue.push(pack);
-			return new Response(unpacked(pack)).arrayBuffer().then((data) => {
-				pack.data = data;
+	// Sul sito c'è una versione nuova, o l'accesso è scaduto: ricaricando la pagina si riparte, e i pezzi rimasti uguali sono già
+	// qui. Al massimo una volta al minuto: se non basta, lo si dice a chi gioca. Vero se la pagina si sta ricaricando.
+	function renew() {
+		try {
+			const last = Number(sessionStorage.getItem('aurora-ricaricata'));
+			if (Date.now() - last < 60000) return false;
+			sessionStorage.setItem('aurora-ricaricata', Date.now());
+		} catch (e) { return false; }
+		location.reload();
+		return true;
+	}
+
+	// Un pacco arrivato ma guasto si riscarica da capo, senza fidarsi dei pezzi conservati.
+	async function repair(pack) {
+		if (++pack.repairs > REPAIRS) {
+			pack.status = LOST;
+			throw new Error('guasto');
+		}
+		pack.status = LOADING;
+		const store = await shelf;
+		if (store) await within(Promise.all(pack.parts.map((part) => store.delete(part.file))), SHELF);
+		arm(pack);
+		pump();
+	}
+
+	async function bring(pack) {
+		for (;;) {
+			try {
+				pack.data = await new Response(unpacked(pack)).arrayBuffer();
 				pack.status = READY;
-			}).catch((err) => {
-				console.warn('Pack ' + name + ': ' + err.message);
-				pack.status = LOST;
-				throw err;
-			});
-		});
-		Promise.all(all).then(clearShelf).catch(() => {});
+				return;
+			} catch (err) {
+				console.warn('Pack ' + pack.name + ': ' + err.message);
+				if (pack.status === LOST) throw err;
+				await repair(pack);
+			}
+		}
+	}
+
+	function fetchLater() {
+		queue.push(...later.map((name) => packs[name]));
+		Promise.all(later.map((name) => bring(packs[name]))).then(clearShelf).catch(() => {});
 		pump();
 	}
 
@@ -224,7 +263,7 @@
 		left.textContent = got < total && performance.now() - started > 2000 && seconds < 600 ? seconds + ' s left' : '';
 		if (first.some((pack) => pack.status === LOST)) {
 			clearInterval(meter);
-			fail('This page is out of date. Reload it to sign in again and get the latest version.');
+			if (!renew()) fail('This page is out of date. Reload it to sign in again and get the latest version.');
 		} else if (first.some((pack) => pack.status === OFFLINE)) {
 			note.textContent = 'Connection lost. Trying again…';
 		} else {

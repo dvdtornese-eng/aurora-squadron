@@ -1,6 +1,6 @@
 class_name WaitScreen
 extends UiScreen
-## Attesa della versione web, finché non sono arrivate le immagini che servono (vedi ExtraPack): quanto manca, la missione
+## Attesa delle immagini: prima che arrivino, sulla versione web (vedi ExtraPack), e poi che si leggano: quanto manca, la missione
 ## se si sta per volare, e un consiglio alla volta. Usa solo immagini del primo pacco. Argomento: stage, 0 se non si parte.
 
 const WORDS: Dictionary[StringName, String] = {
@@ -20,6 +20,12 @@ const TIPS: Array = [
 ]
 const TIP_TIME := 7.0
 const SAMPLE := 0.5
+
+## Se c'è, i pacchi sono arrivati e si stanno leggendo le immagini del quadro: dice a che punto è, da 0 a 1.
+var reading: Callable:
+	set(value):
+		reading = value
+		_update()
 
 var _head: HBoxContainer
 var _plane: FlightView
@@ -179,7 +185,7 @@ func _process(delta: float) -> void:
 			t.tween_property(_tip_row, ^"modulate:a", 1.0, 0.24)
 		_tip_t = 0.0
 	_sample_t += delta
-	if _sample_t >= SAMPLE:
+	if _sample_t >= SAMPLE or reading.is_valid():
 		_update()
 
 
@@ -210,6 +216,13 @@ func _flying() -> Array:
 
 ## Byte arrivati, velocità e tempo che manca.
 func _update() -> void:
+	if reading.is_valid():
+		_got = Vector2(reading.call(), 1.0)
+		_name("STARTING ENGINES")
+		_amount.text = "%d%%" % roundi(_got.x * 100.0)
+		_left.text = ""
+		_bar.queue_redraw()
+		return
 	var now := ExtraPack.received()
 	if now.y == 0.0:
 		now = Vector2(_got.y, _got.y)      # sono arrivati tutti: la barra resta piena mentre nasce il mondo di gioco
