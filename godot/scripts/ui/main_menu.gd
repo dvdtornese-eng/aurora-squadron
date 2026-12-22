@@ -74,12 +74,13 @@ func _build_menu() -> void:
 		_play.add_theme_font_size_override(&"font_size", 78)
 	else:
 		_play = UiButton.create("", func() -> void: ui.continue_requested.emit(), true, &"", 176)
-		_play.two_lines("CONTINUE", "STAGE %d · %s" % [stage, Campaign.stage(stage).title.get_slice(" · ", 0)])
+		_play.two_lines("CONTINUE", "STAGE %d%s · %s" % [stage, " BOSS" if Profile.checkpoint.has("boss") else "", Campaign.stage(stage).title.get_slice(" · ", 0)])
 	_play.sound = &"ui_avvia"
 	_menu.add_child(_play)
 	var two := row(18)
 	two.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
 	two.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar")))
+	two.add_child(ModeButton.new(ui))
 	_menu.add_child(two)
 	var last := row(18)
 	last.add_child(UiButton.create("TRAINING", func() -> void: ui.training_requested.emit(), false, &"", 124))

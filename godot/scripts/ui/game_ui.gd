@@ -8,6 +8,7 @@ signal continue_requested
 signal training_requested
 signal tutorial_skipped
 signal retry_requested
+signal boss_retry_requested
 signal pause_requested
 signal resume_requested
 signal menu_requested
@@ -28,6 +29,7 @@ const SCREENS := {
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
+	&"difficulty": "res://scenes/menus/difficulty.tscn",
 	&"wait": "res://scenes/menus/wait.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.

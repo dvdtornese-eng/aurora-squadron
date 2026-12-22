@@ -27,6 +27,7 @@ func _ready() -> void:
 	ui.training_requested.connect(func() -> void: _launch(1, Game.start_training))
 	ui.tutorial_skipped.connect(Game.skip_tutorial)
 	ui.retry_requested.connect(func() -> void: _launch(Game.sim.level, Game.retry_stage))
+	ui.boss_retry_requested.connect(func() -> void: _launch(Game.sim.level, Game.retry_boss))
 	ui.pause_requested.connect(Game.pause)
 	ui.resume_requested.connect(Game.resume)
 	ui.menu_requested.connect(Game.to_menu)

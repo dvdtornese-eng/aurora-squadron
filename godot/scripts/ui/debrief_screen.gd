@@ -26,8 +26,8 @@ func build() -> void:
 	_head = column(2)
 	_head.draw.connect(func() -> void: UiStyle.band(_head, Rect2(Vector2(-60.0, 0.0), _head.size + Vector2(120.0, 0.0)), Color(UiStyle.NAVY, 0.62)))
 	add_child(_head)
-	var over := label("ALL %d STAGES FLOWN" % Campaign.STAGE_COUNT if _won else "SHOT DOWN IN STAGE %d OF %d" % [args.stage, Campaign.STAGE_COUNT],
-			&"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var fate := "ALL %d STAGES FLOWN" % Campaign.STAGE_COUNT if _won else "SHOT DOWN IN STAGE %d OF %d" % [args.stage, Campaign.STAGE_COUNT]
+	var over := label("%s · %s" % [fate, Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	over.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	_head.add_child(over)
 	var title := label("CAMPAIGN WON" if _won else "MISSION FAILED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
@@ -112,17 +112,24 @@ func _build_menu(stage: StageData) -> void:
 	if _won:
 		_main = UiButton.create("MAIN MENU", func() -> void: ui.menu_requested.emit(), true, &"ui_home", 156)
 		_menu.add_child(_main)
+	elif args.boss:
+		_main = UiButton.create("", func() -> void: ui.boss_retry_requested.emit(), true, &"", 166)
+		_main.two_lines("RETRY THE BOSS", "FULL ARMOR · NO STAGE BONUS")
+		_main.sound = &"ui_avvia"
+		_menu.add_child(_main)
+		_menu.add_child(UiButton.create("RESTART STAGE", func() -> void: ui.retry_requested.emit()))
 	else:
 		_main = UiButton.create("", func() -> void: ui.retry_requested.emit(), true, &"", 166)
 		_main.two_lines("FLY AGAIN", "STAGE %d · %s" % [stage.number, stage.title.get_slice(" · ", 0)])
 		_main.sound = &"ui_avvia"
 		_menu.add_child(_main)
 	var r := row(18)
-	r.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": 1 if _won else int(args.stage), "retry": not _won})))
+	r.add_child(UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": 1 if _won else int(args.stage), "retry": not _won, "boss": args.boss})))
 	r.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
 	if _won:
 		r.add_child(UiButton.create("CREDITS", ui.open.bind(&"credits")))
 	else:
+		r.add_child(ModeButton.new(ui))
 		r.add_child(UiButton.symbol(&"ui_home", func() -> void: ui.menu_requested.emit(), 124))
 	_menu.add_child(r)
 

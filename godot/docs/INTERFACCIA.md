@@ -9,6 +9,7 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Pila delle schermate, tasto indietro, dispositivo in uso, area sicura | `scripts/ui/game_ui.gd`, `scenes/menus/interface.tscn` |
 | Base di ogni schermata | `scripts/ui/ui_screen.gd` |
 | Schermate | `scripts/ui/*_screen.gd`, `main_menu.gd`, scene in `scenes/menus/` |
+| Scelta della difficoltà e il pulsante che la apre (menu, rapporto) | `scripts/ui/difficulty_screen.gd`, `mode_button.gd` |
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar, carta | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd`, `chart_view.gd` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
@@ -20,9 +21,9 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Classifica condivisa e trofei del sito | `scripts/services/squadron_board.gd` |
 
 ## Segnali e metodi di `GameUI`
-`play_requested(quadro, pilota)`, `continue_requested`, `training_requested`, `tutorial_skipped`, `retry_requested`, `pause_requested`,
-`resume_requested`, `menu_requested`, `bomb_pressed`, `missiles_pressed`. Metodi: `bind_sim`, `show_menu`, `show_hud`, `show_pause`,
-`show_game_over(run)`, `show_victory(run)`; dalle schermate `open(id, dati)` e `back()`.
+`play_requested(quadro, pilota)`, `continue_requested`, `training_requested`, `tutorial_skipped`, `retry_requested`,
+`boss_retry_requested`, `pause_requested`, `resume_requested`, `menu_requested`, `bomb_pressed`,
+`missiles_pressed`. Metodi: `bind_sim`, `show_menu`, `show_hud`, `show_pause`, `show_game_over(run)`, `show_victory(run)`; dalle schermate `open(id, dati)` e `back()`.
 
 ## Aggiungere una schermata
 1. Una classe che estende `UiScreen`: i nodi nascono in `build()`, si mettono a posto in `arrange()`, che si ripete a ogni cambio di misura.
