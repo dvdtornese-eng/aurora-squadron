@@ -30,6 +30,9 @@ class Voce:
 		else:
 			fisso.stop()
 
+	func sospesa() -> bool:
+		return mobile.stream_paused if mobile != null else fisso.stream_paused
+
 	func sospendi(si: bool) -> void:
 		if mobile != null:
 			mobile.stream_paused = si
@@ -150,6 +153,14 @@ func _sospendi_gruppo(voci: Array[Voce], si: bool) -> void:
 			v.ferma()
 		else:
 			v.sospendi(si)
+
+
+## Butta gli effetti di gioco rimasti sospesi: se la partita in pausa si abbandona non devono riprendere.
+func scarta_sospesi() -> void:
+	for v: Voce in _gioco:
+		if v.sospesa():
+			v.ferma()
+			v.sospendi(false)
 
 
 func ferma_tutto() -> void:

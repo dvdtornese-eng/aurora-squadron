@@ -28,6 +28,7 @@ var _weather: StringName
 
 func bind(s: Sim) -> void:
 	sim = s
+	Audio.scarta_sospesi()
 	s.stage_started.connect(_on_stage)
 	s.phase_changed.connect(_on_phase)
 	s.player_fired.connect(func(gun: int) -> void: Audio.suona(&"arma_pesante" if gun >= 5 else &"arma_mitragliatrice", _me()))
@@ -50,11 +51,13 @@ func bind(s: Sim) -> void:
 	s.bomb_dropped.connect(func(_at: Vector2) -> void: Audio.suona(&"bomba_giocatore"))
 	s.missiles_launched.connect(func() -> void: Audio.suona(&"arma_missili", _me()))
 	s.weapon_empty.connect(func() -> void: Audio.suona(&"ui_errore"))
+	s.finished.connect(func(_won: bool) -> void: _stop_engines(3.0))
 	s.enemy_added.connect(_on_enemy_added)
 
 
 func menu() -> void:
 	sim = null
+	Audio.scarta_sospesi()
 	_stop_loops()
 	Audio.pericolo(false)
 	Audio.tensione(0.0)
@@ -138,9 +141,13 @@ func _on_phase(p: Sim.Phase) -> void:
 			Audio.musica(_track(&"finale", &"vittoria") if sim.level == Campaign.STAGE_COUNT else &"vittoria", &"subito")
 
 
-func _on_lost() -> void:
+func _stop_engines(fade: float) -> void:
 	for id: StringName in [&"motore", &"nemici"]:
-		Audio.ferma_ciclo(id, 0.6)
+		Audio.ferma_ciclo(id, fade)
+
+
+func _on_lost() -> void:
+	_stop_engines(0.6)
 	Audio.suona(&"giocatore_abbattuto")
 	Audio.musica(&"sconfitta", &"subito")
 

@@ -127,6 +127,7 @@ func show_menu() -> void:
 func _on_state(state: Game.State) -> void:
 	if state == Game.State.MENU:
 		show_menu()
+	Audio.pausa(state == Game.State.PAUSE)      # per ultima: ciò che il menu ha spento non deve riprendere
 
 
 func _on_run_started() -> void:

@@ -179,6 +179,9 @@ func sospendi(si: bool) -> void:
 	for c: Ciclo in _tutti:
 		if not c.attivo:
 			continue
+		if si and c.passo < 0.0:
+			c.ferma()  # stava già sfumando via: alla ripresa non deve ricomparire
+			continue
 		if si and c.mobile != null and adesso - c.avvio_ms < 40:
 			# Appena avviato: il lettore 2D non è ancora partito e la pausa non lo raggiungerebbe.
 			c.mobile.stop()
