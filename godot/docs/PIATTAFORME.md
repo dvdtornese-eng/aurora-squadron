@@ -9,8 +9,9 @@ tools/piattaforme/esporta.sh <cartella> [Windows macOS Linux Android "Android Pl
 ```
 - Funziona da Linux e dal Mac. Per Android servono `ANDROID_HOME` e la chiave nelle variabili `GODOT_ANDROID_KEYSTORE_RELEASE_{PATH,USER,PASSWORD}`.
 - Su GitHub lo fa `.github/workflows/aurora-2d-versioni.yml`, a mano o con un'etichetta `aurora-2d-v…`: costruisce, poi avvia davvero il gioco su
-  Windows (`prova_windows.ps1`) e su un telefono Android 16 simulato (`prova_android.sh`), lo comanda e lo fotografa. I due script si usano anche
-  con un PC o un telefono vero collegato.
+  Windows (`prova_windows.ps1`), su un Mac (`prova_mac.sh`) e su un telefono Android 16 simulato (`prova_android.sh`), lo comanda e lo fotografa.
+  I tre script si usano anche con un computer vero o un telefono collegato. `prova_iphone.sh` compila per iPhone e iPad veri e avvia il gioco
+  nel simulatore.
 - `python3 tools/piattaforme/icone.py` rifà le icone di ogni piattaforma se cambia l'illustrazione.
 - `tests/platforms/prova_memoria.gd` misura la memoria, `prova_profili.gd` controlla le scelte per dispositivo.
 
@@ -45,6 +46,9 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
   nei Secrets `AURORA_ANDROID_KEYSTORE` (il file, in base64, con alias `aurora`) e `AURORA_ANDROID_PASSWORD`; senza, si firma con una usa e getta.
 
 ## iPhone e iPad (App Store)
+- I modelli di Godot 4.8 per il simulatore contengono solo codice per processori Intel, e AccessKit solo quello per Apple Silicon: il progetto
+  non si collega per il simulatore così com'è. `prova_iphone.sh` ci gira intorno, solo per la prova, su un Mac Intel. I dispositivi veri non
+  hanno il problema.
 - Dal 28 aprile 2026 serve Xcode 26 o successivo con l'SDK di iOS 26. L'esportazione definitiva si fa su un Mac.
 - Servono l'Apple Developer Program (99 dollari l'anno) e il Team ID, da mettere in `application/app_store_team_id` solo al momento di esportare.
 - Per provarlo sul proprio iPhone non si paga: basta l'account Apple dentro Xcode («Personal Team»). L'app dura 7 giorni, poi va reinstallata.

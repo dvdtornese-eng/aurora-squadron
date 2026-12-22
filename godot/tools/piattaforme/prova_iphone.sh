@@ -1,10 +1,10 @@
 #!/bin/bash
-# Compila il progetto Xcode esportato per iPhone e iPad veri e, su un Mac Intel, avvia il gioco in un iPhone e in un iPad simulati.
-# Serve Xcode, nessun account Apple. tools/piattaforme/prova_iphone.sh <cartella con AuroraSquadron.xcodeproj> <cartella foto>
-# I modelli di Godot 4.8 per il simulatore sono solo per processori Intel: sui Mac con Apple Silicon il simulatore si salta (SIMULATORE=1 lo forza).
+# Su un Mac con Apple Silicon compila il progetto esportato per iPhone e iPad veri; su un Mac Intel lo avvia in un iPhone e in un iPad simulati.
+# Serve Xcode 26, nessun account Apple. tools/piattaforme/prova_iphone.sh <cartella con AuroraSquadron.xcodeproj> <cartella foto>
+# I modelli di Godot 4.8 per il simulatore sono solo per processori Intel: SIMULATORE=1 lo prova anche su Apple Silicon.
 set -euo pipefail
 progetto="$(cd "$1" && pwd)"; mkdir -p "$2"; foto="$(cd "$2" && pwd)"; pacco=it.tornil.aurorasquadron; lavoro="$(mktemp -d)"
-xcodebuild -version
+xcodebuild -version; xcrun simctl list runtimes | grep iOS || true
 compila() { # <nome> <sdk> <destinazione> <processore> [altre opzioni]
 	local nome="$1" sdk="$2" dest="$3" cpu="$4"; shift 4
 	xcodebuild -project "$progetto/AuroraSquadron.xcodeproj" -scheme AuroraSquadron -configuration Release -sdk "$sdk" -destination "$dest" \
@@ -13,8 +13,10 @@ compila() { # <nome> <sdk> <destinazione> <processore> [altre opzioni]
 	app="$(find "$lavoro/$nome/Build/Products" -name '*.app' -maxdepth 2 | head -1)"
 	echo "$nome: compilato, $(lipo -archs "$app/AuroraSquadron"), $(du -sm "$app" | cut -f1) MB"
 }
-compila dispositivo iphoneos "generic/platform=iOS" arm64
-if [ "$(uname -m)" != x86_64 ] && [ "${SIMULATORE:-}" != 1 ]; then echo "TUTTO BENE (solo compilazione)"; exit 0; fi
+if [ "$(uname -m)" != x86_64 ] && [ "${SIMULATORE:-}" != 1 ]; then
+	compila dispositivo iphoneos "generic/platform=iOS" arm64
+	echo "TUTTO BENE (solo compilazione)"; exit 0
+fi
 
 # Godot distribuisce AccessKit, la libreria per i lettori di schermo, solo per i simulatori arm64: qui la sostituiscono funzioni vuote.
 # Riguarda soltanto questa prova, e il gioco parte con l'accessibilità spenta.
