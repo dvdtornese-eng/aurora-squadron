@@ -13,8 +13,13 @@ ALI = dict(semi=7.3, corda_int=2.95, corda_est=1.36, y_int=1.92, freccia=1.02, d
 CODA = dict(semi=2.35, corda_int=1.62, corda_est=.90, y_int=-4.62, freccia=.44, z0=.22, spess=(.10, .07), punta=.30)
 
 
+ROSSA = '#c92a2a'
+
+
 def insegna(t, x, y, r):
-    t.stella(x, y, r, '#c92a2a', bordo=.075)
+    """La stella di oggi, con i fili bianco, blu e rosso della bandiera."""
+    for k, c in ((1.34, ROSSA), (1.24, '#2b55b0'), (1.0, '#eceae2'), (.78, ROSSA)):
+        t.stella(x, y, r * k, c)
 
 
 def livrea():
@@ -32,7 +37,7 @@ def livrea():
     l.rettangolo(3.55, -1.4, 3.75, 1.2, BIANCO)
     l.rettangolo(3.75, -1.4, 4.7, 1.2, ROSSO)
     l.testo(-1.55, .06, '12', .58, BIANCO)
-    l.stella(-5.72, 1.10, .40, '#c92a2a', bordo=.06)
+    insegna(l, -5.72, 1.10, .40)
     for q, f in ((t, 1.15), (g, 1.0), (l, 1.0)):
         q.invecchia(f)
     return t, g, l
