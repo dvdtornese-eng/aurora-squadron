@@ -16,6 +16,14 @@ GIALLO, ARGENTO, TINTA, BIANCO = '#e0a92e', '#b9bfc0', '#2a9d8f', '#eceae2'
 SEMI, LE, SWEEP, CR, CT = 7.62, 2.85, .55, 3.3, 1.65
 
 
+def insegna(t, x, y, r):
+    """I colori del Brasile: stella verde e gialla con il cuore azzurro. Il bordo scuro la stacca dalle ali gialle."""
+    t.cerchio(x, y, r * 1.02, '#eceae2')
+    t.stella(x, y, r * .98, '#1f7d43')
+    t.stella(x, y, r * .70, '#f3cf3a')
+    t.coccarda(x, y, r * .30, [(1, '#eceae2'), (.80, '#24508f')])
+
+
 def bordo(x, f):
     """y del punto a frazione f della corda, alla distanza x dall'asse."""
     t = abs(x) / SEMI
@@ -69,7 +77,7 @@ def livrea():
         g = [(s * .6, 2.55), (s * .6, 1.9), (s * 2.55, .15), (s * 2.95, .15), (s * 2.95, .55)]
         t.poligono(g, TINTA)
         t.pannello(g, True, .04, .7)
-        t.stella_usa(s * 5.35, bordo(5.35, .47), .92, bordo=0)
+        insegna(t, s * 5.35, bordo(5.35, .47), .92)
         t.fessura([(s * .25, -4.82), (s * 2.65, -4.72)], .06)
         t.pannello([(s * 1.4, -3.8), (s * 1.4, -5.2)], forza=.35)
         t.fuliggine(s * .55, 3.6, 2.6, .17, .6)
@@ -92,7 +100,7 @@ def livrea():
     for s in (-1, 1):
         for x in (1.5, 3.75, 4.9, 6.0):
             g.pannello([(s * x, bordo(x, .02)), (s * x, bordo(x, .98))])
-        g.stella_usa(s * 5.35, bordo(5.35, .47), .92)
+        insegna(g, s * 5.35, bordo(5.35, .47), .92)
         g.cerchio(s * 1.95, 1.45, .52, '#2a2d2f')
     g.rettangolo(-.8, 4.66, .8, 5.3, TINTA)
     g.fuliggine(0, 3.6, 3.4, .4, .6)
@@ -107,7 +115,7 @@ def livrea():
         l.pannello([(y, -.9), (y, .8)])
     for z in (-.35, .05):
         l.pannello([(3.6, z), (-3.4, z * .4)], forza=.3)
-    l.stella_usa(-1.5, -.05, .52)
+    insegna(l, -1.5, -.05, .52)
     l.fessura([(-4.82, .2), (-4.82, 1.9)])
     l.invecchia(.6)
     return t, g, l

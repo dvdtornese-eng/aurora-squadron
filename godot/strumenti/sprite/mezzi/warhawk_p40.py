@@ -1,4 +1,4 @@
-"""Curtiss P-40E Warhawk di Marco "Diavolo" Ferri. Apertura 11,38 m, lunghezza 9,66 m: muso lungo Allison, radiatore sotto il mento."""
+"""Curtiss P-40E Warhawk di Mei Lin Zhao. Apertura 11,38 m, lunghezza 9,66 m: muso lungo Allison, radiatore sotto il mento."""
 import numpy as np
 import forme as F
 import aereo as A
@@ -10,8 +10,14 @@ META = dict(id='warhawk', cartella='aircraft', nome='P-40 WARHAWK', apertura_m=1
             bocche=[(-2.0, 1.9), (2.0, 1.9), (-2.3, 1.85), (2.3, 1.85), (-2.6, 1.8), (2.6, 1.8)],
             punte_ala=[(-5.62, .45), (5.62, .45)], fumo=[(0, 2.5)])
 
-OLIVA, SABBIA, VENTRE, AMBRA, BIANCO = '#5d6844', '#9a8358', '#a9b6bc', '#ffb53d', '#eceae2'
+OLIVA, SABBIA, VENTRE, GIADA, BIANCO = '#5d6844', '#9a8358', '#a9b6bc', '#4fdc8c', '#eceae2'
 MOTORI = (2.0, 2.3, 2.6)      # armi, per semiala
+
+
+def insegna(t, x, y, r):
+    """I colori della Cina: stella d'oro su tondo rosso."""
+    t.coccarda(x, y, r, [(1, '#f0c33c'), (.90, '#c42a20')])
+    t.stella(x, y, r * .72, '#f6cf4a')
 
 
 def mimetica(t, scala, soglia, seme):
@@ -73,10 +79,10 @@ def livrea():
         t.fessura([(s * .2, -4.72), (s * 1.75, -4.62)], .055)                                # equilibratore
         t.pannello([(s * 1.0, -4.05), (s * 1.0, -4.9)], forza=.35)
         # punte d'ala nel colore del pilota
-        t.poligono([(s * 4.86, 2), (s * 6, 2), (s * 6, -1.2), (s * 4.86, -1.2)], AMBRA)
+        t.poligono([(s * 4.86, 2), (s * 6, 2), (s * 6, -1.2), (s * 4.86, -1.2)], GIADA)
         t.poligono([(s * 4.72, 2), (s * 4.80, 2), (s * 4.80, -1.2), (s * 4.72, -1.2)], BIANCO)
-    t.stella_usa(-3.78, .48, .68)
-    t.stella_usa(3.78, .48, .68)
+    insegna(t, -3.78, .48, .68)
+    insegna(t, 3.78, .48, .68)
     # muso: pannelli, portelli del motore, scarichi
     for y in (3.35, 2.25, 1.55, -1.25, -2.0, -2.75, -3.65):
         t.pannello([(-.7, y), (.7, y)])
@@ -87,15 +93,15 @@ def livrea():
     t.rivetti([(.2, -1.3), (.1, -3.8)], .18)
     bocca_sopra(t)
     t.rettangolo(-.6, -3.44, .6, -2.96, BIANCO)                                             # fascia di coda
-    t.rettangolo(-.6, -3.38, .6, -3.02, AMBRA)
+    t.rettangolo(-.6, -3.38, .6, -3.02, GIADA)
     t.invecchia(.9)
 
     g = Tela(-6, 6, -5.6, 4.6, 50, VENTRE, seme=42)
     for s in (-1, 1):
         for x in (1.2, 2.9, 4.3):
             g.pannello([(s * x, 1.5), (s * x, -.6)])
-        g.poligono([(s * 4.86, 2), (s * 6, 2), (s * 6, -1.2), (s * 4.86, -1.2)], AMBRA)
-        g.stella_usa(s * 3.78, .48, .68)
+        g.poligono([(s * 4.86, 2), (s * 6, 2), (s * 6, -1.2), (s * 4.86, -1.2)], GIADA)
+        insegna(g, s * 3.78, .48, .68)
         g.cerchio(s * 1.55, .55, .36, '#8b979d')                                             # ruote rientrate
     g.invecchia(1.0)
 
@@ -108,11 +114,11 @@ def livrea():
     l.pannello([(1.6, .12), (3.6, .12)])
     l.poligono([(3.0, .26), (.9, .10), (.9, .30)], '#241e18', .4, sfuma=.05)                  # fumo degli scarichi
     l.rettangolo(-3.44, -1.2, -2.96, .9, BIANCO)
-    l.rettangolo(-3.38, -1.2, -3.02, .9, AMBRA)
-    l.stella_usa(-1.75, -.05, .42)
+    l.rettangolo(-3.38, -1.2, -3.02, .9, GIADA)
+    insegna(l, -1.75, -.05, .42)
     l.testo(-.55, .12, '8', .42)
     l.fessura([(-4.72, .1), (-4.72, 1.5)])
-    l.testo(-4.33, .93, '8', .22, AMBRA)
+    l.testo(-4.33, .93, '8', .22, GIADA)
     bocca_lato(l)
     l.invecchia(.8)
     return t, g, l
@@ -121,12 +127,12 @@ def livrea():
 def costruisci(**kw):
     M = A.Materiali()
     v = B.vernice('vernice', *livrea(), lustro=.16)
-    ambra = B.materiale('ambra', AMBRA, .36, .1, .3)
+    giada = B.materiale('giada', GIADA, .36, .1, .3)
     # fusoliera: muso lungo e stretto, mento profondo del radiatore, dorso che scende dietro l'abitacolo
     F.fusoliera([(3.72, .37, .31, -.86, 2.2), (3.55, .46, .36, -.96, 2.4), (3.0, .51, .42, -.97, 2.5), (2.3, .52, .50, -.90, 2.4),
                  (1.5, .52, .55, -.80, 2.25), (.6, .54, .50, -.78, 2.2), (-.5, .52, .50, -.68, 2.2), (-1.3, .44, .62, -.55, 2.0),
                  (-2.4, .32, .48, -.36, 2.0), (-3.4, .21, .38, -.18, 2.0), (-4.4, .10, .30, 0, 2.0), (-5.05, .025, .18, .08, 2.0)], v)
-    A.fai_ogiva(M, 0, 3.72, 0, .31, .66, ambra)
+    A.fai_ogiva(M, 0, 3.72, 0, .31, .66, giada)
     F.sfera(0, 3.72, -.58, .29, M.scuro, (1, .14, .95), 'presa')
     for x in (-.11, .11):
         F.scatola(x, 3.755, -.83, .025, .02, .50, M.acciaio, 0, nome='paratia')

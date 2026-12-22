@@ -19,6 +19,12 @@ ALA = [(0, 2.1, -.9, -.50, .15), (1.0, 2.1, -.9, -.50, .15), (2.1, 2.1, -.9, -.5
        (6.22, .98, .05, 0, .09), (6.33, .62, .40, .02, .09)]
 
 
+def insegna(t, x, y, r):
+    """I colori del Ghana: tondo rosso, verde e oro con la stella nera."""
+    t.coccarda(x, y, r, [(1, '#c8352b'), (.80, '#2c7a45'), (.62, '#f0c33c')])
+    t.stella(x, y, r * .56, '#1b1c1e')
+
+
 def uscita(x):
     return float(np.interp(x, [a[0] for a in ALA], [a[2] for a in ALA]))
 
@@ -55,8 +61,8 @@ def livrea():
         t.pannello([(s * 1.2, -3.95), (s * 1.2, -5.0)], forza=.35)
         t.poligono([(s * 5.45, 2.4), (s * 6.6, 2.4), (s * 6.6, -1), (s * 5.45, -1)], MENTA)
         t.poligono([(s * 5.30, 2.4), (s * 5.39, 2.4), (s * 5.39, -1), (s * 5.30, -1)], BIANCO)
-    t.stella_usa(-4.45, .72, .72)
-    t.stella_usa(4.45, .72, .72)
+    insegna(t, -4.45, .72, .72)
+    insegna(t, 4.45, .72, .72)
     t.rettangolo(-.9, 3.90, .9, 4.8, MENTA)                                            # anello del cofano
     t.rettangolo(-.9, 3.78, .9, 3.90, BIANCO)
     for y in (3.12, 2.45, 1.85, -2.35, -3.0, -4.1):
@@ -78,7 +84,7 @@ def livrea():
         for x in (2.85, 4.7):
             g.pannello([(s * x, 1.9), (s * x, uscita(x) + .7)])
         g.poligono([(s * 5.45, 2.4), (s * 6.6, 2.4), (s * 6.6, -1), (s * 5.45, -1)], MENTA)
-        g.stella_usa(s * 4.45, .72, .72)
+        insegna(g, s * 4.45, .72, .72)
         g.cerchio(s * 1.45, 1.1, .46, '#4a5052')                                        # ruote rientrate nel centro
         g.cerchio(s * 1.45, 1.1, .30, '#1d1f20')
     g.rettangolo(-.9, 3.78, .9, 4.8, MENTA)
@@ -94,7 +100,7 @@ def livrea():
         l.pannello([(y, -.9), (y, .7)])
     l.rettangolo(-3.62, -1.4, -3.14, 1.0, BIANCO)
     l.rettangolo(-3.56, -1.4, -3.20, 1.0, MENTA)
-    l.stella_usa(-2.35, .02, .46)
+    insegna(l, -2.35, .02, .46)
     l.testo(-1.15, .10, '8', .50)
     l.fessura([(-4.85, .1), (-4.85, 1.8)])
     l.testo(-4.45, 1.05, '8', .30)

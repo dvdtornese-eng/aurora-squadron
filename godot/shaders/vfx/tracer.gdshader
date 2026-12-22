@@ -1,5 +1,6 @@
 shader_type canvas_item;
-// Traccianti e colpi. Allungati: linea sottile quasi bianca dentro un alone caldo, con la coda che si spegne nel rosso.
+// Traccianti e colpi. Allungati: linea sottile quasi bianca dentro un alone, con la coda che si spegne: nel rosso se la tinta è calda,
+// nella tinta stessa se è fredda.
 // Tondi (nemici): nucleo chiaro, corona colorata e contorno scuro, perché si leggano su ogni fondale.
 render_mode unshaded, blend_premul_alpha, skip_vertex_transform;
 
@@ -37,7 +38,7 @@ vec4 streak(vec2 p, float len, vec3 tint, float rich, float seed, float pulse) {
 	float d = length(vec2(p.x, p.y - clamp(p.y, 1.0 - len, len - 1.0)));
 	float w = mix(1.0, 0.45, along) * (1.0 + 0.35 * rich);
 	float fade = 1.0 - along;
-	vec3 ember = tint * vec3(1.0, 0.48, 0.16);
+	vec3 ember = tint * mix(vec3(0.7), vec3(1.0, 0.48, 0.16), clamp((tint.r - tint.b) * 2.0, 0.0, 1.0));
 	float core = gauss(d, 0.13 * w) * (1.0 - smoothstep(0.25, 1.0, along));
 	float body = gauss(d, 0.24 * w) * fade;
 	float bloom = gauss(length(vec2(p.x, p.y + len - 1.0)), 0.42) * pulse;

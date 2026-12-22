@@ -5,9 +5,12 @@ extends SceneTree
 
 const FLIGHT_SECONDS := 25.0
 const BOSS_SECONDS := 20.0
+## Piloti con un aereo che ha un pacco suo.
+const PLANES: Array = [[&"archie", "spitfire"], [&"sora", "shinden"], [&"mei", "warhawk"]]
 
 var _folder: String
 var _game: Node
+var _pilots: Array = load("res://scripts/campaign/campaign.gd").PILOT_IDS
 
 
 func _initialize() -> void:
@@ -68,6 +71,13 @@ func _run() -> void:
 			printerr("ERROR: quadro %d, il boss non è arrivato" % stage)
 		_game.to_menu()
 		await process_frame
+	for turn: Array in PLANES:
+		print("aereo ", turn[1])
+		root.get_node("Profile").pilot = turn[0]
+		_game.start(1)
+		await _fly(5.0)
+		_game.to_menu()
+		await process_frame
 	# In volo la musica può mancare, perché arriva dopo: alla fine però ci devono essere tutti gli strati.
 	var songs: Dictionary = load("res://assets/audio/musica_web/musica.json").data
 	for song: String in songs:
@@ -83,17 +93,20 @@ func _menus(ui: Node) -> void:
 	_open("menu")
 	_open("hangar")
 	var hangar: Object = ui.open(&"hangar")
-	for i in 6:
+	for id: StringName in _pilots:
 		hangar._step(1)
 		await process_frame
 		var plane: Object = hangar._plane
 		if plane._sheets.is_empty() and plane._still == null:
 			printerr("ERROR: nell'hangar non si vede ", plane._sprite)
-	hangar._step(1)
-	_open("gallery")
-	await process_frame
-	if hangar._plane._sheets.is_empty():
-		printerr("ERROR: la giostra dell'hangar non è entrata quando è arrivata")
+	for turn: Array in [[&"marco", "gallery"]] + PLANES:
+		hangar._choose(_pilots.find(turn[0]))
+		if not hangar._plane._sheets.is_empty():
+			printerr("ERROR: la giostra di %s è già nei primi pacchi" % turn[0])
+		_open(turn[1])
+		await process_frame
+		if hangar._plane._sheets.is_empty() or hangar._portrait.texture.get_width() < 400:
+			printerr("ERROR: la giostra o il ritratto di %s non è entrato quando è arrivato" % turn[0])
 	_game.to_menu()
 	await process_frame
 	root.get_node("Profile").pilot = &"vega"      # girando l'hangar il pilota cambia, e gli altri aerei arrivano dopo

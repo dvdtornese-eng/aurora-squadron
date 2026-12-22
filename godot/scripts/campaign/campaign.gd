@@ -9,7 +9,7 @@ const CHAPTER_COUNT := 4
 const ORDER: Array[int] = [1, 2, 3, 12, 4, 5, 6, 13, 7, 8, 9, 14, 10, 11, 15]
 ## Quadri che aspettano ancora lo scenario: non si volano e sulla mappa non ci sono.
 static var drafts: Array[int] = []
-const PILOT_IDS: Array[StringName] = [&"vega", &"marco", &"kofi", &"zyx", &"aiko", &"rafael"]
+const PILOT_IDS: Array[StringName] = [&"vega", &"marco", &"kofi", &"zyx", &"aiko", &"rafael", &"archie", &"sora", &"mei"]
 
 
 static func stage(n: int) -> StageData:
