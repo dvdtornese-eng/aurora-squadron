@@ -657,7 +657,7 @@ func _volume_voluto(b: Brano, i: int) -> float:
 		&"eroico":
 			return sin(lotta * PI * 0.5)
 		&"ritmo":
-			return smoothstep(CALMA_VUOTA, CALMA_FINITA, b.tensione) * cos(lotta * PI * 0.5)
+			return smoothstep(0.2, 0.5, b.tensione) * cos(lotta * PI * 0.5)
 		_:
 			return cos(lotta * PI * 0.5)
 
@@ -758,7 +758,7 @@ func _taglio_brano() -> float:
 	var b: Brano = _lettori[_attivo].brano
 	if b == null or not b.calma or b.tensione >= CALMA_FINITA:
 		return TAGLIO_APERTO
-	return exp(lerpf(log(TAGLIO_CALMA), log(TAGLIO_APERTO), smoothstep(0.2, 0.5, b.tensione)))
+	return exp(lerpf(log(TAGLIO_CALMA), log(TAGLIO_APERTO), smoothstep(CALMA_VUOTA, CALMA_FINITA, b.tensione)))
 
 
 func _aggiorna_filtro(delta: float) -> void:
