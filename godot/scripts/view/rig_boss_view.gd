@@ -45,10 +45,6 @@ var _last := Vector2.ZERO
 var _aims := PackedFloat32Array()
 
 
-static func fits(type: StringName, look: StringName) -> bool:
-	return SpriteLibrary.info_of(look if look != &"" else type).has("nucleo")
-
-
 static func images(type: StringName, look: StringName) -> Array[StringName]:
 	var id := look if look != &"" else type
 	var out: Array[StringName] = [id]

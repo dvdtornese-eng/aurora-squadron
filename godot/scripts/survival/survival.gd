@@ -1,6 +1,7 @@
 class_name Survival
 extends RefCounted
-## La modalità a ondate: aerei zombie che tornano finché non li si abbatte, una pausa con un premio da scegliere, un boss ogni cinque.
+## La modalità a ondate: aerei zombie che emergono dal mare e tornano finché non li si abbatte, una pausa con un premio da scegliere,
+## ogni cinque una marea. Niente boss.
 ## Sta accanto a Sim (`sim.survival`, nullo nella campagna) e ne usa armi, colpi e nemici. Qui le regole, in ZombieAI il volo.
 
 signal wave_started(n: int)
@@ -10,11 +11,12 @@ signal power_started(id: StringName)
 ## Il colpo che doveva essere l'ultimo ha fatto scattare la seconda vita.
 signal revived
 
-enum State { BREAK, WAVE, BOSS }
+enum State { BREAK, WAVE }
 
 ## Numero del quadro che ospita le ondate: fuori dalla campagna, non è mai «il prossimo».
 const STAGE := 20
-const BOSS_EVERY := 5
+## Ogni tante ondate arriva la marea: tutti insieme, tutti dall'acqua.
+const TIDE_EVERY := 5
 ## Zombie in volo insieme, al massimo: oltre, sul telefono calano i fotogrammi e non si legge più lo schermo.
 const CROWD := 26
 const FIRST_BREAK := 3.6
@@ -27,8 +29,10 @@ const CRATE_LANES: Array[float] = [66.0, 180.0, 294.0]
 const LAST_ONES := 3
 ## Tra una vita lasciata dagli zombie e la successiva passano almeno tante ondate.
 const HEAL_EVERY := 3
-## Un gruppo ogni tanti risale dal mare.
-const SEA_EVERY := 4
+## Un gruppo ogni tanti arriva dal cielo; gli altri emergono dall'acqua.
+const SKY_EVERY := 4
+## Distanza tra chi emerge insieme: le macchie sull'acqua si devono contare.
+const APART := 40.0
 const REVENANT_CHANCE := 0.3
 ## Abbattimenti tra un aiuto speciale e l'altro.
 const POWER_EVERY := Vector2i(16, 26)
@@ -60,10 +64,6 @@ const POWERS: Dictionary[StringName, Dictionary] = {
 	&"purge": {"title": "PURGE", "time": 0.0},
 	&"racks": {"title": "FULL RACKS", "time": 0.0},
 }
-const BOSSES: Array[Dictionary] = [
-	{"type": &"hive", "name": "MOTHER ROT", "look": &"mother_rot"},
-	{"type": &"carrion", "name": "THE CARRION KING", "look": &"carrion_king"},
-]
 const COLOR := Color("a6f04d")
 
 var state := State.BREAK
@@ -95,30 +95,23 @@ var _soon: Array[Array] = []
 
 # ================= quanto è dura un'ondata =================
 
-static func is_boss(n: int) -> bool:
-	return n % BOSS_EVERY == 0
+static func is_tide(n: int) -> bool:
+	return n % TIDE_EVERY == 0
 
 
 ## Ogni tanto arrivano solo urlatori: pochi, velocissimi.
 static func is_swarm(n: int) -> bool:
-	return n > BOSS_EVERY and n % BOSS_EVERY == 3
+	return n > TIDE_EVERY and n % TIDE_EVERY == 3
 
 
 static func size_of(n: int) -> int:
-	if is_boss(n):
-		return 0
 	var many := mini(70, 6 + n * 4)
-	return roundi(many * 0.6) if is_swarm(n) else many
+	return roundi(many * 0.6) if is_swarm(n) else many + 6 if is_tide(n) else many
 
 
 ## Quante volte la vita della prima ondata.
 static func toughness(n: int) -> float:
 	return pow(1.27, n - 1)
-
-
-## Volte la vita del primo boss: chi torna è più forte.
-static func boss_toughness(n: int) -> float:
-	return 0.62 * pow(1.5, n / BOSS_EVERY - 1)
 
 
 ## Gli zombie dell'ondata, nell'ordine in cui arrivano. Chi debutta aspetta che la prima parte sia passata.
@@ -155,7 +148,6 @@ func begin(s: Sim) -> void:
 	s.pilot = s.pilot.duplicate()      # i premi cambiano la scheda: mai quella vera
 	_score_before = s.mode.score
 	s.enemy_destroyed.connect(_on_destroyed.bind(weakref(s)))
-	s.boss_arrived.connect(_on_boss)
 	s.show_banner(s.stage.title, "SURVIVE THE WAVES", 3.4)
 	rest(s, FIRST_BREAK)
 
@@ -197,7 +189,7 @@ func left(s: Sim) -> int:
 	return n
 
 
-## La durezza generale segue le ondate: colpi, monete e boss usano il livello come nella campagna.
+## La durezza generale segue le ondate: colpi e monete usano il livello come nella campagna.
 func _set_pace(s: Sim) -> void:
 	s.level = clampi(1 + wave / 2, 1, 11)
 	s.difficulty = clampf(0.06 + wave * 0.04, 0.0, 1.0)
@@ -212,19 +204,10 @@ func _start_wave(s: Sim) -> void:
 	for it in s.pickups:
 		it.taken = it.taken or PERKS.has(it.kind)
 	swarm = is_swarm(wave)
-	if is_boss(wave):
-		state = State.BOSS
-		var b := BOSSES[(wave / BOSS_EVERY - 1) % BOSSES.size()]
-		s.stage = s.stage.duplicate()
-		s.stage.boss_type = b.type
-		s.stage.boss_name = b.name
-		s.stage.boss_look = b.look
-		s.set_phase(Sim.Phase.WARN)
-		s.show_banner("WARNING", b.name + " RISES", 3.2)
-	else:
-		state = State.WAVE
-		queue = muster(wave, s.rng)
-		s.show_banner("WAVE %d" % wave, "SCREAMING SKY" if swarm else "%d DEAD INBOUND" % queue.size(), 2.4)
+	state = State.WAVE
+	queue = muster(wave, s.rng)
+	var note := "SCREAMING SKY" if swarm else "THE DEAD TIDE" if is_tide(wave) else "%d DEAD INBOUND" % queue.size()
+	s.show_banner("WAVE %d" % wave, note, 2.4)
 	wave_started.emit(wave)
 
 
@@ -234,29 +217,12 @@ func _clear_wave(s: Sim, bonus: int) -> void:
 	s.show_banner("WAVE %d CLEARED" % wave, "+%s POINTS · PICK ONE CRATE" % K.fmt_int(v), 1.9)
 	if swarm:
 		s.add_pickup(&"racks", K.W / 2.0, -20.0, true)
+	elif is_tide(wave):
+		s.add_pickup(&"med" if s.lives < s.max_lives else &"pow", K.W / 2.0 - 40.0, -50.0, true)
+		s.add_pickup(&"bomb", K.W / 2.0 + 40.0, -50.0, true)
 	rest(s, BREAK)
 	_offer(s)
 	wave_cleared.emit(wave)
-
-
-## Il boss è a terra: gli zombie che aveva chiamato cadono con lui.
-func boss_down(s: Sim) -> void:
-	purge(s)
-	s.set_phase(Sim.Phase.RUN)
-	swarm = false
-	if s.lives < s.max_lives:
-		s.add_pickup(&"med", K.W / 2.0 - 40.0, -50.0, true)
-	s.add_pickup(&"bomb", K.W / 2.0 + 40.0, -50.0, true)
-	_clear_wave(s, 1000 * (wave / BOSS_EVERY))
-
-
-func _on_boss(b: Boss) -> void:
-	var k := boss_toughness(wave)
-	b.max_hp = roundf(b.max_hp * k)
-	b.hp = b.max_hp
-	for p in b.parts:
-		p.max_hp = roundf(p.max_hp * k)
-		p.hp = p.max_hp
 
 
 # ================= arrivi =================
@@ -273,14 +239,17 @@ func _feed(s: Sim, dt: float) -> void:
 		return
 	var n := mini(mini(room, queue.size()), s.rng.randi_range(1, 2 + mini(5, wave / 2)))
 	_groups += 1
-	var from_sea := wave >= 2 and _groups % SEA_EVERY == 2
+	var from_sea := is_tide(wave) or _groups % SKY_EVERY != 0
+	var spots: Array[Vector2] = []
+	if from_sea:
+		spots = _spots(s, n)
 	var how := s.rng.randf()
 	var side := -1.0 if s.rng.randf() < 0.5 else 1.0
 	var gap := s.rng.randi_range(0, n)
 	for i in n:
 		var id: StringName = queue.pop_front()
-		if id == &"husk" and from_sea:
-			_from_the_sea(s, id)
+		if i < spots.size():
+			spawn(s, id, spots[i].x, spots[i].y, true)
 		elif how < 0.5 and n >= 4:      # un muro con un varco
 			spawn(s, id, lerpf(30.0, K.W - 30.0, (i + (1 if i >= gap else 0)) / float(n)), -30.0)
 		elif how < 0.7:                 # in fila da un lato
@@ -290,14 +259,19 @@ func _feed(s: Sim, dt: float) -> void:
 	_next = n * maxf(0.1, 0.5 - wave * 0.045)
 
 
-## Risale dal mare nella metà alta dello schermo, lontano dal giocatore.
-func _from_the_sea(s: Sim, id: StringName) -> void:
-	for i in 6:
-		var at := Vector2(s.rng.randf_range(34.0, K.W - 34.0), s.rng.randf_range(90.0, s.field_h * 0.46))
-		if at.distance_to(Vector2(s.player.x, s.player.y)) > 150.0 and s.terrain.is_water(at.x, s.scroll + K.H - at.y):
-			spawn(s, id, at.x, at.y, true)
-			return
-	spawn(s, id, s.rng.randf_range(34.0, K.W - 34.0), -30.0)
+## Dove emerge un gruppo: sull'acqua, nella metà alta dello schermo, lontano dal giocatore e uno staccato dall'altro.
+## Se il mare non basta, i posti sono meno e gli altri scendono dal cielo.
+func _spots(s: Sim, n: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var me := Vector2(s.player.x, s.player.y)
+	for i in n * 8:
+		if out.size() == n:
+			break
+		var at := Vector2(s.rng.randf_range(30.0, K.W - 30.0), s.rng.randf_range(56.0, s.field_h * 0.44))
+		if at.distance_to(me) > 150.0 and s.terrain.open_water(at.x, s.scroll + K.H - at.y, 12.0) \
+				and out.all(func(p: Vector2) -> bool: return p.distance_to(at) > APART):
+			out.append(at)
+	return out
 
 
 func spawn(s: Sim, id: StringName, x: float, y: float, rising := false) -> Enemy:

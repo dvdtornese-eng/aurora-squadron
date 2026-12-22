@@ -5,8 +5,7 @@ extends Node
 const BOSS_MUSIC := {&"zeppelin": &"boss_portaerei", &"land_cruiser": &"boss_corazzata", &"flagship": &"boss_portaerei",
 	&"kraken": &"boss_corazzata", &"queen": &"boss_caccia", &"drowned_king": &"boss_corazzata",
 	&"hammerhead": &"boss_caccia", &"arachne": &"boss_corazzata", &"overseer": &"boss_bombardieri",
-	&"harvester": &"boss_bombardieri", &"hive_mind": &"boss_corazzata",
-	&"hive": &"boss_bombardieri", &"carrion": &"boss_caccia"}
+	&"harvester": &"boss_bombardieri", &"hive_mind": &"boss_corazzata"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
 
 ## Rumore di fondo per ogni tempo dello scenario (`SceneryTheme.weather`): cicli e volume.
@@ -147,9 +146,6 @@ func _on_stage(_n: int) -> void:
 
 func _on_phase(p: Sim.Phase) -> void:
 	match p:
-		Sim.Phase.RUN when _boss_music:      # a ondate: caduto il boss si ricomincia
-			_boss_music = false
-			Audio.musica(sim.stage.song(), &"sfuma", &"teatro_01")
 		Sim.Phase.WARN:
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
