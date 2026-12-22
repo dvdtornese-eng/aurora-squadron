@@ -388,12 +388,11 @@ func _on_part_destroyed(_b: Boss, p: Boss.Part) -> void:
 
 ## La catena segue ciò che sta morendo e finisce con l'esplosione grande, poco prima che il boss sia dato per distrutto.
 func _on_boss_dying(b: Boss) -> void:
-	var body := boss.body()
-	if body != null:
-		Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, body)
-		return
-	body = falling.last_plunge(BOSS_FALL_TIME)
-	Vfx.play(&"boss_death", body.position if body != null else Vector2(b.x, b.y), 0.75, 0.0, Vector2.ZERO, body)
+	var ace := falling.last_plunge(BOSS_FALL_TIME) if b.type == &"reapers" else null
+	if ace != null:
+		Vfx.play(&"boss_death", ace.position, 0.75, 0.0, Vector2.ZERO, ace)
+	else:
+		Vfx.play(&"boss_death", Vector2(b.x, b.y), 1.0, 0.0, Vector2.ZERO, boss.body())
 
 
 func _on_boss_destroyed(_b: Boss) -> void:

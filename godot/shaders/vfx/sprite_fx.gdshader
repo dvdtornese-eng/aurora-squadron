@@ -31,8 +31,9 @@ void fragment() {
 	vec4 c = COLOR;
 	if (damage + burn > 0.001) {
 		float n = noise(UV * noise_scale) * 0.62 + noise(UV * noise_scale * 2.7 + 5.0) * 0.38;
-		float soot = smoothstep(0.62 - damage * 0.42, 0.95 - damage * 0.62, 1.0 - n);
-		c.rgb = mix(c.rgb, c.rgb * vec3(0.17, 0.15, 0.14), soot * step(0.001, damage) * 0.62);
+		// A chiazze che si allargano: anche in fin di vita la livrea si riconosce.
+		float soot = smoothstep(0.66 - damage * 0.30, 0.98 - damage * 0.40, 1.0 - n);
+		c.rgb = mix(c.rgb, c.rgb * vec3(0.17, 0.15, 0.14), soot * step(0.001, damage) * 0.55);
 		float ember = (1.0 - smoothstep(0.0, 0.06, abs(n - (0.12 + damage * 0.22)))) * smoothstep(0.55, 0.9, damage);
 		c.rgb += vec3(1.0, 0.32, 0.05) * ember * (0.6 + 0.4 * sin(TIME * 9.0 + n * 40.0));
 		float edge = n - burn * 1.15;

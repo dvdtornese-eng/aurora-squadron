@@ -10,7 +10,7 @@ proprio e non tocca mai collisioni, punteggio, `Engine.time_scale` o la simulazi
 ```gdscript
 Vfx.bind($World/Ground, $World/Air, $World/Camera)   # mondo in unità logiche 360×640, camera con zoom 3
 Vfx.play(&"explosion_fighter", enemy.global_position, 1.0, enemy.rotation, enemy.velocity)
-Vfx.play(&"boss_death", boss.global_position, 1.0, 0.0, Vector2.ZERO, boss)   # gli scoppi inseguono il boss
+Vfx.play(&"boss_death", punto, 1.0, 0.0, Vector2.ZERO, nodo)   # gli scoppi inseguono il nodo; il finale è già explosion_boss
 var smoke := Vfx.attach(&"smoke_heavy", enemy, Vector2(6, 0))                  # si ferma da solo se il nemico sparisce
 smoke.intensity = 0.5 ; smoke.stop()
 Vfx.hit_flash(enemy_sprite)          # lo sprite deve usare shaders/vfx/sprite_fx.gdshader
