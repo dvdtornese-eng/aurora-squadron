@@ -236,7 +236,7 @@ func _update() -> void:
 		ExtraPack.Status.LOST:
 			_name("NEW VERSION: RELOAD THE PAGE")
 		_:
-			_name("READY" if done else WORDS[ExtraPack.first_awaited()])
+			_name("READY" if done else WORDS.get(ExtraPack.first_awaited(), "ROLLING OUT YOUR PLANE"))
 			if not done and _speed > 1000.0:
 				var seconds := ceili((now.y - now.x) / _speed)
 				_left.text = "%d S LEFT" % seconds if seconds < 100 else "%d MIN LEFT" % ceili(seconds / 60.0)

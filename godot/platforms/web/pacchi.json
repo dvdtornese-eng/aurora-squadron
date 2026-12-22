@@ -4,19 +4,37 @@
 		"assets/audio/musica/*",
 		"assets/audio/effetti/*.ogg"
 	],
+	"spitfire": [
+		"assets/aircraft/spitfire*",
+		"assets/hangar/spitfire_*",
+		"assets/ui/art/flight/spitfire.*",
+		"assets/ui/art/portraits/archie.*"
+	],
+	"shinden": [
+		"assets/aircraft/shinden*",
+		"assets/hangar/shinden_*",
+		"assets/ui/art/flight/shinden.*",
+		"assets/ui/art/portraits/sora.*"
+	],
+	"warhawk": [
+		"assets/aircraft/warhawk*",
+		"assets/hangar/warhawk_*",
+		"assets/ui/art/flight/warhawk.*",
+		"assets/ui/art/portraits/mei.*"
+	],
 	"menu": [
 		"assets/audio/musica_web/menu_*",
 		"assets/ui/art/flight/airacobra.*",
 		"assets/ui/art/flight/dauntless.*",
 		"assets/ui/art/flight/devastator.*",
-		"assets/ui/art/flight/warhawk.*",
+		"assets/ui/art/flight/folgore.*",
 		"assets/ui/art/flight/lightning.*"
 	],
 	"gallery": [
 		"assets/hangar/airacobra_*",
 		"assets/hangar/dauntless_*",
 		"assets/hangar/devastator_*",
-		"assets/hangar/warhawk_*",
+		"assets/hangar/folgore_*",
 		"assets/hangar/lightning_*"
 	],
 	"hangar": [
@@ -28,7 +46,7 @@
 		"assets/aircraft/airacobra*",
 		"assets/aircraft/dauntless*",
 		"assets/aircraft/devastator*",
-		"assets/aircraft/warhawk*",
+		"assets/aircraft/folgore*",
 		"assets/aircraft/lightning*"
 	],
 	"music": [

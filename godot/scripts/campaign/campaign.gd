@@ -3,7 +3,7 @@ extends RefCounted
 ## Accesso ai dati della campagna e curva di difficoltà degli undici quadri.
 
 const STAGE_COUNT := 11
-const PILOT_IDS: Array[StringName] = [&"vega", &"marco", &"kofi", &"zyx", &"aiko", &"rafael"]
+const PILOT_IDS: Array[StringName] = [&"vega", &"marco", &"kofi", &"zyx", &"aiko", &"rafael", &"archie", &"sora", &"mei"]
 
 
 static func stage(n: int) -> StageData:

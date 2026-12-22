@@ -281,6 +281,15 @@ func _pad() -> void:
 	var plane: StringName = ui.top().pilot().id
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)
 	_check(ui.top().pilot().id != plane, "RB cambia aereo")
+	_check(root.gui_get_focus_owner() == ui.top()._go, "e il pulsante di decollo resta scelto")
+	plane = ui.top().pilot().id
+	await _button(JOY_BUTTON_DPAD_UP)
+	_check(ui.top().pilot().id == plane and root.gui_get_focus_owner() != ui.top()._go, "salendo ai volti si trova quello scelto")
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	_check(ui.top().pilot().id != plane, "spostandosi tra i volti cambia il pilota")
+	plane = ui.top().pilot().id
+	await _button(JOY_BUTTON_A)
+	_check(_top() == "hangar" and ui.top().pilot().id == plane and root.gui_get_focus_owner() == ui.top()._go, "A sul volto passa al decollo, senza partire")
 	await _button(JOY_BUTTON_B)
 	_check(_top() == "main_menu", "B torna al menu")
 	ui.open(&"settings")
@@ -836,7 +845,7 @@ func _packs() -> void:
 	var packs := root.get_node("ExtraPack")
 	var page := FakePage.new()
 	packs._page = page
-	packs._missing.assign(packs.PACKS)
+	packs._missing.assign(packs.PACKS + packs.ON_DEMAND)
 	packs.complete = false
 	packs.set_process(true)
 	game.to_menu()
@@ -859,6 +868,9 @@ func _packs() -> void:
 	var pilot: StringName = root.get_node("Profile").pilot
 	root.get_node("Profile").pilot = &"marco"
 	_check(packs.packs_for(1) == [&"flight", &"planes"], "con un altro pilota si aspetta anche il suo aereo")
+	root.get_node("Profile").pilot = &"sora"
+	_check(packs.packs_for(1) == [&"flight", &"shinden"], "un aereo con il suo pacco aspetta solo quello")
+	_check(not page.wanted.has("shinden"), "e finché nessuno lo sceglie non si scarica")
 	root.get_node("Profile").pilot = pilot
 	await _key(KEY_ENTER)
 	page.arrived.append("flight")
@@ -890,6 +902,16 @@ func _packs() -> void:
 	page.arrived.append("charts")
 	await _wait(30)
 	_check(_top() == "debrief" and ui._stack.size() == 1 and packs.complete, "poi si apre, e non manca più niente")
+	game.to_menu()
+	await _wait()
+	var hangar: Control = ui.open(&"hangar")
+	hangar._choose(Campaign.PILOT_IDS.find(&"sora"))
+	hangar._choose(Campaign.PILOT_IDS.find(&"mei"))
+	await _wait(60)
+	_check(page.wanted.has("warhawk") and not page.wanted.has("shinden"), "si scarica l'aereo su cui ci si ferma, non quelli di passaggio")
+	page.arrived.append("warhawk")
+	await _wait(30)
+	_check(packs.has(&"warhawk") and not packs.has(&"shinden"), "e si apre anche quando tutto il resto è già arrivato")
 	game.to_menu()
 	await _wait()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_pacco.pck"))

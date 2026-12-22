@@ -6,7 +6,7 @@ extends Control
 const FOLDER := "res://assets/ui/art/flight/%s.webp"
 const ENTRY := 1.6
 
-var _file := ""
+var _sprite: StringName
 var _tex: Texture2D
 var _t := 0.0
 var _in := 0.0
@@ -14,7 +14,7 @@ var _in := 0.0
 
 static func create(sprite: StringName) -> FlightView:
 	var v := FlightView.new()
-	v._file = FOLDER % sprite
+	v._sprite = sprite
 	v._in = 1.0 if Settings.reduced_motion else 0.0
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return v
@@ -23,11 +23,13 @@ static func create(sprite: StringName) -> FlightView:
 func _ready() -> void:
 	if not _find():
 		ExtraPack.mounted.connect(_find.unbind(1))
+		if ExtraPack.ON_DEMAND.has(_sprite):
+			ExtraPack.hurry(_sprite)
 
 
 func _find() -> bool:
-	if _tex == null and ResourceLoader.exists(_file):
-		_tex = load(_file)
+	if _tex == null and ResourceLoader.exists(FOLDER % _sprite):
+		_tex = load(FOLDER % _sprite)
 		queue_redraw()
 	return _tex != null
 

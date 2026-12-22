@@ -31,7 +31,7 @@ func bind(s: Sim) -> void:
 	Audio.scarta_sospesi()
 	s.stage_started.connect(_on_stage)
 	s.phase_changed.connect(_on_phase)
-	s.player_fired.connect(func(gun: int) -> void: Audio.suona(&"arma_pesante" if gun >= 5 else &"arma_mitragliatrice", _me()))
+	s.player_fired.connect(func(gun: int) -> void: Audio.suona(&"arma_pesante" if gun >= 5 or s.gun.pierce > 0 else &"arma_mitragliatrice", _me()))
 	s.enemy_fired.connect(_on_enemy_fire)
 	s.impact.connect(_on_impact)
 	s.enemy_destroyed.connect(_on_destroyed)

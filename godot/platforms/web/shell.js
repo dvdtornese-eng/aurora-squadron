@@ -66,7 +66,8 @@
 	// Il sito manda circa mezzo MB al secondo e ogni tanto si ferma: i file stanno in pezzi da circa 1 MB, compressi. Un pezzo
 	// fermo o caduto si richiede da solo; quelli arrivati restano nella memoria del browser, quindi ricaricando la pagina o
 	// tornando un altro giorno non si riscaricano (nel nome c'è l'impronta: dopo un aggiornamento cambia solo ciò che è cambiato).
-	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, xz, parts: [[file, byte], …] } }.
+	// L'elenco lo scrive tools/esporta_web.sh: { nome: { size, xz, asked, parts: [[file, byte], …] } }; quelli «asked» partono solo se il
+	// gioco li chiede.
 	const PARALLEL = 4;             // pezzi in viaggio insieme
 	const STALL = 6000;             // millisecondi senza ricevere niente prima di richiedere il pezzo
 	const ANSWER = 12000;           // e prima che il sito cominci a rispondere: a ogni tentativo si aspetta di più
@@ -214,7 +215,13 @@
 		received: (name) => received(packs[name]),
 		size: (name) => packs[name].size,
 		want(name) {
+			const pack = packs[name];
+			if (!queue.includes(pack)) {
+				queue.push(pack);
+				bring(pack).catch(() => {});
+			}
 			queue.sort((a, b) => (b.name === name) - (a.name === name));
+			pump();
 		},
 		mount(name) {
 			const path = '/tmp/' + name + '.pck';
@@ -286,8 +293,9 @@
 	}
 
 	function fetchLater() {
-		queue.push(...later.map((name) => packs[name]));
-		Promise.all(later.map((name) => bring(packs[name]))).then(clearShelf).catch(() => {});
+		const now = later.filter((name) => !config.packs[name].asked).map((name) => packs[name]);
+		queue.push(...now);
+		Promise.all(now.map(bring)).then(clearShelf).catch(() => {});
 		pump();
 	}
 

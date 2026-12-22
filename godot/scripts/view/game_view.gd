@@ -139,6 +139,9 @@ func _on_run_started() -> void:
 	_clear_actors()
 	sim = Game.sim
 	sim.terrain_factory = _load_scenery
+	var bolt := sim.pilot.bolt_color
+	Vfx.tracers.paint(_style[&"player"], bolt)
+	Vfx.tracers.paint(_style[&"player_heavy"], Color.from_hsv(bolt.h, minf(1.0, bolt.s * 1.2), bolt.v))
 	input.sim = sim
 	input.release()
 	items.sim = sim
@@ -430,7 +433,7 @@ func _draw_shots() -> void:
 	t.begin()
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, 1.0, sim.player.y - 8.0 - b.y)
+		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
 	for b in sim.enemy_shots:
 		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else _style[&"enemy"], b.r / 4.0 if not b.boss else b.r / 5.0)
 	t.commit(sim.time)

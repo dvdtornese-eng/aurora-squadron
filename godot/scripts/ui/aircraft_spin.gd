@@ -1,9 +1,13 @@
 class_name AircraftSpin
 extends Control
 ## L'aereo dell'hangar: 36 viste a 10 gradi l'una, da girare con il dito, il mouse o le frecce.
-## Tiene in memoria solo l'aereo mostrato. Sul web le viste degli altri aerei arrivano dopo l'hangar: intanto c'è il disegno del menu.
+## Tiene in memoria solo l'aereo mostrato. Sul web le viste degli altri aerei arrivano dopo l'hangar: intanto c'è un disegno fermo.
 
 const FOLDER := "res://assets/hangar/"
+## Disegno piccolo degli aerei che hanno un pacco loro.
+const SMALL := "res://assets/ui/art/hangar_planes/%s.webp"
+## Chi scorre la fila di volti in fretta non fa partire un download per ogni aereo che passa.
+const ASK_AFTER := 0.35
 
 var yaw := 0.0
 var zoom := 1.6
@@ -14,6 +18,7 @@ var _sheets: Array[Texture2D] = []
 var _sprite: StringName = &""
 var _still: Texture2D
 var _speed := 0.0
+var _ask_in := 0.0
 var _target := NAN
 var _t := randf() * 10.0
 var _grabbed := false
@@ -31,13 +36,14 @@ func show_aircraft(sprite: StringName, spin_in := true) -> void:
 	_sprite = sprite
 	_sheets.clear()
 	_still = null
+	_ask_in = 0.0 if ExtraPack.has(ExtraPack.gallery_of(sprite)) else ASK_AFTER
 	if ResourceLoader.exists(FOLDER + String(_info.files[0])):
 		for file: String in _info.files:
 			_sheets.append(load(FOLDER + file))
 	else:
-		ExtraPack.hurry(ExtraPack.GALLERY)
-		if ResourceLoader.exists(FlightView.FOLDER % sprite):
-			_still = load(FlightView.FOLDER % sprite)
+		for file: String in [FlightView.FOLDER % sprite, SMALL % sprite]:
+			if _still == null and ResourceLoader.exists(file):
+				_still = load(file)
 	yaw = 0.0
 	_speed = 0.0
 	_target = NAN
@@ -51,6 +57,10 @@ func _process(delta: float) -> void:
 	if _info.is_empty() or not is_visible_in_tree():
 		return
 	_t += delta
+	if _ask_in > 0.0:
+		_ask_in -= delta
+		if _ask_in <= 0.0:
+			ExtraPack.hurry(ExtraPack.gallery_of(_sprite))
 	if not is_nan(_target):
 		yaw = lerpf(yaw, _target, 1.0 - exp(-4.2 * delta))
 		if absf(yaw - _target) < 1.0:

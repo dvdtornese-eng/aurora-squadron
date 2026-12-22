@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_pilot"]
+
+[resource]
+script = ExtResource("1_pilot")
+id = &"sora"
+pilot_name = "SORA TANIGAWA"
+tag = "Test Pilot · Japan"
+nation = &"jp"
+bio = "He was asked to fly for the raiders and flew away with their prototype instead. One breath, one pass, one shot."
+weapon = "FOUR 30 MM CANNONS — slow, heavy shells, all from the nose"
+perk = "ONE CUT — every shell goes through two targets and keeps flying"
+plane_name = "J7W SHINDEN"
+role = "Canard interceptor"
+sprite = &"shinden"
+accent = Color(1, 0.56078431, 0.70196078, 1)
+bolt_color = Color(1, 0.62352941, 0.75294118, 1)
+pack = &"shinden"
+gun = &"cannon"
+speed = 1.16
+fire_rate = 0.6
+damage = 1.75
+armor = 2
+hit_radius = 5.0
+stats = PackedInt32Array(4, 1, 5, 2)

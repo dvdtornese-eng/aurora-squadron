@@ -67,6 +67,7 @@ const BOSS_ENTRY := 6.4
 
 # ---- impostazione ----
 var pilot: PilotData
+var gun: Gun
 var stage: StageData
 var mode := Difficulty.of(&"normal")
 ## La difficoltà più bassa con cui si è volata questa campagna.
@@ -152,6 +153,7 @@ var kills := 0
 var coin_count := 0
 var combo := 0
 var combo_t := 0.0
+var combo_time := K.COMBO_TIME
 var best_combo := 0
 var multiplier := 1.0
 var recent_kills: Array[float] = []
@@ -194,12 +196,14 @@ class Pop extends RefCounted:
 
 func _init(pilot_data: PilotData) -> void:
 	pilot = pilot_data
+	gun = Gun.of(pilot.gun)
 	lives = pilot.armor
 	max_lives = pilot.armor + 2
 	bombs = pilot.start_bombs
 	missile_stock = pilot.start_missiles
 	shield_time = K.SHIELD_TIME * pilot.shield_mult
 	boost_time = K.BOOST_TIME * pilot.boost_mult
+	combo_time = K.COMBO_TIME * pilot.combo_mult
 
 
 ## Da chiamare prima di `start`: in volo la difficoltà non cambia.

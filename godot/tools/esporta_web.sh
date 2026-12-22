@@ -42,9 +42,10 @@ def read(name):
 		return f.read()
 
 
+ASKED = ("spitfire", "shinden", "warhawk")      # si scaricano solo se il gioco li chiede: ExtraPack.ON_DEMAND
 packs, sizes = {}, {}      # nell'ordine in cui si scaricano
 for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "planes", "gallery", "charts", "front", "music_late",
-		"far_front"):
+		"far_front", *ASKED):
 	first = name.startswith("index.")
 	file = name if first else name + ".pck"
 	whole = read(file)
@@ -59,7 +60,7 @@ for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "pl
 		with open(os.path.join(out, part), "wb") as f:
 			f.write(piece)
 		parts.append([part, len(piece)])
-	packs[name] = {"size": len(small), "xz": first, "parts": parts}
+	packs[name] = {"size": len(small), "xz": first, "asked": name in ASKED, "parts": parts}
 	print("%-11s %5.1f MB" % (name, len(small) / 1e6))
 page = os.path.join(out, "index.html")
 text = open(page, encoding="utf-8").read()
