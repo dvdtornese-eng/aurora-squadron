@@ -13,8 +13,8 @@ const OVERTAKE := 82.0
 ## Secondi tra l'inizio e il primo assalto, e tra l'ultimo e la fine.
 const LEAD := 6.5
 const TAIL := 6.0
-## Fascia dello schermo in cui un alleato può essere preso di mira.
-const AIM_TOP := 30.0
+## Fascia dello schermo in cui un alleato può essere preso di mira: non sotto gli strumenti, dove non lo si vede.
+const AIM_TOP := 100.0
 const AIM_BOTTOM := 510.0
 const FALL_TIME := 0.95
 const TORPEDO_SPEED := 62.0
@@ -86,6 +86,8 @@ func _begin(s: Sim) -> void:
 		for i in data.sites.size():
 			allies.append(Ally.new(data.site_ids[i], data.sites[i].x, data.sites[i].y))
 	_move_allies(s, 0.0)
+	# Chi difende parte almeno con un potenziamento: durante la missione i nemici ne lasciano pochi.
+	s.add_pickup(&"pow", K.W / 2.0, -10.0)
 	s.show_banner(data.title, "ESCORT MISSION" if data.kind == MissionData.Kind.ESCORT else "DEFENCE MISSION", 3.6)
 	s.orders = data.orders
 	s.brief_t = 5.0

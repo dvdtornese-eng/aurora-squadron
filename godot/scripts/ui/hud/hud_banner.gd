@@ -46,9 +46,11 @@ func _draw_title() -> void:
 	var parts := _title.split(" · ")
 	UiStyle.band(self, Rect2(centre - 540.0, y - 150.0, 1080.0, 250.0), Color(UiStyle.NAVY, 0.62 * k))
 	var w := 330.0 * k
+	var sub := UiStyle.spaced(UiStyle.BOLD, 5)
+	var gap := maxf(170.0, sub.get_string_size(sim.banner_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x / 2.0 + 28.0)
 	for side: float in [-1.0, 1.0]:
-		draw_line(Vector2(centre + side * 170.0, y - 106.0), Vector2(centre + side * (170.0 + w * 0.8), y - 106.0), Color(UiStyle.BRASS, k), 4.0)
-	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 5), Vector2(centre, y - 95.0), sim.banner_sub, 32, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
+		draw_line(Vector2(centre + side * gap, y - 106.0), Vector2(centre + side * maxf(gap, 170.0 + w * 0.8), y - 106.0), Color(UiStyle.BRASS, k), 4.0)
+	UiStyle.text(self, sub, Vector2(centre, y - 95.0), sim.banner_sub, 32, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
 	var fs := UiStyle.fit(UiStyle.TITLE, parts[0], 960.0, 112)
 	UiStyle.text(self, UiStyle.TITLE, Vector2(centre - 26.0 * (1.0 - k), y), parts[0], fs, Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 14)
 	if parts.size() > 1:
@@ -86,12 +88,16 @@ func _stripes(r: Rect2, k: float) -> void:
 
 func _draw_clear() -> void:
 	var k := _ease()
-	UiStyle.band(self, Rect2(centre - 540.0, y - 170.0, 1080.0, 470.0), Color(UiStyle.NAVY, 0.68 * k))
+	var grow := 1.0 - pow(1.0 - _tally, 3.0)
+	var rows := [["STAGE SCORE", K.fmt_int(sim.stage_points() * grow)], ["BEST COMBO", str(roundi(sim.best_combo * grow))], ["COINS", str(roundi(sim.coin_count * grow))]]
+	var m := sim.mission
+	if m != null and m.state == Mission.State.OVER:
+		rows.append(["%s SAVED" % m.data.noun(), "%d OF %d" % [m.saved(), m.allies.size()]])
+	var rows_end := y + 106.0 + rows.size() * 52.0
+	UiStyle.band(self, Rect2(centre - 540.0, y - 170.0, 1080.0, rows_end + 38.0 - y + 170.0), Color(UiStyle.NAVY, 0.68 * k))
 	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 5), Vector2(centre, y - 104.0), "STAGE %d OF %d" % [sim.level, Campaign.STAGE_COUNT], 32, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
 	UiStyle.text(self, UiStyle.spaced(UiStyle.TITLE, 4), Vector2(centre, y), "STAGE CLEAR", 116, Color(UiStyle.YELLOW, k), HORIZONTAL_ALIGNMENT_CENTER, 14)
-	var grow := 1.0 - pow(1.0 - _tally, 3.0)
 	var f := UiStyle.spaced(UiStyle.DIGITS, 2)
-	var rows := [["STAGE SCORE", K.fmt_int(sim.stage_points() * grow)], ["BEST COMBO", str(roundi(sim.best_combo * grow))], ["COINS", str(roundi(sim.coin_count * grow))]]
 	for i in rows.size():
 		var a := k * clampf(_tally * 4.0 - i * 0.5, 0.0, 1.0)
 		var at := y + 72.0 + i * 52.0
@@ -99,4 +105,4 @@ func _draw_clear() -> void:
 		UiStyle.text(self, f, Vector2(centre + 260.0, at), rows[i][1], 44, Color(UiStyle.CREAM, a), HORIZONTAL_ALIGNMENT_RIGHT, 8)
 	if sim.level < Campaign.STAGE_COUNT and sim.phase_t > 2.0:
 		var next := Campaign.stage(sim.level + 1).title.get_slice(" · ", 0)
-		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 4), Vector2(centre, y + 262.0), "NEXT  %s" % next, 38, Color(UiStyle.YELLOW, k * clampf((sim.phase_t - 2.0) * 3.0, 0.0, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, 8)
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 4), Vector2(centre, rows_end), "NEXT  %s" % next, 38, Color(UiStyle.YELLOW, k * clampf((sim.phase_t - 2.0) * 3.0, 0.0, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, 8)

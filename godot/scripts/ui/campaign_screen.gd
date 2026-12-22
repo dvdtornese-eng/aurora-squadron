@@ -17,6 +17,7 @@ var _date: Label
 var _brief: Label
 var _target: Label
 var _best: Label
+var _mission: Label
 
 
 func build() -> void:
@@ -63,6 +64,9 @@ func _build_card() -> void:
 	_brief.custom_minimum_size.y = 172
 	_brief.add_theme_constant_override(&"line_spacing", 4)
 	c.add_child(_brief)
+	_mission = label("", &"InkSmallLabel")
+	_mission.add_theme_color_override(&"font_color", UiStyle.GREASE)
+	c.add_child(_mission)
 	var facts := row(10)
 	_target = label("", &"InkSmallLabel")
 	_target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -132,6 +136,10 @@ func _show(at_once: bool) -> void:
 	var best: int = Profile.stage_best.get(stage, 0)
 	_target.text = "TARGET  %s" % s.boss_name
 	_best.text = "BEST  %s" % K.fmt_int(best) if best > 0 else ""
+	_mission.visible = s.mission != null
+	if s.mission != null:
+		var saved: int = Profile.mission_best.get(stage, 0)
+		_mission.text = "MISSION  %s" % s.mission.title + ("  ·  BEST %d SAVED" % saved if saved > 0 else "")
 	_go.disabled = not open
 	_go.text = "LAUNCH" if open else "LOCKED"
 	_relayout()

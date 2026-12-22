@@ -7,13 +7,13 @@
 script = ExtResource("2_15lu1")
 kind = 1
 title = "DEFEND THE BASE"
-orders = "The forward base is all the Allies have on this coast. Keep the bombers away from it until the raid is over."
-start = 4010.0
+orders = "Every bomber on this coast is heading for our base. Keep the buildings with the blue bars standing."
+start = 4030.0
 length = 880.0
 speed = 22.0
-raids = "bomb:3 heavy:2 bomb:4 mini bomb:3 heavy:2 rest bomb:4 fighters bomb:3 heavy:2 bomb:5"
+raids = "bomb:3 heavy:3 bomb:5 mini bomb:4 heavy:3 rest bomb:5 fighters bomb:4 heavy:3 bomb:6"
 sites = PackedVector2Array(168, 4702, 290, 4770, 250, 4870, 168, 4950, 290, 5030)
-site_ids = Array[StringName]([&"hangar", &"fuel", &"radio", &"hangar", &"fuel"])
+site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel"])
 
 [resource]
 script = ExtResource("1_15lu1")

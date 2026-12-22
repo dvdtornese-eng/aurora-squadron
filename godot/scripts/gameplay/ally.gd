@@ -5,10 +5,9 @@ extends RefCounted
 ## Punti di vita e mezze misure (larghezza, lunghezza) di ogni tipo.
 const KINDS := {
 	&"transport": [3, Vector2(12.0, 48.0)],
-	&"hangar": [3, Vector2(26.0, 26.0)],
-	&"fuel": [2, Vector2(14.0, 14.0)],
-	&"radio": [2, Vector2(14.0, 14.0)],
-	&"barracks": [2, Vector2(12.0, 18.0)],
+	&"hangar": [3, Vector2(25.0, 30.0)],
+	&"fuel": [2, Vector2(14.0, 13.0)],
+	&"barracks": [2, Vector2(12.0, 14.0)],
 }
 
 var id: StringName

@@ -10,6 +10,7 @@ var sim: Sim
 @onready var pops: HudPops = $Pops
 @onready var tint: ColorRect = $Tint
 @onready var gauges: HudGauges = $Gauges
+@onready var objective: HudObjective = $Objective
 @onready var cards: HudCards = $Cards
 @onready var banner: HudBanner = $Banner
 @onready var tutorial: HudTutorial = $Tutorial
@@ -34,6 +35,7 @@ func bind(s: Sim) -> void:
 	sim = s
 	pops.sim = s
 	gauges.bind(s)
+	objective.sim = s
 	banner.sim = s
 	cards.bind(s)
 	tutorial.sim = s
@@ -70,6 +72,8 @@ func arrange() -> void:
 	gauges.centre = c
 	gauges.top = top
 	pops.top = top
+	objective.centre = c
+	objective.top = top
 	banner.centre = c
 	banner.y = size.y * 0.30
 	cards.centre = c

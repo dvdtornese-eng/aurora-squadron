@@ -32,6 +32,7 @@ var scenery: WorldScenery
 var player: PlayerView
 var boss: BossView
 var _views: Dictionary[int, ActorView] = {}
+var _allies: Dictionary[Ally, AllyView] = {}
 var _style := {}
 var _weather: StringName
 var _hit_t := 0.0
@@ -145,6 +146,10 @@ func _on_run_started() -> void:
 	sim.enemy_fired.connect(_on_enemy_fired)
 	sim.impact.connect(_on_impact)
 	sim.explosion.connect(_on_explosion)
+	sim.mission_started.connect(_on_mission_started)
+	sim.ally_hit.connect(_on_ally_hit)
+	sim.ally_lost.connect(_on_ally_lost)
+	sim.bomb_landed.connect(_on_bomb_landed)
 	sim.boss_arrived.connect(_on_boss_arrived)
 	sim.boss_enraged.connect(func(_b: Boss) -> void: boss.enrage(); Vfx.shake(0.5))
 	sim.boss_part_destroyed.connect(_on_part_destroyed)
@@ -253,6 +258,8 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for id: StringName in Roster.INFO:
 		if Roster.available(id, stage.number) and SpriteLibrary.has(id) and id not in ids:
 			ids.append(id)
+	if stage.mission != null and stage.mission.kind == MissionData.Kind.ESCORT:
+		ids.append_array([&"transport", &"transport_dead"] as Array[StringName])
 	ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
 	return ids
 
@@ -292,6 +299,9 @@ func _clear_actors() -> void:
 	for uid in _views:
 		_views[uid].remove()
 	_views.clear()
+	for a in _allies:
+		_allies[a].remove()
+	_allies.clear()
 	if is_instance_valid(boss):
 		boss.remove()
 	boss = null
@@ -335,6 +345,7 @@ func _draw_world(dt: float) -> void:
 	for list: Array[Enemy] in [sim.air, sim.ground]:
 		for e in list:
 			_update_enemy(e, dt)
+	_update_allies()
 	if player != null and player.plane != null and sim.playing:
 		player.update(dt)
 		scenery.clear_around(player.plane.global_position)
@@ -374,6 +385,14 @@ func _update_enemy(e: Enemy, dt: float) -> void:
 		(v as GroundView).update()
 	if e.max_hp >= 4.0 and e.hp < e.max_hp * 0.75:
 		v.show_damage(e.hp / e.max_hp, e.r)
+
+
+func _update_allies() -> void:
+	for a: Ally in _allies.keys():
+		_allies[a].update()
+		if sim.mission.state == Mission.State.OVER and a.y > sim.field_h + 100.0:
+			_allies[a].remove()
+			_allies.erase(a)
 
 
 func _draw_shots() -> void:
@@ -424,6 +443,8 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 		Enemy.Kind.SHIP:
 			Vfx.play(&"explosion_ship", at, clampf(e.r / 24.0, 0.5, 1.2))
 			wrecks.add(e)
+		Enemy.Kind.TORPEDO:
+			Vfx.play(&"splash_large", at, 0.7)
 		_:
 			Vfx.play(&"explosion_ground" if e.heavy or e.kind == Enemy.Kind.RAIL else &"explosion_ground_small", at)
 			wrecks.add(e)
@@ -450,6 +471,37 @@ func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
 	# Durante la fine del boss gli scoppi li fa già la catena «boss_death».
 	if kind == Sim.Blast.MISSILE:
 		Vfx.play(&"explosion_small", at, size)
+
+
+func _on_mission_started(m: Mission) -> void:
+	for a in m.allies:
+		_allies[a] = AllyView.new().setup(a)
+		ground_actors.add_child(_allies[a])
+
+
+func _on_ally_hit(a: Ally, at: Vector2) -> void:
+	Vfx.play(&"explosion_ground_small", at)
+	if a.is_ship():
+		Vfx.play(&"splash_large", at, 0.8)
+	_allies[a].hurt()
+
+
+func _on_ally_lost(a: Ally) -> void:
+	var at := Vector2(a.x, a.y)
+	Vfx.shake(0.3)
+	if not a.is_ship():
+		Vfx.play(&"explosion_ground", at, 1.2)
+		return
+	Vfx.play(&"explosion_ship", at, 1.1)
+	wrecks.sink(a.id, SpriteLibrary.get_entry(&"transport_dead"), at, a.dir, a.wy)
+	_allies[a].remove()
+	_allies.erase(a)
+
+
+## Le bombe che non trovano più niente da colpire scoppiano lo stesso.
+func _on_bomb_landed(at: Vector2, a: Ally) -> void:
+	if a.dead:
+		Vfx.play(&"splash_large" if a.is_ship() else &"explosion_ground_small", at)
 
 
 func _on_boss_arrived(b: Boss) -> void:

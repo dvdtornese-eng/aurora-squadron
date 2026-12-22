@@ -6,11 +6,11 @@
 [sub_resource type="Resource" id="mission"]
 script = ExtResource("2_tanw7")
 title = "PROTECT THE CONVOY"
-orders = "Three transports are carrying the landing force. Shoot down the torpedo bombers before they drop, or hit the torpedoes in the water."
+orders = "Three transports need cover. Shoot down the torpedo bombers, or hit their torpedoes in the water."
 start = 3650.0
 length = 1250.0
 speed = 30.0
-raids = "torpedo mini torpedo:2 torpedo rest bomb:2 torpedo:2 mini torpedo:3"
+raids = "torpedo mini torpedo torpedo:2 rest bomb torpedo:2 mini torpedo:2"
 ships = 3
 
 [resource]

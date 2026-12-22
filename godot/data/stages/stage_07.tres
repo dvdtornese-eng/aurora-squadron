@@ -7,13 +7,13 @@
 script = ExtResource("2_fwui5")
 kind = 1
 title = "DEFEND THE AIRFIELD"
-orders = "Bombers are going for the hangars and the fuel. Stop them before they reach the buildings with the red marks."
+orders = "Bombers are coming for the airfield. Stop them before they reach the buildings with the blue bars."
 start = 1630.0
 length = 1060.0
 speed = 24.0
 raids = "bomb:2 bomb:3 mini heavy:2 bomb:3 rest bomb:4 jets heavy:2 bomb:5"
 sites = PackedVector2Array(140, 2308, 318, 2426, 140, 2560, 140, 2720, 318, 2898)
-site_ids = Array[StringName]([&"hangar", &"fuel", &"radio", &"hangar", &"fuel"])
+site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel"])
 
 [resource]
 script = ExtResource("1_fwui5")

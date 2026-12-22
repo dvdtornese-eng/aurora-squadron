@@ -8,7 +8,7 @@ const CARD := Vector2(330, 236)
 ## Immagini che compongono la sagoma, quando non portano lo stesso nome del nemico.
 const SHAPES := {
 	&"tank": [&"tank_hull", &"tank_turret"], &"tank_heavy": [&"tank_heavy_hull", &"tank_heavy_turret"],
-	&"flak": [&"aa_base", &"aa_top"], &"train": [&"loco"],
+	&"flak": [&"aa_base", &"aa_top"], &"train": [&"loco"], &"torpedo": [&"rocket"],
 }
 
 var sim: Sim
@@ -40,8 +40,8 @@ func _process(delta: float) -> void:
 	if sim == null or not is_visible_in_tree():
 		return
 	var on := sim.brief_t > 0.35 and sim.phase == Sim.Phase.RUN and sim.fade < 0.5
-	if on and _brief != sim.stage.brief:
-		_brief = sim.stage.brief
+	if on and _brief != sim.orders:
+		_brief = sim.orders
 		_brief_t = 0.0
 		Audio.suona(&"ui_carta")
 	if not on and _brief_in <= 0.0:

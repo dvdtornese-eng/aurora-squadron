@@ -6,11 +6,11 @@
 [sub_resource type="Resource" id="mission"]
 script = ExtResource("2_wy708")
 title = "LAST CONVOY"
-orders = "Four transports are crossing Ironbottom Sound tonight. Every ship that gets through counts."
+orders = "Four transports must cross the sound tonight. Every ship that gets through counts."
 start = 8000.0
 length = 1450.0
 speed = 32.0
-raids = "torpedo:2 torpedo:2 fighters torpedo:3 bomb:2 heavy rest torpedo:3 mini torpedo:2 bomb:3 fighters heavy torpedo:4"
+raids = "torpedo:2 torpedo:2 fighters torpedo:2 bomb heavy rest torpedo:3 mini torpedo:2 rest bomb:2 torpedo:3"
 ships = 4
 
 [resource]

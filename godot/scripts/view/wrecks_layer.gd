@@ -23,12 +23,7 @@ func add(e: Enemy) -> void:
 	var entry := SpriteLibrary.get_entry(id)
 	var at := Vector2(e.x, e.y)
 	if e.is_ship() and ShipWake.HULL.has(e.id):
-		var ship := SinkingShip.new().setup(entry, ShipWake.HULL[e.id], SHIP_SINK_TIME)
-		ship.position = at
-		ship.rotation = e.dir + PI / 2.0
-		ship.wy = e.wy
-		ship.add_wake(ShipWake.new().setup(e.id, 34.0))
-		add_sinking(ship)
+		sink(e.id, entry, at, e.dir, e.wy)
 		return
 	var w := Wreck.new()
 	w.node = ActorView.make_sprite(entry, self, false)
@@ -39,6 +34,16 @@ func add(e: Enemy) -> void:
 	if _wrecks.size() > MAX:
 		_wrecks[0].node.queue_free()
 		_wrecks.remove_at(0)
+
+
+## Fa affondare una nave: `entry` è l'immagine già danneggiata.
+func sink(id: StringName, entry: SpriteLibrary.Entry, at: Vector2, dir: float, wy: float) -> void:
+	var ship := SinkingShip.new().setup(entry, ShipWake.HULL[id], SHIP_SINK_TIME)
+	ship.position = at
+	ship.rotation = dir + PI / 2.0
+	ship.wy = wy
+	ship.add_wake(ShipWake.new().setup(id, 34.0))
+	add_sinking(ship)
 
 
 ## Una nave che affonda, già posta dove si trova sullo schermo.

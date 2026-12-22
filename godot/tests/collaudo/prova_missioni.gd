@@ -7,8 +7,6 @@ const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const FILE := "user://collaudo_missioni.json"
 const DT := 1.0 / 60.0
 const QUADRI: Array[int] = [5, 7, 10, 11]
-## Arma che un giocatore ha di solito a quel punto (misurata da prova_progressione.gd).
-const ARMA := {5: 2, 7: 2, 10: 3, 11: 3}
 ## Secondi di missione: abbastanza per viverla, non tanto da stancare.
 const DURATA := Vector2(28.0, 60.0)
 
@@ -54,8 +52,6 @@ func _sim(quadro: int, seme := 5, alto := K.H) -> Sim:
 	s.field_h = alto
 	s.terrain_factory = SceneryTerrain.for_stage
 	s.start(quadro)
-	s.boost = ARMA[quadro] - 1
-	s.boost_t = 999.0
 	return s
 
 
@@ -81,6 +77,17 @@ func _vola(s: Sim, guida: Callable, spara := true) -> float:
 		s.step(DT)
 		t += DT
 	return t
+
+
+## Un giocatore simulato gioca dal decollo fino all'esito della missione: ci arriva con l'arma che si è guadagnato.
+func _gioca(n: int, livello: StringName, seme: int) -> Sim:
+	var s := _sim(n, seme)
+	var u := Umano.new(livello, seme)
+	while s.mission.state != Mission.State.OVER and s.time < 400.0:
+		s.lives = s.max_lives
+		u.muovi(s, DT)
+		s.step(DT)
+	return s
 
 
 func _fermo(s: Sim) -> void:
@@ -161,20 +168,18 @@ func _senza_difesa(n: int) -> void:
 	_regola(s.phase == Sim.Phase.WARN or s.phase == Sim.Phase.BOSS, "Quadro %d: persa la missione, il boss arriva lo stesso" % n, "fase %d" % s.phase)
 
 
-## Un giocatore medio, con l'arma di quel punto della campagna, ne salva più di metà: l'attacco si può fermare.
+## Un giocatore medio ne salva più di metà: l'attacco si può fermare.
 func _con_difesa(n: int) -> void:
-	var somma := 0
+	var salvi := 0
 	var tutti := 0
-	var premio := [0]
+	var premio := 0
 	for seme in 4:
-		var s := _sim(n, seme + 1)
-		var u := Umano.new(&"medio", seme + 1)
-		s.mission_ended.connect(func(m: Mission) -> void: premio[0] += m.reward)
-		_vola(s, func(x: Sim) -> void: u.muovi(x, DT))
-		somma += s.mission.saved()
-		tutti += s.mission.allies.size()
-	_regola(somma > tutti * 0.5, "Quadro %d: un giocatore medio salva più di metà degli alleati" % n, "%d di %d" % [somma, tutti])
-	_regola(premio[0] > 0, "Quadro %d: gli alleati salvati danno punti" % n, premio[0])
+		var m := _gioca(n, &"medio", seme + 1).mission
+		salvi += m.saved()
+		tutti += m.allies.size()
+		premio += m.reward
+	_regola(salvi > tutti * 0.5, "Quadro %d: un giocatore medio salva più di metà degli alleati" % n, "%d di %d" % [salvi, tutti])
+	_regola(premio > 0, "Quadro %d: gli alleati salvati danno punti" % n, premio)
 
 
 # ================= regole =================
@@ -281,23 +286,13 @@ func _profilo() -> void:
 # ================= misura =================
 
 func _misura(n: int) -> void:
-	print("quadro | giocatore | alleati salvi (media) | nessuno | tutti | ferite | nemici al minuto")
+	const PARTITE := 8
 	for livello: StringName in [&"novizio", &"medio", &"esperto"]:
-		var salvi := 0
-		var zero := 0
-		var pieno := 0
-		var ferite := [0]
-		var nati := [0]
-		var t := 0.0
+		var salvi: Array[int] = []
 		var tutti := 0
-		for seme in 10:
-			var s := _sim(n, seme + 1)
-			var u := Umano.new(livello, seme + 1)
-			s.player_hurt.connect(func() -> void: ferite[0] += 1)
-			s.enemy_added.connect(func(_e: Enemy) -> void: nati[0] += 1)
-			t += _vola(s, func(x: Sim) -> void: u.muovi(x, DT))
-			tutti = s.mission.allies.size()
-			salvi += s.mission.saved()
-			zero += 1 if s.mission.saved() == 0 else 0
-			pieno += 1 if s.mission.saved() == tutti else 0
-		print("%2d | %s | %.1f di %d | %d/10 | %d/10 | %.1f | %.0f" % [n, livello, salvi / 10.0, tutti, zero, pieno, ferite[0] / 10.0, nati[0] / (t / 60.0)])
+		for seme in PARTITE:
+			var m := _gioca(n, livello, seme + 1).mission
+			tutti = m.allies.size()
+			salvi.append(m.saved())
+		var somma: int = salvi.reduce(func(a: int, b: int) -> int: return a + b)
+		print("quadro %d | %s | salvi in media %.1f di %d | partita per partita %s" % [n, livello, somma / float(PARTITE), tutti, salvi])

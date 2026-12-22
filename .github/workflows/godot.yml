@@ -60,6 +60,7 @@ jobs:
         shell: bash
         run: |
           timeout 120 "$GODOT" --headless --path godot --script res://tests/prova_progressione.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_missioni.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/assi_bloccati.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/regole_partita.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
