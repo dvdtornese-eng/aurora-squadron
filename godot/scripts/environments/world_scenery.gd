@@ -86,7 +86,7 @@ func setup(level_id: StringName, view: Vector2 = Vector2(360, 640), level_qualit
 	_source = load(THEMES % map.level)
 	theme = _source.duplicate()
 	_chunks = SceneryChunks.new()
-	_chunks.build(map, quality)
+	_chunks.build(map, quality, _source)
 	_build_materials()
 	_build_nodes()
 	_rng.seed = hash(map.level)
@@ -114,8 +114,9 @@ static func files(level_id: StringName) -> PackedStringArray:
 	var out := PackedStringArray([THEMES % level, GROUND + "noise.png", GROUND + "water.png", "res://assets/environments/sky/veil.png"])
 	for file: String in ["layout.json", "kind.png"]:
 		out.append(SceneryMap.FOLDER % level + file)
+	var atlas: StringName = (load(THEMES % level) as SceneryTheme).atlas
 	for file: String in ["props.json", "props.webp", "props_shadow.png"]:
-		out.append(SceneryChunks.PROPS + file)
+		out.append(SceneryChunks.folder(atlas) + file)
 	return out
 
 
@@ -233,7 +234,7 @@ func _material(id: StringName, shader_name: String, graded: bool = true) -> Shad
 
 
 func _build_materials() -> void:
-	var g := _material(&"ground", ["ground_low", "ground_medium", "ground_high"][quality])
+	var g := _material(&"ground", ("ground_strange_" if _source.strange else "ground_") + ["low", "medium", "high"][quality])
 	_map_a = map.texture("map_a.webp")
 	g.set_shader_parameter(&"map_a", _map_a)
 	g.set_shader_parameter(&"map_b", map.texture("map_b.webp"))
@@ -241,8 +242,9 @@ func _build_materials() -> void:
 	g.set_shader_parameter(&"water_tex", load(GROUND + "water.png"))
 	g.set_shader_parameter(&"soil_tex", _soil_array())
 	g.set_shader_parameter(&"map_length", map.length)
-	_material(&"props", "props").set_shader_parameter(&"atlas", load(SceneryChunks.PROPS + "props.webp"))
-	_material(&"shadow", "props_shadow").set_shader_parameter(&"atlas", load(SceneryChunks.PROPS + "props_shadow.png"))
+	var folder := SceneryChunks.folder(_source.atlas)
+	_material(&"props", "props").set_shader_parameter(&"atlas", load(folder + "props.webp"))
+	_material(&"shadow", "props_shadow").set_shader_parameter(&"atlas", load(folder + "props_shadow.png"))
 	_material(&"glow", "glow")
 	_material(&"smoke", "smoke_column").set_shader_parameter(&"noise_tex", load(GROUND + "noise.png"))
 	_material(&"veil", "veil")
@@ -339,7 +341,7 @@ func _build_nodes() -> void:
 	for id: StringName in [&"shadow", &"props", &"glow", &"smoke"]:
 		_graded.erase(_mats[id])
 	for s: Dictionary in _chunks.strips:
-		var id := StringName("strip_" + s.kind)
+		var id := StringName("strip_" + s.look)
 		if not _mats.has(id):
 			var m := _material(id, "strip")
 			m.set_shader_parameter(&"strip_tex", load(GROUND + id + ".png"))
@@ -411,18 +413,24 @@ const _COMMON: Array[StringName] = [&"sun_tint", &"shade_tint", &"haze_color", &
 const _GROUND: Array[StringName] = [&"beach_width", &"sand_tint", &"grass_tint", &"grass_tint_b", &"canopy_tint", &"rock_tint", &"snow_line", &"water_absorb",
 	&"water_shallow", &"water_deep", &"sky_tint", &"glint_color", &"glint", &"waves", &"whitecaps", &"caustics", &"foam_color"]
 
+const _STRANGE: Array[StringName] = [&"molten", &"crust", &"hot_color", &"core_color", &"crust_color", &"veins", &"vein_color"]
+
 func _apply_theme() -> void:
 	for m: ShaderMaterial in _graded:
 		for p: StringName in _COMMON:
 			m.set_shader_parameter(p, _plain(theme.get(p)))
 	for p: StringName in _GROUND:
 		_mats[&"ground"].set_shader_parameter(p, _plain(theme.get(p)))
+	if theme.strange:
+		for p: StringName in _STRANGE:
+			_mats[&"ground"].set_shader_parameter(p, _plain(theme.get(p)))
 	for slot: Dictionary in _slots:
 		var pm: ShaderMaterial = (slot.props as MeshInstance2D).material
 		pm.set_shader_parameter(&"plant_tint", _plain(theme.plant_tint))
 		pm.set_shader_parameter(&"underwater", _plain(theme.water_shallow))
 		((slot.shadow as MeshInstance2D).material as ShaderMaterial).set_shader_parameter(&"shadow_color", Color(0.03, 0.07, 0.14, theme.shadow_strength))
 		((slot.glow as MeshInstance2D).material as ShaderMaterial).set_shader_parameter(&"power", theme.night_lights)
+		((slot.smoke as MeshInstance2D).material as ShaderMaterial).set_shader_parameter(&"tint", _plain(theme.smoke_tint))
 	glow_layer.visible = theme.night_lights > 0.01
 	var v: ShaderMaterial = _mats[&"veil"]
 	v.set_shader_parameter(&"amount", theme.veil)

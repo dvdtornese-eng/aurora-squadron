@@ -31,6 +31,17 @@ uniform float caustics = 0.55;
 uniform vec3 foam_color = vec3(0.95, 0.98, 0.97);
 uniform vec3 river_color = vec3(0.11, 0.21, 0.20);
 
+#ifdef STRANGE
+// Mondi dopo l'esplosione: liquidi che fanno luce (lava, acido, energia) e vene luminose nel terreno.
+uniform float molten = 0.0;             // quanta luce fa il liquido
+uniform float crust = 0.0;              // 0 acqua percorsa da correnti luminose, 1 lava con la crosta
+uniform vec3 hot_color = vec3(1.0, 0.34, 0.06);
+uniform vec3 core_color = vec3(1.0, 0.86, 0.42);
+uniform vec3 crust_color = vec3(0.10, 0.075, 0.075);
+uniform float veins = 0.0;
+uniform vec3 vein_color = vec3(0.30, 1.0, 0.45);
+#endif
+
 varying vec2 v_world;
 
 vec2 map_uv(vec2 w) {
@@ -97,10 +108,10 @@ vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float ligh
 	float depth = min(a.g * a.g * 60.0, off * 0.34);
 	// ogni strato scivola piano per conto suo e tutti insieme restano fermi sul fondo: le onde cambiano forma sul posto. Se vanno
 	// tutti dalla stessa parte l'acqua corre rispetto alla terra e sembra che si muova il mare, non l'aereo (lo misura prova_mare.gd)
-	vec4 w1 = water(q, 128.0, vec2(-2.1, 1.5)); vec4 w3 = water(q.yx * vec2(1.0, -1.0), 410.0, vec2(-2.0, 1.6));
+	vec4 w1 = water(q, 128.0, vec2(-2.1, 1.5)); vec4 w3 = water(q.yx * vec2(1.0, -1.0), 409.6, vec2(-2.0, 1.6));
 	vec2 slope = (w1.rg - 0.5) * 1.15 + (w3.rg - 0.5) * 1.5;
 #if QUALITY > 0
-	vec4 w2 = water(q + q.yx * vec2(0.35, -0.35), 47.0, vec2(1.3, -2.4));
+	vec4 w2 = water(q + q.yx * vec2(0.375, -0.375), 51.2, vec2(1.3, -2.4));
 	slope += (w2.rg - 0.5) * 0.75;
 #else
 	vec4 w2 = w1;
@@ -114,7 +125,7 @@ vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float ligh
 		bed = mix(bed, reef.rgb * 0.92, smoothstep(0.16, 0.44, a.a + (reef.a - 0.25) * 0.55));
 	}
 #if QUALITY > 1
-	float ca = min(water(s, 60.0, vec2(1.8, 1.2)).b, water(s.yx, 49.0, vec2(1.6, 1.9)).b);
+	float ca = min(water(s, 64.0, vec2(1.8, 1.2)).b, water(s.yx, 51.2, vec2(1.6, 1.9)).b);
 	bed *= 1.0 + caustics * b.b * (ca * 2.0 - 0.28) * exp(-depth * 0.16) * smoothstep(0.1, 1.6, depth);
 #endif
 	float silt = 1.0 - b.b;                 // acqua dolce e torbida: nei fiumi e alla foce
@@ -138,7 +149,7 @@ vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float ligh
 #if QUALITY > 0
 	if (whitecaps > 0.0) {
 		// creste bianche: sul fronte ripido delle onde lunghe, a chiazze dove rinforza il vento; la trama le sfrangia in scia
-		vec4 swell = water(q, 300.0, vec2(1.2, -1.8));
+		vec4 swell = water(q, 292.57143, vec2(1.2, -1.8));
 		float front = dot(swell.rg - 0.5, vec2(0.55, 0.83)) + dot(w1.rg - 0.5, vec2(0.55, 0.83)) * 0.45;
 		float crest = smoothstep(0.40 - whitecaps * 0.34, 0.92 - whitecaps * 0.42, front) * smoothstep(0.60 - whitecaps * 0.6, 0.90 - whitecaps * 0.45, n.r + n.g * 0.2);
 		foam = max(foam, crest * smoothstep(0.90 - crest, 1.75 - crest, tex + 0.15) * smoothstep(8.0, 20.0, depth));
@@ -148,6 +159,26 @@ vec3 water_color(vec2 q, vec2 p, vec4 a, vec4 b, float d, vec4 n, out float ligh
 	light = 1.0;
 	return mix(c, foam_color, clamp(foam, 0.0, 0.95));
 }
+
+#ifdef STRANGE
+// Correnti e crepe del liquido, 0..1: due reti di maglie che scivolano piano in versi opposti.
+float currents(vec2 q, vec4 n) {
+	vec2 bend = (n.rg - 0.5) * vec2(46.0, 60.0);
+	float wide = textureLod(water_tex, ((q + bend) * vec2(1.0, -1.0) + vec2(1.1, 0.8) * clock) / 341.33333, 0.0).b;
+	float fine_net = textureLod(water_tex, ((q.yx - bend) * vec2(1.0, -1.0) - vec2(0.9, 1.0) * clock) / 146.28571, 0.5).b;
+	return clamp(wide * 1.05 + fine_net * 0.55 * (0.35 + wide), 0.0, 1.0);
+}
+// Lava: zolle scure e, fra una e l'altra, il fuoco. Vicino alla riva la crosta è chiusa. a: quanto è calda, 0..1.
+vec4 lava(vec2 q, float d, vec4 n, vec4 n2) {
+	float off = max(-d, 0.0);
+	float open = smoothstep(0.52, 0.80, n.r + 0.10 * sin(clock * 0.35 + q.y * 0.012)) * smoothstep(10.0, 26.0, off);
+	float heat = clamp(currents(q, n) * (0.75 + 0.6 * n.b) + open * (0.55 + 0.5 * n2.g), 0.0, 1.0) * smoothstep(0.0, 7.0, off);
+	vec4 w = water(q, 128.0, vec2(-0.7, 0.5));
+	vec3 plate = crust_color * (0.55 + 1.1 * n2.g) * (1.0 + dot(w.rg - 0.5, vec2(-0.9, 1.1)));
+	return vec4(plate, heat);
+}
+vec3 fire(float heat) { return mix(hot_color * vec3(0.55, 0.30, 0.30), mix(hot_color, core_color, smoothstep(0.55, 1.0, heat)), smoothstep(0.10, 0.60, heat)) * smoothstep(0.06, 0.55, heat); }
+#endif
 
 void vertex() {
 	v_world = vec2(cam.x + VERTEX.x - view_size.x * 0.5, cam.y - VERTEX.y + view_size.y * 0.5);
@@ -169,17 +200,46 @@ void fragment() {
 		float keep = textureLod(map_a, map_uv(q), 0.0).r > 0.5 ? 0.0 : smoothstep(-40.0, 0.0, sea_margin(q));
 		b = vec4(0.5, 0.5, mix(1.0, b.b, keep), b.a * keep);          // al largo niente limo e niente frangenti
 	}
-	vec4 n = noise(q, 210.0); vec4 n2 = textureLod(noise_tex, q * vec2(1.0, -1.0) / 53.0, 1.0);
+	// tutte le ripetizioni stanno un numero intero di volte in 4096 unità: a fine giro di mappa la trama non salta
+	vec4 n = noise(q, 204.8); vec4 n2 = textureLod(noise_tex, q * vec2(1.0, -1.0) / 51.2, 1.0);
 	float d = (a.r - 0.5) * 128.0 + (n.g - 0.5) * 4.5 + (n2.g - 0.5) * 3.0;
 	float light; vec3 c; float low = 1.0;
+#ifdef STRANGE
+	vec3 glow = vec3(0.0);
+#endif
 	if (d > 0.0) {
 		float h = hills(a.g);
 		c = land_color(q, p, a, b, d, n, n2, h, light);
 		c *= mix(vec3(0.66, 0.64, 0.62), vec3(1.0), smoothstep(0.4, 3.6 + 1.4 * sin(clock * 0.9 + n.r * 17.0), d));   // sabbia bagnata
 		c = mix(c, foam_color, (1.0 - smoothstep(0.0, 0.9, d)) * 0.8 * (1.0 - b.a));
 		low = 1.0 - smoothstep(6.0, 60.0, h);
+#ifdef STRANGE
+		// il liquido illumina la riva; le vene seguono le creste del rumore, più fitte sulla roccia, e battono piano
+		glow = hot_color * molten * exp(-d * 0.085) * 0.42 * smoothstep(-1.0, 1.0, d);
+		if (veins > 0.0) {
+			float net = textureLod(noise_tex, (q + (n.rg - 0.5) * 40.0) * vec2(1.0, -1.0) / 341.33333, 0.0).b;
+			float run = smoothstep(0.80, 0.97, net) + 0.22 * smoothstep(0.55, 0.95, net);
+			float beat = 0.62 + 0.38 * sin(clock * 1.5 + q.y * 0.018 + n.r * 5.0);
+			glow += vein_color * run * beat * veins * smoothstep(0.34, 0.62, n.r * 0.6 + a.a * 0.5 + 0.12) * smoothstep(2.0, 16.0, d) * (1.0 - 0.8 * a.b);
+		}
+#endif
 	} else {
+#ifdef STRANGE
+		if (crust > 0.5) {
+			vec4 l = lava(q, d, n, n2);
+			c = l.rgb; light = 1.0; low = 0.0;
+			glow = fire(l.a) * molten;
+		} else {
+			c = water_color(q, p, a, b, d, n, light);
+			float run = currents(q, n);
+			glow = mix(hot_color, core_color, run * run) * molten * (run * run * 0.75 * smoothstep(0.35, 0.75, n.r + 0.15) + 0.55 * exp(d * 0.13)) * smoothstep(0.0, 1.5, -d);
+		}
+#else
 		c = water_color(q, p, a, b, d, n, light);
+#endif
 	}
 	COLOR = vec4(finish(c, light, q, low), 1.0);
+#ifdef STRANGE
+	COLOR.rgb += glow * (1.0 - haze);
+#endif
 }

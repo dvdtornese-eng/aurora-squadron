@@ -112,3 +112,18 @@ def ironbottom(M):
 
 LIVELLI = {'coral_sea': corallo, 'port_moresby': moresby, 'midway': midway, 'aleutians': aleutine, 'guadalcanal': guadalcanal, 'eastern_solomons': salomone, 'henderson_field': henderson,
            'santa_cruz': santacruz, 'cape_esperance': esperance, 'buna_gona': buna, 'ironbottom_sound': ironbottom}
+
+# --- i mondi dopo l'esplosione ---
+def vulcano(M):
+    """12, bonus. Dentro il vulcano: basalto nero, fiumi e laghi di lava, crateri che fumano. Mappa corta: 4096 unita'."""
+    m = M(1212, spiaggia=5, barriera=0, freddo=True, foresta=2., frastaglio=1.25)
+    m.terra(-4096, 8192, 34).altopiano(16)
+    m.fiume(lambda y: -30 + 110 * math.sin(y * 2 * math.pi / 4096 * 2 + .4), -48, 4144, 42).fiume(lambda y: 300 - (y - 900) * .50 + 50 * math.sin(y / 130), 900, 1560, 24).fiume(lambda y: -340 + (y - 2700) * .46 + 40 * math.sin(y / 110), 2700, 3300, 26)
+    for x, y, r in ((150, 520, 66), (-190, 1330, 84), (170, 2060, 74), (-150, 3560, 70)): m.lago(x, y, r, r * 1.25)
+    for x, y, r in ((-190, 640, 96), (205, 1420, 104), (-200, 2330, 100), (190, 2900, 92), (150, 3700, 60), (-70, 1880, 40)): m.cratere(x, y, r, .34, .42, .25)
+    m.componi(); return m
+
+LIVELLI |= {'volcano': vulcano}
+CORTI = {'volcano', 'glacier', 'moon', 'deep_space'}      # quadri bonus: mappa lunga la meta'
+# quale atlante di oggetti usa ogni mondo (assets/environments/props/<nome>); chi manca usa quello del Pacifico
+ATLANTI = {'volcano': 'pacific_bonus'}

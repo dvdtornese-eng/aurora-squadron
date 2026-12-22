@@ -53,12 +53,28 @@ extends Resource
 ## Nome da passare a Vfx.ambient(): rain, storm, ash, embers, spray, dust o vuoto.
 @export var weather: StringName = &""
 
+@export_group("Mondi inventati")
+## Usa il terreno `ground_strange_*`: liquidi che fanno luce e vene nella roccia. Costa un po' di più: solo dove serve.
+@export var strange := false
+@export_range(0.0, 2.0) var molten := 0.0           ## quanta luce fa il liquido
+@export_range(0.0, 1.0) var crust := 0.0            ## 0 acqua con correnti luminose, 1 lava con la crosta
+@export var hot_color := Color(1.0, 0.34, 0.06)
+@export var core_color := Color(1.0, 0.86, 0.42)
+@export var crust_color := Color(0.10, 0.075, 0.075)
+@export_range(0.0, 2.0) var veins := 0.0
+@export var vein_color := Color(0.30, 1.0, 0.45)
+## Colori delle luci sugli oggetti, al posto di quelli della guerra (finestre, piste, fuochi). Vuoto: quelli di sempre.
+@export var glow_tints := PackedColorArray()
+@export var smoke_tint := Color(1.0, 1.0, 1.0)
+
 @export_group("Suoli e viaggio")
+## Oggetti dello scenario: cartella dentro assets/environments/props. Vuoto: quelli del Pacifico.
+@export var atlas: StringName = &""
 ## Texture dei sei strati: sabbia, erba, roccia, terra, chioma o neve, barriera.
 @export var soils := PackedStringArray(["sand", "grass", "rock", "dirt", "canopy", "reef"])
 @export var later: SceneryTheme
 
-const _FIXED: PackedStringArray = ["soils", "later", "weather", "beach_width", "snow_line"]
+const _FIXED: PackedStringArray = ["soils", "later", "weather", "beach_width", "snow_line", "crust"]
 
 
 ## Tema intermedio: numeri e colori sfumati, il resto dal tema di partenza.

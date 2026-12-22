@@ -8,7 +8,7 @@ enum Ground { DEEP_WATER = 0, SHALLOW_WATER = 1, BEACH = 2, OPEN = 3, ROCK = 6, 
 
 const FOLDER := "res://assets/environments/levels/%s/"
 const LEVELS: Array[StringName] = [&"coral_sea", &"port_moresby", &"midway", &"aleutians", &"guadalcanal", &"eastern_solomons",
-	&"henderson_field", &"santa_cruz", &"cape_esperance", &"buna_gona", &"ironbottom_sound"]
+	&"henderson_field", &"santa_cruz", &"cape_esperance", &"buna_gona", &"ironbottom_sound", &"volcano"]
 const FIELD := 360.0
 const HALF_MAP := 512.0
 const KIND_CELL := 4.0

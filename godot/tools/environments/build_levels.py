@@ -13,18 +13,29 @@ from PIL import Image
 from scipy import ndimage as nd
 from terrain import *
 QUI = os.path.dirname(os.path.abspath(__file__)); RADICE = os.path.join(QUI, '..', '..', 'assets', 'environments')
-SPR = json.load(open(f'{RADICE}/props/props.json')); L = LY * CELLA
+from levels import LIVELLI, ATLANTI, CORTI
+SPR = {}; SPR_ALT = {}; L = LY * CELLA
+def usa_atlante(nome):
+    """gli oggetti disponibili dipendono dal mondo: ogni capitolo ha il suo atlante (ATLANTI in levels.py)"""
+    SPR.clear(); SPR.update(json.load(open(f"{RADICE}/props/{nome + '/' if nome else ''}props.json"))); SPR_ALT.clear(); SPR_ALT.update({v[0]: v[13] for v in SPR.values()})
 SUOLO = dict(abisso=0, basso=1, spiaggia=2, aperto=3, foresta=4, roccia=5, base=6, strada=7, ferrovia=8)
 ss = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 def smax(a, b, k=18.): h = np.clip(.5 + .5 * (a - b) / k, 0, 1); return b * (1 - h) + a * h + k * h * (1 - h)
 
+def cuci(a, verso=1, raggio=190.):
+    """rende il campo speculare (verso -1: antispeculare) attorno alla giunzione y=0: il giro dopo della mappa, girato, combacia"""
+    k = ss(raggio, 0, np.abs(dy(griglia()[1], 0))); return (a * (1 - k * .5) + verso * a[:, ::-1] * k * .5).astype(np.float32)
+
 class Mappa:
-    def __init__(s, seme, spiaggia=11., barriera=46., freddo=False, frastaglio=1.0, foresta=.5, fondale=52., erba_alta=0., grana_foresta=256.):
+    def __init__(s, seme, spiaggia=11., barriera=46., freddo=False, frastaglio=1.0, foresta=.5, fondale=52., erba_alta=0., grana_foresta=256., cucita=False):
+        s.cucita = cucita
         s.seme = seme; s.r = np.random.default_rng(seme); s.X, s.Y = griglia(); s.bw = spiaggia; s.dr = barriera; s.freddo = freddo; s.soglia = foresta; s.fondale = fondale; s.kunai = erba_alta; s.gf = grana_foresta
-        s.w1 = fbm(LX, LY, CELLA, 512., 5, seme); s.w2 = fbm(LX, LY, CELLA, 512., 5, seme + 7); s.n1 = fbm(LX, LY, CELLA, 128., 5, seme + 13); s.n2 = fbm(LX, LY, CELLA, 256., 4, seme + 29)
+        s.w1 = s.nebbia(512., 5, seme, verso=-1); s.w2 = s.nebbia(512., 5, seme + 7); s.n1 = s.nebbia(128., 5, seme + 13); s.n2 = s.nebbia(256., 4, seme + 29)
         a = 88 * frastaglio; s.x = s.X + s.w1 * a; s.y = s.Y + s.w2 * a; s.fr = frastaglio
         s.F = np.full((LY, LX), -500., np.float32); s.P = s.F.copy(); s.K = np.zeros((LY, LX), np.float32); s.D = s.K.copy(); s.V = np.ones((LY, LX), np.float32); s.B = s.K.copy()
-        s.acqua = []; s.oggetti = []; s.strisce = []; s.luci = []; s.fumi = []; s.occ = np.zeros((LY, LX), bool); s.piane = []; s.dopo = []; s.scafi = []
+        s.acqua = []; s.oggetti = []; s.strisce = []; s.luci = []; s.fumi = []; s.occ = np.zeros((LY, LX), bool); s.piane = []; s.dopo = []; s.scafi = []; s.pozze = []; s.conche = []; s.coni = []; s.piastre = []; s.piano = 0.; s.rocce_ovunque = 0.
+    def nebbia(s, lung, ottave, seme, modo=0, verso=1):
+        a = fbm(LX, LY, CELLA, lung, ottave, seme, modo); return cuci(a, verso) if s.cucita else a
     # --- forme ---
     def isola(s, x, y, rx, ry, rot=0, monti=0., verde=1., piattaforma=None):
         c, k = math.cos(math.radians(rot)), math.sin(math.radians(rot)); u, v = s.x - x, dy(s.y, y); a, b = u * c + v * k, -u * k + v * c
@@ -52,6 +63,22 @@ class Mappa:
         s.K = np.maximum(s.K, k); s.V = np.where(g > 0, verde, s.V); return s
     def fiume(s, xf, y0, y1, larg):
         ys = np.arange(y0, y1 + 1, 24.); xs = np.array([xf(v) for v in ys]); s.acqua.append((xs.astype(np.float64), ys.astype(np.float64), larg)); return s
+    def lago(s, x, y, r, ry=None):
+        """liquido dentro la terra: laghi di lava, pozze di acido"""
+        s.pozze.append((x, y, r, ry or r)); return s
+    def cratere(s, x, y, r, prof=.5, orlo=.35, piatto=.0):
+        """conca con l'orlo rialzato; prof e orlo in frazioni del raggio, piatto = fondo in piano (0..1)"""
+        s.conche.append((x, y, r, prof, orlo, piatto)); return s
+    def cono(s, x, y, r, alto, bocca=.42):
+        """vulcano: pendici larghe, orlo a quota `alto`, dentro un lago di raggio r*bocca"""
+        s.coni.append((x, y, r, alto, bocca)); return s.lago(x, y, r * bocca)
+    def altopiano(s, q): s.piano = q; return s
+    def lastre(s, grana=150., canale=9., pieno=.8):
+        """banchisa: lastre di ghiaccio separate da canali d'acqua; pieno = quante lastre restano"""
+        from scipy.spatial import cKDTree
+        nx, ny = int(1500 / grana), int(L / grana); r = s.r; g = np.stack(np.meshgrid(np.arange(nx), np.arange(ny)), -1).reshape(-1, 2) + r.uniform(.08, .92, (nx * ny, 2)); p = g * [1500 / nx, L / ny] - [750, 0]; k = np.arange(len(p))
+        P = np.concatenate([p + [0, d] for d in (-L, 0, L)]); K = np.concatenate([k] * 3); d, i = cKDTree(P).query(np.stack([(s.X + s.w1 * 26 + s.n1 * 9).ravel(), (s.Y + s.w2 * 26).ravel()], 1), k=2); via = r.uniform(size=len(p)) > pieno
+        f = ((d[:, 1] - d[:, 0]) * .5 - canale * (.35 + 1.3 * r.uniform(size=len(p))[K[i[:, 0]]])).reshape(s.F.shape); f = np.where(via[K[i[:, 0]]].reshape(f.shape), -np.abs(f) - 6, f); s.F = np.maximum(s.F, f.astype(np.float32)); return s
     def spiana(s, x, y, w, h, terra=0.): s.piane.append((x, y, w / 2, h / 2, terra)); return s
     # --- rilievo ---
     def componi(s):
@@ -65,15 +92,26 @@ class Mappa:
         for xs, ys, w in s.acqua:
             d, _ = polilinea(s.X + s.w1 * 60 + s.n2 * 22, s.Y + s.w2 * 60 + s.n1 * 10, xs, ys, L); d = d + s.n1 * 6 + asciutto * 300; lw = w * (1 + .35 * s.n2); s.riva = np.minimum(s.riva, d - lw / 2)
             s.F = np.where(s.F > 0, -smax(-s.F, (lw / 2 - d) * 1.0, 6.), s.F).astype(np.float32); s.P = np.where(d < lw / 2 + 8, np.maximum(s.P, 60), s.P)
+        for x, y, a, b in s.pozze:
+            q = np.sqrt(((s.X - x + s.w1 * 30) / a) ** 2 + ((dy(s.Y, y) + s.w2 * 30) / b) ** 2); f = min(a, b) * (1 - q) + s.n1 * min(20, min(a, b) * .3); s.F = np.minimum(s.F, -f).astype(np.float32); s.K *= ss(.9, 1.7, q)
         s.limo = ss(-90, 0, terra0) * ss(26, 0, s.riva); argine = ss(-20, 20, terra0) * ss(15, 5, s.riva + s.n1 * 6)
+        if s.cucita: s.F, s.P, s.limo = cuci(s.F, 1, 60.), cuci(s.P, 1, 60.), cuci(s.limo, 1, 60.)
         s.d = distanza(s.F); s.pd = distanza(s.P); g = np.clip(s.d, 0, None)
-        cresta = fbm(LX, LY, CELLA, 512., 6, s.seme + 41, 1); colli = fbm(LX, LY, CELLA, 256., 5, s.seme + 43) * .5 + .5; m = ss(6, 150, g)
+        cresta = s.nebbia(512., 6, s.seme + 41, 1); colli = s.nebbia(256., 5, s.seme + 43) * .5 + .5; m = ss(6, 150, g)
         alto = s.K * .62 * m * (.25 + 1.25 * cresta) * (.6 + .8 * colli); h = 1.2 + np.minimum(g, 40) * .06 + colli * 5 * ss(16, 90, g) * (1 - s.B) + alto
         if s.K.max() > 5:
             e = erodi(h, (g > 14) * 1., 40); k = ss(3, 22, alto); h = h * (1 - k) + (e * 1.05) * k
+        if s.piano: h = h + s.piano * ss(0, 60, g)
+        for x, y, r, prof, orlo, piatto in s.conche:
+            q = np.hypot(s.X - x + s.w1 * r * .10, dy(s.Y, y) + s.w2 * r * .10) / r * (1 + .05 * s.n1); fondo = np.maximum(q, piatto); conca = np.where(q < 1, (fondo ** 2 - 1) * prof * r + orlo * r * .5, orlo * r * .5 * np.exp(-(q - 1) * 3.4)); h = np.where(q < 1, np.minimum(h, h * q ** 2 + s.piano * (1 - q ** 2)), h) + conca * ss(3.2, 1.6, q)
+        for x, y, r, alto, bocca in s.coni:
+            q = np.hypot(s.X - x + s.w1 * 26, dy(s.Y, y) + s.w2 * 26) / r * (1 + .06 * s.n1); solchi = .72 + .5 * cresta
+            fuori = alto * np.exp(-np.maximum(q - 1, 0) * 1.35) * (1 - (1 - solchi) * ss(1., 1.5, q)); h = np.where(q < 1, alto * ss(bocca, 1.02, q) ** .8 + 1, np.maximum(h, fuori * ss(3.6, 2.2, q) + h * ss(1., 2.6, q)))
+        h = np.clip(h, .5, 159)
+        if s.cucita: h = cuci(h, 1, 40.)
         s.H = np.where(s.d > 0, h, 0).astype(np.float32)
         # --- mare: laguna, cresta della barriera, scarpata ---
-        o = np.clip(-s.d, 0, None); pd = s.pd; pezze = ss(.52, .66, fbm(LX, LY, CELLA, 64., 4, s.seme + 53) * .5 + .5 + .12 * s.n2)
+        o = np.clip(-s.d, 0, None); pd = s.pd; pezze = ss(.52, .66, s.nebbia(64., 4, s.seme + 53) * .5 + .5 + .12 * s.n2)
         if s.freddo: prof = np.minimum(o * .30, 14) + np.clip(o - 40, 0, None) * .35; cor = np.zeros_like(o); fra = np.zeros_like(o)
         else:
             lag = np.minimum(1.0 + o * .12, 1.2 + np.clip(pd - 14, 0, 80) * .10); lag = np.minimum(lag, 8.5) * (1 - .62 * pezze * ss(10, 30, o)); cr = np.exp(-((pd - 9) / 8.) ** 2) * ss(4, 22, o)
@@ -83,7 +121,7 @@ class Mappa:
         prof = prof + np.clip(prof - 10, 0, None) * s.w2 * .5; s.prof = np.clip(prof, 0, s.fondale + 8 * s.w1); s.cor, s.fra = cor, fra
         nx, ny, ao = luce(s.H * .95); s.nx, s.ny = nx, ny; s.pend = np.hypot(nx, ny); s.om = ombra(s.H * .8, CELLA, *SOLE, 70); s.ao = ao
         s.roc = np.clip(ss(.55, .78, s.pend + .10 * s.n1) * ss(8, 26, s.H) + (ss(26, 40, s.H * (1 + .3 * s.n1)) if s.freddo else 0), 0, 1) * (s.d > 0)
-        ff = fbm(LX, LY, CELLA, s.gf, 5, s.seme + 61) * .5 + .5; f = ss(s.soglia - .03, s.soglia + .09, ff + .10 * ss(20, 90, s.H)) * ss(s.bw + 3, s.bw + 16, s.d + 8 * s.n1)
+        ff = s.nebbia(s.gf, 5, s.seme + 61) * .5 + .5; f = ss(s.soglia - .03, s.soglia + .09, ff + .10 * ss(20, 90, s.H)) * ss(s.bw + 3, s.bw + 16, s.d + 8 * s.n1)
         s.fo = f * s.V * (1 - s.D) * (1 - s.B) * (1 - .8 * s.roc); s.dirt = np.maximum(s.D, argine * .9) * (s.d > 0); s.cor = s.cor * (1 - s.limo); s.fra = s.fra * (1 - s.limo)
         s.corso = s.corsi()
         for q in s.dopo: q()
@@ -116,11 +154,11 @@ class Mappa:
                 if j[a, b, 2] < s.leggi(prob, x, y) and n < massimo:
                     e = nomi[int(j[a, b, 3] * 997) % len(nomi)]; n += s.metti(e, x, y, s.r.uniform(*sc), m=m, sotto=sotto)
         return n
-    def striscia(s, tipo, punti, larg, quota=None):
+    def striscia(s, tipo, punti, larg, aspetto=None):
         """pista, strada o ferrovia lungo una spezzata; tipo: coral, steel, road, rail"""
         xs = np.array([p[0] for p in punti], float); ys = np.array([p[1] for p in punti], float); d, _ = polilinea(s.X, s.Y, xs, ys, L); s.occ |= d < larg / 2 + 3
-        k = ss(larg / 2 + 12, larg / 2, d + s.n1 * 6); s.fo *= 1 - ss(larg / 2 + 14, larg / 2 + 4, d + (s.n1 * 22 + s.n2 * 16 if larg > 40 else s.n1 * 6)); s.dirt = np.maximum(s.dirt, k * (.75 if larg > 40 else .45) * (s.d > 0)); s.strisce.append((tipo, [(round(float(a), 1), round(float(b), 1)) for a, b in punti], larg)); s.roc *= 1 - k
-    def strada(s, f, y0, y1, tipo='road', larg=20, passo=24, guado=5):
+        k = ss(larg / 2 + 12, larg / 2, d + s.n1 * 6); s.fo *= 1 - ss(larg / 2 + 14, larg / 2 + 4, d + (s.n1 * 22 + s.n2 * 16 if larg > 40 else s.n1 * 6)); s.dirt = np.maximum(s.dirt, k * (.75 if larg > 40 else .45) * (s.d > 0)); s.strisce.append((tipo, [(round(float(a), 1), round(float(b), 1)) for a, b in punti], larg, aspetto)); s.roc *= 1 - k
+    def strada(s, f, y0, y1, tipo='road', larg=20, passo=24, guado=5, aspetto=None):
         """strada o ferrovia lungo x=f(y): si interrompe in acqua, con un ponte se il guado e' corto (meno di `guado` passi)"""
         ys = np.arange(y0, y1 + 1, passo); xs = np.array([f(v) for v in ys]); a = np.array([s.leggi(s.d, u, v) > 2 for u, v in zip(xs, ys)]); i = 0; tratti = []
         while i < len(ys):
@@ -131,7 +169,7 @@ class Mappa:
             if (j - i) * passo > 180: tratti.append((i, j))
             i = j + 1
         for i, j in tratti:
-            s.striscia(tipo, list(zip(xs[i:j + 1], ys[i:j + 1])), larg)
+            s.striscia(tipo, list(zip(xs[i:j + 1], ys[i:j + 1])), larg, aspetto)
             k = i
             while k <= j:
                 if a[k]: k += 1; continue
@@ -256,20 +294,19 @@ class Mappa:
         B = np.dstack([u8(s.nx * .5 + .5), u8(s.ny * .5 + .5), u8(np.where(su, (1 - .50 * s.om) * s.ao / 1.12, 1 - s.limo)), u8(np.where(su, s.dirt, s.fra))])
         for n, a in (('map_a', A), ('map_b', B)): Image.fromarray(a[::-1]).save(f'{out}/{n}.webp', lossless=True, quality=60, method=4, exact=True)
         k = np.where(su, 3, np.where(s.prof < 9, 1, 0)); k = np.where(su & (s.d < s.bw * .9), 2, k); k = np.where(su & (s.fo > .45), 4, k); k = np.where(su & (s.roc > .5), 5, k); k = np.where(su & (s.B > .6), 6, k)
-        for t, p, w in s.strisce:
+        for t, p, w, _ in s.strisce:
             d, _ = polilinea(s.X, s.Y, np.array([q[0] for q in p], float), np.array([q[1] for q in p], float), L); k = np.where(d < w / 2 - 1, dict(road=7, rail=8).get(t, 6), k)
         for n, x, y in s.scafi:
             g = math.radians(int(n[-3:])); a = (s.X - x) * math.sin(g) + dy(s.Y, y) * math.cos(g); b = (s.X - x) * math.cos(g) - dy(s.Y, y) * math.sin(g)
             k = np.where((np.abs(a) < SPR_LUNGO[n[:12]]) & (np.abs(b) < 17) & ~su, 5, k)
         Image.fromarray(k[::2, ::2].astype(np.uint8)[::-1]).save(f'{out}/kind.png')
-        o = sorted(s.oggetti, key=lambda q: (q[5] == 0, SPR_ALT[q[0]] + q[4])); dati = dict(length=int(L), props=[v for q in o for v in (q[0], round(q[1] * 4), round(q[2] * 4), round(q[3] * 100), round(q[4] * 4), q[5])],
-            rivers=[[v for q in c for v in q] for c in s.corso], strips=[[t, w, [c for q in p for c in q]] for t, p, w in s.strisce], lights=[[round(float(v), 1) for v in q] for q in s.luci], smokes=[[round(float(v), 2) for v in q] for q in s.fumi])
+        o = sorted(s.oggetti, key=lambda q: (q[5] == 0, SPR_ALT[q[0]] + q[4])); dati = dict(length=int(L), **({'sewn': True} if s.cucita else {}), props=[v for q in o for v in (q[0], round(q[1] * 4), round(q[2] * 4), round(q[3] * 100), round(q[4] * 4), q[5])],
+            rivers=[[v for q in c for v in q] for c in s.corso], strips=[[t, w, [c for q in p for c in q]] + ([v] if v else []) for t, p, w, v in s.strisce], lights=[[round(float(v), 1) for v in q] for q in s.luci], smokes=[[round(float(v), 2) for v in q] for q in s.fumi])
         json.dump(dati, open(f'{out}/layout.json', 'w'), separators=(',', ':')); print(f"{idl}: {len(o)} oggetti, terra {su.mean():.0%}, quota max {s.H.max():.0f}, {sum(os.path.getsize(out + '/' + f) for f in os.listdir(out)) // 1024} KB", flush=True)
 SPR_LUNGO = dict(relitto_nave=92, relitto_port=108, relitto_tras=72)     # mezza lunghezza degli scafi, in unita'
-SPR_ALT = {v[0]: v[13] for v in SPR.values()}
 sen = lambda a, p, f=0., b=0.: (lambda y: b + a * np.sin(y / p + f))
 
-from levels import LIVELLI
 if __name__ == '__main__':
     for i in sys.argv[1:] or LIVELLI:
-        t = time.time(); LIVELLI[i](Mappa).salva(i); print('   ', round(time.time() - t, 1), 's', flush=True)
+        if i in CORTI and LY == 4096: import subprocess; subprocess.run([sys.executable, __file__, i], env={**os.environ, 'RIGHE': '2048'}, check=True); continue
+        t = time.time(); usa_atlante(ATLANTI.get(i, '')); LIVELLI[i](Mappa).salva(i); print('   ', round(time.time() - t, 1), 's', flush=True)

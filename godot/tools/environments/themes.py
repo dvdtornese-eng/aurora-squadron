@@ -1,17 +1,21 @@
 """Aspetto degli undici teatri: scrive resources/environments/<id>.tres. Uso: python3 themes.py
 `later` e' lo stesso teatro alla fine del livello."""
 import os
+from levels import ATLANTI
 USCITA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'resources', 'environments')
 V=lambda *a:('V',)+a
 def tema(id,later=None,**k):
+    if id in ATLANTI:k['atlas']=ATLANTI[id]
     def f(v):
         if isinstance(v,tuple) and v and v[0]=='V':return 'Vector3(%s, %s, %s)'%v[1:]
         if isinstance(v,tuple):return 'Color(%s, %s, %s, 1)'%v
+        if isinstance(v,bool):return 'true' if v else 'false'
+        if isinstance(v,list) and isinstance(v[0],tuple):return 'PackedColorArray(%s)'%', '.join(str(x) for q in v for x in q)
         if isinstance(v,list):return 'PackedStringArray(%s)'%', '.join('"%s"'%x for x in v)
         if isinstance(v,str):return '&"%s"'%v
         return str(v)
     out='[gd_resource type="Resource" script_class="SceneryTheme" load_steps=%d format=3]\n\n[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]\n\n'%(3 if later else 2)
-    if later: out+='[sub_resource type="Resource" id="later"]\nscript = ExtResource("1")\n'+''.join(f'{a} = {f(v)}\n' for a,v in {**k,**later}.items() if a!='soils')+'\n'
+    if later: out+='[sub_resource type="Resource" id="later"]\nscript = ExtResource("1")\n'+''.join(f'{a} = {f(v)}\n' for a,v in {**k,**later}.items() if a not in('soils','atlas','glow_tints','strange'))+'\n'
     out+='[resource]\nscript = ExtResource("1")\n'+''.join(f'{a} = {f(v)}\n' for a,v in k.items())+('later = SubResource("later")\n' if later else '')
     open(f'{USCITA}/{id}.tres','w').write(out)
 G=dict(grass_tint=(.92,.95,.90),grass_tint_b=(1.02,.98,.82))
@@ -49,3 +53,10 @@ tema('buna_gona',**giungla,sun_tint=(1.10,.94,.78),shade_tint=(.33,.38,.55),haze
 # 11 notte di tempesta, navi in fiamme
 tema('ironbottom_sound',**G,sun_tint=(.52,.65,.84),shade_tint=(.17,.23,.36),haze_color=(.14,.21,.32),haze=.08,mist=.3,saturation=.72,water_shallow=(.14,.34,.43),water_deep=(.038,.115,.200),sky_tint=(.36,.46,.60),glint=.8,glint_color=(.75,.86,1.0),waves=1.5,whitecaps=.52,caustics=0.0,clouds=.8,cloud_lit=(.34,.42,.54),cloud_dark=(.10,.14,.22),veil=.34,veil_color=(.20,.26,.36),cloud_shadow=.4,high_clouds=.5,lightning=.5,flares=.8,night_lights=1.3,weather='storm',foam_color=(.78,.86,.95),actor_light=(.76,.84,1.0),shadow_strength=.4,
   later=dict(sun_tint=(.50,.58,.76),haze_color=(.17,.20,.30),lightning=1.0,veil=.38,weather='embers'))
+
+# --- i mondi dopo l'esplosione ---
+# 12 vulcano: basalto nero e lava, cenere e braci nell'aria
+tema('volcano',strange=True,molten=1.0,crust=1.0,hot_color=(1.0,.30,.04),core_color=(1.0,.84,.36),crust_color=(.13,.09,.085),veins=.75,vein_color=(1.0,.30,.05),soils=['ash','basalt','rock_dark','ash','rock_dark','reef'],
+  sun_tint=(1.06,.92,.84),shade_tint=(.42,.36,.42),haze_color=(.50,.34,.30),haze=.05,mist=.30,saturation=.95,shadow_strength=.55,beach_width=7.0,sand_tint=(.80,.76,.76),grass_tint=(1.0,.96,.96),grass_tint_b=(1.35,1.18,1.10),rock_tint=(.80,.74,.76),
+  clouds=.35,cloud_alpha=.55,high_clouds=.25,cloud_lit=(.62,.52,.50),cloud_dark=(.24,.19,.22),cloud_shadow=.25,veil=.10,veil_color=(.42,.30,.28),night_lights=1.0,glow_tints=[(1.0,.42,.10,.66),(1.0,.62,.22,.0),(1.0,.30,.08,1.0)],smoke_tint=(1.0,.90,.86),weather='embers',actor_light=(1.04,.95,.90),
+  later=dict(sun_tint=(.86,.70,.68),shade_tint=(.32,.26,.34),haze_color=(.42,.22,.18),molten=1.25,veins=1.1,weather='ash',actor_light=(1.0,.88,.82)))

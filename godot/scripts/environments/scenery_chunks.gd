@@ -12,6 +12,8 @@ var count := 0
 var strips: Array[Dictionary] = []       ## {mesh, kind, from, to}
 
 var _map: SceneryMap
+var _folder := PROPS
+var _glow_colors: Array[Color] = GLOW_COLORS
 var _quality := 0
 var _parts: Array[Dictionary] = []               ## per ogni tratto di mappa: {shadow, props, glow, smoke}
 var _turned: Array[Dictionary] = []              ## gli stessi tratti per i giri di mappa specchiati
@@ -55,7 +57,16 @@ static func halo(radius: float, color: Color) -> ArrayMesh:
 	return b.mesh()
 
 
-func build(map: SceneryMap, quality: int) -> void:
+## Dove stanno gli oggetti di un tema (SceneryTheme.atlas).
+static func folder(atlas: StringName) -> String:
+	return PROPS if atlas == &"" else PROPS + atlas + "/"
+
+
+func build(map: SceneryMap, quality: int, theme: SceneryTheme) -> void:
+	_folder = folder(theme.atlas)
+	if not theme.glow_tints.is_empty():
+		_glow_colors = []
+		_glow_colors.assign(Array(theme.glow_tints))
 	_map = map
 	_quality = quality
 	count = ceili(map.length / SIZE)
@@ -91,7 +102,7 @@ func part_at(index: int) -> Dictionary:
 
 
 func _load_table() -> void:
-	var index: Dictionary = (load(PROPS + "props.json") as JSON).data
+	var index: Dictionary = (load(_folder + "props.json") as JSON).data
 	_table.resize(index.size())
 	_sway.resize(index.size())
 	_mirror.resize(index.size())
@@ -133,8 +144,8 @@ static func _tile(e: PackedFloat32Array, first: int, size: Vector2, turned: bool
 ## side: verso della mappa, vedi SceneryMap.loop_side(). index: -1 per tutta la mappa, altrimenti il solo tratto da rifare, tagliato
 ## all'ultima costa.
 func _build_props(parts: Array[Dictionary], side: float, index: int = -1) -> void:
-	var size := Vector2((load(PROPS + "props.webp") as Texture2D).get_size())
-	var ssize := Vector2((load(PROPS + "props_shadow.png") as Texture2D).get_size())
+	var size := Vector2((load(_folder + "props.webp") as Texture2D).get_size())
+	var ssize := Vector2((load(_folder + "props_shadow.png") as Texture2D).get_size())
 	var top: Array[Batch] = []
 	var low: Array[Batch] = []
 	for _k in parts.size():
@@ -201,7 +212,7 @@ func _build_strips(map: SceneryMap) -> void:
 			if i > 0:
 				var n: int = i * 2
 				b.i.append_array([n - 2, n - 1, n + 1, n - 2, n + 1, n])
-		strips.append({mesh = b.mesh(), kind = StringName(s[0]), from = minf(p[0].y, p[-1].y) - half, to = maxf(p[0].y, p[-1].y) + half})
+		strips.append({mesh = b.mesh(), kind = StringName(s[0]), look = StringName(s[3] if s.size() > 3 else s[0]), from = minf(p[0].y, p[-1].y) - half, to = maxf(p[0].y, p[-1].y) + half})
 	# prima le strade, poi le ferrovie, poi le piste: gli incroci restano puliti
 	var order: Array[StringName] = [&"road", &"rail", &"coral", &"steel"]
 	strips.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.kind) < order.find(b.kind))
@@ -220,7 +231,7 @@ func _build_lights(parts: Array[Dictionary], side: float, index: int = -1) -> vo
 		if index >= 0 and (k != only or _beyond_coast(Vector2(l[0], l[1]), 60.0, index)):
 			continue
 		var r: float = l[2]
-		glow[k if index < 0 else 0].quad(Rect2(l[0] * side - r, l[1] - k * SIZE - r, r * 2.0, r * 2.0), full, GLOW_COLORS[int(l[3])])
+		glow[k if index < 0 else 0].quad(Rect2(l[0] * side - r, l[1] - k * SIZE - r, r * 2.0, r * 2.0), full, _glow_colors[int(l[3])])
 	for l: Array in _map.layout.smokes:
 		var k: int = clampi(int(l[1] / SIZE), 0, count - 1)
 		if index >= 0 and (k != only or _beyond_coast(Vector2(l[0], l[1]), 100.0, index)):
