@@ -118,7 +118,16 @@ const OPEN = {
 		console.log('telefono simulato: ' + phone.name);
 		run('xcrun', 'simctl', 'bootstatus', phone.udid, '-b');
 		shoot = async (name) => run('xcrun', 'simctl', 'io', phone.udid, 'screenshot', '--type=jpeg', name + '.jpg');
-		run('xcrun', 'simctl', 'openurl', phone.udid, url);
+		// Appena acceso il telefono è lento e a volte non risponde: si riprova.
+		for (let left = 5; ; left--) {
+			try {
+				run('xcrun', 'simctl', 'openurl', phone.udid, url);
+				break;
+			} catch (error) {
+				if (!left) throw error;
+				await new Promise((resolve) => { setTimeout(resolve, 15000); });
+			}
+		}
 		return () => run('xcrun', 'simctl', 'shutdown', phone.udid);
 	},
 };
