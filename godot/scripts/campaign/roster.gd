@@ -52,13 +52,10 @@ const INFO := {
 	&"orbiter": ["ORBITER", "Ringed sentry", 11, [&"gunship", &"hammer"]],
 	&"obelisk": ["OBELISK", "It wakes when you are near", 11, [&"flak"]],
 	&"reaver": ["REAVER", "Alien cruiser", 11, [&"titan"]],
+	&"lance": ["LANCE", "It aims, then it falls", 11, [&"lancer"]],
 }
 ## Attori annunciati ma non ancora disegnati: il copione li salta e la parte resta a chi c'era. Chi li consegna li toglie da qui.
-static var drafts: Array[StringName] = [
-	&"spore", &"stinger", &"serpent", &"manta", &"crawler", &"maw", &"bloom",
-	&"drone", &"gyro", &"razor", &"walker", &"pylon", &"gyro_heavy", &"foundry", &"skimmer",
-	&"wisp", &"saucer", &"strider", &"orbiter", &"obelisk", &"reaver",
-]
+static var drafts: Array[StringName] = []
 
 
 static func display_name(id: StringName) -> String:

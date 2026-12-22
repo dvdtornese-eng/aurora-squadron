@@ -2,7 +2,11 @@ class_name GameAudio
 extends Node
 ## Traduce ciò che succede nella partita in suoni e musica. I nomi degli eventi sono in scripts/audio/catalogo.gd.
 
-const BOSS_MUSIC := {&"carrier": &"boss_portaerei", &"reapers": &"boss_caccia", &"nightwing": &"boss_bombardieri", &"dread": &"boss_corazzata"}
+const BOSS_MUSIC := {&"carrier": &"boss_portaerei", &"reapers": &"boss_caccia", &"nightwing": &"boss_bombardieri", &"dread": &"boss_corazzata",
+	&"zeppelin": &"boss_portaerei", &"land_cruiser": &"boss_corazzata", &"flagship": &"boss_portaerei",
+	&"kraken": &"boss_corazzata", &"queen": &"boss_caccia", &"drowned_king": &"boss_corazzata",
+	&"hammerhead": &"boss_caccia", &"arachne": &"boss_corazzata", &"overseer": &"boss_bombardieri",
+	&"harvester": &"boss_bombardieri", &"hive_mind": &"boss_corazzata"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
 
 ## Rumore di fondo per ogni tempo dello scenario (`SceneryTheme.weather`): cicli e volume.

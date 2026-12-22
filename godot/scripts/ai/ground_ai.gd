@@ -23,7 +23,7 @@ static func _move(s: Sim, e: Enemy, dt: float) -> void:
 	match e.kind:
 		Kind.TANK:
 			if e.on_road:
-				_follow_road(s, e, dt, 14.0)
+				_follow_road(s, e, dt, 14.0 * Species.pace(s, e))
 			else:
 				_roam(s, e, dt)
 		Kind.TRUCK:
@@ -58,7 +58,7 @@ static func _follow_road(s: Sim, e: Enemy, dt: float, speed: float) -> void:
 
 ## Un carro fuori strada guarda poco avanti e gira prima di acqua, case, boschi e rocce.
 static func _roam(s: Sim, e: Enemy, dt: float) -> void:
-	var sp := 8.0 if e.heavy else 12.0
+	var sp := (8.0 if e.heavy else 12.0) * Species.pace(s, e)
 	var nx := e.x + cos(e.dir) * sp * dt
 	var nw := e.wy - sin(e.dir) * sp * dt
 	var clear := true
@@ -87,6 +87,8 @@ static func _sail(s: Sim, e: Enemy, dt: float) -> void:
 	match e.ship:
 		Enemy.Ship.TORPEDO:
 			freq = 1.2
+			if e.id == &"serpent":
+				Species.dive(e)
 		Enemy.Ship.DESTROYER:
 			freq = 0.3
 			amp = 16.0
@@ -110,6 +112,8 @@ static func _sail(s: Sim, e: Enemy, dt: float) -> void:
 
 
 static func _fire(s: Sim, e: Enemy, dt: float, in_range: bool) -> void:
+	if Species.shoot(s, e, dt, in_range):
+		return
 	if e.kind == Kind.SHIP:
 		_ship_fire(s, e, dt, in_range)
 		return

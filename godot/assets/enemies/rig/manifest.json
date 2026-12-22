@@ -1,0 +1,92 @@
+{
+ "glow_cyan": {
+  "file": "glow_cyan.webp",
+  "w": 16,
+  "h": 16,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 9.0,
+  "length": 9.0
+ },
+ "glow_green": {
+  "file": "glow_green.webp",
+  "w": 16,
+  "h": 16,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 9.0,
+  "length": 9.0
+ },
+ "glow_orange": {
+  "file": "glow_orange.webp",
+  "w": 16,
+  "h": 16,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 9.0,
+  "length": 9.0
+ },
+ "glow_red": {
+  "file": "glow_red.webp",
+  "w": 16,
+  "h": 16,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 9.0,
+  "length": 9.0
+ },
+ "glow_violet": {
+  "file": "glow_violet.webp",
+  "w": 16,
+  "h": 16,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 9.0,
+  "length": 9.0
+ },
+ "rotor2": {
+  "file": "rotor2.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 39.5,
+  "length": 36.0
+ },
+ "rotor3": {
+  "file": "rotor3.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 38.5,
+  "length": 36.5
+ },
+ "rotor5": {
+  "file": "rotor5.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 39.0,
+  "length": 38.2
+ },
+ "rotor_big": {
+  "file": "rotor_big.webp",
+  "w": 100,
+  "h": 100,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 98.7,
+  "length": 98.7
+ }
+}

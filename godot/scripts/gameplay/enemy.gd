@@ -63,6 +63,11 @@ var cd := 1.0
 var volley := 0
 var burst := 0
 var burst_t := 0.0
+## Quanto si è caricato prima di sparare, da 0 a 1: si vede, così il colpo si può evitare.
+var charge := 0.0
+## Momento della manovra in corso (Species) e da quanto dura.
+var stance := 0
+var stance_t := 0.0
 
 # ---- navi e treni ----
 var ship := Ship.GUNBOAT
