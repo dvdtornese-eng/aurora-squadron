@@ -132,7 +132,7 @@ static func _mirrored(key: String, index: Dictionary) -> String:
 ## Se si rifà un solo tratto (index), dice se un oggetto largo size sta oltre l'ultima costa. at: posizione sulla mappa.
 func _beyond_coast(at: Vector2, size: float, index: int) -> bool:
 	var loop: int = floori(float(index) / count)
-	return _map.sea_margin(SceneryMap.to_field(at.x, loop), at.y + loop * _map.length) < size * 0.5 + 6.0
+	return _map.sea_margin(_map.to_field(at.x, loop), at.y + loop * _map.length) < size * 0.5 + 6.0
 
 
 ## Riquadro di un oggetto nell'atlante (first: dove iniziano x, y, larghezza, altezza); turned lo specchia da destra a sinistra.

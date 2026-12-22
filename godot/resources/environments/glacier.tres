@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="SceneryTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]
+
+[sub_resource type="Resource" id="later"]
+script = ExtResource("1")
+crust = 0.0
+molten = 0.5
+hot_color = Color(0.1, 0.8, 0.72, 1)
+core_color = Color(0.7, 1.0, 0.92, 1)
+veins = 1.0
+vein_color = Color(0.16, 1.0, 0.62, 1)
+sun_tint = Color(0.66, 0.72, 0.98, 1)
+shade_tint = Color(0.22, 0.32, 0.6, 1)
+haze_color = Color(0.36, 0.5, 0.72, 1)
+haze = 0.05
+mist = 0.26
+saturation = 1.0
+beach_width = 9.0
+sand_tint = Color(0.96, 1.0, 1.04, 1)
+grass_tint = Color(0.9, 0.94, 1.0, 1)
+grass_tint_b = Color(0.98, 0.99, 1.02, 1)
+rock_tint = Color(0.92, 0.96, 1.1, 1)
+water_absorb = Vector3(0.34, 0.1, 0.06)
+water_shallow = Color(0.1, 0.44, 0.56, 1)
+water_deep = Color(0.015, 0.105, 0.205, 1)
+sky_tint = Color(0.62, 0.76, 0.9, 1)
+glint = 0.5
+waves = 0.6
+whitecaps = 0.0
+caustics = 0.0
+clouds = 0.35
+cloud_alpha = 0.6
+high_clouds = 0.3
+cloud_lit = Color(0.96, 0.98, 1.0, 1)
+cloud_dark = Color(0.62, 0.72, 0.86, 1)
+veil = 0.1
+veil_color = Color(0.86, 0.92, 0.98, 1)
+night_lights = 1.1
+weather = &"snow"
+actor_light = Color(0.88, 0.94, 1.06, 1)
+
+[resource]
+script = ExtResource("1")
+strange = true
+crust = 0.0
+molten = 0.18
+hot_color = Color(0.1, 0.8, 0.72, 1)
+core_color = Color(0.7, 1.0, 0.92, 1)
+veins = 0.42
+vein_color = Color(0.16, 1.0, 0.62, 1)
+soils = PackedStringArray("ice", "snow", "rock_dark", "ice", "snow", "reef")
+sun_tint = Color(0.94, 0.9, 0.93, 1)
+shade_tint = Color(0.4, 0.52, 0.76, 1)
+haze_color = Color(0.7, 0.82, 0.94, 1)
+haze = 0.05
+mist = 0.26
+saturation = 1.0
+beach_width = 9.0
+sand_tint = Color(0.96, 1.0, 1.04, 1)
+grass_tint = Color(0.9, 0.94, 1.0, 1)
+grass_tint_b = Color(0.98, 0.99, 1.02, 1)
+rock_tint = Color(0.92, 0.96, 1.1, 1)
+water_absorb = Vector3(0.34, 0.1, 0.06)
+water_shallow = Color(0.1, 0.44, 0.56, 1)
+water_deep = Color(0.015, 0.105, 0.205, 1)
+sky_tint = Color(0.62, 0.76, 0.9, 1)
+glint = 0.5
+waves = 0.6
+whitecaps = 0.0
+caustics = 0.0
+clouds = 0.35
+cloud_alpha = 0.6
+high_clouds = 0.3
+cloud_lit = Color(0.96, 0.98, 1.0, 1)
+cloud_dark = Color(0.62, 0.72, 0.86, 1)
+veil = 0.1
+veil_color = Color(0.86, 0.92, 0.98, 1)
+night_lights = 0.5
+glow_tints = PackedColorArray(0.4, 1.0, 0.92, 0.0, 1.0, 0.76, 0.4, 0.0, 1.0, 0.3, 0.2, 1.0)
+weather = &"snow"
+actor_light = Color(0.97, 1.0, 1.04, 1)
+atlas = &"mutation_bonus"
+later = SubResource("later")

@@ -25,7 +25,7 @@ MONDI = {
         | _r((.80, .82, .66), .6, 'capanna_01_r045', 'capanna_02_r135', 'capanna_03', 'fusti_01', 'fusti_02', 'detriti_mare_01', 'detriti_mare_02', 'detriti_mare_03'),
     'mutation_bonus': _n(('seracco', 2), ('cristallo_ice', 2), ('cupola', 1), ('parabola', 1)) | _t((1.15, 1.2, 1.25), .7, roccia_neve=('roccia_neve', 4)) | _t((1.5, 1.9, 2.0), .35, gelato=('tentacolo', 3)) | _r((1.1, 1.15, 1.2), .6, 'relitto_aereo_01_r240', 'serbatoio_02', 'casse_01', 'casse_02', 'antenna_01'),
     'machines': _n(('rottami', 3), ('ingranaggio', 2), ('traliccio', 2), ('palazzo', 5), ('auto', 3), ('ciminiera', 1), ('server', 3), ('nucleo', 2), ('torre_macchina', 1)) | _t((1.25, .86, .66), .9, roccia_rossa=('roccia', 5)) | _t((.95, .85, .75), .6, secco=('albero_secco', 3))
-        | _r((.95, .86, .78), .8, 'relitto_aereo_01_r000', 'relitto_aereo_02_r120', 'serbatoio_01', 'serbatoio_02', 'fusti_01', 'fusti_03', 'casse_02', 'antenna_01', 'bruciato_01', 'bruciato_02'),
+        | _r((.86, .50, .34), .35, 'relitto_aereo_01_r000', 'relitto_aereo_02_r120') | _r((.95, .86, .78), .8, 'serbatoio_01', 'serbatoio_02', 'fusti_01', 'fusti_03', 'casse_02', 'antenna_01', 'bruciato_01', 'bruciato_02'),
     'machines_bonus': _n(('masso_luna', 3), ('lander', 1), ('cupola', 1), ('pannelli', 2), ('parabola', 1), ('cristallo_al', 3)) | _r((1.1, 1.1, 1.12), .2, 'serbatoio_02', 'casse_02', 'antenna_01'),
     'invasion': _n(('corno', 3), ('cristallo_al', 3), ('alveare', 2), ('portale', 1), ('uova', 2), ('fiore', 3)) | _t((.70, .55, .85), .5, roccia_viola=('roccia', 5)),
     'invasion_bonus': {f'asteroide_{i:02d}': None for i in range(1, 8)} | {f'cometa_{i:02d}': (f'cristallo_al_{i:02d}', (1, 1, 1), 1) for i in (1, 3)} | _n(('stazione', 2))}

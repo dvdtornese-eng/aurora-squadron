@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cdd8cm1qlxyrh"
+path="res://.godot/imported/kind.png-80e093789101c0d18b4c28c684cf348d.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/deep_space/kind.png"
+dest_files=["res://.godot/imported/kind.png-80e093789101c0d18b4c28c684cf348d.image"]
+
+[params]
+

@@ -234,13 +234,14 @@ func _material(id: StringName, shader_name: String, graded: bool = true) -> Shad
 
 
 func _build_materials() -> void:
-	var g := _material(&"ground", ("ground_strange_" if _source.strange else "ground_") + ["low", "medium", "high"][quality])
+	var g := _material(&"ground", "ground_space" if _source.space else ("ground_strange_" if _source.strange else "ground_") + ["low", "medium", "high"][quality])
 	_map_a = map.texture("map_a.webp")
 	g.set_shader_parameter(&"map_a", _map_a)
 	g.set_shader_parameter(&"map_b", map.texture("map_b.webp"))
 	g.set_shader_parameter(&"noise_tex", load(GROUND + "noise.png"))
 	g.set_shader_parameter(&"water_tex", load(GROUND + "water.png"))
-	g.set_shader_parameter(&"soil_tex", _soil_array())
+	if not _source.space:
+		g.set_shader_parameter(&"soil_tex", _soil_array())
 	g.set_shader_parameter(&"map_length", map.length)
 	var folder := SceneryChunks.folder(_source.atlas)
 	_material(&"props", "props").set_shader_parameter(&"atlas", load(folder + "props.webp"))
@@ -421,7 +422,7 @@ func _apply_theme() -> void:
 			m.set_shader_parameter(p, _plain(theme.get(p)))
 	for p: StringName in _GROUND:
 		_mats[&"ground"].set_shader_parameter(p, _plain(theme.get(p)))
-	if theme.strange:
+	if theme.strange or theme.space:
 		for p: StringName in _STRANGE:
 			_mats[&"ground"].set_shader_parameter(p, _plain(theme.get(p)))
 	for slot: Dictionary in _slots:

@@ -166,7 +166,7 @@ float currents(vec2 q, vec4 n) {
 	vec2 bend = (n.rg - 0.5) * vec2(46.0, 60.0);
 	float wide = textureLod(water_tex, ((q + bend) * vec2(1.0, -1.0) + vec2(1.1, 0.8) * clock) / 341.33333, 0.0).b;
 	float fine_net = textureLod(water_tex, ((q.yx - bend) * vec2(1.0, -1.0) - vec2(0.9, 1.0) * clock) / 146.28571, 0.5).b;
-	return clamp(wide * 1.05 + fine_net * 0.55 * (0.35 + wide), 0.0, 1.0);
+	return clamp(wide * 1.05 + fine_net * mix(0.30, 0.55, crust) * (0.35 + wide), 0.0, 1.0);
 }
 // Lava: zolle scure e, fra una e l'altra, il fuoco. Vicino alla riva la crosta è chiusa. a: quanto è calda, 0..1.
 vec4 lava(vec2 q, float d, vec4 n, vec4 n2) {
@@ -231,8 +231,9 @@ void fragment() {
 			glow = fire(l.a) * molten;
 		} else {
 			c = water_color(q, p, a, b, d, n, light);
-			float run = currents(q, n);
-			glow = mix(hot_color, core_color, run * run) * molten * (run * run * 0.75 * smoothstep(0.35, 0.75, n.r + 0.15) + 0.55 * exp(d * 0.13)) * smoothstep(0.0, 1.5, -d);
+			// le correnti scorrono a banchi larghi: in mezzo il liquido resta scuro e calmo, e i colpi si leggono
+			float run = currents(q, n); float bank = smoothstep(0.50, 0.78, textureLod(noise_tex, q.yx * vec2(1.0, -1.0) / 682.66667, 0.0).r + (n.g - 0.5) * 0.25);
+			glow = mix(hot_color, core_color, run * run) * molten * (run * run * (0.10 + 0.62 * bank) + 0.55 * exp(d * 0.13)) * smoothstep(0.0, 1.5, -d);
 		}
 #else
 		c = water_color(q, p, a, b, d, n, light);

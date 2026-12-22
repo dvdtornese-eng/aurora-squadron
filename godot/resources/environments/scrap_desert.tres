@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="SceneryTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]
+
+[sub_resource type="Resource" id="later"]
+script = ExtResource("1")
+sun_tint = Color(1.06, 0.76, 0.58, 1)
+shade_tint = Color(0.34, 0.26, 0.42, 1)
+haze_color = Color(0.8, 0.48, 0.34, 1)
+haze = 0.09
+mist = 0.1
+saturation = 0.9
+shadow_strength = 0.52
+beach_width = 30.0
+sand_tint = Color(0.86, 0.76, 0.7, 1)
+grass_tint = Color(0.92, 0.92, 0.95, 1)
+grass_tint_b = Color(1.0, 0.9, 0.82, 1)
+rock_tint = Color(1.2, 0.8, 0.6, 1)
+water_absorb = Vector3(0.9, 0.9, 0.9)
+water_shallow = Color(0.1, 0.085, 0.075, 1)
+water_deep = Color(0.03, 0.027, 0.03, 1)
+sky_tint = Color(0.62, 0.48, 0.36, 1)
+glint = 0.9
+glint_color = Color(1.0, 0.86, 0.62, 1)
+waves = 0.25
+whitecaps = 0.0
+caustics = 0.0
+foam_color = Color(0.34, 0.26, 0.2, 1)
+clouds = 0.2
+cloud_alpha = 0.45
+high_clouds = 0.2
+cloud_lit = Color(1.0, 0.92, 0.8, 1)
+cloud_dark = Color(0.72, 0.58, 0.48, 1)
+cloud_shadow = 0.22
+veil = 0.16
+veil_color = Color(0.92, 0.76, 0.54, 1)
+night_lights = 0.5
+smoke_tint = Color(0.62, 0.54, 0.5, 1)
+weather = &"dust"
+actor_light = Color(1.03, 0.92, 0.86, 1)
+
+[resource]
+script = ExtResource("1")
+soils = PackedStringArray("cracked", "desert", "rock", "rust", "canopy", "reef")
+sun_tint = Color(1.1, 1.0, 0.86, 1)
+shade_tint = Color(0.46, 0.38, 0.46, 1)
+haze_color = Color(0.92, 0.74, 0.52, 1)
+haze = 0.06
+mist = 0.1
+saturation = 0.9
+shadow_strength = 0.52
+beach_width = 30.0
+sand_tint = Color(0.86, 0.76, 0.7, 1)
+grass_tint = Color(0.92, 0.92, 0.95, 1)
+grass_tint_b = Color(1.0, 0.9, 0.82, 1)
+rock_tint = Color(1.2, 0.8, 0.6, 1)
+water_absorb = Vector3(0.9, 0.9, 0.9)
+water_shallow = Color(0.1, 0.085, 0.075, 1)
+water_deep = Color(0.03, 0.027, 0.03, 1)
+sky_tint = Color(0.62, 0.48, 0.36, 1)
+glint = 0.9
+glint_color = Color(1.0, 0.86, 0.62, 1)
+waves = 0.25
+whitecaps = 0.0
+caustics = 0.0
+foam_color = Color(0.34, 0.26, 0.2, 1)
+clouds = 0.2
+cloud_alpha = 0.45
+high_clouds = 0.2
+cloud_lit = Color(1.0, 0.92, 0.8, 1)
+cloud_dark = Color(0.72, 0.58, 0.48, 1)
+cloud_shadow = 0.22
+veil = 0.06
+veil_color = Color(0.92, 0.76, 0.54, 1)
+night_lights = 0.0
+smoke_tint = Color(0.62, 0.54, 0.5, 1)
+weather = &"dust"
+actor_light = Color(1.04, 1.0, 0.95, 1)
+atlas = &"machines"
+later = SubResource("later")

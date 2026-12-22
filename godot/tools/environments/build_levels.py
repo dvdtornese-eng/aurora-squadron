@@ -79,6 +79,10 @@ class Mappa:
         nx, ny = int(1500 / grana), int(L / grana); r = s.r; g = np.stack(np.meshgrid(np.arange(nx), np.arange(ny)), -1).reshape(-1, 2) + r.uniform(.08, .92, (nx * ny, 2)); p = g * [1500 / nx, L / ny] - [750, 0]; k = np.arange(len(p))
         P = np.concatenate([p + [0, d] for d in (-L, 0, L)]); K = np.concatenate([k] * 3); d, i = cKDTree(P).query(np.stack([(s.X + s.w1 * 26 + s.n1 * 9).ravel(), (s.Y + s.w2 * 26).ravel()], 1), k=2); via = r.uniform(size=len(p)) > pieno
         f = ((d[:, 1] - d[:, 0]) * .5 - canale * (.35 + 1.3 * r.uniform(size=len(p))[K[i[:, 0]]])).reshape(s.F.shape); f = np.where(via[K[i[:, 0]]].reshape(f.shape), -np.abs(f) - 6, f); s.F = np.maximum(s.F, f.astype(np.float32)); return s
+    def piastra(s, x, y, w, h, taglio=14):
+        """piattaforma d'acciaio: rettangolo con gli angoli tagliati"""
+        a, b = np.abs(s.X - x) - w / 2, np.abs(dy(s.Y, y)) - h / 2; s.F = np.maximum(s.F, -np.maximum(np.maximum(a, b), (a + b + taglio) * .7071).astype(np.float32)); return s
+    def indici(s, nomi): return {SPR[n][0] for n in nomi if n in SPR}
     def spiana(s, x, y, w, h, terra=0.): s.piane.append((x, y, w / 2, h / 2, terra)); return s
     # --- rilievo ---
     def componi(s):
@@ -295,7 +299,7 @@ class Mappa:
         for n, a in (('map_a', A), ('map_b', B)): Image.fromarray(a[::-1]).save(f'{out}/{n}.webp', lossless=True, quality=60, method=4, exact=True)
         k = np.where(su, 3, np.where(s.prof < 9, 1, 0)); k = np.where(su & (s.d < s.bw * .9), 2, k); k = np.where(su & (s.fo > .45), 4, k); k = np.where(su & (s.roc > .5), 5, k); k = np.where(su & (s.B > .6), 6, k)
         for t, p, w, _ in s.strisce:
-            d, _ = polilinea(s.X, s.Y, np.array([q[0] for q in p], float), np.array([q[1] for q in p], float), L); k = np.where(d < w / 2 - 1, dict(road=7, rail=8).get(t, 6), k)
+            d, _ = polilinea(s.X, s.Y, np.array([q[0] for q in p], float), np.array([q[1] for q in p], float), L); k = np.where(d < w / 2 - 1, dict(road=7, street=7, rail=8).get(t, 6), k)
         for n, x, y in s.scafi:
             g = math.radians(int(n[-3:])); a = (s.X - x) * math.sin(g) + dy(s.Y, y) * math.cos(g); b = (s.X - x) * math.cos(g) - dy(s.Y, y) * math.sin(g)
             k = np.where((np.abs(a) < SPR_LUNGO[n[:12]]) & (np.abs(b) < 17) & ~su, 5, k)

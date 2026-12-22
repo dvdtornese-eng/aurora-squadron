@@ -56,6 +56,8 @@ extends Resource
 @export_group("Mondi inventati")
 ## Usa il terreno `ground_strange_*`: liquidi che fanno luce e vene nella roccia. Costa un po' di più: solo dove serve.
 @export var strange := false
+## Niente terreno: stelle, nebulosa e un pianeta (`ground_space`). Prende i colori da hot_color, core_color e vein_color.
+@export var space := false
 @export_range(0.0, 2.0) var molten := 0.0           ## quanta luce fa il liquido
 @export_range(0.0, 1.0) var crust := 0.0            ## 0 acqua con correnti luminose, 1 lava con la crosta
 @export var hot_color := Color(1.0, 0.34, 0.06)

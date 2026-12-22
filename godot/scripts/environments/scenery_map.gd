@@ -8,18 +8,23 @@ enum Ground { DEEP_WATER = 0, SHALLOW_WATER = 1, BEACH = 2, OPEN = 3, ROCK = 6, 
 
 const FOLDER := "res://assets/environments/levels/%s/"
 const LEVELS: Array[StringName] = [&"coral_sea", &"port_moresby", &"midway", &"aleutians", &"guadalcanal", &"eastern_solomons",
-	&"henderson_field", &"santa_cruz", &"cape_esperance", &"buna_gona", &"ironbottom_sound", &"volcano"]
+	&"henderson_field", &"santa_cruz", &"cape_esperance", &"buna_gona", &"ironbottom_sound",
+	&"volcano", &"toxic_bay", &"mutant_jungle", &"dead_fleet", &"glacier", &"scrap_desert", &"ruined_city", &"machine_core", &"moon",
+	&"alien_shore", &"hive_world", &"deep_space"]
 const FIELD := 360.0
 const HALF_MAP := 512.0
 const KIND_CELL := 4.0
 const COAST_REACH := 170.0         ## entro quante unità da open_sea si trova l'ultima costa
 ## Spostamento laterale a ogni giro della mappa: il secondo passaggio inquadra altre isole.
 const LOOP_SHIFTS: PackedFloat32Array = [0.0, 130.0, -130.0, 65.0, -65.0]
+## Le mappe cucite (`sewn`) si guardano da due finestre, una per verso: solo così un giro e il successivo, specchiato, combaciano.
+const SEWN_SHIFT := 110.0
 ## Dai valori di kind.png (0..8) ai codici di suolo; 7 e 8 sono strada e ferrovia.
 const _CODES: PackedInt32Array = [0, 1, 2, 3, 9, 6, 8, 3, 3]
 
 var level: StringName
 var length := 8192.0
+var sewn := false                 ## la fine della mappa continua nel suo inizio specchiato, senza bisogno di mare aperto in mezzo
 var layout: Dictionary
 var open_sea := INF               ## da questa distanza in poi la terra finisce (vedi WorldScenery.set_open_sea_from)
 var sea_shape := 0.0              ## disegno dell'ultima costa
@@ -42,6 +47,7 @@ static func open(id: StringName) -> SceneryMap:
 	m.level = level_name(id)
 	m.layout = (load(FOLDER % m.level + "layout.json") as JSON).data
 	m.length = m.layout.length
+	m.sewn = m.layout.get("sewn", false)
 	var img: Image = (load(FOLDER % m.level + "kind.png") as Image).duplicate()
 	img.convert(Image.FORMAT_L8)
 	m._kind = img.get_data()
@@ -86,7 +92,9 @@ static func read_ahead(path: String) -> void:
 		_ahead[path] = picture(path)
 
 
-static func loop_shift(loop: int) -> float:
+func loop_shift(loop: int) -> float:
+	if sewn:
+		return SEWN_SHIFT * loop_side(loop)
 	return LOOP_SHIFTS[posmod(loop, LOOP_SHIFTS.size())]
 
 
@@ -96,11 +104,11 @@ static func loop_side(loop: int) -> float:
 
 
 ## Dalla x sulla mappa alla x del campo, e viceversa: x = (mappa - spostamento) * verso + centro.
-static func to_field(map_x: float, loop: int) -> float:
+func to_field(map_x: float, loop: int) -> float:
 	return (map_x - loop_shift(loop)) * loop_side(loop) + FIELD * 0.5
 
 
-static func to_map(x: float, loop: int) -> float:
+func to_map(x: float, loop: int) -> float:
 	return (x - FIELD * 0.5) * loop_side(loop) + loop_shift(loop)
 
 

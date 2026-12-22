@@ -107,11 +107,11 @@ def suolo_flesh():
 def suolo_desert():
     """sabbia del deserto: increspature del vento che si biforcano, ciottoli sparsi"""
     y, x = np.mgrid[0:N, 0:N] / N; a, b, m, f = rumore(N, 4, 4, 101) - .5, rumore(N, 7, 3, 102) - .5, rumore(N, 3, 5, 103), rumore(N, 90, 3, 104)
-    onda = lambda kx, ky, s: (lambda q: np.where(q < .68, q / .68, (1 - q) / .32))((kx * x + ky * y + s) % 1.); t = np.clip((rumore(N, 5, 3, 105) - .5) * 5 + .5, 0, 1); h = onda(9, 31, a * 3.2 + b) * (1 - t) + onda(12, 27, a * 3.6 + b + .4) * t
-    h = nd.gaussian_filter(h, 1.6, mode='wrap') * (.45 + .75 * m) + .10 * f; r = np.random.default_rng(106)
+    onda = lambda kx, ky, s: (lambda q: np.where(q < .68, q / .68, (1 - q) / .32))((kx * x + ky * y + s) % 1.); t = np.clip((rumore(N, 5, 3, 105) - .5) * 5 + .5, 0, 1); h = onda(9, 31, a * 1.9 + b * .8) * (1 - t) + onda(11, 28, a * 2.2 + b * .8 + .4) * t
+    h = nd.gaussian_filter(h, 1.8, mode='wrap') * (.12 + 1.15 * np.clip(m * 1.7 - .45, 0, 1)) + .10 * f; r = np.random.default_rng(106)
     for i in range(260):
         cx, cy = r.integers(0, N, 2); R = r.uniform(1.6, 4.5); q = 8; ii, jj = np.arange(cy - q, cy + q + 1) % N, np.arange(cx - q, cx + q + 1) % N; gy, gx = np.mgrid[-q:q + 1, -q:q + 1]; h[ii[:, None], jj] += .8 * np.clip(1 - np.hypot(gx, gy) / R, 0, 1) ** .5
-    c = np.array([.80, .55, .33]) * (.84 + .30 * m)[..., None] * (.90 + .16 * h)[..., None]; return _pronto(np.clip(h, 0, 1.6), c, .34)
+    c = np.array([.80, .55, .33]) * (.84 + .30 * m)[..., None] * (.90 + .16 * h)[..., None]; return _pronto(np.clip(h, 0, 1.6), c, .22)
 def suolo_steel():
     """ponte delle macchine: lastre d'acciaio, griglie, condotti nelle trincee, bulloni, colature di ruggine"""
     r = np.random.default_rng(111); g = 32; P = N // g; occ = np.zeros((g, g), bool); h = np.full((N, N), .5, np.float32); k = np.ones((N, N), np.float32); yy, xx = np.mgrid[0:N, 0:N]
