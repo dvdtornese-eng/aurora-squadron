@@ -20,6 +20,8 @@ const TITLE: FontFile = preload("res://assets/fonts/SairaStencilOne-Regular.ttf"
 const MEDIUM: FontFile = preload("res://assets/fonts/BarlowCondensed-Medium.ttf")
 const SEMI: FontFile = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 const BOLD: FontFile = preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
+## Lo stesso di BOLD con le cifre tutte della stessa larghezza, per i numeri che cambiano (tools/cifre_uguali.py).
+const DIGITS: FontFile = preload("res://assets/fonts/BarlowCondensed-Bold-Digits.ttf")
 const TYPED: FontFile = preload("res://assets/fonts/CourierPrime-Regular.ttf")
 const KIT := "res://assets/ui/kit/%s.webp"
 const ICONS := "res://assets/ui/icons/%s.webp"
@@ -31,15 +33,13 @@ static var _spaced: Dictionary[String, FontVariation] = {}
 static var _icons: Dictionary[StringName, Texture2D] = {}
 
 
-## Lo stesso carattere con le lettere più larghe (etichette in maiuscolo) o con le cifre tutte della stessa larghezza.
-static func spaced(font: FontFile, glyph := 3, same_digits := false) -> FontVariation:
-	var key := "%s/%d/%s" % [font.resource_path, glyph, same_digits]
+## Lo stesso carattere con le lettere più larghe (etichette in maiuscolo).
+static func spaced(font: FontFile, glyph := 3) -> FontVariation:
+	var key := "%s/%d" % [font.resource_path, glyph]
 	if not _spaced.has(key):
 		var v := FontVariation.new()
 		v.base_font = font
 		v.spacing_glyph = glyph
-		if same_digits:
-			v.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("tnum"): 1}
 		_spaced[key] = v
 	return _spaced[key]
 
@@ -76,7 +76,7 @@ static func theme() -> Theme:
 	_label(t, &"HeadLabel", TITLE, 54, CREAM)
 	_label(t, &"EyebrowLabel", spaced(BOLD, 5), 30, BRASS)
 	_label(t, &"SmallLabel", MEDIUM, 32, DIM)
-	_label(t, &"ValueLabel", spaced(BOLD, 0, true), 48, CREAM)
+	_label(t, &"ValueLabel", spaced(DIGITS, 0), 48, CREAM)
 	_label(t, &"TypedLabel", TYPED, 34, INK)
 	_label(t, &"InkLabel", TITLE, 60, INK)
 	_label(t, &"InkSmallLabel", spaced(BOLD, 4), 28, INK_SOFT)

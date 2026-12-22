@@ -16,7 +16,7 @@ const HANGAR := &"hangar"
 const FLIGHT := &"flight"
 ## Carta della campagna ed esiti.
 const CHARTS := &"charts"
-## I quadri dal 2 al 6 e dal 7 in poi.
+## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici, i terreni e le musiche del pacco prima.
 const FRONT := &"front"
 const FAR_FRONT := &"far_front"
 ## Nell'ordine in cui si scaricano. Che cosa si dice a chi aspetta.
@@ -52,17 +52,19 @@ func has(pack: StringName) -> bool:
 	return not _missing.has(pack)
 
 
-func pack_for(stage: int) -> StringName:
-	return FLIGHT if stage < 2 else (FRONT if stage < 7 else FAR_FRONT)
+func packs_for(stage: int) -> Array[StringName]:
+	if stage < 2:
+		return [FLIGHT]
+	return [FLIGHT, FRONT] if stage < 7 else [FLIGHT, FRONT, FAR_FRONT]
 
 
 func missing_for(stage: int) -> bool:
-	return not has(FLIGHT) or not has(pack_for(stage))
+	return not packs_for(stage).all(has)
 
 
 func wait_for(stage: int) -> void:
-	await wait(FLIGHT)
-	await wait(pack_for(stage))
+	for pack in packs_for(stage):
+		await wait(pack)
 
 
 ## Schermo scuro con la barra finché il pacco non è arrivato e aperto.
