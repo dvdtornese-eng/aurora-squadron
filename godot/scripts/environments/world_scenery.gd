@@ -24,8 +24,16 @@ const FIELD_HEIGHT := 640.0
 const FLARE_SPACING := 1300.0     ## un bengala ogni tanto percorso: mai due accesi insieme
 const FLARE_HEIGHT := 190.0
 const FLARE_REACH := 330.0        ## raggio di mare illuminato
-const SOIL_SIZES: PackedInt32Array = [512, 768, 1024]   ## lato dei suoli per qualità: 2, 3 o 4 pixel per unità di gioco
+const SOIL_SIZES: PackedInt32Array = [512, 512, 1024]   ## lato dei suoli per qualità: 2 o 4 pixel per unità di gioco
 
+## Pixel per unità di gioco del terreno, per qualità: metà del lavoro della scheda grafica è qui. Se lo schermo è più fitto, il terreno
+## si disegna in piccolo su una tela a parte e si ingrandisce; aerei, oggetti e nuvole restano nitidi. 0: sempre come lo schermo.
+const GROUND_DETAIL: PackedFloat32Array = [1.0, 1.3, 0.0]
+## Bordo della tela del terreno. Le scosse più forti vanno oltre per un attimo: lì si ripete l'ultimo pixel.
+const GROUND_EDGE := 16.0
+
+## Falso dove la tela a parte ha già dato problemi (lo dice la pagina web, vedi AutoQuality).
+static var small_ground := true
 static var _shaders: Dictionary[String, Shader] = {}
 
 var map: SceneryMap
@@ -50,6 +58,9 @@ var _flash := 0.0
 var _next_flash := 6.0
 var _rng := RandomNumberGenerator.new()
 var _flare: MeshInstance2D
+var _ground_quad: Polygon2D
+var _ground_canvas: SubViewport   ## la tela piccola del terreno; null se si disegna direttamente
+var _ground_picture: Sprite2D
 
 @onready var ground: Node2D = $Ground
 @onready var strip_layer: Node2D = $Strips
@@ -113,8 +124,9 @@ func set_view(view: Vector2) -> void:
 	view_size = view
 	for m: ShaderMaterial in _graded:
 		m.set_shader_parameter(&"view_size", view_size)
-	for layer: Node2D in [ground, veil]:
-		(layer.get_child(0) as Polygon2D).polygon = _outline()
+	for quad: Polygon2D in [_ground_quad, veil.get_child(0)]:
+		quad.polygon = _outline()
+	_px = 0.0      # la tela del terreno va rifatta su misura
 	for layer: Node2D in [strip_layer, shadow_layer, prop_layer, glow_layer, smoke_layer]:
 		for n: Node2D in layer.get_children():
 			_fix_rect(n)
@@ -234,6 +246,12 @@ func _update_detail() -> void:
 	if is_equal_approx(px, _px):
 		return
 	_px = px
+	if _ground_canvas != null:
+		px = minf(px, GROUND_DETAIL[quality])
+		_ground_canvas.size = Vector2i(((view_size + Vector2.ONE * GROUND_EDGE * 2.0) * px).ceil())
+		_ground_canvas.canvas_transform = Transform2D(0.0, Vector2.ONE * px, 0.0, Vector2.ONE * GROUND_EDGE * px)
+		_ground_picture.region_rect = Rect2(Vector2.ONE * (GROUND_EDGE - MARGIN) * px, (view_size + Vector2.ONE * MARGIN * 2.0) * px)
+		_ground_picture.scale = Vector2.ONE / px
 	var soil: float = SOIL_SIZES[quality] / 256.0
 	_mats[&"ground"].set_shader_parameter(&"soil_lod", clampf(log(soil / px) / log(2.0) - 0.35, 0.0, 3.0))
 	_mats[&"ground"].set_shader_parameter(&"wave_lod", clampf(log(4.0 / px) / log(2.0), 0.0, 3.0))
@@ -260,11 +278,31 @@ func _outline() -> PackedVector2Array:
 	return PackedVector2Array([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)])
 
 
-func _quad(parent: Node2D, mat: ShaderMaterial) -> void:
+func _quad(parent: Node, mat: ShaderMaterial) -> Polygon2D:
 	var p := Polygon2D.new()
 	p.polygon = _outline()
 	p.material = mat
 	parent.add_child(p)
+	return p
+
+
+func _build_ground() -> void:
+	_ground_canvas = null
+	if GROUND_DETAIL[quality] == 0.0 or not small_ground:
+		_ground_quad = _quad(ground, _mats[&"ground"])
+		return
+	_ground_canvas = SubViewport.new()
+	_ground_canvas.disable_3d = true
+	_ground_canvas.gui_disable_input = true
+	ground.add_child(_ground_canvas)
+	_ground_quad = _quad(_ground_canvas, _mats[&"ground"])
+	_ground_picture = Sprite2D.new()
+	_ground_picture.texture = _ground_canvas.get_texture()
+	_ground_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_ground_picture.region_enabled = true
+	_ground_picture.centered = false
+	_ground_picture.position = Vector2.ONE * -MARGIN
+	ground.add_child(_ground_picture)
 
 
 func _mesh_node(parent: Node2D, mat: ShaderMaterial) -> MeshInstance2D:
@@ -281,7 +319,7 @@ func _fix_rect(n: Node2D) -> void:
 
 
 func _build_nodes() -> void:
-	_quad(ground, _mats[&"ground"])
+	_build_ground()
 	_quad(veil, _mats[&"veil"])
 	# tratti visibili insieme: si riusano sempre gli stessi nodi, cambiando la maglia
 	for i in SLOTS:

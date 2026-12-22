@@ -144,6 +144,7 @@ func _check_scene() -> void:
 				continue
 			world.setup(level, Vector2(360, 800), quality)
 			_expect(world.prop_layer.get_child_count() == WorldScenery.SLOTS, "%s: tratti pronti" % level)
+	_check_ground_canvas(world)
 	var children: int = _count(world)
 	var began: int = Time.get_ticks_usec()
 	for i in 600:
@@ -178,6 +179,24 @@ func _check_scene() -> void:
 	print("Aggiornamento per fotogramma: %d µs" % cost)
 	world.queue_free()
 	await process_frame
+
+
+## Sui telefoni il terreno si disegna in piccolo su una tela a parte: deve coprire lo schermo, e sparire con la qualità alta o dove dà problemi.
+func _check_ground_canvas(world: WorldScenery) -> void:
+	for quality: WorldScenery.Quality in WorldScenery.Quality.values():
+		world.setup(&"coral_sea", Vector2(360, 800), quality)
+		_expect((world._ground_canvas != null) == (quality != WorldScenery.Quality.HIGH), "tela del terreno con qualità %d" % quality)
+	world.setup(&"coral_sea", Vector2(360, 800), WorldScenery.Quality.MEDIUM)
+	for view: Vector2 in [Vector2(360, 800), Vector2(1140, 640)]:
+		world.set_view(view)
+		var shown := Rect2(world._ground_picture.position, world._ground_picture.region_rect.size * world._ground_picture.scale)
+		var inner := Vector2(world._ground_canvas.size) * world._ground_picture.scale
+		_expect(shown.encloses(Rect2(Vector2.ZERO, view)) and inner.x >= view.x and inner.y >= view.y, "la tela del terreno copre %s" % view)
+	WorldScenery.small_ground = false
+	world.setup(&"coral_sea", Vector2(360, 800), WorldScenery.Quality.MEDIUM)
+	_expect(world._ground_canvas == null and world.ground.get_child_count() == 1, "senza tela a parte il terreno si disegna direttamente")
+	WorldScenery.small_ground = true
+	world.setup(&"coral_sea", Vector2(360, 800), WorldScenery.Quality.HIGH)
 
 
 func _count(node: Node) -> int:

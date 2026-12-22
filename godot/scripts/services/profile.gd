@@ -28,6 +28,8 @@ var coins_spent := 0
 var upgrades: Dictionary[StringName, int] = {}
 ## Miglior punteggio fatto dentro ogni quadro: { quadro: punti }.
 var stage_best: Dictionary[int, int] = {}
+## Alleati salvati al meglio in ogni missione: { quadro: quanti }.
+var mission_best: Dictionary[int, int] = {}
 ## Migliori partite, dalla più alta: { score, distance, gun, stage, pilot, combo, mode, won }.
 var top_runs: Array[Dictionary] = []
 ## Stato all'inizio dell'ultimo quadro raggiunto, per «riprendi»; vuoto se non c'è nulla da riprendere.
@@ -67,12 +69,8 @@ func load_from(path: String) -> void:
 			var level := mini(_count(bought, id), Upgrades.MAX)
 			if level > 0:
 				upgrades[id] = level
-	stage_best.clear()
-	var per_stage: Variant = d.get("stage_best")
-	if per_stage is Dictionary and _count(d, "version") >= 2:
-		for k: String in per_stage:
-			if int(k) >= 1 and int(k) <= Campaign.STAGE_COUNT:
-				stage_best[int(k)] = _count(per_stage, k)
+	stage_best = _per_stage(d.get("stage_best") if _count(d, "version") >= 2 else null)
+	mission_best = _per_stage(d.get("mission_best"))
 	top_runs.clear()
 	var runs: Variant = d.get("top_runs")
 	if runs is Array:
@@ -97,7 +95,7 @@ func save() -> void:
 		"version": VERSION, "pilot": String(pilot), "difficulty": String(difficulty), "stage_reached": stage_reached, "tutorial_done": tutorial_done,
 		"campaign_won": campaign_won, "best_score": best_score, "best_distance": best_distance, "best_combo": best_combo,
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
-		"upgrades": upgrades, "stage_best": stage_best,
+		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint,
 	}, "\t")
 	var tmp := _path + ".tmp"
@@ -201,6 +199,12 @@ func record_stage(n: int, points: int) -> void:
 		save()
 
 
+func record_mission(n: int, saved: int) -> void:
+	if saved > mission_best.get(n, 0):
+		mission_best[n] = saved
+		save()
+
+
 func finish_tutorial() -> void:
 	if not tutorial_done:
 		tutorial_done = true
@@ -220,6 +224,16 @@ func _read(path: String) -> Dictionary:
 static func _count(d: Dictionary, key: String) -> int:
 	var v: Variant = d.get(key)
 	return int(clampf(v, 0.0, 1e12)) if (v is float and is_finite(v)) or v is int else 0
+
+
+## Un numero per quadro, senza le voci rovinate.
+static func _per_stage(from: Variant) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	if from is Dictionary:
+		for k: String in from:
+			if int(k) >= 1 and int(k) <= Campaign.STAGE_COUNT:
+				out[int(k)] = _count(from, k)
+	return out
 
 
 ## Nome di una difficoltà; «normal» se manca, come nei salvataggi di prima.

@@ -29,7 +29,7 @@ REGOLE = [
     ("assets/environments/levels/*/map_?.webp", 1, 88, 70),     # coste, quote e boschi: sotto, l'errore cresce; sopra, solo il peso
     ("assets/environments/ground/water.png", 1, 80, 60),
     ("assets/environments/ground/noise.png", 1, 80, 60),
-    ("assets/environments/ground/*", 0.75, 60, 30),             # sul web il terreno usa suoli da 768 pixel (WorldScenery.SOIL_SIZES)
+    ("assets/environments/ground/*", 0.5, 60, 30),              # sul web il terreno usa suoli da 512 pixel (WorldScenery.SOIL_SIZES)
     ("assets/environments/sky/*", 0.5, 75, 60),
     ("assets/environments/*", 0.75, 65, 50),
     ("assets/effects/flipbook_light.webp", 2 / 3, 60, 50),

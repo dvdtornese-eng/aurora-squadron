@@ -25,6 +25,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
+| `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/assi_bloccati.gd` | il boss a due assi cade sempre, con ogni pilota e ogni arma |
 | `res://tests/collaudo/regole_partita.gd` | «Continue», monete, primati, dissolvenza, cadenza, dito, salvataggio rovinato, mezzi fuori campo |
@@ -51,4 +52,5 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 - I pezzi si scaricano con XMLHttpRequest, mai leggendo `fetch().body` un poco per volta: Safari 26 non consegna la fine se la pagina è
   occupata, e il secondo scaricamento non finiva mai (https://bugs.webkit.org/show_bug.cgi?id=322545).
 - `platforms/web/motore.zip` è Godot senza le parti che il gioco non usa (fisica, navigazione, 3D, SVG, OpenType avanzato…): se ne serve
-  una, si toglie da `platforms/web/motore.json` o si aggiunge in `tools/compila_motore_web.sh`, e si ricompila.
+  una, si toglie da `platforms/web/motore.json` o si aggiunge in `tools/compila_motore_web.sh`, e si ricompila. Le nostre correzioni al
+  motore stanno in `tools/motore/*.patch`.

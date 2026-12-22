@@ -74,9 +74,26 @@ func _build(stage: StageData) -> Array[Cue]:
 		if Roster.first_stage(id) < stage.number:
 			_known[id] = true
 	var beats := stage.screenplay.split(" ", false)
-	var span := (END - START) / beats.size()
-	for bi in beats.size():
-		var a := START + bi * span
+	var cut := beats.find("mission")
+	if cut < 0:
+		_write_beats(beats, 0, beats.size(), START, END)
+	else:
+		# La missione ha il suo tratto di strada: le azioni scritte prima e dopo si dividono quello che resta.
+		var length := Campaign.stage_length(stage.number)
+		var from := stage.mission.start / length
+		var to := (stage.mission.start + stage.mission.length) / length
+		_write_beats(beats, 0, cut, START, from)
+		_write_mission(from, to, length)
+		_write_beats(beats, cut + 1, beats.size(), to, END)
+	_cues.sort_custom(func(p: Cue, q: Cue) -> bool: return p.at < q.at or (p.at == q.at and p.order < q.order))
+	return _cues
+
+
+## Le azioni da `first` a `last` (escluso) si dividono in parti uguali il tratto da `from` a `to`.
+func _write_beats(beats: PackedStringArray, first: int, last: int, from: float, to: float) -> void:
+	var span := (to - from) / maxi(1, last - first)
+	for bi in range(first, last):
+		var a := from + (bi - first) * span
 		var word := beats[bi].split(":")
 		var arg := StringName(word[1] if word.size() > 1 else "")
 		_beat = StringName(word[0])
@@ -86,8 +103,28 @@ func _build(stage: StageData) -> Array[Cue]:
 		_write_beat(a, span, arg)
 		if _beat != &"lull":
 			_write_patrol(bi, bi / maxf(1.0, beats.size() - 1.0), a, span)
-	_cues.sort_custom(func(p: Cue, q: Cue) -> bool: return p.at < q.at or (p.at == q.at and p.order < q.order))
-	return _cues
+
+
+## Le ondate della missione, a intervalli uguali tra l'arrivo degli alleati e gli ultimi secondi.
+func _write_mission(from: float, to: float, length: float) -> void:
+	_beat = &"mission"
+	var m := _stage.mission
+	var a := from + Mission.LEAD * m.speed / length
+	var b := to - Mission.TAIL * m.speed / length
+	var waves := m.raids.split(" ", false)
+	for i in waves.size():
+		var at := lerpf(a, b, i / maxf(1.0, waves.size() - 1.0))
+		var word := waves[i].split(":")
+		var count := int(word[1]) if word.size() > 1 else 1
+		match word[0]:
+			"torpedo", "bomb", "heavy":
+				_add(at, &"raid", StringName(word[0]), count)
+			"mini":
+				_mini(at, MINI_PATHS[i % 4])
+			"jets":
+				_add(at, &"pair")
+			"fighters":
+				_one(at, &"viper")
 
 
 ## Quanti: `few` nel primo quadro, `lots` nell'ultimo.

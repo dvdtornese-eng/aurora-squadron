@@ -7,6 +7,7 @@ const NOISE := "res://assets/enemies/sea/wake_noise.png"
 ## Larghezza e lunghezza dello scafo disegnato, in unità del mondo (le immagini hanno margini vuoti attorno).
 const HULL := {
 	&"torpedo_boat": Vector2(9, 28), &"gunboat": Vector2(13, 34), &"submarine": Vector2(8, 54),
+	&"transport": Vector2(24, 96), &"torpedo": Vector2(4, 15),
 	&"destroyer": Vector2(14, 87), &"carrier": Vector2(54, 234), &"battleship": Vector2(50, 187),
 	&"carrier_shoho": Vector2(44, 238), &"carrier_shokaku": Vector2(52, 236), &"carrier_zuikaku": Vector2(52, 236), &"cruiser": Vector2(40, 190),
 }

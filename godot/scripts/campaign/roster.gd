@@ -19,6 +19,7 @@ const INFO := {
 	&"viper": ["KI-43 HAYABUSA", "Army fighter", 4],
 	&"lancer": ["B5N KATE", "Torpedo bomber", 4],
 	&"titan": ["G4M BETTY", "Medium bomber", 5],
+	&"torpedo": ["TYPE 91 TORPEDO", "Shoot it in the water", 5],
 	&"ghost": ["H6K MAVIS", "Flying boat", 6],
 	&"hammer": ["E13A JAKE", "Recon floatplane", 6],
 	&"tank_heavy": ["TYPE 97 CHI-HA", "Medium tank", 7],
