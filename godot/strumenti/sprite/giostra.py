@@ -19,7 +19,8 @@ import banco as B
 import aereo as A
 import produci as P
 
-L, H, VISTE, EROE, ALTEZZA = 960, 640, 36, 220, 20
+L = int(os.environ.get('LARGO', 960))
+H, VISTE, EROE, ALTEZZA = L * 2 // 3, 36, 220, 20
 LF, HF = 640, 427       # vista salvata
 CAMP = int(os.environ.get('CAMP', 26))
 

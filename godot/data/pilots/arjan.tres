@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_pilot"]
+
+[resource]
+script = ExtResource("1_pilot")
+id = &"arjan"
+pilot_name = "ARJAN RATHORE"
+tag = "Monsoon Squadron · India"
+nation = &"in"
+bio = "He flew the mail through eleven monsoons. To him, a sky full of bullets is only weather."
+weapon = "TWELVE BROWNINGS — a wide fan that covers half the sky"
+perk = "MONSOON — every bomb strikes twice"
+plane_name = "HURRICANE MK II"
+role = "Fighter-bomber"
+sprite = &"hurricane"
+accent = Color(1, 0.60392157, 0.18039216, 1)
+bolt_color = Color(1, 0.75294118, 0.43921569, 1)
+pack = &"hurricane"
+gun = &"fan"
+speed = 0.98
+fire_rate = 1.1
+damage = 1.15
+hit_radius = 5.8
+bomb_waves = 2
+stats = PackedInt32Array(3, 4, 3, 3)

@@ -200,12 +200,12 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 	return false
 
 
-static func bomb(s: Sim) -> void:
+static func bomb(s: Sim, force := 1.0) -> void:
 	var b := s.boss
 	if b == null or b.phase != Boss.Phase.FIGHT:
 		return
 	for p in b.parts:
 		if p.alive and b.phase == Boss.Phase.FIGHT:
-			_damage_part(s, b, p, 20.0)
+			_damage_part(s, b, p, 20.0 * force)
 	if not b.sum_parts and b.phase == Boss.Phase.FIGHT:
-		_damage_hull(s, b, 40.0)
+		_damage_hull(s, b, 40.0 * force)

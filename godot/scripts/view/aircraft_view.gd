@@ -9,6 +9,8 @@ const RIG_SHADE_FROM := 40.0
 ## Fiammata di uno scarico, che si vede solo di notte: larghezza e lunghezza per un caccia di 32 unità.
 const FLAME := Vector2(4.2, 10.0)
 const FLAME_COLOR := Color(1.0, 0.52, 0.20)
+## Chi vola senza elica ha un getto sempre acceso: nel manifest `jet`, con il colore in `flame`.
+const JET := Vector2(8.0, 22.0)
 
 static var _glow: GradientTexture2D
 static var _glow_material: CanvasItemMaterial
@@ -17,6 +19,7 @@ var entry: SpriteLibrary.Entry
 var _props: Array[Sprite2D] = []
 var _prop_points: Array[Vector3] = []
 var _flames: Array[Sprite2D] = []
+var _jet := false
 var _altitude := 1.0
 ## Quanto è uscito dal mare, da 0 a 1: chi risale è piccolo, scuro e senza ombra.
 var _rise := 1.0
@@ -32,6 +35,7 @@ func setup(id: StringName, shadow_layer: Node2D, altitude := 1.0) -> AircraftVie
 	shadow.scale *= 0.9
 	sprite = make_sprite(entry, self)
 	_prop_points = entry.points("props")
+	_jet = entry.info.get("jet", false)
 	var disc := SpriteLibrary.get_entry(StringName(entry.info.get("prop_sprite", "prop_jp")))
 	for i in _prop_points.size():
 		var p := make_sprite(disc, self, false)
@@ -76,9 +80,9 @@ func surface(rise: float) -> void:
 	shadow.visible = rise >= 1.0
 
 
-## Di notte gli scarichi dei motori si vedono: una lingua di fuoco corta che trema.
+## Di notte gli scarichi dei motori si vedono: una lingua di fuoco corta che trema. I getti si vedono sempre.
 func _update_flames(tilt: float) -> void:
-	var dark := ActorView.night()
+	var dark := 1.0 if _jet else ActorView.night()
 	if dark <= 0.01 and _flames.is_empty():
 		return
 	var points := entry.points("exhausts")
@@ -90,7 +94,7 @@ func _update_flames(tilt: float) -> void:
 		var f := _flames[i]
 		var k := 0.75 + 0.25 * sin(_clock * 47.0 + i * 2.1) * sin(_clock * 31.0 + i)
 		f.position = Vector2(q.x * cos(tilt) + q.z * sin(tilt), q.y)
-		f.scale = FLAME * clampf(entry.size.x / 40.0, 0.8, 2.6) * Vector2(1.0, 0.7 + 0.5 * k) / _glow.get_width()
+		f.scale = (JET if _jet else FLAME) * clampf(entry.size.x / 40.0, 0.8, 2.6) * Vector2(1.0, 0.7 + 0.5 * k) / _glow.get_width()
 		f.modulate.a = dark * k
 
 

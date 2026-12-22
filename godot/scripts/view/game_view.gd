@@ -166,6 +166,7 @@ func _on_run_started() -> void:
 	sim.player_hurt.connect(_on_player_hurt)
 	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy())
 	sim.shield_broken.connect(func() -> void: Vfx.play(&"impact_shield", player.plane.position, 2.2))
+	sim.perk_used.connect(func() -> void: Vfx.play(&"impact_shield" if sim.pilot.phase_shift > 0.0 else &"pickup", player.plane.position, 1.8))
 	sim.pickup_taken.connect(func(it: Pickup) -> void: Vfx.play(&"pickup", Vector2(it.x, it.y)))
 	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)))
 	sim.tutorial_changed.connect(func(step: StringName) -> void: if step == &"": _open_sea())
@@ -470,7 +471,7 @@ func _draw_shots() -> void:
 	t.begin()
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
+		t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
 	var foe: int = _style[&"enemy"] if sim.survival == null else _style[&"toxic"]
 	for b in sim.enemy_shots:
 		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else foe, b.r / 4.0 if not b.boss else b.r / 5.0)

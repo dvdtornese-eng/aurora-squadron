@@ -10,10 +10,16 @@ var r: float
 var damage := 1.0
 var hit := false
 var boss := false
+## Colpo nemico che ha già sfiorato il giocatore.
+var grazed := false
 ## Solo per i colpi del giocatore (vedi `Gun`): quota da cui è partito, nemici che può ancora attraversare e quelli già colpiti.
 var from_y := 0.0
 var pierce := 0
 var passed: Array[Enemy] = []
+## Ondeggia di lato di tante unità, a tanti radianti al secondo: `vx` resta la spinta senza l'onda.
+var sway := 0.0
+var beat := 0.0
+var age := 0.0
 
 
 func _init(px: float, py: float, pvx: float, pvy: float, radius := 4.0) -> void:
@@ -22,3 +28,8 @@ func _init(px: float, py: float, pvx: float, pvy: float, radius := 4.0) -> void:
 	vx = pvx
 	vy = pvy
 	r = radius
+
+
+## Spinta di lato di questo istante, onda compresa: per muoverlo e per disegnarlo girato dalla parte giusta.
+func drift() -> float:
+	return vx + sway * beat * cos(age * beat) if sway != 0.0 else vx

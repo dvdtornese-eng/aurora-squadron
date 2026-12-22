@@ -37,7 +37,8 @@ const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, 
 	CHAPTERS[1], CHAPTERS[2], CHAPTERS[3], ZOMBIES]
 ## Un aereo per pacco, con tutte le sue immagini e il ritratto del pilota: si scaricano solo se il giocatore lo guarda o lo sceglie.
 ## Il nome è quello dello sprite.
-const ON_DEMAND: Array[StringName] = [&"spitfire", &"shinden", &"warhawk"]
+const ON_DEMAND: Array[StringName] = [&"spitfire", &"shinden", &"warhawk", &"flyingfish", &"crescent",
+	&"pfeil", &"sturmovik", &"hurricane", &"dewoitine"]
 const POLL := 0.25
 
 ## Vero quando non c'è più niente in arrivo.
