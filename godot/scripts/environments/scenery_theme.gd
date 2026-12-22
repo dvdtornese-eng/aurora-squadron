@@ -45,6 +45,7 @@ extends Resource
 @export var veil_color := Color(0.86, 0.91, 0.95)
 @export_range(0.0, 2.0) var night_lights := 0.0
 @export_range(0.0, 1.0) var lightning := 0.0        ## lampi al minuto = valore x 12
+@export_range(0.0, 1.0) var flares := 0.0           ## bengala notturni: quanti e quanto forti
 
 @export_group("Gioco")
 ## Luce consigliata per aerei, navi ed effetti (CanvasModulate o modulate del livello di gioco).

@@ -31,9 +31,9 @@ def midway(M):
     m.pista(-138, 3610, 330, -24, 'coral', 46)
     for i, (n, x, y) in enumerate((('hangar_01_r000', -190, 3690), ('hangar_01_r000', -108, 3715), ('hangar_02_r045', -70, 3560), ('hangar_02_r000', 214, 3000))): m.metti(n, x, y, 1, True, solido=True); m.luci.append((x, y, 70, 0))
     for i in range(6): m.metti('serbatoio_01', -205 + (i % 3) * 32, 3540 + (i // 3) * 32, solido=True)
-    for i in range(10): m.metti(['quonset_01_r000', 'baracca_01_r090', 'baracca_02_r000', 'tenda_grande_01_r090'][i % 4], 40 + (i % 5) * 36, 3085 + (i // 5) * 34, solido=True)
-    for i in range(8): m.metti(['piazzola_01_r000', 'piazzola_02_r090', 'bunker_01_r180', 'piazzola_02_r270'][i % 4], 120 + math.cos(i * .785) * 150, 2960 + math.sin(i * .785) * 140)
-    m.metti('torre_01_r000', 70, 3040, solido=True); m.metti('antenna_01', -60, 3680, m=.4); m.metti('cisterna_01', -220, 3620); m.molo(-60, 3500, 'e', 5); m.molo(40, 3000, 'n', 3); m.relitto('relitto_aereo_02_r000', 40, 5560)
+    alloggi = ['quonset_01_r000', 'quonset_01_r090', 'baracca_01_r000', 'baracca_01_r090', 'baracca_02_r000', 'tenda_01_r000', 'tenda_02_r000', 'casse_01', 'fusti_02', 'casse_03']; difese = ['piazzola_01_r000', 'piazzola_02_r090', 'bunker_01_r180', 'piazzola_02_r270', 'piazzola_01_r270']
+    m.campo(120, 2960, 170, alloggi + alloggi + difese); m.campo(-140, 3620, 170, alloggi + alloggi + difese + ['torre_01_r090']); m.metti('antenna_01', -60, 3680, m=.4); m.metti('cisterna_01', -220, 3620); m.molo(-60, 3500, 'e', 5); m.molo(40, 3000, 'n', 3); m.relitto('relitto_aereo_02_r000', 40, 5560)
+    m.naufragio('relitto_portaerei_01_r110', -36, 4740, ((-52, 22), (34, -14)), 2, 6); m.naufragio('relitto_portaerei_01_r015', 74, 7330, ((-10, -28), (10, 44)), 2, 6); m.naufragio('relitto_nave_01_r120', -110, 2010, ((10, 0),), 1, 3); m.rottami(60, 6550, 4, 70)
     for i in range(7): m.metti(f'cratere_0{1 + i % 4}', 120 + 34 * (i - 3), 2960 + 50 * math.sin(i * 2.2), 1, True, False)
     m.natura(.12, .1, .35); return m
 
@@ -44,7 +44,7 @@ def aleutine(M):
     m.isola(-170, 5250, 210, 330, 25, 120).isola(230, 5000, 60, 90, 0, 26).isola(240, 6300, 160, 300, -20, 95).isola(-260, 7050, 120, 160, 5, 60).isola(20, 7350, 40, 30, 0, 14).componi()
     m.pista(-70, 2960, 380, 0, 'steel', 60)
     for i in range(9): m.metti(['quonset_01_r000', 'quonset_02_r000', 'quonset_01_r090'][i % 3], 10 + (i % 3) * 34, 2850 + (i // 3) * 68, solido=True); m.luci.append((10 + (i % 3) * 34, 2850 + (i // 3) * 68, 40, 0))
-    m.metti('hangar_02_r000', -140, 3040, 1, True, solido=True); m.metti('serbatoio_01', -150, 2960, solido=True); m.metti('serbatoio_01', -150, 2925, solido=True); m.metti('antenna_01', 60, 3080, m=.4); m.molo(-140, 2880, 'o', 4); m.relitto('relitto_nave_01_r120', 150, 5640)
+    m.metti('hangar_02_r000', -140, 3040, 1, True, solido=True); m.metti('serbatoio_01', -150, 2960, solido=True); m.metti('serbatoio_01', -150, 2925, solido=True); m.metti('antenna_01', 60, 3080, m=.4); m.molo(-140, 2880, 'o', 4); m.relitto('relitto_nave_01_r120', 150, 5640); m.arenato(1800, 'r100'); m.rottami(-20, 4420, 4, 80)
     m.natura(0, 0, .10, 1.0, .9, .5, 0, .8); return m
 
 def guadalcanal(M):
@@ -55,7 +55,7 @@ def guadalcanal(M):
     for y in (1200, 1290, 1380, 1480, 1590, 1700):                          # spiaggia dello sbarco
         x = next((u for u in range(-300, 400, 4) if m.leggi(m.d, u, y) > -3), 0); m.metti('barca_03_r090', x - 4, y, 1, True)
         for k in range(3): m.metti(['casse_01', 'casse_02', 'fusti_01', 'casse_03', 'tenda_01_r000'][(int(y) + k) % 5], x + 26 + k * 15, y + k * 9 - 8)
-    m.piantagione(150, 1900, 230, 560); m.piantagione(140, 6350, 210, 460); m.villaggio(110, 2650, 8, 70, True, True); m.villaggio(60, 6900, 7, 60, False, True); m.molo(80, 3900, 'o', 5); m.relitto('relitto_nave_01_r045', -150, 5150); m.relitto('relitto_chiatta_01_r000', -90, 1770)
+    m.piantagione(150, 1900, 230, 560); m.piantagione(140, 6350, 210, 460); m.villaggio(110, 2650, 8, 70, True, True); m.villaggio(60, 6900, 7, 60, False, True); m.molo(80, 3900, 'o', 5); m.relitto('relitto_nave_01_r045', -150, 5150); m.arenato(3560, 'r100', True); m.arenato(6560, 'r030'); m.relitto('relitto_chiatta_01_r000', -90, 1770)
     m.natura(.8, .5, .3, .05, 0, .5); return m
 
 def salomone(M):
@@ -63,7 +63,7 @@ def salomone(M):
     m = M(606, spiaggia=13, barriera=50, foresta=.45)
     m.isola(-250, 700, 60, 90, 20).atollo(160, 1500, 260, 330, -10, 7, 28).isola(-200, 2500, 110, 170, 15, 34).atollo(20, 4000, 420, 600, 12, 12, 36).isola(40, 3980, 40, 60, 0)
     m.isola(230, 5400, 130, 230, -20, 55).isola(-140, 5900, 50, 36, 10).atollo(-190, 6850, 230, 270, 0, 6, 28).componi()
-    m.villaggio(-190, 2470, 8, 70, True, True); m.villaggio(220, 5330, 8, 75, False, True); m.molo(-160, 2560, 'e', 3, False); m.relitto('relitto_nave_01_r000', 120, 4300); m.relitto('relitto_aereo_02_r240', -90, 6800); m.natura(.8, .45, .3, .1); return m
+    m.villaggio(-190, 2470, 8, 70, True, True); m.villaggio(220, 5330, 8, 75, False, True); m.molo(-160, 2560, 'e', 3, False); m.relitto('relitto_nave_01_r000', 120, 4300); m.naufragio('relitto_portaerei_01_r015', -30, 3040, ((-10, -28), (10, 44)), 2, 6); m.naufragio('relitto_nave_01_r120', 40, 6240, ((10, 0),), 1, 4); m.rottami(-60, 4860, 4, 80); m.rottami(90, 7700, 4, 80); m.relitto('relitto_aereo_02_r240', -90, 6800); m.natura(.8, .45, .3, .1); return m
 
 def henderson(M):
     """7. Henderson Field: giungla fitta, pista di piastre d'acciaio piena di crateri, la cresta erbosa, il fiume."""
@@ -79,14 +79,14 @@ def santacruz(M):
     m = M(808, spiaggia=9, barriera=34, foresta=.40)
     m.isola(-230, 650, 46, 60, 0, 12).isola(150, 2150, 270, 330, 10, 165).isola(-260, 2700, 60, 44, 20, 14).atollo(-140, 4100, 260, 240, 0, 4, 22).isola(260, 4900, 90, 160, -15, 50)
     m.atollo(130, 6200, 330, 420, -12, 6, 26).isola(-300, 7200, 90, 130, 12, 40).componi()
-    m.villaggio(40, 1880, 6, 55, False, True); m.relitto('relitto_nave_01_r045', -60, 4180, True); m.relitto('relitto_nave_01_r120', 60, 6560); m.natura(.45, .5, .25, .5, .5); return m
+    m.villaggio(40, 1880, 6, 55, False, True); m.relitto('relitto_nave_01_r045', -60, 4180, True); m.relitto('relitto_nave_01_r120', 60, 6560); m.naufragio('relitto_nave_01_r045', 60, 3260, ((0, 0),), 2, 5); m.naufragio('relitto_nave_01_r000', -70, 5380, ((0, 30),), 2, 5); m.rottami(40, 1250, 5, 90); m.rottami(-40, 7380, 5, 90); m.natura(.45, .5, .25, .5, .5); return m
 
 def esperance(M):
     """9. Capo Speranza: notte di luna, la costa a sinistra con i fuochi dei villaggi, poi l'isola vulcanica di Savo."""
     m = M(909, spiaggia=12, barriera=46, foresta=.42); c = lambda y: -70 + 60 * np.sin(y / 540 + 2.) + 26 * np.sin(y / 230)
     m.costa(-1, c, 560, 4350, 95).isola(290, 1700, 60, 80, 10, 16).isola(90, 5750, 270, 330, -10, 140).isola(-280, 5100, 50, 70, 0, 12).atollo(-200, 7100, 200, 220, 0, 5, 24).componi()
     m.strada(lambda y: c(y) - 95 + 12 * math.sin(y / 140), 700, 4250); m.villaggio(-150, 1250, 9, 75, True, True); m.villaggio(-140, 2700, 9, 75, False, True); m.villaggio(-150, 3850, 7, 60, False, True); m.villaggio(-60, 5560, 6, 55, False, True); m.molo(-170, 2050, 'e', 5); m.piantagione(-200, 3250, 200, 360)
-    m.relitto('relitto_nave_01_r120', 130, 2900, True, True); m.relitto('relitto_chiatta_01_r000', -20, 1900); m.natura(.7, .5, .3, .2, .15); return m
+    m.relitto('relitto_nave_01_r120', 130, 2900, True, True); m.relitto('relitto_chiatta_01_r000', -20, 1900); m.arenato(1690, 'r100'); m.naufragio('relitto_nave_01_r045', 60, 4700, ((0, 0),), 2, 5); m.rottami(70, 3500, 4, 70); m.rottami(60, 6500, 4, 80); m.natura(.7, .5, .3, .2, .15); return m
 
 def buna(M):
     """10. Buna-Gona: alba sul delta, paludi di mangrovie, prati di kunai, bunker e villaggi lungo la costa."""
@@ -106,7 +106,9 @@ def ironbottom(M):
     m.costa(-1, lambda y: -140 + 40 * np.sin(y / 420), 900, 3300, 90).isola(250, 1500, 70, 100, 0, 22).costa(1, lambda y: 120 + 50 * np.sin(y / 380 + 1), 4300, 6500, 110).isola(-230, 5000, 80, 120, 10, 30).isola(-60, 7300, 120, 90, 15, 46).componi()
     m.strada(lambda y: -240 + 40 * math.sin(y / 420), 1000, 3200); m.villaggio(-215, 1700, 7, 65, False, True); m.villaggio(215, 5300, 7, 65, True, True); m.molo(-230, 2500, 'e', 5); m.molo(230, 5900, 'o', 4)
     for n, x, y, f in (('relitto_nave_01_r045', 40, 700, 1), ('relitto_nave_01_r120', 90, 2250, 1), ('relitto_nave_01_r000', -30, 3750, 0), ('relitto_nave_01_r045', -90, 5650, 1), ('relitto_nave_01_r120', 110, 6950, 0)): m.relitto(n, x, y, True, bool(f))
-    m.relitto('relitto_aereo_02_r120', 60, 4900); m.relitto('relitto_chiatta_01_r135', -90, 1500); m.natura(.6, .5, .25, .3, .35); return m
+    m.relitto('relitto_aereo_02_r120', 60, 4900); m.relitto('relitto_chiatta_01_r135', -90, 1500); m.arenato(4780, 'r100', True)
+    for x, y in ((40, 700), (90, 2250), (-90, 5650)): m.metti('chiazza_olio_01', x + 34, y - 62, 2.2, True, False); m.rottami(x, y, 4)
+    m.rottami(-60, 6300, 4, 80); m.natura(.6, .5, .25, .3, .35); return m
 
 LIVELLI = {'coral_sea': corallo, 'port_moresby': moresby, 'midway': midway, 'aleutians': aleutine, 'guadalcanal': guadalcanal, 'eastern_solomons': salomone, 'henderson_field': henderson,
            'santa_cruz': santacruz, 'cape_esperance': esperance, 'buna_gona': buna, 'ironbottom_sound': ironbottom}

@@ -43,7 +43,7 @@ func update(cam: Vector2, view: Vector2, persp: float) -> void:
 	var first: int = floori((cam.y - reach) / spacing)
 	for i in POOL:
 		var cell: int = first + posmod(i - first, POOL)
-		var r := _hash(cell * 7 + sky + (3 if high else 0))
+		var r := random2(cell * 7 + sky + (3 if high else 0))
 		var s: Sprite2D = _items[i]
 		var on: bool = r.x < density
 		s.visible = on
@@ -51,7 +51,7 @@ func update(cam: Vector2, view: Vector2, persp: float) -> void:
 			_shades[i].visible = on
 		if not on:
 			continue
-		var r2 := _hash(cell * 13 + sky * 3 + 5)
+		var r2 := random2(cell * 13 + sky * 3 + 5)
 		var h: float = base + 130.0 * r2.x
 		var span: float = view.x * 0.62 + 60.0
 		# le nuvole alte stanno ai lati: il centro del campo resta leggibile
@@ -73,7 +73,7 @@ func update(cam: Vector2, view: Vector2, persp: float) -> void:
 			_shades[i].modulate.a = 0.42 * a
 
 
-static func _hash(n: int) -> Vector2:
+static func random2(n: int) -> Vector2:
 	var a: float = sin(n * 12.9898) * 43758.5453
 	var b: float = sin(n * 78.233 + 1.7) * 24634.6345
 	return Vector2(a - floorf(a), b - floorf(b))

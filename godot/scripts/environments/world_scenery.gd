@@ -21,6 +21,10 @@ const NO_CHUNK := -999999
 const MARGIN := 48.0              ## bordo in più, per le scosse della camera
 const FIELD_CENTER := Vector2(180, 320)
 const FIELD_HEIGHT := 640.0
+const FLARE_SPACING := 1300.0     ## un bengala ogni tanto percorso: mai due accesi insieme
+const FLARE_HEIGHT := 190.0
+const FLARE_REACH := 330.0        ## raggio di mare illuminato
+const SOIL_SIZES: PackedInt32Array = [512, 768, 1024]   ## lato dei suoli per qualità: 2, 3 o 4 pixel per unità di gioco
 
 var map: SceneryMap
 var theme: SceneryTheme           ## valori attuali, già sfumati fra inizio e fine livello
@@ -43,6 +47,7 @@ var _progress := -1.0
 var _flash := 0.0
 var _next_flash := 6.0
 var _rng := RandomNumberGenerator.new()
+var _flare: MeshInstance2D
 
 @onready var ground: Node2D = $Ground
 @onready var strip_layer: Node2D = $Strips
@@ -120,7 +125,7 @@ func set_scroll(new_distance: float, side: float = 0.0, delta: float = 0.0) -> v
 		m.set_shader_parameter(&"cam", wrapped)
 		m.set_shader_parameter(&"clock", _clock)
 		m.set_shader_parameter(&"flash", _flash)
-	_mats[&"ground"].set_shader_parameter(&"loop_shift", Vector2(map.loop_shift(loop), map.loop_shift(loop + 1)))
+	_mats[&"ground"].set_shader_parameter(&"loops", Vector4(map.loop_shift(loop), map.loop_side(loop), map.loop_shift(loop + 1), map.loop_side(loop + 1)))
 	if is_finite(map.open_sea):
 		var coast := Vector2(map.open_sea - loop * map.length, map.sea_shape)
 		_mats[&"ground"].set_shader_parameter(&"open_sea", coast)
@@ -129,6 +134,7 @@ func set_scroll(new_distance: float, side: float = 0.0, delta: float = 0.0) -> v
 	_mats[&"cloud"].set_shader_parameter(&"flash", _flash)
 	_mats[&"cloud_high"].set_shader_parameter(&"flash", _flash)
 	_update_detail()
+	_light_flare(cam, loop)
 	_place_chunks(wrapped, loop)
 	clouds.update(cam, view_size, PERSP)
 	above.update(cam, view_size, PERSP)
@@ -199,7 +205,7 @@ func _update_detail() -> void:
 	if is_equal_approx(px, _px):
 		return
 	_px = px
-	var soil: float = 2.0 if quality == Quality.LOW else 4.0
+	var soil: float = SOIL_SIZES[quality] / 256.0
 	_mats[&"ground"].set_shader_parameter(&"soil_lod", clampf(log(soil / px) / log(2.0) - 0.35, 0.0, 3.0))
 	_mats[&"ground"].set_shader_parameter(&"wave_lod", clampf(log(4.0 / px) / log(2.0), 0.0, 3.0))
 
@@ -209,8 +215,8 @@ func _soil_array() -> Texture2DArray:
 	var images: Array[Image] = []
 	for soil: String in _source.soils:
 		var img: Image = (load(GROUND + soil + ".webp") as Image).duplicate()
-		if quality == Quality.LOW:
-			img.shrink_x2()
+		if img.get_width() != SOIL_SIZES[quality]:
+			img.resize(SOIL_SIZES[quality], SOIL_SIZES[quality], Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_RGBA8)
 		img.generate_mipmaps()
 		images.append(img)
@@ -272,6 +278,11 @@ func _build_nodes() -> void:
 		var n := _mesh_node(strip_layer, mat)
 		n.mesh = s.mesh
 		_strips.append({node = n, from = s.from, to = s.to, loop = 0})
+	var star: ShaderMaterial = _mats[&"glow"].duplicate()
+	star.set_shader_parameter(&"height", FLARE_HEIGHT)
+	_graded.append(star)
+	_flare = _mesh_node(smoke_layer, star)
+	_flare.mesh = SceneryChunks.halo(54.0, Color(1.0, 0.94, 0.80, 0.0))
 	clouds.build(_mats[&"cloud"], _mats[&"cloud_shadow"], cloud_shadows)
 	above.build(_mats[&"cloud_high"], null, null)
 
@@ -283,7 +294,8 @@ func _place_chunks(cam: Vector2, base_loop: int) -> void:
 		var index: int = first + posmod(i - first, _slots.size())
 		var slot: Dictionary = _slots[i]
 		var whole: int = index + base_loop * _chunks.count
-		var origin := Vector2(-map.loop_shift(base_loop + floori(float(index) / _chunks.count)), index * SceneryChunks.SIZE)
+		var turn: int = base_loop + floori(float(index) / _chunks.count)
+		var origin := Vector2(-map.loop_shift(turn) * map.loop_side(turn), index * SceneryChunks.SIZE)
 		var part: Dictionary = {} if slot.chunk == whole else _chunks.part_at(whole)
 		for id: StringName in [&"shadow", &"props", &"glow", &"smoke"]:
 			if slot.chunk != whole:
@@ -298,10 +310,28 @@ func _place_chunks(cam: Vector2, base_loop: int) -> void:
 		var y: float = loop * map.length
 		n.visible = s.from + y < top and s.to + y > bottom
 		if n.visible:
-			var shift: float = map.loop_shift(base_loop + loop)
+			var side: float = map.loop_side(base_loop + loop)
 			var m: ShaderMaterial = n.material
-			m.set_shader_parameter(&"origin", Vector2(-shift, y))
-			m.set_shader_parameter(&"map_shift", shift)
+			m.set_shader_parameter(&"origin", Vector2(-map.loop_shift(base_loop + loop) * side, y))
+			m.set_shader_parameter(&"side", side)
+
+
+## Bengala a paracadute nelle battaglie notturne: si accende entrando dall'alto e si spegne in basso. Dipende solo dalla distanza.
+func _light_flare(cam: Vector2, loop: int) -> void:
+	var cell: int = roundi(cam.y / FLARE_SPACING)
+	var pick := SceneryClouds.random2(cell * 17 + clouds.sky)
+	var at := Vector2((60.0 + 70.0 * pick.y) * (1.0 if cell % 2 == 0 else -1.0), cell * FLARE_SPACING)
+	var side: float = (at.y - cam.y) / view_size.y
+	var strength: float = theme.flares * (1.0 - smoothstep(0.30, 0.58, side)) * smoothstep(-0.70, -0.30, side) if pick.x < 0.4 + 0.6 * theme.flares else 0.0
+	if not reduced_flashes:
+		strength *= 0.94 + 0.06 * sin(_clock * 17.0) * sin(_clock * 7.3)
+	_flare.visible = strength > 0.01
+	var ground_at := Vector2(at.x, at.y - loop * map.length)
+	for m: ShaderMaterial in _graded:
+		m.set_shader_parameter(&"flare", Vector4(ground_at.x, ground_at.y, FLARE_REACH, strength))
+	var star: ShaderMaterial = _flare.material
+	star.set_shader_parameter(&"origin", ground_at)
+	star.set_shader_parameter(&"power", strength)
 
 
 const _COMMON: Array[StringName] = [&"sun_tint", &"shade_tint", &"haze_color", &"haze", &"mist", &"cloud_shadow", &"saturation"]

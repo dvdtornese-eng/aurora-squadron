@@ -71,8 +71,18 @@ static func loop_shift(loop: int) -> float:
 	return LOOP_SHIFTS[posmod(loop, LOOP_SHIFTS.size())]
 
 
-func shift_at(wy: float) -> float:
-	return loop_shift(floori(wy / length))
+## Un giro sì e uno no la mappa è specchiata (-1): stessi luoghi, dalla parte opposta del campo.
+static func loop_side(loop: int) -> float:
+	return -1.0 if posmod(loop, 2) == 1 else 1.0
+
+
+## Dalla x sulla mappa alla x del campo, e viceversa: x = (mappa - spostamento) * verso + centro.
+static func to_field(map_x: float, loop: int) -> float:
+	return (map_x - loop_shift(loop)) * loop_side(loop) + FIELD * 0.5
+
+
+static func to_map(x: float, loop: int) -> float:
+	return (x - FIELD * 0.5) * loop_side(loop) + loop_shift(loop)
 
 
 ## Dopo wy la costa si chiude e resta solo mare profondo, senza strade né fiumi. INF per togliere il limite.
@@ -99,7 +109,7 @@ func type_at(x: float, wy: float) -> Ground:
 
 
 func _raw(x: float, wy: float) -> int:
-	var c: int = clampi(int((x - FIELD * 0.5 + shift_at(wy) + HALF_MAP) / KIND_CELL), 0, _kind_w - 1)
+	var c: int = clampi(int((to_map(x, floori(wy / length)) + HALF_MAP) / KIND_CELL), 0, _kind_w - 1)
 	var r: int = _kind_h - 1 - clampi(int(fposmod(wy, length) / KIND_CELL), 0, _kind_h - 1)
 	return _kind[r * _kind_w + c]
 
@@ -147,17 +157,18 @@ func river_width(wy: float) -> float:
 ## Centro (x) e larghezza (y) del percorso alla distanza wy; se ce n'è più d'uno, il più vicino al centro del campo. NAN se manca.
 func path_at(path: StringName, wy: float) -> Vector2:
 	var y: float = fposmod(wy, length)
-	var shift: float = FIELD * 0.5 - shift_at(wy)
+	var loop: int = floori(wy / length)
 	var best := Vector2(NAN, NAN)
 	for p: PackedVector3Array in _paths[path]:
 		if y < p[0].y or y > p[-1].y:
 			continue
 		var i: int = _segment(p, y)
 		var at: Vector3 = p[i].lerp(p[i + 1], clampf(inverse_lerp(p[i].y, p[i + 1].y, y), 0.0, 1.0))
-		if wy > open_sea and sea_margin(at.x + shift, wy) < 20.0:
+		var x: float = to_field(at.x, loop)
+		if wy > open_sea and sea_margin(x, wy) < 20.0:
 			continue
-		if is_nan(best.x) or absf(at.x + shift - FIELD * 0.5) < absf(best.x - FIELD * 0.5):
-			best = Vector2(at.x + shift, at.z)
+		if is_nan(best.x) or absf(x - FIELD * 0.5) < absf(best.x - FIELD * 0.5):
+			best = Vector2(x, at.z)
 	return best
 
 
