@@ -40,7 +40,7 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 | macOS | Mac di GitHub (disegna con ANGLE) | come Windows, 60 fotogrammi al secondo; «Esci» chiude il gioco |
 | macOS | MacBook Pro M3 Pro, 3456×2234 a 120 Hz, dall'editor | media 103-114 fotogrammi al secondo; circa 1 su 100 dura più di 25 ms. ANGLE non li toglie e va più lento: si resta su OpenGL |
 | Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
-| Android | Android 16 simulato | titolo, menu e hangar a posto con il tocco; all'inizio del volo si spegne il telefono simulato: da capire |
+| Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
 | Android Play (AAB) | – | costruito, non installato |
 | iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; avvio non ancora provato |
 | Steam | – | `carica.sh` con `PROVA=1` prepara i tre depositi; nessun invio |

@@ -142,10 +142,6 @@ jobs:
 
   android:
     needs: costruisci
-    strategy:
-      fail-fast: false
-      matrix:
-        disegno: [swiftshader_indirect, swangle_indirect, lavapipe, host]      # chi disegna al posto della scheda grafica
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -168,10 +164,10 @@ jobs:
       - name: Accendi il telefono
         timeout-minutes: 10
         run: |
-          mkdir -p foto; schermo=(); finestra=(-no-window)
-          if [ ${{ matrix.disegno }} = host ]; then sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 > /dev/null; schermo=(xvfb-run -a); finestra=(); fi
-          nohup "${schermo[@]}" "$ANDROID_HOME/emulator/emulator" -avd telefono "${finestra[@]}" -no-audio -no-boot-anim -no-snapshot -no-metrics \
-            -gpu ${{ matrix.disegno }} -memory 4096 -cores 4 > foto/emulatore.txt 2>&1 < /dev/null &
+          mkdir -p foto
+          # swangle_indirect: con swiftshader_indirect è l'emulatore stesso a chiudersi quando comincia il volo
+          nohup "$ANDROID_HOME/emulator/emulator" -avd telefono -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+            -gpu swangle_indirect -memory 4096 -cores 4 > foto/emulatore.txt 2>&1 < /dev/null &
           fine=$((SECONDS + 480))
           while [ $SECONDS -lt $fine ] && kill -0 $! 2>/dev/null; do
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && echo "acceso in $SECONDS s" && exit 0
@@ -184,6 +180,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: foto-android-${{ matrix.disegno }}
+          name: foto-android
           path: foto
           retention-days: 3

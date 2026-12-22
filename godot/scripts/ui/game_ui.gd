@@ -36,6 +36,8 @@ const PACKS: Dictionary[StringName, StringName] = {
 	&"hangar": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
 }
 const FADE := 0.16
+## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.
+const PHONE_KEYS: Array[Key] = [KEY_BACK, KEY_MENU, KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE]
 
 var device := PlayerInput.first_device()
 ## La copertina con «tocca per iniziare» si vede una volta sola, all'avvio.
@@ -50,6 +52,8 @@ var board := SquadronBoard.new()
 var hints := HintBar.new()
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
+var _back_as_key := false
+var _back_frame := -100
 
 
 func _ready() -> void:
@@ -202,6 +206,11 @@ func _blink() -> void:
 # ================= comandi =================
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode in PHONE_KEYS:
+		if event.keycode == KEY_BACK and event.pressed and not event.echo:
+			_phone_back(true)
+			get_viewport().set_input_as_handled()
+		return
 	var d := device
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		d = PlayerInput.Device.TOUCH
@@ -271,11 +280,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		# Su Android «indietro» dal menu principale chiude il gioco, come in ogni altra app.
-		if top() is MainMenu:
-			get_tree().quit()
-		else:
-			_go_back(true)
+		_phone_back(false)
+
+
+## «Indietro» di Android: secondo il telefono arriva come tasto, come avviso del sistema o in tutti e due i modi, e vale una volta sola.
+func _phone_back(as_key: bool) -> void:
+	var now := Engine.get_process_frames()
+	if as_key != _back_as_key and now - _back_frame < 10:
+		return
+	_back_as_key = as_key
+	_back_frame = now
+	# Dal menu principale chiude il gioco, come in ogni altra app.
+	if top() is MainMenu:
+		get_tree().quit()
+	else:
+		_go_back(true)
 
 
 ## Tasto «indietro» o pausa. Falso se non c'era nulla da fare.

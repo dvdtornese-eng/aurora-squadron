@@ -79,7 +79,7 @@ static func set_button(action: StringName, code: int) -> bool:
 
 static func key_name(action: StringName) -> String:
 	var code := key(action)
-	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+	if DisplayServer.get_name() != "headless" and OS.has_feature("pc"):      # altrove Godot non conosce la disposizione dei tasti
 		code = DisplayServer.keyboard_get_label_from_physical(code)
 	return OS.get_keycode_string(code).to_upper()
 
