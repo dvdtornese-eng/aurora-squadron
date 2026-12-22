@@ -1,6 +1,19 @@
 [gd_resource type="Resource" script_class="StageData" format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_15lu1"]
+[ext_resource type="Script" path="res://scripts/campaign/mission_data.gd" id="2_15lu1"]
+
+[sub_resource type="Resource" id="mission"]
+script = ExtResource("2_15lu1")
+kind = 1
+title = "DEFEND THE BASE"
+orders = "The forward base is all the Allies have on this coast. Keep the bombers away from it until the raid is over."
+start = 4010.0
+length = 880.0
+speed = 22.0
+raids = "bomb:3 heavy:2 bomb:4 mini bomb:3 heavy:2 rest bomb:4 fighters bomb:3 heavy:2 bomb:5"
+sites = PackedVector2Array(168, 4702, 290, 4770, 250, 4870, 168, 4950, 290, 5030)
+site_ids = Array[StringName]([&"hangar", &"fuel", &"radio", &"hangar", &"fuel"])
 
 [resource]
 script = ExtResource("1_15lu1")
@@ -12,4 +25,5 @@ look = &"base"
 boss_type = &"reapers"
 boss_name = "KI-43 HAYABUSA PATROL"
 boss_look = &"reaper_ace_ki43"
-screenplay = "convoy air:cross train flak fighters lull air:dloop column heli darts bomber train lull flak air:twin ground mix finale"
+screenplay = "convoy air:cross train flak mission fighters lull air:dloop column heli darts bomber train lull flak air:twin ground mix finale"
+mission = SubResource("mission")

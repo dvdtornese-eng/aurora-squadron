@@ -25,6 +25,13 @@ signal boss_enraged(b: Boss)
 signal boss_part_destroyed(b: Boss, p: Boss.Part)
 signal boss_dying(b: Boss)
 signal boss_destroyed(b: Boss)
+# ---- missioni ----
+signal mission_started(m: Mission)
+signal mission_ended(m: Mission)
+signal ally_hit(a: Ally, at: Vector2)
+signal ally_lost(a: Ally)
+signal bomb_released(at: Vector2)
+signal bomb_landed(at: Vector2, a: Ally)
 # ---- giocatore ----
 signal player_fired(gun: int)
 signal player_hurt
@@ -89,6 +96,8 @@ var next_cue := 0
 var waiting_cues: Array[Screenplay.Cue] = []
 var _retry_at := 0.0
 var tutorial: Tutorial
+## Scorta o difesa di questo quadro; nulla se non ne ha.
+var mission: Mission
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
@@ -147,6 +156,8 @@ var banner_t := 0.0
 var message := ""
 var message_t := 0.0
 var brief_t := 0.0
+## Testo dell'ordine di missione: quello del quadro, poi quello della scorta o della difesa.
+var orders := ""
 var multiplier_flash := 0.0
 var flash_t := 0.0
 var hurt_t := 0.0
@@ -240,6 +251,7 @@ func _enter_stage(number: int) -> void:
 	_clear_field()
 	if terrain_factory.is_valid():
 		terrain = terrain_factory.call(stage)
+	mission = Mission.new(stage.mission, terrain) if stage.mission != null else null
 	player.x = K.W / 2.0
 	player.y = field_h - 120.0
 	player.bank = 0.0
@@ -273,6 +285,7 @@ func next_checkpoint() -> Dictionary:
 
 func _introduce() -> void:
 	show_banner(stage.title, "STAGE %d OF %d" % [level, Campaign.STAGE_COUNT], 4.5)
+	orders = stage.brief
 	brief_t = 6.0
 
 
@@ -317,6 +330,8 @@ func step(dt: float) -> void:
 		_run_script()
 		if boss != null:
 			BossFight.step(self, dt)
+	if mission != null:
+		mission.step(self, dt)
 	_step_shots(player_shots, dt)
 	_step_shots(enemy_shots, dt)
 	AirAI.step(self, dt)
@@ -389,6 +404,8 @@ func _step_scroll(dt: float) -> void:
 	var target := 60.0
 	if phase == Phase.RUN:
 		target = lerpf(Campaign.speed_min(level), Campaign.speed_max(level), intensity)
+		if mission != null and mission.state == Mission.State.RUNNING:
+			target = mission.data.speed
 	elif phase == Phase.CLEAR:
 		target = Campaign.speed_min(mini(level + 1, Campaign.STAGE_COUNT))
 	speed += (target - speed) * minf(1.0, dt * (2.0 if phase == Phase.RUN else 0.8))

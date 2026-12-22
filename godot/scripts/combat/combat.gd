@@ -132,6 +132,8 @@ static func use_bomb(s: Sim) -> bool:
 	s.flash_t = 0.45
 	s.inv = maxf(s.inv, 1.4)
 	s.enemy_shots.clear()
+	if s.mission != null:
+		s.mission.falling.clear()
 	s.bomb_dropped.emit(Vector2(s.player.x, s.player.y - 30.0))
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:

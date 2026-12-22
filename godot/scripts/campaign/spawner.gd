@@ -29,6 +29,7 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 		&"column": column(s, rng, c.arg, c.arg2, c.tier > 0)
 		&"train": train(s, rng)
 		&"ship": ship(s, rng, c.arg)
+		&"raid": raid(s, rng, c.arg, c.arg2)
 	for i in range(first_air, s.air.size()):
 		s.air[i].luck = rng.randf()
 	for i in range(first_ground, s.ground.size()):
@@ -169,6 +170,40 @@ static func bomber(s: Sim, rng: Mulberry) -> void:
 	e.cd = 2.0
 	s.announce(e.id)
 	s.add_air(e)
+
+
+## Assalto a un alleato della missione. Se non ne resta nessuno arrivano gli stessi aerei, ma contro il giocatore.
+static func raid(s: Sim, rng: Mulberry, what: StringName, count: int) -> void:
+	var left := rng.randf() < 0.5
+	for i in count:
+		var where := rng.randf()
+		var prey := s.mission.pick(s) if s.mission != null and s.mission.state == Mission.State.RUNNING else null
+		if prey == null:
+			bomber(s, rng) if what == &"heavy" else dart(s, rng)
+			continue
+		var e: Enemy
+		if what == &"heavy":
+			e = _enemy(Kind.BOMBER, &"titan", 8 + s.level * 2, 26.0, 400)
+			e.v0 = 50.0
+			e.payload = 2
+		else:
+			e = _enemy(Kind.DART, &"lancer", 2, 12.0, 120)
+			e.v0 = lerpf(66.0, 96.0, minf(1.0, s.difficulty)) + rng.randf() * 8.0
+			e.payload = 1
+			e.torpedo = what == &"torpedo"
+		e.prey = prey
+		if e.torpedo:
+			# Gli aerosiluranti vengono di fianco, un po' da una parte e un po' dall'altra: bisogna scegliere chi fermare.
+			var from_left := left == (i % 2 == 0)
+			e.x = -30.0 if from_left else K.W + 30.0
+			e.y = maxf(40.0, prey.y - 40.0 - where * 90.0)
+			e.aim = 0.0 if from_left else PI
+		else:
+			e.x = lerpf(34.0, K.W - 34.0, where)
+			e.y = -30.0 - i * 34.0
+		e.cd = 0.0
+		s.announce(e.id)
+		s.add_air(e)
 
 
 static func _enemy(kind: Kind, id: StringName, hp: float, r: float, points: int) -> Enemy:
