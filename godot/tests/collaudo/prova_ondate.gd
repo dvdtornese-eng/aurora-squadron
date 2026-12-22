@@ -41,7 +41,7 @@ func _vai() -> void:
 	_catena()
 	_ritornanti()
 	_dal_mare()
-	_boss()
+	_marea()
 	_seconda_vita()
 	_folla()
 	_ripetibile()
@@ -98,8 +98,6 @@ func _pulisci(s: Sim, al_massimo := 90.0) -> float:
 		for e in _zombie(s):
 			if not e.under and e.y > 10.0:
 				Combat.hit_enemy(s, e, 9999.0)
-		if s.boss != null and s.boss.phase == Boss.Phase.FIGHT:
-			BossFight.kill(s, s.boss)
 		return s.survival.state == Survival.State.BREAK, al_massimo)
 
 
@@ -129,7 +127,7 @@ func _crescendo() -> void:
 	var prima := 0
 	var cresce := true
 	for n in range(1, 31):
-		if n % Survival.BOSS_EVERY == 0 or Survival.is_swarm(n):
+		if Survival.is_swarm(n) or Survival.is_tide(n):      # la marea e l'urlo fanno eccezione
 			continue
 		var tanti := Survival.size_of(n)
 		cresce = cresce and tanti >= prima
@@ -297,8 +295,6 @@ func _aiuti() -> void:
 			for e in _zombie(g):
 				if not e.under and e.y > 60.0:
 					Combat.hit_enemy(g, e, 9999.0)
-			if g.boss != null and g.boss.phase == Boss.Phase.FIGHT:
-				BossFight.kill(g, g.boss)
 			return g.survival.wave > n, 120.0)
 	_regola(visti.size() == Survival.POWERS.size(), "In quattro ondate cadono tutti gli aiuti speciali", visti.keys())
 
@@ -332,50 +328,56 @@ func _ritornanti() -> void:
 
 
 func _dal_mare() -> void:
-	var s := _sim()
-	_ondata(s, 6)
-	var male := [0]
-	var visti := {}
-	_fino(s, func() -> bool:
-		for e in _zombie(s):
-			if e.under and not visti.has(e.uid):
-				visti[e.uid] = true
+	for n: int in [1, 6]:
+		var s := _sim()
+		_ondata(s, n)
+		var visti := {}      # uid: risale dal mare
+		var male := [0]
+		var a_terra := [0]
+		_fino(s, func() -> bool:
+			for e in _zombie(s):
+				if visti.has(e.uid):
+					continue
+				visti[e.uid] = e.under
+				if not e.under:
+					continue
 				if e.y > s.field_h * 0.55 or Vector2(e.x - s.player.x, e.y - s.player.y).length() < 120.0:
 					male[0] += 1
-		return false, 25.0)
-	_regola(not visti.is_empty(), "Alcuni risalgono dal mare in mezzo allo schermo", visti.size())
-	_regola(male[0] == 0, "Mai addosso al giocatore", male[0])
+				if not s.terrain.is_water(e.x, s.scroll + K.H - e.y):
+					a_terra[0] += 1
+			for e in _zombie(s):      # il posto si libera e arriva chi resta
+				if not e.under and e.y > 60.0:
+					Combat.hit_enemy(s, e, 9999.0)
+			return s.survival.state == Survival.State.BREAK, 60.0)
+		var risaliti := visti.values().count(true)
+		_regola(risaliti >= visti.size() * 0.55, "Ondata %d: quasi tutti emergono dall'acqua" % n, "%d su %d" % [risaliti, visti.size()])
+		_regola(male[0] == 0, "Mai addosso al giocatore", male[0])
+		_regola(a_terra[0] == 0, "E mai dalla terraferma", a_terra[0])
 
 
-func _boss() -> void:
-	var tipi: Array[StringName] = []
-	var vite: Array[float] = []
-	for n: int in [Survival.BOSS_EVERY, Survival.BOSS_EVERY * 2, Survival.BOSS_EVERY * 3]:
+## Ogni cinque ondate la marea: nessun boss, ma dall'acqua esce una folla.
+func _marea() -> void:
+	for n: int in [Survival.TIDE_EVERY, Survival.TIDE_EVERY * 2, Survival.TIDE_EVERY * 4]:
 		var s := _sim()
 		var fasi: Array[Sim.Phase] = []
 		s.phase_changed.connect(func(p: Sim.Phase) -> void: fasi.append(p))
+		s.lives = 1
 		_ondata(s, n)
-		_fino(s, func() -> bool: return s.boss != null and s.boss.phase == Boss.Phase.FIGHT, 12.0)
-		_regola(s.boss != null, "All'ondata %d arriva un boss" % n, s.boss.name if s.boss != null else "")
-		if s.boss == null:
-			return
-		tipi.append(s.boss.type)
-		vite.append(s.boss.max_hp)
-		_regola(Sim.Phase.WARN in fasi, "Annunciato dall'allarme", fasi)
-		var nati := [0]
-		s.enemy_added.connect(func(_e: Enemy) -> void: nati[0] += 1)
-		var spari := [0]
+		_regola(Survival.is_tide(n) and s.survival.queue.size() + _zombie(s).size() > Survival.size_of(n - 1), "Ondata %d, la marea: più zombie di prima" % n, Survival.size_of(n))
+		var dal_cielo := [0]
+		var visti := {}
 		_fino(s, func() -> bool:
-			spari[0] = maxi(spari[0], s.enemy_shots.size())
-			return false, 20.0)
-		_regola(nati[0] > 0 and nati[0] < 40, "Chiama altri zombie, ma non senza fine", nati[0])
-		_regola(spari[0] > 4 and spari[0] < 90, "E spara", spari[0])
-		_pulisci(s, 20.0)
-		_regola(s.phase == Sim.Phase.RUN and not Sim.Phase.CLEAR in fasi, "Caduto il boss si torna alle ondate, il quadro non finisce", fasi)
+			for e in _zombie(s):
+				if not visti.has(e.uid):
+					visti[e.uid] = true
+					dal_cielo[0] += 0 if e.under else 1
+			return visti.size() >= 12, 30.0)
+		_regola(dal_cielo[0] <= visti.size() * 0.2, "Escono dall'acqua, non dal cielo", "%d su %d dal cielo" % [dal_cielo[0], visti.size()])
+		_pulisci(s)
+		_regola(fasi.is_empty() and s.boss == null, "Nessun boss e nessun allarme", fasi)
+		_regola(s.pickups.any(func(it: Pickup) -> bool: return it.kind == &"med"), "Passata la marea arriva una vita", s.lives)
 		_fino(s, func() -> bool: return s.survival.wave == n + 1, 14.0)
-		_regola(s.survival.wave == n + 1 and s.boss == null, "E arriva l'ondata dopo", s.survival.wave)
-	_regola(tipi[0] != tipi[1] and tipi[0] == tipi[2], "I boss si alternano", tipi)
-	_regola(vite[2] > vite[0] * 1.3, "Chi torna è più forte", vite)
+		_regola(s.survival.wave == n + 1, "E poi l'ondata dopo", s.survival.wave)
 
 
 func _seconda_vita() -> void:
@@ -459,7 +461,7 @@ func _misura(partite: int, seme: int, chi: Array) -> void:
 				u.muovi(s, DT)
 				if s.lives == 1 and s.inv <= 0.0 and s.enemy_shots.size() + _zombie(s).size() > 14:
 					s.use_bomb()
-				if s.boss != null or _zombie(s).size() > 12:
+				if _zombie(s).size() > 12:
 					s.use_missiles()
 				if not conto.has(s.survival.wave):
 					conto[s.survival.wave] = [0.0, 0]

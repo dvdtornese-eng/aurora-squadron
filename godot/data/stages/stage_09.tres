@@ -6,7 +6,8 @@
 script = ExtResource("1_ft8rq")
 number = 9
 title = "MACHINE CORE · THE FACTORY"
-brief = "This is where the machines build each other. Break through the escort and stop the line for good."
+brief = "This is where the machines build each other. Break through and stop the line for good."
+calls = PackedStringArray("start bolt This is the factory. I was born here. Please break it.", "rage shadow That one is my favourite toy. Do not scratch it.")
 scenery = &"machine_core"
 boss_type = &"overseer"
 boss_name = "THE OVERSEER"

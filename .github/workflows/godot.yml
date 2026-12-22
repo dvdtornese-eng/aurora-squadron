@@ -72,6 +72,7 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_boss.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_specie.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_piloti.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_voci.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/regole_partita.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/difficolta_e_ripresa.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd

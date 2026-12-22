@@ -112,25 +112,18 @@ func _menus(ui: Node) -> void:
 	root.get_node("Profile").pilot = &"vega"      # girando l'hangar il pilota cambia, e gli altri aerei arrivano dopo
 
 
-## Ogni zombie e i due boss.
+## Ogni zombie, e una marea.
 func _waves() -> void:
 	print("ondate")
 	_game.start(20)
 	var sim: Object = _game.sim
-	for first: int in [6, 4, 9]:      # l'ondata 7 con tutti, poi i due boss
+	for first: int in [6, 9]:      # l'ondata 7 con tutti, poi la marea
 		sim.survival.wave = first
 		sim.survival.rest(sim, 0.1)
 		for i in 60 * 14:
 			sim.lives = sim.max_lives
 			sim.shield = 5.0
 			await process_frame
-		if first != 6:
-			if sim.boss == null:
-				printerr("ERROR: ondata %d, il boss non è arrivato" % (first + 1))
-			else:
-				load("res://scripts/combat/boss_fight.gd").kill(sim, sim.boss)
-			for i in 60 * 5:
-				await process_frame
 	_game.to_menu()
 	await process_frame
 

@@ -6,10 +6,12 @@
 script = ExtResource("1_chapter")
 number = 4
 title = "INVASION"
-tagline = "They came to answer the light."
+tagline = "Octopus has opened the sky."
 stages = PackedInt32Array(10, 11)
 bonus = 15
 tint = Color(0.62, 0.42, 0.9, 1)
-opening = "They hang over every sea on Earth. Whatever you fly, and whoever taught you to fly it, we are all on the same side now."
+opening = "They hang over every sea on Earth, and Octopus gives the orders. Whatever you fly, wherever you come from, we are one squadron now."
+opening_by = &"nova"
 turn_title = "QUIET SKIES"
-turn_text = "The hive burns up over the sea it came for. For the first time since the flash, you can see the stars."
+turn_text = "Octopus is gone, and the hive with him. For the first time since the flash, you can see the stars."
+turn_by = &"nova"

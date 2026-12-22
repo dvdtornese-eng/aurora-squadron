@@ -10,6 +10,9 @@ const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
 ## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
 const SAMPLES := 9
+## Quanto la vista segue l'aereo di lato, in unità del campo, e in quanto tempo ci arriva.
+const SWAY := 11.0
+const SWAY_RATE := 2.6
 
 @onready var camera: Camera2D = $Camera
 @onready var ground: Node2D = $Ground
@@ -18,6 +21,8 @@ const SAMPLES := 9
 @onready var shadows: Node2D = $Shadows
 @onready var air: Node2D = $Air
 @onready var air_actors: Node2D = $Air/Actors
+## Bende, corde e acqua che ribolle degli zombie, sotto gli aerei.
+var rags := RagsLayer.new()
 @onready var falling: FallingLayer = $Air/Falling
 @onready var items: ItemsLayer = $Air/Items
 @onready var bars: BarsLayer = $Air/Bars
@@ -37,6 +42,7 @@ var _cages: Dictionary[Captive, CaptiveView] = {}
 var _style := {}
 var _weather: StringName
 var _hit_t := 0.0
+var _sway := 0.0
 var _light := Color(0, 0, 0, 0)
 ## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
 var _warm_up := WARM_FRAMES
@@ -57,6 +63,8 @@ func _ready() -> void:
 	scenery = SCENERY.instantiate()
 	add_child(scenery)
 	move_child(scenery, 0)
+	air_actors.add_sibling(rags)
+	rags.get_parent().move_child(rags, air_actors.get_index())
 	Vfx.bind(ground, air, camera)
 	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
@@ -83,7 +91,7 @@ func _fit() -> void:
 	# In verticale comanda la larghezza (360 unità), in orizzontale l'altezza (640).
 	var zoom := minf(size.x / K.W, size.y / K.H)
 	camera.zoom = Vector2.ONE * zoom
-	camera.position = Vector2(K.W / 2.0, maxf(K.H, Game.field_h) / 2.0)
+	camera.position = Vector2(K.W / 2.0 + _sway, maxf(K.H, Game.field_h) / 2.0)
 	var view := visible_field()
 	# Lo scenario si centra su metà del campo di riferimento: se la camera è più in basso gli si chiede di più.
 	var extra := (camera.position.y - K.H / 2.0) * 2.0
@@ -124,6 +132,8 @@ func show_menu() -> void:
 	input.sim = null
 	items.sim = null
 	bars.sim = null
+	rags.sim = null
+	rags.queue_redraw()
 	_blacken(0.0)
 	sound.menu()
 
@@ -145,6 +155,7 @@ func _on_run_started() -> void:
 	input.release()
 	items.sim = sim
 	bars.sim = sim
+	rags.sim = sim
 	sim.stage_started.connect(_on_stage_started)
 	sim.enemy_added.connect(_on_enemy_added)
 	sim.enemy_removed.connect(_on_enemy_removed)
@@ -285,6 +296,8 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
+	if stage.number <= 3:
+		ids.append(&"soldier")
 	for id in Roster.on_stage(stage):
 		for part in SpriteLibrary.set_of(id):
 			if part not in ids:
@@ -295,11 +308,11 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 		ids.append(stage.rocks)
 	if stage.number == Survival.STAGE:
 		ids.append_array(Survival.TYPES.keys())
-		for b in Survival.BOSSES:
-			ids.append_array(BossView.sprites(b.type, b.look))
 		ids.append_array(ItemsLayer.WAVE_ICONS.values())
 	elif stage.has_boss():
 		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
+		if stage.boss_after != &"":
+			ids.append_array(BossView.sprites(stage.boss_after, &""))
 	return ids
 
 
@@ -398,9 +411,17 @@ func _process(delta: float) -> void:
 	sound.update(delta)
 
 
+## La vista accompagna l'aereo di lato: il campo si muove poco, nuvole, alberi e palazzi di più, e la quota si sente.
+func _follow_player(dt: float) -> void:
+	var want := 0.0 if Settings.reduced_motion else (sim.player.x / K.W - 0.5) * 2.0 * SWAY
+	_sway = lerpf(_sway, want, 1.0 - exp(-SWAY_RATE * dt))
+	camera.position.x = K.W / 2.0 + _sway
+
+
 func _draw_world(dt: float) -> void:
 	scenery.set_progress(clampf(sim.progress(), 0.0, 1.0))
-	scenery.set_scroll(sim.scroll, 0.0, dt)
+	_follow_player(dt)
+	scenery.set_scroll(sim.scroll, _sway, dt)
 	if scenery.theme.weather != _weather:
 		_weather = scenery.theme.weather
 		Vfx.ambient(_weather)
@@ -421,6 +442,7 @@ func _draw_world(dt: float) -> void:
 	wrecks.update(sim.scroll, sim.field_h, dt)
 	falling.update(dt, sim.speed)
 	items.update()
+	rags.update()
 	bars.queue_redraw()
 	_draw_shots()
 	var glare := _glare()
@@ -438,6 +460,7 @@ func _blacken(amount: float) -> void:
 func _set_light(light: Color) -> void:
 	air_actors.modulate = light
 	ground_actors.modulate = light
+	rags.modulate = light
 	wrecks.modulate = light
 	if absf(light.r - _light.r) + absf(light.g - _light.g) + absf(light.b - _light.b) > 0.02:
 		_light = light
@@ -490,7 +513,7 @@ func _draw_shots() -> void:
 func _on_enemy_added(e: Enemy) -> void:
 	var v: ActorView
 	if e.is_ground():
-		v = GroundView.new().setup(e)
+		v = GroundView.new().setup(e, sim.stage.number <= 3)
 		ground_actors.add_child(v)
 	elif e.kind == Enemy.Kind.ROCK:
 		v = RockView.new().setup(e, shadows)

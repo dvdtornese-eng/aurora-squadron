@@ -43,7 +43,7 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - Le liste lunghe si creano con `scroller()` e ciò che contengono ha `MOUSE_FILTER_PASS`, altrimenti il dito non le fa scorrere.
   Con il dito una riga cambia solo al rilascio, e solo se non si è mosso oltre `OptionRow.SLOP`.
 - In volo niente copre l'aereo: `Hud._uncover_plane` rende trasparente il pulsante che gli sta sopra. Una scritta alla volta: le schede dei
-  nemici aspettano titolo e ordine di missione, le linee di vita (`BarsLayer`) spariscono sotto la barra del boss.
+  nemici aspettano il nome del quadro e chi sta parlando (`HudRadio`, vedi `CAMPAGNA.md`), le linee di vita (`BarsLayer`) spariscono sotto la barra del boss.
 - In volo le scritte che crescono tengono fisso il corpo e usano `draw_set_transform`: ogni corpo nuovo fa ridisegnare il carattere e può dare uno scatto.
 - Le schermate si liberano quando si chiudono: le illustrazioni grandi non restano in memoria. La mappa della campagna tiene un quadro alla volta.
 - Con «Reduce motion» niente entra, ondeggia o luccica; con «Reduce flashes» niente lampeggia.

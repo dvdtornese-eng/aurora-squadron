@@ -7,6 +7,7 @@ script = ExtResource("1_bonus")
 number = 15
 title = "DEEP SPACE · THE WAY HOME"
 brief = "The hive came from out here. The war is over, so this flight is for the view, and for the coins."
+calls = PackedStringArray("start nova The war is over. This one is just for the view.")
 world = 5
 scenery = &"deep_space"
 music = &"teatro_09"

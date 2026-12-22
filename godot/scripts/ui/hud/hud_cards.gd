@@ -1,8 +1,7 @@
 class_name HudCards
 extends Control
-## Le carte in volo: l'ordine di missione battuto a macchina e le schede di riconoscimento dei nemici nuovi.
+## Le schede di riconoscimento dei nemici nuovi, una alla volta.
 
-const BRIEF_SPEED := 46.0
 const CARD_TIME := 3.4
 const CARD := Vector2(330, 236)
 ## Immagini che compongono la sagoma, quando non portano lo stesso nome del nemico.
@@ -12,13 +11,10 @@ const SHAPES := {
 }
 
 var sim: Sim
-var centre := 540.0
-var brief_y := 700.0
+## Le voci dei personaggi: finché qualcuno parla le schede aspettano.
+var radio: HudRadio
 var card_at := Vector2(30, 260)
 var _paper: StyleBoxTexture
-var _brief_in := 0.0
-var _brief_t := 0.0
-var _brief := ""
 var _queue: Array[StringName] = []
 var _card: StringName
 var _card_t := 0.0
@@ -32,28 +28,22 @@ func bind(s: Sim) -> void:
 	sim = s
 	_queue.clear()
 	_card = &""
-	_brief_in = 0.0
 	s.new_threat.connect(func(id: StringName) -> void: _queue.append(id))
+
+
+func showing() -> bool:
+	return _card != &""
 
 
 func _process(delta: float) -> void:
 	if sim == null or not is_visible_in_tree():
 		return
-	var on := sim.brief_t > 0.35 and sim.phase == Sim.Phase.RUN and sim.fade < 0.5
-	if on and _brief != sim.orders:
-		_brief = sim.orders
-		_brief_t = 0.0
-		Audio.suona(&"ui_carta")
-	if not on and _brief_in <= 0.0:
-		_brief = ""
-	_brief_t += delta
-	_brief_in = move_toward(_brief_in, 1.0 if on else 0.0, delta * 3.4)
 	# Durante l'allarme, il boss e i punti di fine quadro lo schermo serve ad altro.
 	if sim.phase != Sim.Phase.RUN:
 		_queue.clear()
 		_card_t = maxf(_card_t, CARD_TIME - 0.25)
-	# Una scritta alla volta: prima il nome del quadro e l'ordine di missione, poi le schede.
-	if _card == &"" and not _queue.is_empty() and _brief_in <= 0.0 and sim.brief_t <= 0.0 and sim.banner_t <= 0.0:
+	# Una cosa alla volta: prima il nome del quadro e chi parla, poi le schede.
+	if _card == &"" and not _queue.is_empty() and not radio.busy() and sim.banner_t <= 0.0:
 		_card = _queue.pop_front()
 		_card_t = 0.0
 		Audio.suona(&"ui_radio_apri")
@@ -66,34 +56,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if sim == null:
-		return
-	if _brief_in > 0.0 and _brief != "":
-		_draw_brief()
 	if _card != &"":
 		_draw_card()
-
-
-func _draw_brief() -> void:
-	var k := 1.0 - pow(1.0 - _brief_in, 3.0)
-	var w := 900.0
-	var h := 268.0
-	draw_set_transform(Vector2(centre, brief_y + h / 2.0 + 60.0 * (1.0 - k)), deg_to_rad(-0.8 - 2.0 * (1.0 - k)))
-	var r := Rect2(-w / 2.0, -h / 2.0, w, h)
-	_paper.modulate_color.a = k
-	draw_style_box(_paper, r)
-	var x := r.position.x + 44.0
-	draw_string(UiStyle.spaced(UiStyle.BOLD, 4), Vector2(x, r.position.y + 54.0), "MISSION ORDERS", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(UiStyle.GREASE, k))
-	draw_line(Vector2(x, r.position.y + 68.0), Vector2(r.end.x - 44.0, r.position.y + 68.0), Color(UiStyle.INK, 0.45 * k), 2.0)
-	# A capo sul testo intero e poi si scopre lettera per lettera: le parole non saltano di riga mentre si scrive.
-	var lines := UiStyle.wrap(UiStyle.TYPED, _brief, w - 88.0, 34).split("\n")
-	var left := 9999 if Settings.reduced_motion else int(_brief_t * BRIEF_SPEED)
-	for i in lines.size():
-		if left <= 0:
-			break
-		draw_string(UiStyle.TYPED, Vector2(x, r.position.y + 114.0 + i * 44.0), lines[i].left(left), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(UiStyle.INK, k))
-		left -= lines[i].length()
-	draw_set_transform(Vector2.ZERO)
 
 
 ## Sagoma nera su carta, come le schede con cui si imparava a riconoscere gli aerei.

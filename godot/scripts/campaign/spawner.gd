@@ -54,13 +54,18 @@ static func _pick(rng: Mulberry, a: float, b: float) -> float:
 	return rng.randf() * a + b
 
 
+## Le ondate hanno la loro andatura: lì gli aerei non accelerano.
+static func _brisk(s: Sim) -> float:
+	return Campaign.briskness(s.level) if s.survival == null else 1.0
+
+
 # ================= aria =================
 
 ## `best` è il tipo più forte ammesso; con `sure` arriva proprio quello.
 static func formation(s: Sim, rng: Mulberry, path: StringName, fixed_count := 0, best := 0, sure := false) -> void:
 	var d := minf(1.0, s.difficulty)
 	var n := fixed_count if fixed_count > 0 else mini(11, 4 + int(d * 6.5 + rng.randf() * 1.6))
-	var v := lerpf(72.0, 165.0, d)
+	var v := lerpf(72.0, 165.0, d) * _brisk(s)
 	var tier := best if rng.randf() < 0.45 or sure else int(rng.randf() * (best + 1))
 	s.announce(SQUAD_IDS[tier])
 	if path == &"cross":
@@ -122,7 +127,7 @@ static func jet(s: Sim, rng: Mulberry) -> void:
 	var e := new_enemy(Kind.JET, &"raptor", 2, 12.0, 60)
 	e.x = 60.0 + rng.randf() * (K.W - 120.0)
 	e.y = -24.0
-	e.v0 = lerpf(80.0, 160.0, minf(1.0, s.difficulty)) + rng.randf() * 25.0
+	e.v0 = (lerpf(80.0, 160.0, minf(1.0, s.difficulty)) + rng.randf() * 25.0) * _brisk(s)
 	e.phase = rng.randf() * 6.0
 	e.cd = _pick(rng, 0.6, 0.9)
 	s.announce(e.id)
@@ -144,7 +149,7 @@ static func dart(s: Sim, rng: Mulberry) -> void:
 	var e := new_enemy(Kind.DART, &"lancer", 2, 12.0, 120)
 	e.x = 50.0 + rng.randf() * 70.0 if rng.randf() < 0.5 else K.W - 50.0 - rng.randf() * 70.0
 	e.y = -30.0
-	e.v0 = lerpf(110.0, 165.0, minf(1.0, s.difficulty))
+	e.v0 = lerpf(110.0, 165.0, minf(1.0, s.difficulty)) * _brisk(s)
 	s.announce(e.id)
 	s.add_air(e)
 
@@ -168,7 +173,7 @@ static func fighter(s: Sim, rng: Mulberry) -> void:
 	var e := new_enemy(Kind.FIGHTER, &"viper", 4 + s.level, 17.0, 150)
 	e.x = 50.0 + rng.randf() * (K.W - 100.0)
 	e.y = -30.0
-	e.v0 = lerpf(90.0, 145.0, minf(1.0, s.difficulty))
+	e.v0 = lerpf(90.0, 145.0, minf(1.0, s.difficulty)) * _brisk(s)
 	e.cd = 1.6
 	s.announce(e.id)
 	s.add_air(e)
