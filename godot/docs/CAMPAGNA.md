@@ -1,0 +1,90 @@
+# La campagna a capitoli
+
+Richiesta di Davide del 22/12/2026: quattro capitoli, ognuno con un suo stile che cambia da un quadro all'altro, quadri bonus, nemici
+inventati al posto dei giapponesi. Questo documento è il punto d'incontro tra chi fa scenari, nemici, aerei e modalità zombie: **i nomi qui
+sotto sono quelli che la campagna usa**. Le regole della simulazione restano in `ARCHITETTURA.md`.
+
+## La storia
+
+Il nemico è la **Black Tide**, un'armata di predoni senza bandiera che si è presa il Pacifico. Insegna: onda nera su tondo arancione. Niente
+nazioni, niente simboli storici, niente nomi di navi o reparti veri.
+
+1. **Pacific.** La Black Tide avanza con aerei e navi rubati. L'ammiraglia porta una bomba mai provata: affonda, e la bomba esplode.
+2. **Mutation.** Il lampo ha cambiato il mare e tutto quello che ci vive. Bestie, piante e rottami si sono fusi insieme.
+3. **Machines.** Macchine costruite per ripulire il mondo hanno deciso che l'infezione siamo noi.
+4. **Invasion.** Quel lampo si è visto da molto lontano, e qualcuno è venuto a rispondere.
+
+## I quadri
+
+| N. | Capitolo | Tema | Scenario | Terreno (`world`) | Boss | Missione |
+|---|---|---|---|---|---|---|
+| 1 | 1 | `pacifico` | `coral_sea` | isole | `zeppelin`, dirigibile corazzato | |
+| 2 | 1 | `pacifico` | `port_moresby` | giungla | `land_cruiser`, carro armato grande come una nave | |
+| 3 | 1 | `pacifico` | `midway` | mare | `flagship`, l'ammiraglia con la bomba (l'unica portaerei) | |
+| 12 | 1, bonus | `vulcano` | `volcano` | terra | nessuno | |
+| 4 | 2 | `mutazione` | `toxic_bay` | isole | `kraken`, piovra mutante | |
+| 5 | 2 | `mutazione` | `mutant_jungle` | isole | `queen`, vespa regina | scorta |
+| 6 | 2 | `mutazione` | `dead_fleet` | mare | `drowned_king`, corazzata e granchio in un corpo solo | |
+| 13 | 2, bonus | `ghiacci` | `glacier` | terra | nessuno | |
+| 7 | 3 | `macchine` | `scrap_desert` | terra | `hammerhead`, elicottero robot a due rotori | difesa |
+| 8 | 3 | `macchine` | `ruined_city` | terra | `arachne`, ragno meccanico | |
+| 9 | 3 | `macchine` | `machine_core` | isole | `overseer`, fabbrica volante | |
+| 14 | 3, bonus | `luna` | `moon` | terra | nessuno | |
+| 10 | 4 | `invasione` | `alien_shore` | terra e fiume | `harvester`, disco che risucchia | difesa |
+| 11 | 4 | `invasione` | `hive_world` | mare | `hive_mind`, nave madre, ultimo scontro | scorta |
+| 15 | 4, bonus | `spazio` | `deep_space` | vuoto | nessuno | |
+
+- Il **numero** non cambia mai: è la chiave dei salvataggi (da 1 a 11 come prima, i bonus sono 12-15). L'ordine in cui si volano sta in
+  `Campaign.ORDER`. Il 20 è riservato alla modalità zombie, che non fa parte della campagna.
+- `Sim.stage.number` dice **quale** quadro è; `Sim.level` dice **quanto è duro** (da 1 a 11, `StageData.rank`): vite, punti e boss si regolano
+  con `level`. Nei quadri della campagna i due numeri coincidono, nei bonus no.
+- Ogni quadro ha la sua scheda in `data/stages/stage_NN.tres`, ogni capitolo in `data/chapters/chapter_N.tres`.
+
+## Come si aggancia ogni lavoro
+
+### Scenari
+Cartella `assets/environments/levels/<scenario>/`, tema `resources/environments/<scenario>.tres`, nome in `SceneryMap.LEVELS`. Quando è pronto si
+cambia una riga sola, `scenery = &"…"` nel quadro: finché non succede il quadro usa uno degli scenari del Pacifico.
+- I quadri 7 e 10 difendono cinque edifici: nella scheda ci sono le posizioni (`sites`, x del campo e strada). Con uno scenario nuovo le
+  posizioni vanno rifatte dove c'è terra; il 5 e l'11 hanno bisogno di un canale d'acqua continuo per il convoglio.
+- `world` decide quali mezzi possono nascere: acqua per le navi, strade per colonne e camion, binari per il treno, `SPACE` niente a terra.
+
+### Nemici: le parti e gli attori
+Il copione parla per **parti** (`hornet` = squadriglia, `raptor` = caccia, `flak` = postazione…). Ogni capitolo ha il suo **cast**, che dà a ogni
+parte un attore. Un attore nuovo entra in scena con `debut:<nome>`; prima di allora la parte la fa ancora l'attore del capitolo precedente:
+così i superstiti della Black Tide si mescolano ai primi mutanti, e il quadro cambia faccia poco a poco.
+
+| Parte | 1 Pacific | 2 Mutation | 3 Machines | 4 Invasion |
+|---|---|---|---|---|
+| `hornet` e le altre squadriglie | ricognitori e caccia | `spore`, seme volante (4) | `drone`, quadricottero (7) | `wisp`, scheggia di luce (10) |
+| `raptor`, caccia | caccia | `stinger`, vespa con le ali di un aereo (4) | `razor`, drone a reazione (8) | `saucer`, disco (10) |
+| `lancer`, picchiata | silurante | `manta`, razza volante (5) | | |
+| `gunship`, resta sospeso | idrovolante | | `gyro`, elicottero robot (7) | `orbiter`, sfera con gli anelli (11) |
+| `hammer`, il suo fratello pesante | | | `gyro_heavy`, due rotori (9) | |
+| `titan`, grande e lento | bombardiere | `maw`, bestia alata che sputa spore (6) | `foundry`, sforna droni (9) | `reaver`, incrociatore alieno (11) |
+| `tank`, a terra | carro | `crawler`, granchio corazzato (5) | `walker`, robot su quattro zampe (8) | `strider`, treppiede (10) |
+| `flak`, fermo | contraerea | `bloom`, fiore che spara acido (6) | `pylon`, torre laser (8) | `obelisk`, monolite (11) |
+| `torpedo_boat`, in acqua | motosilurante | `serpent`, serpente di mare (4) | `skimmer`, hovercraft (9) | |
+
+Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima.
+- Un attore si dichiara in `Roster.INFO`: nome mostrato, tipo, quadro del debutto, parte. Finché è anche in `Roster.DRAFTS` **non esiste
+  ancora**: il copione lo salta e la parte resta a chi c'era. Chi consegna disegno e comportamento lo toglie da lì, e il gioco lo usa subito.
+- Il comportamento è quello della parte, a meno che `Spawner.act` non ne abbia uno suo per quel nome.
+- Immagini: `assets/enemies/mutation/`, `machines/`, `invasion/`, ognuna con il suo `manifest.json`; il nome nel manifest è quello dell'attore,
+  stesse misure del `CONTRATTO-ASSET.md`. I mezzi a terra e i boss del capitolo stanno nella stessa cartella.
+- Nuove parole per il copione: `foe:<nome>` e `foe:<nome>:<quanti>` chiamano un attore preciso.
+
+### Boss
+`boss_type` sceglie il cervello (`BossBrain.for_type`), `boss_look` l'immagine, `boss_name` la scritta. Nelle schede ci sono ancora i boss già
+pronti: chi consegna un boss nuovo cambia quelle tre righe nel suo quadro. Se non bastano per tutti, i più importanti sono quelli che chiudono i
+capitoli: 3, 6, 9, 11.
+
+### Peso
+Ogni capitolo ha il suo pacco nella versione web (`chapter_1` … `chapter_4` in `platforms/web/pacchi.json`) e si scarica mentre si gioca quello
+prima. Un quadro aspetta i pacchi dei capitoli fino al suo. Obiettivo: non più di 4 MB a capitolo, bonus compreso; il primo volo non deve crescere.
+
+## I quadri bonus
+Uno alla fine di ogni capitolo: brevi, senza boss, pieni di monete. Si aprono finendo il capitolo e si vola subito dentro; poi restano sulla
+mappa. Chi cade in un bonus non perde la partita: passa al capitolo dopo con quello che aveva prima di entrare.
+- Pericolo principale: massi che cadono (`rock`), con un aspetto per tema: `rock_lava`, `rock_ice`, `rock_moon`, `rock_space`.
+- Il bonus del capitolo 4 si apre vincendo la campagna.
