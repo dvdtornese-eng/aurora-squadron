@@ -16,6 +16,8 @@ var _props: Array[Sprite2D] = []
 var _prop_points: Array[Vector3] = []
 var _flames: Array[Sprite2D] = []
 var _altitude := 1.0
+## Quanto è uscito dal mare, da 0 a 1: chi risale è piccolo, scuro e senza ombra.
+var _rise := 1.0
 var _torn := false
 var _clock := randf()
 
@@ -55,6 +57,16 @@ func place(at: Vector2, angle: float, roll: float, delta: float) -> void:
 	shadow.position = at + SHADOW_OFFSET * _altitude
 	shadow.rotation = angle
 	shadow.frame = f
+
+
+## Chi risale dal mare cresce fino alla sua misura mentre prende il colore pieno.
+func surface(rise: float) -> void:
+	if rise == _rise:
+		return
+	_rise = rise
+	scale = Vector2.ONE * lerpf(0.5, 1.0, rise)
+	modulate = Color(0.45, 0.62, 0.5, 0.35).lerp(Color.WHITE, rise)
+	shadow.visible = rise >= 1.0
 
 
 ## Di notte gli scarichi dei motori si vedono: una lingua di fuoco corta che trema.
@@ -97,7 +109,7 @@ func _make_flame() -> Sprite2D:
 	f.texture = _glow
 	f.material = _glow_material
 	f.offset = Vector2(0.0, _glow.get_height() * 0.38)
-	f.modulate = FLAME_COLOR
+	f.modulate = Color(entry.info.get("flame", FLAME_COLOR))
 	add_child(f)
 	return f
 

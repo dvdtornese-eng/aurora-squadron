@@ -65,9 +65,7 @@
 		"assets/audio/effetti_web/bomba_sgancio_*",
 		"assets/audio/effetti_web/pioggia_*",
 		"assets/audio/effetti_web/vento_*",
-		"assets/audio/effetti_web/fuoco_*",
 		"assets/audio/effetti_web/giungla_*",
-		"assets/audio/effetti_web/tuono_*",
 		"assets/audio/effetti_web/esplosione_grande_4*",
 		"assets/audio/effetti_web/esplosione_grande_5*",
 		"assets/audio/effetti_web/esplosione_media_5*",
@@ -164,5 +162,8 @@
 		"assets/enemies/air/reaper_ace_ki43*.webp",
 		"~assets/enemies/invasion/*.webp",
 		"~assets/enemies/invasion/*.png"
+	],
+	"zombies": [
+		"assets/zombies/*"
 	]
 }

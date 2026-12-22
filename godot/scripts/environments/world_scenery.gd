@@ -113,7 +113,7 @@ static func files(level_id: StringName) -> PackedStringArray:
 	var level := SceneryMap.level_name(level_id)
 	var out := PackedStringArray([THEMES % level, GROUND + "noise.png", GROUND + "water.png", "res://assets/environments/sky/veil.png"])
 	for file: String in ["layout.json", "kind.png"]:
-		out.append(SceneryMap.FOLDER % level + file)
+		out.append(SceneryMap.file(level, file))
 	var atlas: StringName = (load(THEMES % level) as SceneryTheme).atlas
 	for file: String in ["props.json", "props.webp", "props_shadow.png"]:
 		out.append(SceneryChunks.folder(atlas) + file)
@@ -122,7 +122,7 @@ static func files(level_id: StringName) -> PackedStringArray:
 
 static func pictures(level_id: StringName) -> PackedStringArray:
 	var level := SceneryMap.level_name(level_id)
-	var out := PackedStringArray([SceneryMap.FOLDER % level + "map_a.webp", SceneryMap.FOLDER % level + "map_b.webp"])
+	var out := PackedStringArray([SceneryMap.file(level, "map_a.webp"), SceneryMap.file(level, "map_b.webp")])
 	for soil in (load(THEMES % level) as SceneryTheme).soils:
 		out.append(GROUND + soil + ".webp")
 	return out

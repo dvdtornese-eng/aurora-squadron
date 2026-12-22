@@ -118,3 +118,7 @@ tema('hive_world',**MARE,molten=.70,hot_color=(.66,.12,1.0),core_color=(1.0,.56,
 # 15 spazio: niente terreno, vedi ground_space
 tema('deep_space',space=True,hot_color=(.52,.12,.62),core_color=(.10,.56,.80),veins=1.0,vein_color=(1.0,.42,.12),soils=[],sun_tint=(.50,.52,.70),shade_tint=(.10,.11,.24),haze=0.0,mist=0.0,cloud_shadow=0.0,saturation=.95,shadow_strength=0.0,clouds=0.0,high_clouds=0.0,veil=0.0,
   night_lights=.9,glow_tints=[(1.0,.36,.80,.0),(.70,.90,1.0,.0),(.24,.80,1.0,.0)],later=dict(hot_color=(.80,.22,.16),core_color=(.90,.56,.16),sun_tint=(.62,.48,.54),actor_light=(1.0,.97,.97)))
+# modalità a ondate: il mare del primo quadro dopo il disastro (stessa mappa, vedi SceneryMap.SAME_MAP); acqua malata sotto una notte verde
+tema('rotten_skies',grass_tint=(.62,.66,.52),grass_tint_b=(.78,.70,.50),sand_tint=(.70,.70,.62),canopy_tint=(.50,.55,.42),plant_tint=(.55,.58,.42),sun_tint=(.62,.78,.60),shade_tint=(.15,.24,.24),haze_color=(.20,.33,.22),haze=.10,mist=.34,saturation=.62,
+  water_shallow=(.26,.44,.16),water_deep=(.040,.120,.105),water_absorb=V(.34,.09,.20),sky_tint=(.38,.52,.36),glint=.5,glint_color=(.78,1.0,.60),waves=1.2,whitecaps=.28,caustics=0.0,foam_color=(.80,.95,.66),
+  clouds=.7,cloud_alpha=.70,cloud_lit=(.34,.46,.32),cloud_dark=(.10,.16,.14),veil=.22,veil_color=(.24,.36,.24),cloud_shadow=.35,high_clouds=.35,lightning=.5,night_lights=.6,weather='ash',actor_light=(.86,.94,.84),shadow_strength=.36)

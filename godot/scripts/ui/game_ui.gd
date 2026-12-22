@@ -30,6 +30,7 @@ const SCREENS := {
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
+	&"survival": "res://scenes/menus/survival.tscn",
 	&"difficulty": "res://scenes/menus/difficulty.tscn",
 	&"wait": "res://scenes/menus/wait.tscn",
 }
@@ -114,8 +115,10 @@ func show_pause() -> void:
 		open(&"pause")
 
 
+## Alla classifica del sito vanno solo i voli della campagna.
 func show_game_over(run: Dictionary) -> void:
-	board.submit(run)
+	if run.stage != Survival.STAGE:
+		board.submit(run)
 	show_report(run)
 
 

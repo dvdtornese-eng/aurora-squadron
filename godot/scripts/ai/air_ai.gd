@@ -16,13 +16,15 @@ static func step(s: Sim, dt: float) -> void:
 					continue
 			Kind.HELI:
 				_floatplane(s, e, dt)
+			Kind.ZOMBIE:
+				ZombieAI.step(s, e, dt)
 			_:
 				if e.payload > 0 or e.prey != null:
 					_raider(s, e, dt)
 				else:
 					_single(s, e, dt)
 		Flight.update_attitude(e, dt)
-		if s.playing and not e.dead and s.inv <= 0.0 \
+		if s.playing and not e.dead and not e.under and s.inv <= 0.0 \
 				and Vector2(e.x - s.player.x, e.y - s.player.y).length() < e.r + s.pilot.hit_radius + 3.0:
 			if e.kind != Kind.BOMBER and e.kind != Kind.HELI:
 				e.dead = true

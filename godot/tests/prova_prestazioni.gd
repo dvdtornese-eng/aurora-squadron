@@ -1,6 +1,7 @@
 extends SceneTree
 ## Tempo di calcolo per fotogramma (regole + scena), senza disegno: dice quanto resta per la grafica.
 ## godot --headless --path . --fixed-fps 60 --script res://tests/prova_prestazioni.gd -- quadro=11 [salto=0.6] [secondi=60] [boss]
+## quadro=20 ondata=17 misura le ondate di zombie, che ripartono da lì ogni volta che finiscono.
 ## La fluidità vera si misura solo su un dispositivo con scheda grafica.
 
 var _opt := {"quadro": "11", "salto": "0.6", "secondi": "60"}
@@ -33,6 +34,9 @@ func _process(_d: float) -> bool:
 		if _opt.has("boss"):
 			s.scroll = s.stage_length - 20.0
 			s.next_cue = s.script_cues.size()
+		if s.survival != null:
+			s.survival.wave = int(_opt.get("ondata", "1")) - 1
+			s.survival.wave_cleared.connect(func(_n: int) -> void: s.survival.wave -= 1)
 		return false
 	var now := Time.get_ticks_usec()
 	if _last > 0 and _t > 1.0:

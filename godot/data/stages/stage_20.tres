@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_cjmfg"]
+
+[resource]
+script = ExtResource("1_cjmfg")
+number = 20
+title = "ROTTEN SKIES"
+brief = "The blast woke the wrecks. The dead of the Pacific are climbing out of the sea, and they are still flying. Hold out as long as you can."
+world = 2
+scenery = &"rotten_skies"
+music = &"teatro_09"
+rank = 1
+boss_type = &"hive"
+boss_name = "MOTHER ROT"
+boss_look = &"mother_rot"

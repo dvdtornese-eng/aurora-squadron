@@ -9,6 +9,7 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Pila delle schermate, tasto indietro, dispositivo in uso, area sicura | `scripts/ui/game_ui.gd`, `scenes/menus/interface.tscn` |
 | Base di ogni schermata | `scripts/ui/ui_screen.gd` |
 | Schermate | `scripts/ui/*_screen.gd`, `main_menu.gd`, scene in `scenes/menus/` |
+| Pagina della modalità zombie (vedi `ZOMBIE.md`) | `scripts/ui/survival_screen.gd` |
 | Scelta della difficoltà e il pulsante che la apre (menu, rapporto) | `scripts/ui/difficulty_screen.gd`, `mode_button.gd` |
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar, carta | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd`, `chart_view.gd` |

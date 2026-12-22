@@ -5,7 +5,7 @@ extends UiScreen
 
 const WORDS: Dictionary[StringName, String] = {
 	ExtraPack.HANGAR: "OPENING THE HANGAR", ExtraPack.FLIGHT: "PREPARING THE SQUADRON", ExtraPack.PLANES: "PREPARING THE SQUADRON",
-	ExtraPack.CHARTS: "UNROLLING THE CHARTS",
+	ExtraPack.CHARTS: "UNROLLING THE CHARTS", ExtraPack.ZOMBIES: "WAKING THE DEAD",
 	ExtraPack.CHAPTERS[0]: "MOVING TO THE NEXT THEATRE", ExtraPack.CHAPTERS[1]: "MOVING TO THE NEXT THEATRE",
 	ExtraPack.CHAPTERS[2]: "MOVING TO THE NEXT THEATRE", ExtraPack.CHAPTERS[3]: "MOVING TO THE NEXT THEATRE",
 }
@@ -87,7 +87,8 @@ func _build_card(s: StageData) -> void:
 	_card.add_child(c)
 	var top := row(10)
 	c.add_child(top)
-	var number := label("THEATRE %02d" % s.number, &"InkSmallLabel")
+	var waves := s.number == Survival.STAGE
+	var number := label(s.heading() if waves else "THEATRE %02d" % s.number, &"InkSmallLabel")
 	number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(number)
 	top.add_child(label(s.title.get_slice(" · ", 1), &"InkSmallLabel"))
@@ -96,7 +97,7 @@ func _build_card(s: StageData) -> void:
 	c.add_child(title)
 	_brief = label("", &"TypedLabel")
 	c.add_child(_brief)
-	var target := label("TARGET  %s" % s.boss_name, &"InkSmallLabel")
+	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else "TARGET  %s" % s.boss_name, &"InkSmallLabel")
 	target.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	c.add_child(target)
 

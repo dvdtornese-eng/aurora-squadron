@@ -49,6 +49,8 @@ func has_boss() -> bool:
 
 ## Che quadro è, per i titoli: «STAGE 4 OF 11».
 func heading() -> String:
+	if number == Survival.STAGE:
+		return "ZOMBIE WAVES"
 	return "BONUS STAGE" if bonus else "STAGE %d OF %d" % [number, Campaign.STAGE_COUNT]
 
 
