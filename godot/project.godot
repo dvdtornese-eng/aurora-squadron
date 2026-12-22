@@ -10,6 +10,7 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="AuroraSquadron"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/ui/icons/icon_1024.png"
+config/icon.web="res://assets/ui/icons/icon_256.png"
 boot_splash/bg_color=Color(0.02, 0.05, 0.08, 1)
 boot_splash/show_image=false
 
