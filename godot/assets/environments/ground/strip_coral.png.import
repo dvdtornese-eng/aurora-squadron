@@ -3,17 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bro8b7ckvc5kv"
-path.bptc="res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc23bf.bptc.ctex"
-path.astc="res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc23bf.astc.ctex"
+path="res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc23bf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/environments/ground/strip_coral.png"
-dest_files=["res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc23bf.bptc.ctex", "res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc23bf.astc.ctex"]
+dest_files=["res://.godot/imported/strip_coral.png-7d136a5a68e01e743f30fa0c5acc23bf.ctex"]
 
 [params]
 

@@ -24,15 +24,29 @@ libreria="$(find "$progetto/AuroraSquadron.xcframework" -path '*simulator*' -nam
 nm -u "$libreria" 2>/dev/null | grep -oE '_accesskit_[a-z0-9_]+' | sort -u | sed 's/^_\(.*\)/long \1(void) { return 0; }/' > "$lavoro/vuote.c"
 xcrun --sdk iphonesimulator clang -target x86_64-apple-ios15.0-simulator -c "$lavoro/vuote.c" -o "$lavoro/vuote.o"
 compila simulatore iphonesimulator "generic/platform=iOS Simulator" x86_64 OTHER_LDFLAGS="$lavoro/vuote.o"
-for tipo in iPhone iPad; do
-	id="$(xcrun simctl list devices available | grep -E "^ +$tipo" | tail -1 | grep -oE '[0-9A-F-]{36}')"
+vivo() { local elenco; elenco="$(xcrun simctl spawn "$id" launchctl list)"; [[ "$elenco" == *"$pacco"* ]]; }
+scatta() {
+	xcrun simctl io "$id" screenshot "$foto/ios_${nome}_$1.png" 2>/dev/null
+	vivo || { echo "Il gioco si è chiuso da solo su $nome, a «$1»"; tail -20 "$foto/ios_$nome.txt"; exit 1; }
+	echo "foto $nome $1"
+}
+tasto() { osascript -e 'tell application "Simulator" to activate' -e "tell application \"System Events\" to key code $1"; sleep "$2"; }   # il simulatore non ha un comando per il tocco
+INVIO=36; ESC=53
+defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true
+for modello in "iPhone 1[0-9] Pro " "iPad Pro 11"; do      # il primo ha la tacca
+	riga="$(xcrun simctl list devices available | grep -E "^ +$modello" | tail -1)" || { echo "Nessun «$modello» simulato"; xcrun simctl list devices available; exit 1; }
+	id="$(grep -oE '[0-9A-F-]{36}' <<< "$riga")"; nome="${modello%% *}"; echo "$riga"
 	xcrun simctl boot "$id" || true
 	xcrun simctl bootstatus "$id" -b > /dev/null
+	open -a Simulator --args -CurrentDeviceUDID "$id"
 	xcrun simctl install "$id" "$app"
-	xcrun simctl launch --stdout="$foto/ios_$tipo.txt" --stderr="$foto/ios_$tipo.txt" "$id" "$pacco" --accessibility disabled --accessibility-driver dummy
-	sleep "${ATTESA:-40}"
-	xcrun simctl io "$id" screenshot "$foto/ios_$tipo.png"
-	xcrun simctl spawn "$id" launchctl list | grep -q "$pacco" || { echo "Il gioco si è chiuso da solo su $tipo"; tail -20 "$foto/ios_$tipo.txt"; exit 1; }
+	xcrun simctl launch --stdout="$foto/ios_$nome.txt" --stderr="$foto/ios_$nome.txt" "$id" "$pacco" --accessibility disabled --accessibility-driver dummy
+	sleep "${ATTESA:-40}"; scatta 1_titolo
+	tasto $INVIO 10; scatta 2_menu
+	tasto $INVIO 15; scatta 3_hangar
+	tasto $INVIO 45; scatta 4_volo
+	tasto $ESC 8; scatta 5_pausa
 	xcrun simctl shutdown "$id"
 done
+if grep -nE "ERROR" "$foto"/ios_*.txt | head -20 | grep .; then echo "Errori nel registro del gioco"; exit 1; fi
 echo "TUTTO BENE"

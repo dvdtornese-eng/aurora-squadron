@@ -32,7 +32,20 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
   piccolo e lasciare l'interfaccia a piena risoluzione.
 
 ## Stato
-@@STATO@@
+22 dicembre 2026. «GitHub» è `aurora-2d-versioni.yml`, che lascia le fotografie dello schermo per tre giorni.
+
+| Versione | Provata su | Esito |
+|---|---|---|
+| Windows | computer Windows di GitHub, senza scheda grafica | titolo, menu, hangar, volo, pausa, secondo avvio: a posto. Velocità non misurabile |
+| macOS | Mac di GitHub (disegna con ANGLE) | come Windows, 60 fotogrammi al secondo; «Esci» chiude il gioco |
+| macOS | MacBook Pro M3 Pro, 3456×2234 a 120 Hz, dall'editor | media 103-114 fotogrammi al secondo; circa 1 su 100 dura più di 25 ms. ANGLE non li toglie e va più lento: si resta su OpenGL |
+| Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
+| Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
+| Android Play (AAB) | – | costruito, non installato |
+| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone SE simulato parte e mostra il titolo |
+| Steam | – | `carica.sh` con `PROVA=1` prepara i tre depositi; nessun invio |
+
+Mai provati: telefono vero, controller vero, schermo con la tacca, gli eseguibili su un computer con scheda grafica diversa dal Mac.
 
 ## Android (Google Play)
 - Due esportazioni: «Android» fa l'APK da installare a mano, «Android Play» l'AAB che chiede il negozio (con Gradle, il cui primo avvio scarica

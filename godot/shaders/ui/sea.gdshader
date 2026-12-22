@@ -3,6 +3,8 @@ shader_type canvas_item;
 
 uniform vec4 band = vec4(0.5, 0.2, 0.4, 1.0); // centro x, mezza larghezza, orizzonte, fondo (tutto da 0 a 1)
 
+uniform float motion = 1.0;                       // 0 con «Reduce motion»: resta solo il contrasto
+
 const float ROWS = 230.0;
 
 float chance(float n) {
@@ -21,9 +23,10 @@ void fragment() {
 	float mask = in_x * in_y;
 	float y = UV.y * ROWS;
 	float n = floor(y);
-	float wave = mix(line(n, UV.x), line(n + 1.0, UV.x), smoothstep(0.0, 1.0, fract(y)));
-	vec4 c = texture(TEXTURE, UV + vec2(wave * mix(0.0006, 0.0022, depth), 0.0006 * sin(UV.x * 40.0 + UV.y * 90.0 + TIME * 1.4)) * mask);
+	float wave = motion * mix(line(n, UV.x), line(n + 1.0, UV.x), smoothstep(0.0, 1.0, fract(y)));
+	vec4 c = texture(TEXTURE, UV + vec2(wave * mix(0.0006, 0.0022, depth), 0.0006 * motion * sin(UV.x * 40.0 + UV.y * 90.0 + TIME * 1.4)) * mask);
 	float gold = smoothstep(0.08, 0.36, c.r - c.b) * mask;
-	c.rgb *= 1.0 + gold * (0.45 * wave + 0.05 * sin(TIME * 7.3));
+	c.rgb *= 1.0 + gold * (0.45 * wave + 0.05 * motion * sin(TIME * 7.3));
+	// COLOR contiene già il quadro: moltiplicato per sé stesso prende il contrasto da crepuscolo (lo rifà anche tools/avvio_web.gd).
 	COLOR = c * COLOR;
 }

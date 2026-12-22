@@ -21,6 +21,7 @@ fi
 # Quello che serve solo dopo il menu sta in altri pacchi, scaricati a gioco avviato (vedi scripts/services/extra_pack.gd)
 "${GODOT:-godot}" --headless --path "$qui" --script res://tools/pacchi_web.gd -- "$out"
 cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$out/"
+mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
 python3 - "$out" <<'PY'
 import gzip, hashlib, json, os, re, sys

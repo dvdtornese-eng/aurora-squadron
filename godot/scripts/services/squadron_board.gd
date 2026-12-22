@@ -86,5 +86,6 @@ func _call(path: String, body: Variant = null) -> Dictionary:
 	http.queue_free()
 	if answer.is_empty() or answer[0] != HTTPRequest.RESULT_SUCCESS:
 		return {}
-	var data: Variant = JSON.parse_string((answer[3] as PackedByteArray).get_string_from_utf8())
-	return data if data is Dictionary else {}
+	# `parse` e non `parse_string`, che scrive un errore se al posto dei dati arriva una pagina.
+	var json := JSON.new()
+	return json.data if json.parse((answer[3] as PackedByteArray).get_string_from_utf8()) == OK and json.data is Dictionary else {}

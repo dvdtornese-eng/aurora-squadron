@@ -28,6 +28,7 @@ const SCREENS := {
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
+	&"wait": "res://scenes/menus/wait.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &"finale": &"finale"}
@@ -36,6 +37,8 @@ const PACKS: Dictionary[StringName, StringName] = {
 	&"hangar": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
 }
 const FADE := 0.16
+## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.
+const PHONE_KEYS: Array[Key] = [KEY_BACK, KEY_MENU, KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE]
 
 var device := PlayerInput.first_device()
 ## La copertina con «tocca per iniziare» si vede una volta sola, all'avvio.
@@ -50,6 +53,8 @@ var board := SquadronBoard.new()
 var hints := HintBar.new()
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
+var _back_as_key := false
+var _back_frame := -100
 
 
 func _ready() -> void:
@@ -70,6 +75,8 @@ func _ready() -> void:
 	hud.missile_button.pressed.connect(func() -> void: missiles_pressed.emit())
 	hud.tutorial.skipped.connect(func() -> void: tutorial_skipped.emit())
 	pause_requested.connect(func() -> void: Audio.suona(&"ui_pausa"))
+	ExtraPack.waiting.connect(func(stage: int) -> void: open(&"wait", {"stage": stage}))
+	ExtraPack.wait_over.connect(_on_wait_over)
 
 
 # ================= chiamate da main.gd =================
@@ -131,8 +138,8 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	if below != null:
 		below.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 		below.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
-	pages.add_child(s)
 	_stack.append(s)
+	pages.add_child(s)
 	if below != null and not s.overlay:
 		below.hide()
 	_play_music(id)
@@ -143,16 +150,38 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 
 ## Sul web: la schermata si apre quando le sue immagini sono arrivate.
 func _open_later(id: StringName, args: Dictionary) -> void:
-	await ExtraPack.wait(PACKS[id])
-	open(id, args)
+	if await ExtraPack.wait([PACKS[id]]):
+		open(id, args)
+
+
+## Prima di un volo la schermata d'attesa resta finché il mondo di gioco non è pronto: la toglie `show_hud`.
+func _on_wait_over(arrived: bool) -> void:
+	if not top() is WaitScreen:
+		return
+	var flying := Game.state == Game.State.PLAY or Game.state == Game.State.PAUSE
+	if arrived and top().args.stage > 0 and not flying:
+		return
+	_drop()
+	if Game.state == Game.State.PAUSE:
+		show_pause()
+
+
+func can_go_back() -> bool:
+	return _stack.size() > 1
 
 
 func back() -> void:
-	if _stack.size() < 2:
-		return
-	var s: UiScreen = _stack.pop_back()
-	s.queue_free()
+	if can_go_back():
+		_drop()
+
+
+## Toglie la schermata in cima e torna a quella sotto, se c'è.
+func _drop() -> void:
+	(_stack.pop_back() as UiScreen).queue_free()
+	hints.refresh()
 	var t := top()
+	if t == null:
+		return
 	t.show()
 	t.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	t.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
@@ -202,6 +231,11 @@ func _blink() -> void:
 # ================= comandi =================
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode in PHONE_KEYS:
+		if event.keycode == KEY_BACK and event.pressed and not event.echo:
+			_phone_back(true)
+			get_viewport().set_input_as_handled()
+		return
 	var d := device
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		d = PlayerInput.Device.TOUCH
@@ -271,11 +305,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		# Su Android «indietro» dal menu principale chiude il gioco, come in ogni altra app.
-		if top() is MainMenu:
-			get_tree().quit()
-		else:
-			_go_back(true)
+		_phone_back(false)
+
+
+## «Indietro» di Android: secondo il telefono arriva come tasto, come avviso del sistema o in tutti e due i modi, e vale una volta sola.
+func _phone_back(as_key: bool) -> void:
+	var now := Engine.get_process_frames()
+	if as_key != _back_as_key and now - _back_frame < 10:
+		return
+	_back_as_key = as_key
+	_back_frame = now
+	# Dal menu principale chiude il gioco, come in ogni altra app.
+	if top() is MainMenu:
+		get_tree().quit()
+	else:
+		_go_back(true)
 
 
 ## Tasto «indietro» o pausa. Falso se non c'era nulla da fare.
@@ -286,7 +330,7 @@ func _go_back(pause_key: bool) -> bool:
 			pause_requested.emit()
 			return true
 		return false
-	if _stack.size() > 1:
+	if can_go_back():
 		Audio.suona(&"ui_indietro")
 		back()
 		return true

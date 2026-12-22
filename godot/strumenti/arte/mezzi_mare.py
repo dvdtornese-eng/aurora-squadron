@@ -1,4 +1,4 @@
-"""Navi piccole: cannoniera, motosilurante, cacciatorpediniere Fubuki, sommergibile classe I, torretta binata (e i relitti)."""
+"""Navi piccole: motosilurante, cacciatorpediniere Fubuki, sommergibile classe I, torretta binata (e i relitti). Le altre sono in mezzi_navi.py."""
 import math
 import numpy as np
 from mezzi_kit import *
@@ -23,9 +23,9 @@ def bordo(S, y0, y1, lato, passo=2):
     return [p for p in S if (p[0] > .4 if lato > 0 else p[0] < -.4) and y0 <= p[1] <= y1][::passo]
 
 
-def torretta(k):
+def torretta(k, tinta='#98a4a6', scura='#6d7a7f'):
     """torre binata da 127 (tipo 3): corpo circa 8 x 10 unita, perno al centro"""
-    v = k.vernice('tor', '#98a4a6', usura=.95, sporco=.55, ruggine=.08); v2 = k.vernice('tor2', '#6d7a7f', usura=.8); sc = k.vernice('canna', '#485154', metal=.55, rough=.35, usura=.9, ruggine=.04); fe = k.vernice('scuro', '#2f3436', usura=.5); te = k.vernice('telo', '#d8d1ba', usura=0, ruggine=0, rough=.95, bump=.2)
+    v = k.vernice('tor', tinta, usura=.95, sporco=.55, ruggine=.08); v2 = k.vernice('tor2', scura, usura=.8); sc = k.vernice('canna', '#485154', metal=.55, rough=.35, usura=.9, ruggine=.04); fe = k.vernice('scuro', '#2f3436', usura=.5); te = k.vernice('telo', '#d8d1ba', usura=0, ruggine=0, rough=.95, bump=.2)
     k.cil((0, 0, 0), 4.4, .6, v2, seg=40, bev=.15)
     C = [(-2.9, 4.2), (2.9, 4.2), (4.0, 2.6), (4.2, -1.8), (3.4, -4.3), (-3.4, -4.3), (-4.2, -1.8), (-4.0, 2.6)]
     lofted(k, C, [(x * .84, y * .84) for x, y in C], .6, 3.6, v, .3)
@@ -47,34 +47,12 @@ def pannello(k, x, y, z, w, h):
     k.cil((x, y, z + .14), h * .34, .06, k.vernice('band_r', '#b92f27', usura=0, ruggine=0, sporco=0), seg=28, bev=0)
 
 
-def cannoniera(k):
-    """cannoniera: 14 x 34 unita, due basi per small_turret"""
-    base_navale(k, '#8b9798', '#6f7c80')
-    S = scafo([(17.2, .2), (14, 3.2), (8, 5.9), (0, 7), (-8, 6.7), (-14, 4.9), (-17, 2.6)])
-    k.prisma(S, 0, 3.6, k.v2, .3, .76); k.prisma(restringi(S, .1), 3.5, 4.3, k.v, .2)
-    t = coperta(k, 'c', '#b39c78', 5, .85); t.scala(1 - .3 * (1 - t.poli(restringi(S, 1.3)))); m = k.vernice('coperta', '#b39c78', img=t.salva('can'), usura=0, ruggine=0, sporco=.7, rough=.8)
-    k.prisma(restringi(S, .75), 4.2, 4.45, m, .05); Z = 4.45
-    for q in (-1, 1): catena(k, [(q * .8, 15.6), (q * .9, 13.6)], Z)
-    k.cil((0, 13.4, Z), .7, .7, k.v2, seg=16); bitte(k, [(-3.0, 11.6), (3.0, 11.6), (-3.0, -14.2), (3.0, -14.2)], Z)
-    base_torretta(k, 0, 8.6, Z); base_torretta(k, 0, -10.6, Z)
-    k.prisma([(-4.2, 3.4), (4.2, 3.4), (4.8, 2.2), (4.8, -4.8), (-4.8, -4.8), (-4.8, 2.2)], Z, Z + 2.6, k.v, .35)
-    k.prisma([(-3.3, 3.0), (3.3, 3.0), (3.9, 1.6), (3.7, -.6), (-3.7, -.6), (-3.9, 1.6)], Z + 2.6, Z + 4.8, k.v, .3); k.prisma([(-3.36, 3.08), (3.36, 3.08), (3.96, 1.6), (-3.96, 1.6)], Z + 3.4, Z + 4.3, k.vetro, .02)
-    k.prisma([(-3.6, 3.4), (3.6, 3.4), (4.2, 1.8), (4.0, -.9), (-4.0, -.9), (-4.2, 1.8)], Z + 4.8, Z + 5.15, k.tetto, .12); k.cil((1.9, .7, Z + 5.1), .75, .9, k.v2, seg=16); k.cil((1.9, .7, Z + 6), .6, .2, k.vetro, seg=16, bev=.05)
-    k.tubo((-1.2, -1.0, Z + 5), (-1.2, -1.0, Z + 11), .22, k.sc, .12); k.tubo((-3.2, -1.0, Z + 9), (.8, -1.0, Z + 9), .13, k.sc, seg=6)
-    fumaiolo_tondo(k, 0, -3.0, Z + 2.6, 1.7, 1.7, 4.0)
-    for q in (-1, 1):
-        scialuppa(k, q * 5.5, -2.0, Z + .4, 0, 6.4, 1.9, q > 0); mitra25(k, q * 4.7, 4.9, Z, -q * 40, .62); ringhiera(k, bordo(S, -16, 15, q), Z)
-        k.cil((q * 3.6, -5.6, Z), .5, 1.0, k.v2, seg=12); k.palla((q * 3.6, -5.6, Z + 1.1), (.65, .65, .4), k.v2, 12)
-    k.scatola((0, -15.4, Z), (3.0, 1.4, .9), k.v2, .15)
-    pannello(k, -1.2, 1.5, Z + 5.15, 3.0, 2.3)
-
-
-def motosilurante(k):
+def motosilurante(k, tinta='#7f8c84', scura='#5f6c68', ponte='#8c9a88'):
     """motosilurante: 9 x 28 unita, due siluri, mitragliera in caccia"""
-    base_navale(k, '#7f8c84', '#5f6c68')
+    base_navale(k, tinta, scura)
     S = scafo([(14.2, .15), (11.5, 2.0), (6.5, 3.8), (-1, 4.6), (-8, 4.5), (-13.6, 3.9)])
     k.prisma(S, 0, 2.6, k.v2, .25, .74); k.prisma(restringi(S, .08), 2.5, 3.1, k.v, .22)
-    t = coperta(k, 'm', '#8c9a88', 8, .8); m = k.vernice('coperta', '#8c9a88', img=t.salva('mot'), usura=0, ruggine=0, sporco=.6); k.prisma(restringi(S, .55), 3.0, 3.25, m, .05); Z = 3.25
+    t = coperta(k, 'm', ponte, 8, .8); m = k.vernice('coperta', ponte, img=t.salva('mot'), usura=0, ruggine=0, sporco=.6); k.prisma(restringi(S, .55), 3.0, 3.25, m, .05); Z = 3.25
     k.scatola((0, 9.6, Z), (1.8, 2.2, .45), k.v2, .15); k.cil((0, 12.0, Z), .35, .6, k.sc, seg=12)
     k.cil((0, 6.2, Z), 1.75, .5, k.v2, seg=26); k.anello((0, 6.2, Z + .4), 1.6, 0, k.v, 26, sq=(.25, .7)); mitra25(k, 0, 6.2, Z + .3, 0, .85)
     k.prisma([(-1.7, 3.8), (1.7, 3.8), (2.4, 2.4), (2.4, -2.6), (-2.4, -2.6), (-2.4, 2.4)], Z, Z + 1.9, k.v, .35); k.scatola((0, 2.5, Z + 1.7), (3.6, .35, 1.0), k.vetro, .05, rx=-24)
@@ -243,12 +221,6 @@ def fubuki_dead(k):
     schegge(k, .5, 9, 1.4, 5, 10, car)
 
 
-def cannoniera_dead(k):
-    cannoniera(k); car = k.vernice('carbone', '#2a2623', usura=.7, ruggine=.6); schegge(k, 0, -1, 7, 5.5, 22, car); [k.spingi(.4, y, 4.8, r, .96, 8, 6) or torretta(k) or k.togli() for y, r in ((8.6, 32), (-10.6, 248))]
-    M = mossa(0, 0, -2.4, 0, 7, 17)
-    for o in k.ogg: o.data.transform(M)
-
-
 def motosilurante_dead(k):
     motosilurante(k); car = k.vernice('carbone', '#2a2623', usura=.7, ruggine=.6); schegge(k, 0, -4, 4, 4, 18, car)
     A, B = mossa(-.6, .8, -1.2, 10, 8, -14, 5), mossa(.8, -.6, -1.8, -12, -9, 16, -9)
@@ -257,13 +229,11 @@ def motosilurante_dead(k):
 
 D = dict(bruciato=.72)
 PEZZI = {
-    'gunboat': (38, 38, cannoniera, {}, {}, 'cannoniera circa 14x34, prua in su; small_turret nei punti turrets', {'turrets': [(0, -8.6), (0, 10.6)]}),
     'torpedo_boat': (34, 34, motosilurante, {}, {}, 'motosilurante circa 9x28; siluri a (-3.3,-4) e (3.3,-4)', {'tubes': [(-3.3, -4), (3.3, -4)]}),
     'destroyer': (92, 92, fubuki, {}, {'ss': 2}, 'classe Fubuki circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno', {'turrets': [(0, -25), (0, 26)]}),
     'small_turret': (22, 22, torretta, {}, {}, 'torre binata da 127: perno al centro, bocche a (-1.55,-10.5) e (1.55,-10.5)', {'muzzles': [(-1.55, -10.5), (1.55, -10.5)]}),
     'submarine': (60, 60, sommergibile, {}, {}, 'classe I in superficie, circa 8x54'),
     'submarine_under': (60, 60, sommergibile, {}, {'post': immerso, 'bordo': 0, 'nitido': 0, 'contrasto': 1, 'satura': 1}, 'lo stesso immerso: sagoma scura semitrasparente, da sfumare con submarine'),
-    'gunboat_dead': (38, 38, cannoniera_dead, dict(bruciato=.72, deforma=.3), {'quota': True, 'post': acqua(1.2, 6)}, 'cannoniera bruciata e sbandata: la parte sotto acqua sfuma nel mare'),
     'torpedo_boat_dead': (34, 34, motosilurante_dead, dict(bruciato=.72, deforma=.25), {'quota': True, 'post': acqua(.6, 5)}, 'motosilurante spezzata'),
     'destroyer_dead': (92, 92, fubuki_dead, dict(bruciato=.66, deforma=.3), {'ss': 2, 'quota': True, 'post': acqua(1.0, 6)}, 'cacciatorpediniere spezzato in due che affonda', {'fires': [(0, -9), (1, 14)]}),
 }

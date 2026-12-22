@@ -14,6 +14,8 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
 | Disegno di tasti, pulsanti del controller e mouse; riga dei suggerimenti in basso | `scripts/ui/glyph.gd`, `scripts/ui/hint_bar.gd` |
+| Attesa dei pacchi nella versione web | `scripts/ui/wait_screen.gd`, chiamata da `scripts/services/extra_pack.gd` |
+| Pagina di avvio web, prima che parta il motore | `platforms/web/shell.html`, `shell.css`, `avvio/` |
 | Classifica condivisa e trofei del sito | `scripts/services/squadron_board.gd` |
 
 ## Segnali e metodi di `GameUI`
@@ -52,12 +54,20 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 Solo nella versione web dentro Tornil: `SquadronBoard` legge e scrive `/apps/aurora-squadron/classifica.php`, la stessa del gioco JavaScript, con
 l'accesso già fatto. Se il sito non risponde o si è fuori dal sito, `online` è falso e restano i primati sul dispositivo. I trofei li assegna il sito.
 
+## Attese del web
+- Il sito manda circa mezzo MB al secondo: la pagina di avvio è già la copertina del gioco (stesso cielo e stesso titolo, negli stessi punti
+  di `main_menu.gd`), così all'arrivo del motore entra solo l'aereo. Se si sposta il titolo nel menu, si sposta anche in `shell.css`.
+- `ExtraPack.wait()` e `wait_for()` avvisano con `waiting`; `GameUI` apre `WaitScreen` e la toglie con `wait_over`. Indietro rinuncia
+  (`wait` torna falso) e i pacchi continuano ad arrivare. Durante l'attesa il menu sotto non riceve comandi.
+- `WaitScreen` usa solo risorse del primo pacco. I consigli ripetono le regole di `scripts/combat`: se cambiano, si correggono in `TIPS`.
+
 ## Rifare le immagini
 | Immagini | Strumento |
 |---|---|
 | Lamiere, pulsanti, ghiere, carta (`kit/`) | `python3 strumenti/arte/ui_metallo.py` (numpy, Pillow) |
 | Ritratti e sfondi (`art/`) | `strumenti/arte/ui_illustrazioni.py` (FLUX.2 klein 4B in locale) |
 | Aerei in volo (`art/flight/`) | `strumenti/sprite/volo.py` (Blender, circa due minuti l'uno) |
+| Avvio web (`platforms/web/avvio`) | `tools/avvio_web.gd`; il carattere: `pyftsubset assets/fonts/BarlowCondensed-Bold.ttf --unicodes=U+0020-007E,U+2026 --flavor=woff2` |
 | Carta nautica (`map/`) | `strumenti/arte/ui_carta.py` (scarica rilievi e coste) |
 
 ## Prove

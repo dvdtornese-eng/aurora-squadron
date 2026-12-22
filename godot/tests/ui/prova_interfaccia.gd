@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"wait"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -70,6 +70,7 @@ func _run() -> void:
 		await _rebind()
 		await _back()
 		await _fingers()
+		await _packs()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
 	quit(mini(_errors, 1))
 
@@ -85,7 +86,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else (range(4) if id == &"controls" else [0]))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else (range(4) if id == &"controls" else (range(-1, 8) if id == &"wait" else [0])))
 		for v: Variant in variants:
 			if v is StringName or v is String:
 				profile.pilot = StringName(v)
@@ -93,6 +94,9 @@ func _layout(m: String) -> void:
 			var s: Control = _open(id, v)
 			if id == &"controls":
 				s._show(v)
+			elif id == &"wait":
+				s._index = v
+				s._say()
 			await _wait(2)
 			_measure(s, view, bad)
 			if id == &"campaign":
@@ -119,6 +123,8 @@ func _open(id: StringName, v: Variant) -> Control:
 			return ui.open(id, RUN)
 		&"confirm":
 			return ui.open(id, {"title": "ERASE ALL PROGRESS?", "text": "Stages, records and medals go back to zero. This cannot be undone.", "yes": "ERASE", "action": func() -> void: pass})
+		&"wait":
+			return ui.open(id, {"stage": v + 2})      # il primo consiglio è -1: vengono i quadri da 1 a 9
 	return ui.open(id)
 
 
@@ -217,6 +223,8 @@ func _keys() -> void:
 	print("Tastiera e controller")
 	root.size = Vector2i(1080, 1920)
 	for id in SCREENS:
+		if id == &"wait":
+			continue      # apposta senza scelta: chi preme ancora Invio non deve tornare indietro senza volerlo
 		ui.show_menu()
 		var s: Control = _open(id, 3)
 		await _wait(4)
@@ -272,6 +280,7 @@ func _pad() -> void:
 	await _wait()
 	await _button(JOY_BUTTON_DPAD_DOWN)
 	var row := root.gui_get_focus_owner()
+	row._set_value(0.5)      # la prova può trovare un volume già a zero, lasciato da quella prima
 	var was: float = row.value
 	for v: float in [0.4, 0.7, 0.72, 0.9, 1.0, 0.98, 0.0]:
 		await _axis(JOY_AXIS_LEFT_X, -v)
@@ -379,6 +388,18 @@ func _back() -> void:
 	await _wait(5)
 	_check(not paused and _top() == "", "Esc dalla pausa riprende il volo")
 	_check(_heard.count(&"pause_requested") == 1 and _heard.count(&"resume_requested") == 1, "una pausa e una ripresa, senza doppioni")
+	# «Indietro» di Android arriva come tasto, come avviso del sistema o in tutti e due i modi.
+	for how: String in ["tasto", "avviso", "tasto e avviso"]:
+		var before: int = ui.device
+		if how.contains("tasto"):
+			await _key(KEY_BACK)
+		if how.contains("avviso"):
+			root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _wait(12)
+		_check(paused and _top() == "pause" and ui.device == before, "indietro del telefono (%s) mette in pausa e non fa comparire i tasti" % how)
+		root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _wait(12)
+		_check(not paused, "e ripremuto riprende il volo")
 
 
 # ================= più dita =================
@@ -434,3 +455,80 @@ func _fingers() -> void:
 	_touch(0, Vector2.ZERO, false)
 	await _wait()
 	_check(_heard == [&"tutorial_skipped"], "SKIP salta l'addestramento: %s" % [_heard])
+
+
+# ================= pacchi del web =================
+
+## Al posto di platforms/web/shell.js: i pacchi arrivano quando lo dice la prova.
+class FakePage extends RefCounted:
+	var arrived: Array[String] = []
+	var wanted: Array[String] = []
+
+	func status(pack: String) -> int:
+		return 1 if arrived.has(pack) else 0
+
+	func received(pack: String) -> float:
+		return size(pack) * (1.0 if arrived.has(pack) else 0.4)
+
+	func size(_pack: String) -> float:
+		return 2e7
+
+	func want(pack: String) -> void:
+		wanted.push_front(pack)
+
+	func mount(_pack: String) -> String:
+		return "user://prova_pacco.pck"
+
+
+func _packs() -> void:
+	print("Pacchi del web")
+	var file := PCKPacker.new()
+	file.pck_start("user://prova_pacco.pck")
+	file.add_file("res://prova_pacco.txt", "res://project.godot")
+	file.flush()
+	var packs := root.get_node("ExtraPack")
+	var page := FakePage.new()
+	packs._page = page
+	packs._missing.assign(packs.PACKS)
+	packs.complete = false
+	packs.set_process(true)
+	game.to_menu()
+	ui.open(&"hangar")
+	await _wait()
+	_check(_top() == "wait" and page.wanted[0] == "hangar", "l'hangar senza immagini apre l'attesa e passa davanti")
+	await _key(KEY_ESCAPE)
+	_check(_top() == "main_menu" and not packs.is_waiting(), "Esc rinuncia e torna al menu")
+	ui.open(&"hangar")
+	await _wait()
+	page.arrived.append("hangar")
+	await _wait(30)
+	_check(_top() == "hangar" and ui._stack.size() == 2, "arrivate le immagini si apre l'hangar, una volta sola")
+	ui.play_requested.emit(2, &"vega")
+	await _wait()
+	_check(_top() == "wait" and page.wanted.slice(0, 2) == ["flight", "front"], "il decollo aspetta il volo e poi il quadro")
+	await _key(KEY_ENTER)
+	page.arrived.append("flight")
+	await _wait(30)
+	_check(_top() == "wait" and game.state == game.State.MENU, "con un pacco solo non si parte")
+	page.arrived.append("front")
+	await _wait(30)
+	_check(_top() == "" and game.state == game.State.PLAY and ui.hud.visible, "con tutti e due si vola")
+	packs.wait_for(8)
+	await _wait()
+	_check(_top() == "wait" and not ui.can_go_back(), "a fine quadro si aspetta il teatro dopo, senza tasto indietro")
+	await _key(KEY_ESCAPE)
+	_check(_top() == "wait", "ed Esc non lascia la partita a metà")
+	game.pause()
+	page.arrived.append("far_front")
+	await _wait(30)
+	_check(_top() == "pause" and paused, "se intanto è scattata la pausa, si trova la pausa")
+	game.resume()
+	ui.show_game_over(RUN)
+	await _wait()
+	_check(_top() == "wait", "il rapporto aspetta la sua illustrazione")
+	page.arrived.append("charts")
+	await _wait(30)
+	_check(_top() == "debrief" and ui._stack.size() == 1 and packs.complete, "poi si apre, e non manca più niente")
+	game.to_menu()
+	await _wait()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_pacco.pck"))
