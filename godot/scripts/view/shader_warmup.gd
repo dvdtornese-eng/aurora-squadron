@@ -81,9 +81,8 @@ func _sprite(mat: Material) -> void:
 
 func _mesh(shader: Shader) -> void:
 	var m := MeshInstance2D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(SIDE, SIDE)
-	m.mesh = quad
+	m.mesh = VfxStage.quad()
+	m.scale = Vector2.ONE * SIDE / 2.0
 	m.material = _material(shader)
 	add_child(m)
 
@@ -93,7 +92,7 @@ func _multimesh(shader: Shader) -> void:
 	m.multimesh = MultiMesh.new()
 	m.multimesh.use_colors = true
 	m.multimesh.use_custom_data = true
-	m.multimesh.mesh = QuadMesh.new()
+	m.multimesh.mesh = VfxStage.quad()
 	m.multimesh.instance_count = 1
 	m.multimesh.set_instance_transform_2d(0, Transform2D.IDENTITY)
 	m.material = _material(shader)
