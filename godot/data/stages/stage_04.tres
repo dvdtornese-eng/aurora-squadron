@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_x1smq")
 number = 4
-title = "ALEUTIAN APPROACH · JUNE 1942"
-brief = "Cold northern waters, low cloud and scattered islands. Defend the approaches against Japanese carrier aircraft."
-look = &"storm"
+title = "TOXIC BAY · AFTER THE FLASH"
+brief = "The water glows and the birds have engines. Find out what the flash has left alive."
+scenery = &"toxic_bay"
 boss_type = &"nightwing"
 boss_look = &"nightwing_nord"
-boss_name = "G5N LIZ HEAVY BOMBER"
+boss_name = "NIGHT HAULER"
 screenplay = "air:split naval jets debut:viper ground air:loop lull debut:lancer heli lull air:cross fighters finale"

@@ -29,6 +29,8 @@ Leggibilità: le nuvole alte si aprono attorno al giocatore (`WorldScenery.clear
 fissi: gli stessi nemici arrivano nello stesso punto a ogni partita. `Spawner` esegue le comparse, `Director` regola tensione e difficoltà.
 
 ### La campagna in crescendo
+Capitoli, storia, quadri bonus e attori: `CAMPAGNA.md`. Qui ci sono le regole del ritmo.
+
 Richiesta di Davide del 22/12/2026: i primi quadri lenti, una novità alla volta (prima gli aerei, poi la nave, poi il resto).
 - `Campaign`: andatura, difficoltà e secondi di volo di ogni quadro. Ogni quadro riparte un po' sotto la fine del precedente.
 - `Roster`: il quadro in cui debutta ogni nemico. In quel quadro il copione ha l'azione `debut:<nome>`: il nemico arriva da solo, senza
@@ -141,6 +143,7 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 | Curve di difficoltà | `scripts/campaign/campaign.gd`, `screenplay.gd`; copioni in `data/stages` |
 | Missioni | `mission` in `data/stages`, regole in `scripts/campaign/mission.gd`, disegno in `scripts/view/ally_view.gd` e `scripts/ui/hud/hud_objective.gd` |
 | Facile, normale, asso | `scripts/campaign/difficulty.gd` |
+| Modalità zombie a ondate | `scripts/survival/`, spiegata in `ZOMBIE.md` |
 | Potenziamenti: prezzi ed effetti | `scripts/campaign/upgrades.gd`; nomi e testi in `scripts/ui/upgrades_screen.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |

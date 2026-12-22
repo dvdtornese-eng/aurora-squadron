@@ -1,6 +1,6 @@
 class_name VfxAmbient
 extends CanvasLayer
-## Effetti ambientali a schermo: pioggia, cenere, braci, spruzzi, polvere.
+## Effetti ambientali a schermo: pioggia, neve, cenere, braci, spore, spruzzi, polvere.
 ## Qui servono migliaia di particelle continue con turbolenza: è il lavoro giusto per GPUParticles2D.
 ## In qualità bassa lo stesso effetto passa a CPUParticles2D, con meno particelle.
 
@@ -12,6 +12,8 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"embers": {amount = 120, life = 3.4, size = Vector2(4.0, 10.0), dir = Vector2(0.4, 1.0), speed = Vector2(90, 260), color = Color(1.0, 0.42, 0.09, 1.0), turbulence = 3.2, add = true},
 	&"spray": {amount = 150, life = 1.1, size = Vector2(10.0, 46.0), dir = Vector2(-0.8, 1.0), speed = Vector2(420, 800), color = Color(0.90, 0.97, 1.0, 0.26), turbulence = 2.0},
 	&"dust": {amount = 110, life = 4.5, size = Vector2(24.0, 120.0), dir = Vector2(1.0, 0.45), speed = Vector2(90, 260), color = Color(0.80, 0.69, 0.50, 0.20), turbulence = 2.2},
+	&"spores": {amount = 110, life = 6.5, size = Vector2(4.0, 11.0), dir = Vector2(0.55, 1.0), speed = Vector2(35, 120), color = Color(0.62, 0.92, 0.66, 0.50), turbulence = 2.8, add = true},
+	&"snow": {amount = 190, life = 5.0, size = Vector2(4.0, 10.0), dir = Vector2(0.30, 1.0), speed = Vector2(110, 250), color = Color(0.97, 0.99, 1.0, 0.80), turbulence = 1.8},
 }
 
 var current: StringName = &""

@@ -34,7 +34,7 @@ float sea_margin(vec2 w) {
 }
 
 float cloud_cover(vec2 world) {
-	return textureLod(veil_tex, (world + vec2(clock * 3.0, -clock * 1.7)) / vec2(1150.0, -1150.0), 1.0).r;
+	return textureLod(veil_tex, (world + vec2(clock * 3.0, -clock * 1.7)) / vec2(1024.0, -1024.0), 1.0).r;
 }
 
 // Luce, nuvole, foschia e colore del teatro. light: 0 ombra piena, 1 sole pieno. low: quanto il punto e' in basso (nebbia).
@@ -48,8 +48,8 @@ vec3 finish(vec3 c, float light, vec2 world, float low) {
 	c = mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, saturation);
 	float fog = haze;
 	if (mist > 0.0) {
-		vec2 m = world * vec2(1.0, -1.0) / 760.0;
-		fog += mist * low * smoothstep(0.35, 0.95, textureLod(veil_tex, m + clock * vec2(0.004, 0.003), 0.0).b + 0.3 * textureLod(veil_tex, m * 2.3 - clock * 0.006, 0.0).b);
+		vec2 m = world * vec2(1.0, -1.0) / 819.2;
+		fog += mist * low * smoothstep(0.35, 0.95, textureLod(veil_tex, m + clock * vec2(0.004, 0.003), 0.0).b + 0.3 * textureLod(veil_tex, m * 2.4 - clock * 0.006, 0.0).b);
 	}
 	c = mix(c, haze_color, clamp(fog, 0.0, 0.92));
 	return c * (1.0 + flash * 0.7) + flash * vec3(0.04, 0.05, 0.08);

@@ -13,12 +13,15 @@ var _score: Label
 var _stamp: Label
 var _t := 0.0
 var _won := false
+## Vero se si torna dalle ondate, che hanno righe e primati loro.
+var _waves := false
 var _board: Label
 var _board_row: HBoxContainer
 
 
 func build() -> void:
 	_won = args.won
+	_waves = args.has("wave")
 	var back := Backdrop.create(&"victory" if _won else &"defeat")
 	back.shade_top = 0.5
 	back.shade_bottom = 0.6
@@ -27,11 +30,13 @@ func build() -> void:
 	_head = column(2)
 	_head.draw.connect(func() -> void: UiStyle.band(_head, Rect2(Vector2(-60.0, 0.0), _head.size + Vector2(120.0, 0.0)), Color(UiStyle.NAVY, 0.62)))
 	add_child(_head)
-	var fate := "ALL %d STAGES FLOWN" % Campaign.STAGE_COUNT if _won else "SHOT DOWN IN STAGE %d OF %d" % [args.stage, Campaign.STAGE_COUNT]
+	var fate := "ALL %d STAGES FLOWN" % Campaign.STAGE_COUNT if _won else "SHOT DOWN IN %s" % stage.heading()
+	if _waves:
+		fate = "ROTTEN SKIES · WAVE %d" % args.wave
 	var over := label("%s · %s" % [fate, Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	over.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	_head.add_child(over)
-	var title := label("CAMPAIGN WON" if _won else "MISSION FAILED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var title := label("CAMPAIGN WON" if _won else "OVERRUN" if _waves else "MISSION FAILED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	title.add_theme_font_size_override(&"font_size", 112)
 	title.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.6))
 	title.add_theme_constant_override(&"shadow_offset_y", 6)
@@ -59,8 +64,13 @@ func _build_report(stage: StageData) -> void:
 	_score.add_theme_font_size_override(&"font_size", 116)
 	c.add_child(_score)
 	var pilot := Campaign.pilot(StringName(args.pilot))
-	for r: Array in [["Theatre", stage.title.get_slice(" · ", 0).capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
-			["Best combo", str(args.combo)], ["Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())]], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]:
+	var rows: Array[Array] = [["Stage", stage.place().capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
+			["Best combo", str(args.combo)], ["Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())]], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]
+	if _waves:
+		rows[0] = ["Zombies down", K.fmt_int(args.kills)]
+		rows[2] = ["Best wave", str(Profile.survival.wave)]
+		rows[5] = ["Best score", K.fmt_int(Profile.survival.score)]
+	for r in rows:
 		var h := row(8)
 		h.add_child(label(r[0], &"TypedLabel"))
 		var dots := label("." .repeat(60), &"TypedLabel")
@@ -72,7 +82,7 @@ func _build_report(stage: StageData) -> void:
 		c.add_child(h)
 		_board_row = h
 	_board = _board_row.get_child(2) as Label
-	_board_row.visible = ui.board.online and ui.board.me != 0
+	_board_row.visible = ui.board.online and ui.board.me != 0 and not _waves
 	ui.board.updated.connect(_on_board)
 	_on_board()
 	if args.get("record", false):
@@ -121,7 +131,7 @@ func _build_menu(stage: StageData) -> void:
 		_menu.add_child(UiButton.create("RESTART STAGE", func() -> void: ui.retry_requested.emit()))
 	else:
 		_main = UiButton.create("", func() -> void: ui.retry_requested.emit(), true, &"", 166)
-		_main.two_lines("FLY AGAIN", "STAGE %d · %s" % [stage.number, stage.title.get_slice(" · ", 0)])
+		_main.two_lines("FLY AGAIN", "FROM THE FIRST WAVE" if _waves else "%s · %s" % ["BONUS" if stage.bonus else "STAGE %d" % stage.number, stage.place()])
 		_main.sound = &"ui_avvia"
 		_menu.add_child(_main)
 	var r := row(18)

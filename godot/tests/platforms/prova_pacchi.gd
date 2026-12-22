@@ -35,17 +35,32 @@ func _run() -> void:
 	await _menus(main.ui)
 	_open("flight")
 	missing.clear()
-	for stage in range(1, 12):
+	# Subito dopo il quadro 1 si possono volare le ondate: devono bastare il volo e gli zombie, arrivati a elenco degli sprite già letto.
+	_game.start(1)
+	await _fly(1.0)
+	_game.to_menu()
+	await process_frame
+	_open("zombies")
+	await _waves()
+	var campaign: GDScript = load("res://scripts/campaign/campaign.gd")
+	var chapter := 0
+	for stage: int in campaign.ORDER:
 		if stage == 2:
-			for pack: String in ["music", "planes", "charts", "front"]:
+			for pack: String in ["music", "planes", "charts", "chapter_1"]:
 				_open(pack)
-		elif stage == 7:
-			_open("music_late")
-			_open("far_front")
+		elif campaign.chapter_of(stage) > maxi(chapter, 1):
+			if campaign.chapter_of(stage) == 2:
+				_open("music_late")
+			_open("chapter_%d" % campaign.chapter_of(stage))
+		chapter = campaign.chapter_of(stage)
 		print("quadro ", stage)
 		_game.start(stage)
 		await _fly(FLIGHT_SECONDS)
 		var sim: Object = _game.sim
+		if sim.stage.bonus:      # finisce con la strada, e dopo comincerebbe il quadro di un altro pacco
+			_game.to_menu()
+			await process_frame
+			continue
 		sim.scroll = sim.stage_length - 20.0
 		sim.next_cue = sim.script_cues.size()
 		await _fly(BOSS_SECONDS)
@@ -84,10 +99,35 @@ func _menus(ui: Node) -> void:
 	root.get_node("Profile").pilot = &"vega"      # girando l'hangar il pilota cambia, e gli altri aerei arrivano dopo
 
 
+## Ogni zombie e i due boss.
+func _waves() -> void:
+	print("ondate")
+	_game.start(20)
+	var sim: Object = _game.sim
+	for first: int in [6, 4, 9]:      # l'ondata 7 con tutti, poi i due boss
+		sim.survival.wave = first
+		sim.survival.rest(sim, 0.1)
+		for i in 60 * 14:
+			sim.lives = sim.max_lives
+			sim.shield = 5.0
+			await process_frame
+		if first != 6:
+			if sim.boss == null:
+				printerr("ERROR: ondata %d, il boss non è arrivato" % (first + 1))
+			else:
+				load("res://scripts/combat/boss_fight.gd").kill(sim, sim.boss)
+			for i in 60 * 5:
+				await process_frame
+	_game.to_menu()
+	await process_frame
+
+
 ## Scorre il copione più in fretta del vero, per incontrare tutti i nemici.
 func _fly(seconds: float) -> void:
 	for i in int(seconds * 60.0):
 		var sim: Object = _game.sim
+		if sim.stage.bonus and sim.progress() > 0.95:
+			return
 		sim.lives = sim.max_lives
 		sim.shield = 5.0
 		if sim.boss == null:

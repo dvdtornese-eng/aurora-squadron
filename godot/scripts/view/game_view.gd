@@ -59,7 +59,7 @@ func _ready() -> void:
 	add_child(scenery)
 	move_child(scenery, 0)
 	Vfx.bind(ground, air, camera)
-	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss"]:
+	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
 	input.to_field = screen_to_field
 	get_viewport().size_changed.connect(_fit)
@@ -273,31 +273,63 @@ func _on_stage_started(_n: int) -> void:
 	auto_quality.restart()
 
 
-## Gli aerei nemici sono fogli grandi: si tengono solo quelli già in servizio in questo quadro. Il resto pesa poco.
+## Gli aerei nemici e gli attori dei capitoli sono fogli grandi: si tengono solo quelli in scena in questo quadro. Il resto pesa poco.
 static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringName]:
 	var ids: Array[StringName] = [pilot.sprite, &"prop_us", &"prop_jp"]
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
-	for id: StringName in Roster.INFO:
-		if Roster.available(id, stage.number) and SpriteLibrary.has(id) and id not in ids:
-			ids.append(id)
+	for id in Roster.on_stage(stage):
+		for part in SpriteLibrary.set_of(id):
+			if part not in ids:
+				ids.append(part)
 	if stage.mission != null and stage.mission.kind == MissionData.Kind.ESCORT:
 		ids.append_array([&"transport", &"transport_dead"] as Array[StringName])
-	ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
+	if stage.rocks != &"":
+		ids.append(stage.rocks)
+	if stage.number == Survival.STAGE:
+		ids.append_array(Survival.TYPES.keys())
+		for b in Survival.BOSSES:
+			ids.append_array(BossView.sprites(b.type, b.look))
+		ids.append_array(ItemsLayer.WAVE_ICONS.values())
+	elif stage.has_boss():
+		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
 	return ids
 
 
 ## A schermo nero, tra un quadro e l'altro: sul web si aspetta il resto del gioco, poi si leggono le immagini a piccoli passi.
 func _next_is_ready() -> bool:
-	if ExtraPack.missing_for(sim.level + 1):
+	var next := Campaign.next_of(sim.stage.number)
+	if next == 0:
+		return true
+	if Game.tell_story(sim.stage.number, next):
+		_get_ready(next)
+		return false
+	if ExtraPack.missing_for(next):
 		if not ExtraPack.is_waiting():
-			Game.save_progress(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
-			ExtraPack.wait_for(sim.level + 1)
+			Game.save_progress(next, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
+			ExtraPack.wait_for(next)
+		return false
+	return _get_ready(next)
+
+
+## Mentre si legge la storia il lavoro va avanti: arrivano i pacchi, poi si leggono le immagini. Vero quando c'è tutto.
+func _get_ready(next: int) -> bool:
+	if ExtraPack.missing_for(next):
+		for pack in ExtraPack.packs_for(next):
+			ExtraPack.hurry(pack)
 		return false
 	if _loader == null:
-		_loader = StageLoader.new(Campaign.stage(sim.level + 1), sim.pilot)
+		_loader = StageLoader.new(Campaign.stage(next), sim.pilot)
 	return not _loader.step()
+
+
+## Il capitolo che finisce con un'esplosione si chiude nel bianco, che cresce già prima della dissolvenza.
+func _glare() -> float:
+	if sim.phase != Sim.Phase.CLEAR or Settings.reduced_flashes or not Campaign.chapter(Campaign.chapter_of(sim.stage.number)).blast \
+			or not sim.stage.has_boss() or Campaign.story(sim.stage.number, Campaign.next_of(sim.stage.number)).is_empty():
+		return 0.0
+	return maxf(sim.fade, smoothstep(3.4, 4.8, sim.phase_t) * 0.6)
 
 
 ## Vero finché gli effetti si stanno preparando; il gioco intanto aspetta.
@@ -343,7 +375,7 @@ func _process(delta: float) -> void:
 		return      # nel menu il mondo non si vede
 	if _warming():
 		return
-	if sim.fade_dir > 0 and sim.fade > 0.95 and sim.level < Campaign.STAGE_COUNT and not _next_is_ready():
+	if sim.fade_dir > 0 and sim.fade > 0.95 and not _next_is_ready():
 		_blacken(1.0)
 		return
 	var dt := minf(delta, 0.1) * Vfx.time_scale
@@ -380,7 +412,9 @@ func _draw_world(dt: float) -> void:
 	items.update()
 	bars.queue_redraw()
 	_draw_shots()
-	_blacken(clampf(sim.fade, 0.0, 1.0))
+	var glare := _glare()
+	black.color = Color(Color.WHITE if glare > 0.0 else Color.BLACK, black.color.a)
+	_blacken(clampf(maxf(sim.fade, glare), 0.0, 1.0))
 
 
 ## Buio fra un quadro e l'altro. Trasparente costerebbe comunque un giro di tutto lo schermo: allora si nasconde.
@@ -411,6 +445,9 @@ func _update_enemy(e: Enemy, dt: float) -> void:
 	if v is AircraftView:
 		var angle := (PI / 2.0 if is_nan(e.heading) else e.heading) + PI / 2.0
 		(v as AircraftView).place(Vector2(e.x, e.y), angle, rad_to_deg(e.bank) * 1.5, dt)
+		(v as AircraftView).surface(e.rise)
+	elif v is RockView:
+		(v as RockView).update()
 	else:
 		(v as GroundView).update()
 	if e.max_hp >= 4.0 and e.hp < e.max_hp * 0.75:
@@ -431,8 +468,9 @@ func _draw_shots() -> void:
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
 		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), mine, 1.0, sim.player.y - 8.0 - b.y)
+	var foe: int = _style[&"enemy"] if sim.survival == null else _style[&"toxic"]
 	for b in sim.enemy_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else _style[&"enemy"], b.r / 4.0 if not b.boss else b.r / 5.0)
+		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else foe, b.r / 4.0 if not b.boss else b.r / 5.0)
 	t.commit(sim.time)
 
 
@@ -443,11 +481,16 @@ func _on_enemy_added(e: Enemy) -> void:
 	if e.is_ground():
 		v = GroundView.new().setup(e)
 		ground_actors.add_child(v)
+	elif e.kind == Enemy.Kind.ROCK:
+		v = RockView.new().setup(e, shadows)
+		air_actors.add_child(v)
 	else:
 		v = AircraftView.new().setup(e.id, shadows, 1.35 if e.kind == Enemy.Kind.BOMBER else 1.0)
 		air_actors.add_child(v)
 	v.position = Vector2(e.x, e.y)
 	_views[e.uid] = v
+	if e.under and v is AircraftView:      # uno zombie che risale
+		Vfx.play(&"splash_large", v.position, 0.6)
 
 
 func _on_enemy_removed(e: Enemy) -> void:
@@ -469,11 +512,16 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 			Vfx.play(&"explosion_fighter", at, clampf(SpriteLibrary.get_entry(e.id).size.x / 42.0, 0.6, 1.4), 0.0, v)
 		Enemy.Kind.BOMBER:
 			Vfx.play(&"explosion_bomber", at, 1.0, 0.0, v)
+		Enemy.Kind.ZOMBIE:
+			Vfx.play(&"burst_zombie", at, clampf(e.r / 13.0, 0.8, 1.8), 0.0, v)
 		Enemy.Kind.SHIP:
 			Vfx.play(&"explosion_ship", at, clampf(e.r / 24.0, 0.5, 1.2))
 			wrecks.add(e)
 		Enemy.Kind.TORPEDO:
 			Vfx.play(&"splash_large", at, 0.7)
+		Enemy.Kind.ROCK:
+			Vfx.play(&"explosion_small", at, e.r / 14.0)
+			Vfx.play(&"impact_ground", at, e.r / 7.0)
 		_:
 			Vfx.play(&"explosion_ground" if e.heavy or e.kind == Enemy.Kind.RAIL else &"explosion_ground_small", at)
 			wrecks.add(e)
@@ -500,6 +548,8 @@ func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
 	# Durante la fine del boss gli scoppi li fa già la catena «boss_death».
 	if kind == Sim.Blast.MISSILE:
 		Vfx.play(&"explosion_small", at, size)
+	elif kind == Sim.Blast.TOXIC:
+		Vfx.play(&"burst_toxic", at, size)
 
 
 func _on_mission_started(m: Mission) -> void:

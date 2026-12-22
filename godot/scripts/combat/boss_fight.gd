@@ -94,15 +94,18 @@ static func _die(s: Sim, b: Boss, dt: float) -> void:
 
 
 static func _reward(s: Sim) -> void:
+	if s.survival != null:
+		s.survival.boss_down(s)
+		return
 	# Il premio è per chi vola il quadro intero: ripartire dal boss non deve valere quanto farcela al primo colpo.
 	var bonus := 0 if s.from_boss else s.add_points(5000 * s.level)
 	s.enemy_shots.clear()
 	s.set_phase(Sim.Phase.CLEAR)
-	s.show_banner("STAGE %d CLEAR" % s.level, "BOSS DESTROYED" if s.from_boss else "+%s POINTS" % K.fmt_int(bonus), 4.2)
+	s.show_banner("STAGE %d CLEAR" % s.stage.number, "BOSS DESTROYED" if s.from_boss else "+%s POINTS" % K.fmt_int(bonus), 4.2)
 	if s.lives < s.max_lives:
 		s.add_pickup(&"med", K.W / 2.0, -10.0)
 	s.add_pickup(&"bomb", K.W / 2.0 - 40.0, -30.0)
-	s.stage_cleared.emit(s.level)
+	s.stage_cleared.emit(s.stage.number)
 
 
 static func kill(s: Sim, b: Boss) -> void:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 4
+title = "INVASION"
+tagline = "They came to answer the light."
+stages = PackedInt32Array(10, 11)
+bonus = 15
+tint = Color(0.62, 0.42, 0.9, 1)
+opening = "They hang over every sea on Earth. Whatever you fly, and whoever taught you to fly it, we are all on the same side now."
+turn_title = "QUIET SKIES"
+turn_text = "The hive burns up over the sea it came for. For the first time since the flash, you can see the stars."

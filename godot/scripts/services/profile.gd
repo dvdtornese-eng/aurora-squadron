@@ -7,6 +7,7 @@ signal changed
 const PATH := "user://profile.json"
 ## 2: i primati dei quadri sono i punti del solo quadro (prima era il totale della partita).
 const VERSION := 2
+const NO_SURVIVAL := {"wave": 0, "score": 0, "kills": 0, "runs": 0}
 const RUN_NUMBERS: Array[String] = ["score", "distance", "gun", "stage", "combo", "coins"]
 const CHECKPOINT_NUMBERS: Array[String] = ["points", "distance", "bombs", "missiles", "coins", "combo"]
 const BOSS_NUMBERS: Array[String] = ["points", "bombs", "missiles", "coins", "combo", "gun"]
@@ -35,6 +36,8 @@ var top_runs: Array[Dictionary] = []
 ## Stato all'inizio dell'ultimo quadro raggiunto, per «riprendi»; vuoto se non c'è nulla da riprendere.
 ## Se si è arrivati al suo boss, sotto «boss» c'è lo stato a quel punto.
 var checkpoint: Dictionary = {}
+## Primati della modalità a ondate, separati da quelli della campagna: ondata più alta, punti, zombie abbattuti in tutto, partite.
+var survival := NO_SURVIVAL.duplicate()
 
 var _path := PATH
 
@@ -80,6 +83,11 @@ func load_from(path: String) -> void:
 				top_runs[-1].pilot = str(r.get("pilot", ""))
 				top_runs[-1].mode = String(_mode(r, "mode"))
 				top_runs[-1].won = r.get("won") is bool and r.won
+	var waves: Variant = d.get("survival")
+	survival = NO_SURVIVAL.duplicate()
+	if waves is Dictionary:
+		for key: String in survival:
+			survival[key] = _count(waves, key)
 	checkpoint = {}
 	var ck: Variant = d.get("checkpoint")
 	if ck is Dictionary and _count(ck, "stage") >= 1 and _count(ck, "stage") <= Campaign.STAGE_COUNT:
@@ -96,7 +104,7 @@ func save() -> void:
 		"campaign_won": campaign_won, "best_score": best_score, "best_distance": best_distance, "best_combo": best_combo,
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
 		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
-		"top_runs": top_runs, "checkpoint": checkpoint,
+		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
 	}, "\t")
 	var tmp := _path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -154,6 +162,17 @@ func record_run(run: Dictionary, line: Dictionary = {}) -> bool:
 	return record
 
 
+## Registra una partita a ondate. Vero se è un nuovo primato di ondate o di punti. Non tocca i primati della campagna.
+func record_survival(run: Dictionary) -> bool:
+	var record: bool = run.wave > survival.wave or run.score > survival.score
+	survival.wave = maxi(survival.wave, run.wave)
+	survival.score = maxi(survival.score, run.score)
+	survival.kills += int(run.kills)
+	survival.runs += 1
+	save()
+	return record
+
+
 ## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti,
 ## né, a parità di punti, il boss già raggiunto.
 func reach_stage(n: int, state: Dictionary) -> void:
@@ -163,6 +182,16 @@ func reach_stage(n: int, state: Dictionary) -> void:
 	if n > kept or (n == kept and (more > 0 or (more == 0 and (state.has("boss") or not checkpoint.has("boss"))))):
 		checkpoint = state.duplicate(true)
 	save()
+
+
+## Un capitolo è finito quando si è arrivati oltre il suo ultimo quadro; l'ultimo, vincendo la campagna.
+func chapter_done(n: int) -> bool:
+	return campaign_won or stage_reached > Campaign.chapter(n).last()
+
+
+## Si può scegliere dalla mappa: i quadri raggiunti e i bonus dei capitoli finiti.
+func is_open(stage: int) -> bool:
+	return chapter_done(Campaign.chapter_of(stage)) if Campaign.is_bonus(stage) else stage <= stage_reached
 
 
 func add_coins(n: int) -> void:
@@ -231,7 +260,7 @@ static func _per_stage(from: Variant) -> Dictionary[int, int]:
 	var out: Dictionary[int, int] = {}
 	if from is Dictionary:
 		for k: String in from:
-			if int(k) >= 1 and int(k) <= Campaign.STAGE_COUNT:
+			if int(k) in Campaign.ORDER:
 				out[int(k)] = _count(from, k)
 	return out
 

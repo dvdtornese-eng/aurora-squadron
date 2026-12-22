@@ -44,7 +44,6 @@ func _init() -> void:
 		g.title = s.name
 		g.brief = s.brief
 		g.world = themes[s.th]
-		g.look = StringName(String(s.pal).trim_prefix("pacific").to_lower())
 		g.boss_type = StringName(s.bossType)
 		g.boss_name = s.boss
 		g.boss_look = BOSS_LOOKS.get(i + 1, &"")

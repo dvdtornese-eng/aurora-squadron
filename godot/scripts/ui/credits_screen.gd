@@ -5,12 +5,11 @@ extends UiScreen
 
 const PARTS := [
 	["ENGINE", "Made with Godot Engine.\nCopyright (c) 2014-present Godot Engine contributors.\nCopyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.\nReleased under the MIT license, printed at the end of this page."],
-	["ARTWORK", "Aircraft, ships, effects, instruments and charts were made for this game.\nPilot portraits and menu paintings were created with a generative AI model (FLUX.2 klein) and retouched."],
+	["ARTWORK", "Aircraft, ships, instruments and effects were made for this game.\nPilot portraits and paintings were created with a generative AI model (FLUX.2 klein) and retouched."],
 	["MUSIC AND SOUND", "Original themes, performed with a generative AI model (ACE-Step).\nEffects built from CC0 recordings collected by Craig Smith at the University of Southern California (archive.org), plus synthesis."],
 	["TERRAIN TEXTURES", "Poly Haven (polyhaven.com), CC0."],
-	["CHARTS", "Coastlines from Natural Earth, public domain.\nRelief and soundings from Terrain Tiles by Mapzen and Tilezen:\nGlobal ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.\nUnited States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.\nAustralia terrain data © Commonwealth of Australia (Geoscience Australia) 2017.\nNew Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved)."],
-	["TYPEFACES", "Saira Stencil One, Barlow Condensed, Courier Prime and IM Fell English, under the SIL Open Font License 1.1 (openfontlicense.org)."],
-	["A NOTE ON HISTORY", "Inspired by the Pacific war of 1942. Pilots, squadrons and missions are fictional."],
+	["TYPEFACES", "Saira Stencil One, Barlow Condensed and Courier Prime, under the SIL Open Font License 1.1 (openfontlicense.org)."],
+	["A NOTE ON HISTORY", "It starts over the Pacific and leaves history behind. Pilots, squadrons, enemies and events are all invented."],
 ]
 const SCROLL_SPEED := 1100.0
 

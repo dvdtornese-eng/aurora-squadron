@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_bonus"]
+
+[resource]
+script = ExtResource("1_bonus")
+number = 13
+title = "WHITE SILENCE · GLACIER"
+brief = "The cold kept the mutation out. It did not keep the ice up. Mind the falling blocks."
+world = 4
+scenery = &"glacier"
+music = &"teatro_04"
+bonus = true
+rank = 6
+seconds = 75.0
+rocks = &"rock_ice"
+screenplay = "coins:wave rocks coins:arc rocks:big coins:line air:split rocks coins:wave rocks:big coins:wall rocks"

@@ -6,6 +6,8 @@ extends RefCounted
 const FOLDERS: Array[String] = [
 	"res://assets/aircraft/", "res://assets/enemies/air/", "res://assets/enemies/ground/",
 	"res://assets/enemies/sea/", "res://assets/bosses/", "res://assets/effects/", "res://assets/ui/icons/",
+	"res://assets/enemies/mutation/", "res://assets/enemies/machines/", "res://assets/enemies/invasion/",
+	"res://assets/enemies/rocks/", "res://assets/zombies/",
 ]
 
 
@@ -44,6 +46,8 @@ class Entry extends RefCounted:
 
 
 static var _entries: Dictionary[StringName, Entry] = {}
+## Cartelle ancora da leggere: nel browser quella degli zombie arriva con il suo pacco, anche dopo il primo volo.
+static var _unread: Array[String] = FOLDERS.duplicate()
 ## Livree del quadro in corso: chi chiede il nemico di base riceve il foglio con la vernice del posto (vedi Liveries).
 static var _livery: Dictionary = {}
 ## Immagini lette mentre si vola, che fanno saltare dei fotogrammi: deve restare a zero (vedi `prepare`).
@@ -52,10 +56,8 @@ static var _preparing := false
 
 
 static func get_entry(id: StringName) -> Entry:
-	if _entries.is_empty():
-		_load()
 	id = _livery.get(id, id)
-	if not _entries.has(id):
+	if not has(id):
 		push_error("Sprite sconosciuto: %s" % id)
 		return _entries[&"hornet"]
 	var e := _entries[id]
@@ -80,7 +82,7 @@ static func sheet(e: Entry, key: String) -> Texture2D:
 ## Da chiamare a schermo nero, prima di un quadro: legge tutto ciò che può comparire e lascia andare i fogli grandi che non servono più.
 static func prepare(ids: Array[StringName]) -> void:
 	_preparing = true
-	_livery = Liveries.of_stage(Game.sim.level) if Game.sim != null else {}
+	_livery = Liveries.of_stage(Game.sim.stage.number) if Game.sim != null else {}
 	var kept: Dictionary[StringName, bool] = {}
 	for id in ids:
 		var e := get_entry(id)
@@ -112,9 +114,23 @@ static func info_of(id: StringName) -> Dictionary:
 	return _entries[id].info if has(id) else {}
 
 
+## Un nemico con i suoi pezzi: nelle cartelle dei capitoli torretta, relitto e danni si chiamano come lui (`walker_turret`,
+## `walker_dead`). Vuoto se il nemico non ha un disegno con il suo nome.
+static func set_of(id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not has(id):
+		return out
+	out.append(id)
+	if not Roster.roles(id).is_empty():
+		for other in ids_in(_entries[id].folder()):
+			if other.begins_with(id + "_") and Roster.roles(other).is_empty():
+				out.append(other)
+	return out
+
+
 ## Tutti i soggetti di una cartella, per nome.
 static func ids_in(folder: String) -> Array[StringName]:
-	if _entries.is_empty():
+	if folder in _unread:
 		_load()
 	var out: Array[StringName] = []
 	for id in _entries:
@@ -139,13 +155,16 @@ static func _with_normal(texture: Texture2D, e: Entry, d: Dictionary) -> Texture
 
 
 static func has(id: StringName) -> bool:
-	if _entries.is_empty():
+	if not _entries.has(id) and not _unread.is_empty():
 		_load()
 	return _entries.has(id)
 
 
 static func _load() -> void:
-	for folder in FOLDERS:
+	for folder: String in _unread.duplicate():
+		if not FileAccess.file_exists(folder + "manifest.json"):
+			continue
+		_unread.erase(folder)
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
 		for id: String in data:
 			var d: Dictionary = data[id]

@@ -42,6 +42,10 @@ func build() -> void:
 		v.add_child(small)
 		v.add_child(label(s[1], &"ValueLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		g.add_child(v)
+	if Profile.survival.runs > 0:
+		c.add_child(HSeparator.new())
+		var w := Profile.survival
+		c.add_child(label("ROTTEN SKIES: WAVE %d · %s POINTS · %s ZOMBIES DOWN" % [w.wave, K.fmt_int(w.score), K.fmt_int(w.kills)], &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	_tabs = row(18)
 	add_child(_tabs)
 	for t: Array in [["MY SORTIES", false], ["SQUADRON BOARD", true]]:
@@ -121,7 +125,7 @@ func _fill_board() -> void:
 func _line(n: int, score: int, who: String, stage: int, mine: bool) -> void:
 	var h := row(16)
 	for part: Array in [["%d." % n, 62, HORIZONTAL_ALIGNMENT_RIGHT], [K.fmt_int(score), 200, HORIZONTAL_ALIGNMENT_RIGHT],
-			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], ["S%d" % stage, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
+			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], ["BONUS" if Campaign.is_bonus(stage) else "S%d" % stage, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
 		var l := label(part[0], &"TypedLabel", part[2])
 		l.add_theme_font_size_override(&"font_size", 32)
 		if mine:

@@ -11,7 +11,8 @@ TEXTURE = {  # nome: (compressione 0 senza perdita / 1 WebP, qualità, dato nel 
     'ground/noise.png': (1, .85, True), 'ground/water.png': (1, .92, True), 'sky/veil.png': (1, .85, True),
     'ground/strip_coral.png': (1, .8, False), 'ground/strip_steel.png': (1, .8, False), 'ground/strip_road.png': (1, .8, False),
     'ground/strip_rail.png': (1, .8, False), 'props/props.webp': (1, .85, False), 'props/props_shadow.png': (0, 1, False),
-    'sky/clouds.webp': (1, .8, False)}
+    'ground/strip_asphalt.png': (1, .8, False), 'sky/clouds.webp': (1, .8, False),
+    **{f'props/{d.name}/{f}': v for d in A.glob('props/*/') for f, v in (('props.webp', (1, .85, False)), ('props_shadow.png', (0, 1, False)))}}
 for f in sorted([*A.glob('ground/*.webp'), *A.glob('levels/*/*.webp')]):
     f.with_name(f.name + '.import').write_text(DIRETTO)
 for f in sorted(A.glob('levels/*/*.png')):

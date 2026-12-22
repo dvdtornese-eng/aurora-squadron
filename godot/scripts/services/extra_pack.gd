@@ -26,13 +26,15 @@ const GALLERY := &"gallery"
 ## Musiche del quadro 1, dell'hangar e degli esiti; e tutte le altre. Per volare non si aspettano: la musica entra quando arriva.
 const MUSIC := &"music"
 const MUSIC_LATE := &"music_late"
-## Carta della campagna ed esiti.
+## Mappa della campagna, storia ed esiti.
 const CHARTS := &"charts"
-## I quadri dal 2 in poi e quelli dal 7: questi usano anche i nemici e i terreni del pacco prima.
-const FRONT := &"front"
-const FAR_FRONT := &"far_front"
+## Un pacco per capitolo: scenari, nemici e boss. Il quadro 1 sta nel pacco del volo, e ogni capitolo usa anche i nemici di quelli prima.
+const CHAPTERS: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4"]
+## Zombie e boss della modalità a ondate, e la sua locandina.
+const ZOMBIES := &"zombies"
 ## Nell'ordine in cui si scaricano.
-const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, FRONT, MUSIC_LATE, FAR_FRONT]
+const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, CHAPTERS[0], MUSIC_LATE,
+	CHAPTERS[1], CHAPTERS[2], CHAPTERS[3], ZOMBIES]
 const POLL := 0.25
 
 var complete := true
@@ -63,10 +65,10 @@ func packs_for(stage: int) -> Array[StringName]:
 	var out: Array[StringName] = [FLIGHT]
 	if Profile.pilot != Campaign.PILOT_IDS[0]:
 		out.append(PLANES)
-	if stage >= 2:
-		out.append(FRONT)
-	if stage >= 7:
-		out.append(FAR_FRONT)
+	if stage == Survival.STAGE:
+		out.append(ZOMBIES)      # il resto è già in quello del volo
+	elif stage > 1:
+		out.append_array(CHAPTERS.slice(0, Campaign.chapter_of(stage)))
 	return out
 
 

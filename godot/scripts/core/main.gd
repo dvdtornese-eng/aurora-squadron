@@ -26,8 +26,8 @@ func _ready() -> void:
 	ui.continue_requested.connect(func() -> void: _launch(int(Profile.checkpoint.get("stage", 1)), Game.resume_checkpoint))
 	ui.training_requested.connect(func() -> void: _launch(1, Game.start_training))
 	ui.tutorial_skipped.connect(Game.skip_tutorial)
-	ui.retry_requested.connect(func() -> void: _launch(Game.sim.level, Game.retry_stage))
-	ui.boss_retry_requested.connect(func() -> void: _launch(Game.sim.level, Game.retry_boss))
+	ui.retry_requested.connect(func() -> void: _launch(Game.sim.stage.number, Game.retry_stage))
+	ui.boss_retry_requested.connect(func() -> void: _launch(Game.sim.stage.number, Game.retry_boss))
 	ui.pause_requested.connect(Game.pause)
 	ui.resume_requested.connect(Game.resume)
 	ui.menu_requested.connect(Game.to_menu)
@@ -37,7 +37,9 @@ func _ready() -> void:
 		ui.bind_sim(Game.sim)
 		view.bars.strip_end = ui.hud.strip_end)
 	Game.state_changed.connect(_on_state)
-	Game.run_ended.connect(func(run: Dictionary) -> void: ui.show_victory(run) if run.won else ui.show_game_over(run))
+	Game.run_ended.connect(func(run: Dictionary) -> void: ui.show_victory(run) if run.won and run.stage == Campaign.STAGE_COUNT else ui.show_game_over(run))
+	Game.story_began.connect(ui.show_story)
+	ui.story_over.connect(Game.end_story)
 	_on_state(Game.State.MENU)
 
 

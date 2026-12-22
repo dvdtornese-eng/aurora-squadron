@@ -8,7 +8,10 @@ signal run_preparing
 ## Una partita nuova è pronta: `sim` è già quella nuova.
 signal run_started
 ## Partita finita: { score, distance, gun, stage, pilot, combo, coins, mode, boss, won, record }; `boss` è vero se si può ripartire da lì.
+## Dalle ondate arrivano anche wave e kills.
 signal run_ended(run: Dictionary)
+## Tra un capitolo e l'altro c'è una storia da leggere (`Campaign.story`): chi la mostra chiama `end_story` quando ha finito.
+signal story_began(pages: Array[Dictionary])
 
 enum State { MENU, PLAY, PAUSE, OVER }
 
@@ -21,6 +24,9 @@ var field_h := K.H
 var _coins_banked := 0
 ## La riga di questo volo nel registro, se è già finito una volta contro il boss.
 var _log_line: Dictionary = {}
+## Il quadro dopo il quale la storia è già stata raccontata, e se la si sta ancora leggendo.
+var _told_after := 0
+var _telling := false
 
 
 func _ready() -> void:
@@ -60,7 +66,7 @@ func retry_stage() -> void:
 	var ck: Dictionary = sim.checkpoint.duplicate() if sim != null else {}
 	ck.erase("boss")
 	_close_defeat()
-	_begin(int(ck.get("stage", 1)), ck)
+	_begin(int(ck.get("stage", sim.stage.number if sim != null else 1)), ck)
 
 
 ## Ripete solo il boss. Vale come lo stesso volo: nel registro resta una riga sola, la migliore.
@@ -90,9 +96,9 @@ func to_menu() -> void:
 	_set_state(State.MENU)
 
 
-## Si esce o si ricomincia mentre l'aereo sta cadendo: la partita vale lo stesso.
+## Si esce o si ricomincia mentre l'aereo sta cadendo: la partita vale lo stesso. Quella a ondate vale sempre, perché non si riprende.
 func _close_defeat() -> void:
-	if sim != null and sim.take_defeat():
+	if sim != null and (sim.take_defeat() or sim.survival != null and state == State.PAUSE):
 		_record(false)
 
 
@@ -101,36 +107,71 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 		if not await ExtraPack.wait_for(stage):
 			return
 	run_preparing.emit()
+	_told_after = 0
+	_telling = false
 	sim = Sim.new(Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades))
 	sim.field_h = field_h
 	sim.set_mode(Difficulty.of(Profile.difficulty))
 	_log_line = {}
 	sim.stage_started.connect(_on_stage_started)
 	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.stage_points()))
-	sim.mission_ended.connect(func(m: Mission) -> void: Profile.record_mission(sim.level, m.saved()))
+	sim.mission_ended.connect(func(m: Mission) -> void: Profile.record_mission(sim.stage.number, m.saved()))
 	sim.phase_changed.connect(_on_phase_changed)
 	sim.tutorial_changed.connect(_on_tutorial_changed)
 	sim.finished.connect(_on_finished)
 	_coins_banked = int(ck.get("boss", ck).get("coins", 0))
 	run_started.emit()
-	sim.start(stage, ck, training)
+	if stage == Survival.STAGE:
+		sim.start_survival()
+		sim.survival.wave_cleared.connect(_on_wave_cleared)
+	else:
+		sim.start(stage, ck, training)
 	_set_state(State.PLAY)
 
 
 func _on_stage_started(n: int) -> void:
-	if n > 1:
+	if n > 1 and n != Survival.STAGE:
 		save_progress(n, sim.checkpoint)
 
 
 func _on_phase_changed(phase: Sim.Phase) -> void:
-	if phase == Sim.Phase.WARN:
-		save_progress(sim.level, sim.checkpoint)
+	if phase == Sim.Phase.WARN and sim.survival == null:
+		save_progress(sim.stage.number, sim.checkpoint)
+
+
+## A ondate non si riparte da dove si è arrivati: si salvano solo le monete.
+func _on_wave_cleared(_n: int) -> void:
+	_bank_coins()
+	Profile.save()
 
 
 ## Il punto di ripresa porta con sé le monete, quindi si contano in quel momento e non di nuovo a fine partita.
+## Dai bonus non si riparte: chi esce da lì riprende dal quadro della storia che viene dopo.
 func save_progress(n: int, ck: Dictionary) -> void:
 	_bank_coins()
-	Profile.reach_stage(n, ck)
+	if Campaign.is_bonus(n):
+		n = Campaign.next_in_story(n)
+		ck = ck.merged({"stage": n}, true)
+	if n > 0:
+		Profile.reach_stage(n, ck)
+	else:
+		Profile.save()
+
+
+## A schermo coperto, tra un quadro e il successivo. Vero finché c'è una storia da leggere; senza interfaccia non si racconta niente.
+func tell_story(from: int, to: int) -> bool:
+	if _told_after != from:
+		_told_after = from
+		var pages := Campaign.story(from, to)
+		_telling = not pages.is_empty() and story_began.has_connections()
+		if _telling:
+			save_progress(to, sim.next_checkpoint())      # se si chiude il gioco mentre si legge, si riparte da lì
+			story_began.emit(pages)
+	return _telling
+
+
+func end_story() -> void:
+	_telling = false
 
 
 func _bank_coins() -> void:
@@ -152,10 +193,14 @@ func _on_finished(won: bool) -> void:
 func _record(won: bool) -> void:
 	_bank_coins()
 	last_run = {
-		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.level,
+		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.stage.number,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
 		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
 	}
+	if sim.survival != null:      # primato a parte: né nel registro della campagna né nella classifica del sito
+		last_run.merge(sim.survival.summary(sim), true)
+		last_run.record = Profile.record_survival(last_run)
+		return
 	last_run.record = Profile.record_run(last_run, _log_line)
 	if _log_line.is_empty() or last_run.score >= _log_line.score:
 		_log_line = last_run
