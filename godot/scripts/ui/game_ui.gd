@@ -257,6 +257,10 @@ func _input(event: InputEvent) -> void:
 	if d != device:
 		device = d
 		device_changed.emit(d)
+	# Qui e non in `_unhandled_input`: Godot tiene Tab per sé, per spostare la scelta tra i pulsanti.
+	if event.is_action_pressed(&"skip_training") and top() == null and hud.visible and hud.tutorial.can_skip():
+		hud.tutorial.skip.press()
+		get_viewport().set_input_as_handled()
 
 
 ## La freccia del mouse sparisce con tastiera e controller e mentre si vola, tranne sopra i pulsanti dell'HUD.
@@ -304,7 +308,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"mute"):
 		Audio.muto(not Audio.e_muto())
 	elif event.is_action_pressed(&"toggle_fullscreen"):
-		Settings.fullscreen = not Settings.fullscreen
+		Settings.toggle_fullscreen()
 	elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 		if _go_back(event.is_action_pressed(&"pause")):
 			get_viewport().set_input_as_handled()

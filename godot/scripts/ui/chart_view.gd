@@ -97,7 +97,7 @@ func _clamp_camera() -> void:
 	var free := clear_area if clear_area.has_area() else Rect2(Vector2.ZERO, size)
 	_zoom = maxf(_zoom, maxf(size.x / ts.x, size.y / ts.y))
 	var c := _centre()
-	var low := (c - Vector2(free.position.x, 0.0)) / _zoom
+	var low := (c - free.position) / _zoom
 	var high := ts - (free.end - c) / _zoom
 	_cam = _cam.clamp(low, high.max(low))
 

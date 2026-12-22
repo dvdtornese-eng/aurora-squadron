@@ -52,7 +52,8 @@ func _process(delta: float) -> void:
 	if sim.phase != Sim.Phase.RUN:
 		_queue.clear()
 		_card_t = maxf(_card_t, CARD_TIME - 0.25)
-	if _card == &"" and not _queue.is_empty() and _brief_in <= 0.0:
+	# Una scritta alla volta: prima il nome del quadro e l'ordine di missione, poi le schede.
+	if _card == &"" and not _queue.is_empty() and _brief_in <= 0.0 and sim.brief_t <= 0.0 and sim.banner_t <= 0.0:
 		_card = _queue.pop_front()
 		_card_t = 0.0
 		Audio.suona(&"ui_radio_apri")

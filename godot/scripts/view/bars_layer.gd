@@ -3,11 +3,17 @@ extends Node2D
 ## Vita dei bersagli robusti e delle parti dei boss: una linea sottile, solo dopo il primo colpo.
 
 var sim: Sim
+## Fin dove arriva, in punti dello schermo, la barra del boss: lì sopra le linee si confonderebbero con quella. Lo dice l'HUD.
+var strip_end := func() -> float: return 0.0
+var _screen: Transform2D
+var _end := 0.0
 
 
 func _draw() -> void:
 	if sim == null:
 		return
+	_screen = get_global_transform_with_canvas()
+	_end = strip_end.call()
 	for list: Array[Enemy] in [sim.air, sim.ground]:
 		for e in list:
 			if e.max_hp >= 6.0 and e.hp < e.max_hp and not e.under:
@@ -20,7 +26,10 @@ func _draw() -> void:
 
 
 func _bar(at: Vector2, width: float, k: float) -> void:
+	var show := clampf(((_screen * at).y - _end) / 30.0, 0.0, 1.0)
+	if show <= 0.0:
+		return
 	k = clampf(k, 0.0, 1.0)
 	var box := Rect2(at - Vector2(width / 2.0, 1.2), Vector2(width, 2.4))
-	draw_rect(box.grow(0.8), Color(0.02, 0.04, 0.06, 0.62))
-	draw_rect(Rect2(box.position, Vector2(width * k, 2.4)), Color("ff5a48").lerp(Color("ffd36b"), k))
+	draw_rect(box.grow(0.8), Color(0.02, 0.04, 0.06, 0.62 * show))
+	draw_rect(Rect2(box.position, Vector2(width * k, 2.4)), Color(Color("ff5a48").lerp(Color("ffd36b"), k), show))
