@@ -29,8 +29,7 @@ func build() -> void:
 	add_child(_head)
 	_paper = panel(&"PaperPanel")
 	add_child(_paper)
-	_scroll = ScrollContainer.new()
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll = scroller()
 	_paper.add_child(_scroll)
 	var c := column(8)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL

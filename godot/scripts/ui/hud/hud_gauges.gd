@@ -4,6 +4,10 @@ extends Control
 ## Tutto disegnato qui, in un solo nodo: poche istruzioni alla scheda grafica.
 
 const LIFE := 58.0
+## Spazio per metà del punteggio più lungo («1,234,567»): lì le icone degli aerei non arrivano.
+const SCORE_HALF := 188.0
+## Fin dove arriva la barra del boss, contando da `top`.
+const BOSS_END := 204.0
 const ROUTE_W := 470.0
 
 var sim: Sim
@@ -92,17 +96,18 @@ func _draw_lives() -> void:
 	var e := SpriteLibrary.get_entry(sim.pilot.sprite)
 	var fw := e.texture.get_width() / float(e.frames)
 	var src := Rect2(e.level * fw, 0, fw, e.texture.get_height())
-	var s := Vector2(LIFE, LIFE * src.size.y / src.size.x) * 1.06
+	var step := minf(LIFE + 4.0, (centre - SCORE_HALF - left) / sim.max_lives)
+	var s := Vector2(1.0, src.size.y / src.size.x) * (step - 4.0) * 1.06
 	for i in sim.max_lives:
 		var on := i < sim.lives
-		var at := Vector2(left + i * (LIFE + 4.0), top + 6.0)
+		var at := Vector2(left + i * step, top + 6.0)
 		if on:
 			draw_texture_rect_region(e.texture, Rect2(at + Vector2(3, 5), s), src, Color(0, 0, 0, 0.4))
 		var blink := i == sim.lives and _life_t > 0.0 and fposmod(_life_t * 8.0, 1.0) > 0.5
 		draw_texture_rect_region(e.texture, Rect2(at, s), src, Color.WHITE if on else (UiStyle.RED if blink else Color(0.05, 0.09, 0.14, 0.5)))
 	if sim.shield > 0.0:
 		var k := clampf(sim.shield / sim.shield_time, 0.0, 1.0)
-		var w := sim.max_lives * (LIFE + 4.0) - 4.0
+		var w := sim.max_lives * step - 4.0
 		var low := sim.shield < 3.0 and fposmod(_t * 4.0, 1.0) > 0.5
 		draw_rect(Rect2(left, top + 62.0, w, 10.0), Color(UiStyle.NAVY, 0.6))
 		draw_rect(Rect2(left + 2.0, top + 64.0, (w - 4.0) * k, 6.0), Color.WHITE if low else UiStyle.SKY)

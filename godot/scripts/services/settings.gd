@@ -110,6 +110,11 @@ func _set_auto_level(v: int) -> void:
 	_commit(&"auto_level")
 
 
+## Nel browser si esce dallo schermo intero anche con Esc, senza passare dal gioco: conta com'è la pagina, non l'ultima scelta.
+func toggle_fullscreen() -> void:
+	fullscreen = get_window().mode < Window.MODE_FULLSCREEN if OS.has_feature("web") else not fullscreen
+
+
 func _set_fullscreen(v: bool) -> void:
 	fullscreen = v
 	if DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):

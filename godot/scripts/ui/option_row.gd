@@ -4,6 +4,9 @@ extends Control
 
 enum Kind { SLIDER, SWITCH, CHOICE }
 
+## Quanto si può muovere un dito prima che non sia più un tocco. Vale anche per la lista che scorre.
+const SLOP := 24.0
+
 signal value_changed(value: float)
 
 var kind := Kind.SLIDER
@@ -13,7 +16,9 @@ var low := 0.0
 var high := 1.0
 var step := 0.05
 var names: PackedStringArray
+var _down := false
 var _drag := false
+var _start := Vector2.ZERO
 
 
 static func create(k: Kind, words: String, start: float, on_change: Callable, options: PackedStringArray = []) -> OptionRow:
@@ -32,7 +37,7 @@ static func create(k: Kind, words: String, start: float, on_change: Callable, op
 func _init() -> void:
 	custom_minimum_size = Vector2(0, 96)
 	focus_mode = Control.FOCUS_ALL
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_PASS      # il trascinamento deve arrivare anche alla lista
 
 
 func _ready() -> void:
@@ -48,6 +53,13 @@ func _ready() -> void:
 func _zone() -> Rect2:
 	var w := minf(size.x * 0.46, 460.0)
 	return Rect2(size.x - w - 18.0, 0, w, size.y)
+
+
+## La stessa impostazione è cambiata altrove, per esempio con un tasto: si aggiorna solo il disegno.
+func show_value(v: float) -> void:
+	if not is_equal_approx(v, value):
+		value = v
+		queue_redraw()
 
 
 func _set_value(v: float) -> void:
@@ -83,19 +95,45 @@ func _gui_input(event: InputEvent) -> void:
 		_nudge(1)
 		accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var z := _zone()
-		if not event.pressed:
-			_drag = false
-		elif kind == Kind.SLIDER:
-			if event.position.x > z.position.x - 30.0:
-				_drag = true
-				_from_x(event.position.x)
-		elif kind == Kind.SWITCH:
-			_nudge(1)
+		if event.pressed:
+			_down = true
+			_start = event.position
+			# Il mouse prende subito il cursore; con il dito si aspetta di capire se vuole scorrere la lista.
+			_drag = _on_slider(_start.x) and event.device != InputEvent.DEVICE_ID_EMULATION
+			if _drag:
+				_from_x(_start.x)
 		else:
-			_nudge(-1 if event.position.x < z.get_center().x and event.position.x > z.position.x else 1)
-	elif event is InputEventMouseMotion and _drag:
-		_from_x(event.position.x)
+			if _down and not _drag:
+				_tap(event.position.x)
+			_down = false
+			_drag = false
+	elif event is InputEventMouseMotion and _down:
+		var way: Vector2 = event.position - _start
+		if not _drag and way.length() > SLOP:
+			_drag = _on_slider(_start.x) and absf(way.x) > absf(way.y)
+			_down = _drag
+		if _drag:
+			_from_x(event.position.x)
+			accept_event()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		_down = false
+
+
+func _on_slider(x: float) -> bool:
+	return kind == Kind.SLIDER and x > _zone().position.x - 30.0
+
+
+func _tap(x: float) -> void:
+	var z := _zone()
+	match kind:
+		Kind.SLIDER:
+			if _on_slider(x):
+				_from_x(x)
+		Kind.SWITCH: _nudge(1)
+		Kind.CHOICE: _nudge(-1 if x < z.get_center().x and x > z.position.x else 1)
 
 
 func _from_x(x: float) -> void:
