@@ -40,7 +40,7 @@ $INVIO = 0x0D; $ESC = 0x1B; $SINISTRA = 0x25; $SPAZIO = 0x20
 Avvia; Scatta 'titolo'
 [Tasti]::Premi($INVIO, 200); Start-Sleep 5; Scatta 'menu'
 [Tasti]::Premi($INVIO, 200); Start-Sleep 6; Scatta 'hangar'
-[Tasti]::Premi($INVIO, 200); Start-Sleep 25; Scatta 'volo'
+[Tasti]::Premi($INVIO, 200); Start-Sleep 60; Scatta 'volo'
 [Tasti]::Premi($SINISTRA, 1500); [Tasti]::Premi($SPAZIO, 200); Start-Sleep 10; Scatta 'volo_comandi'
 [Tasti]::Premi($ESC, 200); Start-Sleep 4; Scatta 'pausa'
 Chiudi
