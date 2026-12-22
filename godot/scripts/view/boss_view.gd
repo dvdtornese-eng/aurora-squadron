@@ -21,7 +21,6 @@ var _wake: ShipWake
 ## Per ogni torretta: quanto mancava al colpo dopo e quanto rinculo resta (da 1 a 0).
 var _reload := PackedFloat32Array()
 var _kick := PackedFloat32Array()
-var _was_flashing := false
 
 
 static func look_of(type: StringName, look: StringName) -> StringName:
@@ -127,12 +126,10 @@ func _recoil(i: int, p: Boss.Part, delta: float) -> void:
 
 func _show_hits() -> void:
 	var on := boss.flash > 0.0
-	if _hull != null:
-		# Su uno scafo intero il lampo pieno abbaglierebbe: basta un accenno.
-		_hull.set_instance_shader_parameter(&"hit_flash", 0.16 if on else 0.0)
-	elif on and not _was_flashing and boss.type == &"nightwing":
-		_planes[0].flash()
-	_was_flashing = on
+	var whole := _planes[0].sprite if boss.type == &"nightwing" else _hull
+	if whole != null:
+		# Su un boss tutto d'un pezzo il lampo pieno abbaglierebbe e ne cancellerebbe la livrea: basta un accenno.
+		whole.set_instance_shader_parameter(&"hit_flash", 0.16 if on else 0.0)
 	for i in boss.parts.size():
 		if boss.parts[i].flash > 0.0 and boss.parts[i].alive:
 			if i < _turrets.size():
