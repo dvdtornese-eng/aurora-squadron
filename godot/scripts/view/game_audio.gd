@@ -67,6 +67,7 @@ func bind(s: Sim) -> void:
 	s.bomb_released.connect(func(at: Vector2) -> void: Audio.suona(&"bomba_sgancio", at))
 	s.ally_hit.connect(func(_a: Ally, at: Vector2) -> void: Audio.suona(&"esplosione_media", at))
 	s.ally_lost.connect(_on_ally_lost)
+	s.prisoners_freed.connect(func(_c: Captive) -> void: Audio.suona(&"squadriglia"))
 
 
 func menu() -> void:
