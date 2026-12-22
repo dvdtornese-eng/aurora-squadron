@@ -59,7 +59,7 @@ func _build_report(stage: StageData) -> void:
 	_score.add_theme_font_size_override(&"font_size", 116)
 	c.add_child(_score)
 	var pilot := Campaign.pilot(StringName(args.pilot))
-	for r: Array in [["Theatre", stage.title.get_slice(" · ", 0).capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
+	for r: Array in [["Stage", stage.place().capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
 			["Best combo", str(args.combo)], ["Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())]], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]:
 		var h := row(8)
 		h.add_child(label(r[0], &"TypedLabel"))

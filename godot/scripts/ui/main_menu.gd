@@ -37,9 +37,9 @@ class Logo extends Control:
 				draw_string(line[0], at + Vector2(1.2 * i + 1.2, 2.0 * i + 2.0), line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, line[2], (line[4] as Color).darkened(0.62))
 			draw_string(line[0], at, line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, line[2], line[4])
 		var f := UiStyle.spaced(UiStyle.BOLD, 8)
-		UiStyle.text(self, f, Vector2(c + 4.0, 38.0), "PACIFIC 1942", 40, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 12)
+		UiStyle.text(self, f, Vector2(c + 4.0, 38.0), "AFTER THE FLASH", 40, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 12)
 		for side: float in [-1.0, 1.0]:
-			draw_line(Vector2(c + side * 160.0, 25.0), Vector2(c + side * 400.0, 25.0), Color(UiStyle.BRASS, 0.9), 4.0)
+			draw_line(Vector2(c + side * 222.0, 25.0), Vector2(c + side * 420.0, 25.0), Color(UiStyle.BRASS, 0.9), 4.0)
 
 
 func build() -> void:

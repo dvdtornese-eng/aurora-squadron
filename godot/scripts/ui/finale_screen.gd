@@ -1,8 +1,8 @@
 class_name FinaleScreen
 extends UiScreen
-## Campagna vinta: l'aereo del pilota torna verso la flotta e arriva il telegramma del comando. Poi si passa al rapporto.
+## Campagna vinta: l'aereo del pilota torna a casa e arriva il telegramma del comando, con la fine della storia. Poi si passa al rapporto.
 
-const WIRE := "%s is quiet tonight.\n\nEleven theatres, %s in the air, and you never turned back. Every ship that sails home sails under your wings.\n\nThe squadron is yours. Well done."
+const WIRE := "%s\n\n%s in the air, and you never turned back. The squadron is yours. Well done."
 const LETTERS_PER_SECOND := 46.0
 
 var _plane: FlightView
@@ -23,7 +23,7 @@ func build() -> void:
 	add_child(back)
 	_plane = FlightView.create(pilot.sprite)
 	add_child(_plane)
-	_title = label("MISSION ACCOMPLISHED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_title = label(Campaign.chapter(Campaign.CHAPTER_COUNT).turn_title, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	_title.add_theme_color_override(&"font_color", UiStyle.YELLOW)
 	_title.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.7))
 	_title.add_theme_constant_override(&"shadow_offset_y", 6)
@@ -47,7 +47,7 @@ func build() -> void:
 	var who := column(4)
 	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(who)
-	who.add_child(label("TELEGRAM · FLEET COMMAND", &"InkSmallLabel"))
+	who.add_child(label("TELEGRAM · SQUADRON COMMAND", &"InkSmallLabel"))
 	var to := label("TO %s" % pilot.pilot_name, &"InkLabel")
 	to.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, to.text, 600.0, 54))
 	who.add_child(to)
@@ -67,8 +67,7 @@ func hints() -> Array:
 func arrange() -> void:
 	big = minf(big, 1.15)
 	var w := minf(940.0 * big, area.size.x - 90.0)
-	var place_name := Campaign.stage(int(args.stage)).title.get_slice(" · ", 0).capitalize()
-	write(_text, WIRE % [place_name, K.fmt_km(args.distance)], w / big - 100.0)
+	write(_text, WIRE % [Campaign.chapter(Campaign.CHAPTER_COUNT).turn_text, K.fmt_km(args.distance)], w / big - 100.0)
 	var x := area.end.x - w - area.size.x * 0.06 if wide else size.x / 2.0 - w / 2.0
 	var paper_h := tall(_paper)
 	var y := area.position.y + (area.size.y - paper_h - 330.0 * big) / 2.0 if wide else area.end.y - paper_h - 380.0

@@ -124,6 +124,27 @@ func _run() -> void:
 	profile.load_from(SAVE)
 	_check(profile.stage_reached == 2, "file rovinato: si usa la copia di riserva")
 
+	print("Storia tra i capitoli")
+	var pages: CanvasLayer = main.ui
+	var open := func() -> StringName: return pages.top().id if pages.top() != null else &""
+	game.start(3)
+	await process_frame
+	_to_boss()
+	_check(await _until(func() -> bool: return open.call() == &"story", 90.0, _beat_boss), "finito il capitolo 1 si apre la storia")
+	_check(game.sim.level == 3 and profile.checkpoint.get("stage", 0) == 4, "il gioco aspetta, e il capitolo nuovo è già salvato")
+	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var pressed := 0
+	while open.call() == &"story" and pressed < 20:
+		pages.top().first_focus().pressed.emit()
+		pressed += 1
+		await process_frame
+	_check(pressed == 4, "due pagine, ognuna con un tocco per finire di scriverla e uno per girarla")
+	_check(paused and open.call() == &"pause", "se intanto si è cambiata finestra, alla fine si trova la pausa")
+	game.resume()
+	_check(await _until(func() -> bool: return game.sim.level == 4 and open.call() == &"", 20.0), "poi si vola nel capitolo 2")
+	game.to_menu()
+	await process_frame
+
 	print("Vittoria finale")
 	game.start(11)
 	await process_frame

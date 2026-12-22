@@ -68,10 +68,11 @@ così i superstiti della Black Tide si mescolano ai primi mutanti, e il quadro c
 | `hammer`, il suo fratello pesante | | | `gyro_heavy`, due rotori (9) | |
 | `titan`, grande e lento | bombardiere | `maw`, bestia alata che sputa spore (6) | `foundry`, sforna droni (9) | `reaver`, incrociatore alieno (11) |
 | `tank`, a terra | carro | `crawler`, granchio corazzato (5) | `walker`, robot su quattro zampe (8) | `strider`, treppiede (10) |
-| `flak`, fermo | contraerea | `bloom`, fiore che spara acido (6) | `pylon`, torre laser (8) | `obelisk`, monolite (11) |
+| `flak`, fermo | contraerea | `bloom`, fiore che spara acido (5) | `pylon`, torre laser (8) | `obelisk`, monolite (10) |
 | `torpedo_boat`, in acqua | motosilurante | `serpent`, serpente di mare (4) | `skimmer`, hovercraft (9) | |
 
-Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima.
+Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima. I quadri 6 e 11 sono in mare aperto:
+lì non debutta niente che stia a terra.
 - Un attore si dichiara in `Roster.INFO`: nome mostrato, tipo, quadro del debutto, parte. Finché è anche in `Roster.drafts` **non esiste
   ancora**: il copione lo salta e la parte resta a chi c'era. Chi consegna disegno e comportamento lo toglie da lì, e il gioco lo usa subito.
 - Il comportamento è quello della parte, a meno che `Spawner.act` non ne abbia uno suo per quel nome.
@@ -99,5 +100,17 @@ capitolo**: quello che nessuno nomina finisce nel pacco del primo volo e lo appe
 ## I quadri bonus
 Uno alla fine di ogni capitolo: brevi, senza boss, pieni di monete. Si aprono finendo il capitolo e si vola subito dentro; poi restano sulla
 mappa. Chi cade in un bonus non perde la partita: passa al capitolo dopo con quello che aveva prima di entrare.
-- Pericolo principale: massi che cadono (`rock`), con un aspetto per tema: `rock_lava`, `rock_ice`, `rock_moon`, `rock_space`.
+- Pericolo principale: massi che cadono, `Enemy.Kind.ROCK`. L'aspetto lo dice `rocks` nella scheda del quadro: `rock_lava`, `rock_ice`,
+  `rock_moon`, `rock_space`. Quello grande si spezza in due, e ogni masso distrutto lascia monete. Le immagini le disegna
+  `strumenti/arte/rocce.py`, senza IA.
+- Parole del copione: `rocks` fa cadere massi, `rocks:big` uno grande; `coins:line`, `coins:wave`, `coins:arc` e `coins:wall` stendono una
+  scia di monete che scende da sola.
 - Il bonus del capitolo 4 si apre vincendo la campagna.
+
+## La mappa e la storia
+- La mappa (`CampaignScreen`, `ChapterView`) è una pagina per capitolo: l'illustrazione `assets/ui/art/chapter_N`, le tappe sopra, l'aereo che ci
+  vola. Le posizioni delle tappe sono in `ChapterView.SPOTS`, in frazioni della parte libera dello schermo.
+- La storia tra un capitolo e l'altro è `StoryScreen`: compare quando si passa dall'ultimo quadro di un capitolo a quello dopo. Le pagine le
+  decide `Campaign.story(da, a)`, i testi e l'illustrazione stanno nella scheda del capitolo (`turn_title`, `turn_text`, `turn_art`).
+- `blast` nella scheda del capitolo vuol dire che finisce con un'esplosione: lo schermo diventa bianco invece che nero. Con «meno lampi»
+  nelle impostazioni il bianco non c'è.

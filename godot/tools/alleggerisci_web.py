@@ -38,7 +38,6 @@ REGOLE = [
     ("assets/bosses/*", 0.8, 80, 70),
     ("assets/ui/art/menu_sky_*", 2 / 3, 75, 60),
     ("assets/ui/art/*", 0.75, 75, 60),
-    ("assets/ui/map/*", 0.75, 75, 60),
     ("assets/hangar/*", 0.75, 75, 60),
     ("assets/ui/*", 1, 88, 90),
     ("*", 1, 80, 70),

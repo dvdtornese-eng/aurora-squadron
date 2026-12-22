@@ -13,4 +13,5 @@ music = &"teatro_09"
 bonus = true
 rank = 11
 seconds = 75.0
-screenplay = "air:spiral jets air:twin jets air:dloop jets air:cross jets air:fan"
+rocks = &"rock_space"
+screenplay = "coins:wall rocks:big coins:wave rocks coins:arc air:swoop rocks:big coins:line rocks coins:wave rocks:big"

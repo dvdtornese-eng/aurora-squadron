@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"wait"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"wait", &"story"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -46,6 +46,7 @@ func _run() -> void:
 	game = root.get_node("Game")
 	profile = root.get_node("Profile")
 	profile.load_from(SAVE)
+	Campaign.drafts.clear()      # sulla mappa ci devono stare anche i bonus che aspettano lo scenario
 	profile.tutorial_done = true
 	profile.stage_reached = 11
 	profile.best_score = 1236480
@@ -91,7 +92,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(1, 12) if id == &"campaign" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true] if id == &"debrief" else [0]))))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true] if id == &"debrief" else [0])))))
 		for v: Variant in variants:
 			if v is StringName or v is String:
 				profile.pilot = StringName(v)
@@ -105,9 +106,9 @@ func _layout(m: String) -> void:
 			await _wait(2)
 			_measure(s, view, bad)
 			if id == &"campaign":
-				var free: Rect2 = s._chart.clear_area
-				if not free.grow(-60.0).has_point(s._chart.pin_at(v)):
-					bad.append("bandierina %d nascosta (%s, zona %s)" % [v, s._chart.pin_at(v), free])
+				var free: Rect2 = s._map.clear_area
+				if not free.grow(-60.0).has_point(s._map.pin_at(v)):
+					bad.append("bandierina %d nascosta (%s, zona %s)" % [v, s._map.pin_at(v), free])
 		_check(bad.is_empty(), "%s%s" % [id, "" if bad.is_empty() else ": " + "; ".join(bad.slice(0, 4))])
 	game.start(3)
 	await _wait()
@@ -128,6 +129,13 @@ func _open(id: StringName, v: Variant) -> Control:
 			return ui.open(id, RUN.merged({"boss": bool(v)}, true))
 		&"finale":
 			return ui.open(id, RUN)
+		&"story":
+			var ended := Campaign.chapter(v % 3 + 1)
+			var s: Control = ui.open(id, {"pages": Campaign.story(ended.last(), ended.last() + 1)})
+			if v >= 3:      # la pagina che apre un capitolo
+				s._turn(1)
+			s._shown = INF
+			return s
 		&"confirm":
 			return ui.open(id, {"title": "ERASE ALL PROGRESS?", "text": "Stages, records and medals go back to zero. This cannot be undone.", "yes": "ERASE", "action": func() -> void: pass})
 		&"wait":

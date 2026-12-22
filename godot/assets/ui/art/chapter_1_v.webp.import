@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://io5u7m6fk2hs"
-path="res://.godot/imported/pin_shadow.webp-e68cd2011a82fa46803b59b7be2c8e66.ctex"
+uid="uid://c0rte56h0q5po"
+path="res://.godot/imported/chapter_1_v.webp-ea93561ec1dca13ea2bfd4423ac856da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/map/pin_shadow.webp"
-dest_files=["res://.godot/imported/pin_shadow.webp-e68cd2011a82fa46803b59b7be2c8e66.ctex"]
+source_file="res://assets/ui/art/chapter_1_v.webp"
+dest_files=["res://.godot/imported/chapter_1_v.webp-ea93561ec1dca13ea2bfd4423ac856da.ctex"]
 
 [params]
 

@@ -2,7 +2,7 @@ extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
-## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait
+## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait story
 
 const SAVE := "user://foto_profilo.json"
 
@@ -81,6 +81,11 @@ func _show(v: String) -> void:
 			ui.open(&"hangar", {"stage": 1})
 		"finale":
 			ui.show_victory(run)
+		"story":      # la fine del capitolo del quadro scelto
+			ui.show_menu()
+			var from := Campaign.chapter(Campaign.chapter_of(int(_opt.quadro))).last()
+			ui.show_story(Campaign.story(from, from + 1))
+			ui.top()._shown = INF
 		"wait":
 			var packs := root.get_node("ExtraPack")
 			packs._page = SlowPage.new()

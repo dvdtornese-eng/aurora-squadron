@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnrbj3oegq38"
-path="res://.godot/imported/compass_rose.webp-20008ed56c3f62ecef04826ed1e5366c.ctex"
+uid="uid://cm28a02qb7st1"
+path="res://.godot/imported/flash_v.webp-4abba4b088ab0408f1f5cc912b77311d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/map/compass_rose.webp"
-dest_files=["res://.godot/imported/compass_rose.webp-20008ed56c3f62ecef04826ed1e5366c.ctex"]
+source_file="res://assets/ui/art/flash_v.webp"
+dest_files=["res://.godot/imported/flash_v.webp-4abba4b088ab0408f1f5cc912b77311d.ctex"]
 
 [params]
 

@@ -285,6 +285,8 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 				ids.append(part)
 	if stage.mission != null and stage.mission.kind == MissionData.Kind.ESCORT:
 		ids.append_array([&"transport", &"transport_dead"] as Array[StringName])
+	if stage.rocks != &"":
+		ids.append(stage.rocks)
 	if stage.has_boss():
 		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
 	return ids
@@ -295,14 +297,34 @@ func _next_is_ready() -> bool:
 	var next := Campaign.next_of(sim.stage.number)
 	if next == 0:
 		return true
+	if Game.tell_story(sim.stage.number, next):
+		_get_ready(next)
+		return false
 	if ExtraPack.missing_for(next):
 		if not ExtraPack.is_waiting():
 			Game.save_progress(next, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
 			ExtraPack.wait_for(next)
 		return false
+	return _get_ready(next)
+
+
+## Mentre si legge la storia il lavoro va avanti: arrivano i pacchi, poi si leggono le immagini. Vero quando c'è tutto.
+func _get_ready(next: int) -> bool:
+	if ExtraPack.missing_for(next):
+		for pack in ExtraPack.packs_for(next):
+			ExtraPack.hurry(pack)
+		return false
 	if _loader == null:
 		_loader = StageLoader.new(Campaign.stage(next), sim.pilot)
 	return not _loader.step()
+
+
+## Il capitolo che finisce con un'esplosione si chiude nel bianco, che cresce già prima della dissolvenza.
+func _glare() -> float:
+	if sim.phase != Sim.Phase.CLEAR or Settings.reduced_flashes or not Campaign.chapter(Campaign.chapter_of(sim.stage.number)).blast \
+			or not sim.stage.has_boss() or Campaign.story(sim.stage.number, Campaign.next_of(sim.stage.number)).is_empty():
+		return 0.0
+	return maxf(sim.fade, smoothstep(3.4, 4.8, sim.phase_t) * 0.6)
 
 
 ## Vero finché gli effetti si stanno preparando; il gioco intanto aspetta.
@@ -385,7 +407,9 @@ func _draw_world(dt: float) -> void:
 	items.update()
 	bars.queue_redraw()
 	_draw_shots()
-	_blacken(clampf(sim.fade, 0.0, 1.0))
+	var glare := _glare()
+	black.color = Color(Color.WHITE if glare > 0.0 else Color.BLACK, black.color.a)
+	_blacken(clampf(maxf(sim.fade, glare), 0.0, 1.0))
 
 
 ## Buio fra un quadro e l'altro. Trasparente costerebbe comunque un giro di tutto lo schermo: allora si nasconde.
@@ -416,6 +440,8 @@ func _update_enemy(e: Enemy, dt: float) -> void:
 	if v is AircraftView:
 		var angle := (PI / 2.0 if is_nan(e.heading) else e.heading) + PI / 2.0
 		(v as AircraftView).place(Vector2(e.x, e.y), angle, rad_to_deg(e.bank) * 1.5, dt)
+	elif v is RockView:
+		(v as RockView).update()
 	else:
 		(v as GroundView).update()
 	if e.max_hp >= 4.0 and e.hp < e.max_hp * 0.75:
@@ -448,6 +474,9 @@ func _on_enemy_added(e: Enemy) -> void:
 	if e.is_ground():
 		v = GroundView.new().setup(e)
 		ground_actors.add_child(v)
+	elif e.kind == Enemy.Kind.ROCK:
+		v = RockView.new().setup(e, shadows)
+		air_actors.add_child(v)
 	else:
 		v = AircraftView.new().setup(e.id, shadows, 1.35 if e.kind == Enemy.Kind.BOMBER else 1.0)
 		air_actors.add_child(v)
@@ -479,6 +508,9 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 			wrecks.add(e)
 		Enemy.Kind.TORPEDO:
 			Vfx.play(&"splash_large", at, 0.7)
+		Enemy.Kind.ROCK:
+			Vfx.play(&"explosion_small", at, e.r / 14.0)
+			Vfx.play(&"impact_ground", at, e.r / 7.0)
 		_:
 			Vfx.play(&"explosion_ground" if e.heavy or e.kind == Enemy.Kind.RAIL else &"explosion_ground_small", at)
 			wrecks.add(e)

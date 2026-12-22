@@ -365,7 +365,11 @@ func _equipment() -> Dictionary:
 
 ## Quello che si avrà all'inizio del prossimo quadro, a quadro finito.
 func next_checkpoint() -> Dictionary:
-	return _checkpoint_at(Campaign.next_of(stage.number), _distance_before + scroll)
+	var ck := _checkpoint_at(Campaign.next_of(stage.number), _distance_before + scroll)
+	if _swept:
+		for what: String in ["lives", "bombs", "missiles"]:
+			ck[what] = checkpoint[what]
+	return ck
 
 
 func _introduce() -> void:

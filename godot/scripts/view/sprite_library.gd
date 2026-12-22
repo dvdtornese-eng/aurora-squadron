@@ -7,6 +7,7 @@ const FOLDERS: Array[String] = [
 	"res://assets/aircraft/", "res://assets/enemies/air/", "res://assets/enemies/ground/",
 	"res://assets/enemies/sea/", "res://assets/bosses/", "res://assets/effects/", "res://assets/ui/icons/",
 	"res://assets/enemies/mutation/", "res://assets/enemies/machines/", "res://assets/enemies/invasion/",
+	"res://assets/enemies/rocks/",
 ]
 
 

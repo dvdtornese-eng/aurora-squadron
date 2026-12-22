@@ -26,7 +26,7 @@ const GALLERY := &"gallery"
 ## Musiche del quadro 1, dell'hangar e degli esiti; e tutte le altre. Per volare non si aspettano: la musica entra quando arriva.
 const MUSIC := &"music"
 const MUSIC_LATE := &"music_late"
-## Carta della campagna ed esiti.
+## Mappa della campagna, storia ed esiti.
 const CHARTS := &"charts"
 ## Un pacco per capitolo: scenari, nemici e boss. Il quadro 1 sta nel pacco del volo, e ogni capitolo usa anche i nemici di quelli prima.
 const CHAPTERS: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4"]

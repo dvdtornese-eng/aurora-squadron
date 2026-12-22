@@ -14,6 +14,7 @@ signal resume_requested
 signal menu_requested
 signal bomb_pressed
 signal missiles_pressed
+signal story_over
 ## Cambia quando il giocatore passa da dito a tastiera, mouse o controller: i suggerimenti si adeguano.
 signal device_changed(device: PlayerInput.Device)
 
@@ -28,6 +29,7 @@ const SCREENS := {
 	&"credits": "res://scenes/menus/credits.tscn",
 	&"pause": "res://scenes/menus/pause.tscn",
 	&"finale": "res://scenes/menus/finale.tscn",
+	&"story": "res://scenes/menus/story.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
 	&"difficulty": "res://scenes/menus/difficulty.tscn",
@@ -131,6 +133,18 @@ func show_victory(run: Dictionary) -> void:
 	hud.hide()
 	_clear()
 	open(&"finale", run)
+
+
+## Tra un capitolo e l'altro, sopra al gioco fermo. Se intanto si è messo in pausa (telefonata, altra app), alla fine si trova la pausa.
+func show_story(pages: Array[Dictionary]) -> void:
+	open(&"story", {"pages": pages})
+
+
+func end_story() -> void:
+	_drop()
+	story_over.emit()
+	if Game.state == Game.State.PAUSE:
+		show_pause()
 
 
 # ================= pila delle schermate =================

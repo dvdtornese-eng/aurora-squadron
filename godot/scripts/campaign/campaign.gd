@@ -48,6 +48,17 @@ static func next_in_story(n: int) -> int:
 	return next_of(after) if is_bonus(after) else after
 
 
+## Quello che si racconta tra un quadro e il successivo, una pagina per volta: la fine di un capitolo, l'inizio del prossimo o tutt'e due.
+static func story(from: int, to: int) -> Array[Dictionary]:
+	var pages: Array[Dictionary] = []
+	var now := chapter(chapter_of(from))
+	if from == now.last():
+		pages.append({"chapter": now.number, "ending": true})
+	if chapter_of(to) != now.number:
+		pages.append({"chapter": chapter_of(to), "ending": false})
+	return pages
+
+
 static func pilot(id: StringName) -> PilotData:
 	return load("res://data/pilots/%s.tres" % (id if id in PILOT_IDS else PILOT_IDS[0]))
 

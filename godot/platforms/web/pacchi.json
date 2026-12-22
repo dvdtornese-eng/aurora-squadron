@@ -41,7 +41,8 @@
 		"assets/audio/musica_web/finale_*"
 	],
 	"charts": [
-		"assets/ui/map/*",
+		"assets/ui/art/chapter_*",
+		"assets/ui/art/flash_*",
 		"assets/ui/art/defeat_*",
 		"assets/ui/art/victory_*"
 	],
@@ -75,7 +76,8 @@
 		"assets/enemies/air/reaper_ace_debris*.webp",
 		"assets/enemies/air/reaper_ace_n*.webp",
 		"assets/enemies/air/reaper_ace_roll*.webp",
-		"assets/enemies/air/wasp*.webp"
+		"assets/enemies/air/wasp*.webp",
+		"assets/enemies/rocks/rock_lava.webp"
 	],
 	"music_late": [
 		"assets/audio/musica_web/teatro_02_*",
@@ -111,7 +113,8 @@
 		"assets/bosses/carrier_shokaku*.png",
 		"assets/bosses/transport*.png",
 		"~assets/enemies/mutation/*.webp",
-		"~assets/enemies/mutation/*.png"
+		"~assets/enemies/mutation/*.png",
+		"assets/enemies/rocks/rock_ice.webp"
 	],
 	"chapter_3": [
 		"assets/environments/levels/henderson_field/*",
@@ -125,13 +128,15 @@
 		"assets/bosses/cruiser*.png",
 		"assets/bosses/carrier_zuikaku*.png",
 		"~assets/enemies/machines/*.webp",
-		"~assets/enemies/machines/*.png"
+		"~assets/enemies/machines/*.png",
+		"assets/enemies/rocks/rock_moon.webp"
 	],
 	"chapter_4": [
 		"assets/environments/levels/buna_gona/*",
 		"assets/environments/levels/ironbottom_sound/*",
 		"assets/enemies/air/reaper_ace_ki43*.webp",
 		"~assets/enemies/invasion/*.webp",
-		"~assets/enemies/invasion/*.png"
+		"~assets/enemies/invasion/*.png",
+		"assets/enemies/rocks/rock_space.webp"
 	]
 }

@@ -9,6 +9,8 @@ signal run_preparing
 signal run_started
 ## Partita finita: { score, distance, gun, stage, pilot, combo, coins, mode, boss, won, record }; `boss` è vero se si può ripartire da lì.
 signal run_ended(run: Dictionary)
+## Tra un capitolo e l'altro c'è una storia da leggere (`Campaign.story`): chi la mostra chiama `end_story` quando ha finito.
+signal story_began(pages: Array[Dictionary])
 
 enum State { MENU, PLAY, PAUSE, OVER }
 
@@ -21,6 +23,9 @@ var field_h := K.H
 var _coins_banked := 0
 ## La riga di questo volo nel registro, se è già finito una volta contro il boss.
 var _log_line: Dictionary = {}
+## Il quadro dopo il quale la storia è già stata raccontata, e se la si sta ancora leggendo.
+var _told_after := 0
+var _telling := false
 
 
 func _ready() -> void:
@@ -101,6 +106,8 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 		if not await ExtraPack.wait_for(stage):
 			return
 	run_preparing.emit()
+	_told_after = 0
+	_telling = false
 	sim = Sim.new(Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades))
 	sim.field_h = field_h
 	sim.set_mode(Difficulty.of(Profile.difficulty))
@@ -138,6 +145,22 @@ func save_progress(n: int, ck: Dictionary) -> void:
 		Profile.reach_stage(n, ck)
 	else:
 		Profile.save()
+
+
+## A schermo coperto, tra un quadro e il successivo. Vero finché c'è una storia da leggere; senza interfaccia non si racconta niente.
+func tell_story(from: int, to: int) -> bool:
+	if _told_after != from:
+		_told_after = from
+		var pages := Campaign.story(from, to)
+		_telling = not pages.is_empty() and story_began.has_connections()
+		if _telling:
+			save_progress(to, sim.next_checkpoint())      # se si chiude il gioco mentre si legge, si riparte da lì
+			story_began.emit(pages)
+	return _telling
+
+
+func end_story() -> void:
+	_telling = false
 
 
 func _bank_coins() -> void:

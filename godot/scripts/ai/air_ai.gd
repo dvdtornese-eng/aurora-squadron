@@ -16,6 +16,8 @@ static func step(s: Sim, dt: float) -> void:
 					continue
 			Kind.HELI:
 				_floatplane(s, e, dt)
+			Kind.ROCK:
+				_rock(e, dt, s.field_h)
 			_:
 				if e.payload > 0 or e.prey != null:
 					_raider(s, e, dt)
@@ -85,6 +87,17 @@ static func _floatplane(s: Sim, e: Enemy, dt: float) -> void:
 					s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed, 4.0, spread)
 			else:
 				s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed)
+
+
+## Un masso cade dritto e rimbalza sui bordi del campo, così resta sempre a tiro.
+static func _rock(e: Enemy, dt: float, field_h: float) -> void:
+	e.t += dt
+	e.x += e.vx * dt
+	e.y += e.vy * dt
+	if (e.x < e.r and e.vx < 0.0) or (e.x > K.W - e.r and e.vx > 0.0):
+		e.vx = -e.vx
+	if e.y > field_h + 40.0:
+		e.gone = true
 
 
 ## Chi va a colpire un alleato: punta su di lui, sgancia e se ne va dritto. Non spara al giocatore.

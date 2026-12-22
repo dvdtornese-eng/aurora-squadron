@@ -34,8 +34,8 @@ const INFO := {
 	&"serpent": ["SEA SERPENT", "It dives before it strikes", 4, [&"torpedo_boat", &"gunboat"]],
 	&"manta": ["SKY MANTA", "Dives on its prey", 5, [&"lancer"]],
 	&"crawler": ["CRAWLER", "Armoured crab", 5, [&"tank"]],
+	&"bloom": ["ACID BLOOM", "Do not fly over it", 5, [&"flak"]],
 	&"maw": ["THE MAW", "Winged beast", 6, [&"titan"]],
-	&"bloom": ["ACID BLOOM", "Do not fly over it", 6, [&"flak"]],
 	# ---- capitolo 3, Machines ----
 	&"drone": ["SWARM DRONE", "Four rotors, one mind", 7, [&"hornet", &"wasp", &"ghost", &"reaper"]],
 	&"gyro": ["GYRO", "Robot helicopter", 7, [&"gunship"]],
@@ -49,8 +49,8 @@ const INFO := {
 	&"wisp": ["WISP", "Living light", 10, [&"hornet", &"wasp", &"ghost", &"reaper"]],
 	&"saucer": ["SAUCER", "Alien fighter", 10, [&"raptor", &"viper"]],
 	&"strider": ["STRIDER", "Alien tripod", 10, [&"tank", &"tank_heavy"]],
+	&"obelisk": ["OBELISK", "It wakes when you are near", 10, [&"flak"]],
 	&"orbiter": ["ORBITER", "Ringed sentry", 11, [&"gunship", &"hammer"]],
-	&"obelisk": ["OBELISK", "It wakes when you are near", 11, [&"flak"]],
 	&"reaver": ["REAVER", "Alien cruiser", 11, [&"titan"]],
 }
 ## Attori annunciati ma non ancora disegnati: il copione li salta e la parte resta a chi c'era. Chi li consegna li toglie da qui.

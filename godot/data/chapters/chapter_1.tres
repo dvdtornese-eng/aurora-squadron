@@ -17,3 +17,5 @@ turn_title = "THE FLASH"
 turn_text = "The flagship carried a bomb nobody had ever tested. It went down with the ship, and the sea turned white.
 
 When the light faded, nothing was where it had been."
+turn_art = &"flash"
+blast = true
