@@ -71,7 +71,8 @@ func update(delta: float) -> void:
 	else:
 		for i in _planes.size():
 			var p := boss.parts[i]
-			_planes[i].place(Vector2(p.x, p.y), PI + p.tilt, -p.tilt * 130.0, delta)
+			if p.alive:     # un asso caduto non ha più la sua sagoma
+				_planes[i].place(Vector2(p.x, p.y), PI + p.tilt, -p.tilt * 130.0, delta)
 	_show_hits()
 	var worn := 1.0 - clampf(boss.hp / boss.max_hp, 0.0, 1.0)
 	if _hull != null:

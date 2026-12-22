@@ -29,6 +29,8 @@ const SCREENS := {
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale"}
+## Le schermate che si possono aprire anche prima che sia arrivato il pacco di volo (vedi ExtraPack).
+const LIGHT: Array[StringName] = [&"main", &"settings", &"credits", &"confirm"]
 const FADE := 0.16
 
 var device := PlayerInput.Device.TOUCH if OS.has_feature("mobile") else PlayerInput.Device.MOUSE
@@ -95,6 +97,9 @@ func top() -> UiScreen:
 
 
 func open(id: StringName, args: Dictionary = {}) -> UiScreen:
+	if not LIGHT.has(id) and not ExtraPack.has(ExtraPack.FLIGHT):
+		_open_later(id, args)
+		return null
 	var s: UiScreen = (load(SCREENS[id]) as PackedScene).instantiate()
 	s.ui = self
 	s.id = id
@@ -111,6 +116,12 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	_blink()
 	_focus(s)
 	return s
+
+
+## Sul web, appena aperta la pagina: la schermata si apre quando le sue immagini sono arrivate.
+func _open_later(id: StringName, args: Dictionary) -> void:
+	await ExtraPack.wait(ExtraPack.FLIGHT)
+	open(id, args)
 
 
 func back() -> void:

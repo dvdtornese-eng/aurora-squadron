@@ -12,7 +12,7 @@ signal hit_stop_ended
 
 enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 
-const LIBRARY: VfxLibrary = preload("res://resources/vfx/library.tres")
+const LIBRARY := "res://resources/vfx/library.tres"
 const DENSITY: Array[float] = [0.4, 0.7, 1.0, 1.3]
 const LIGHTS: Array[int] = [0, 0, 4, 8]
 const HIT_FLASH_TIME: float = 0.07
@@ -31,6 +31,7 @@ var tracers: VfxTracers
 var shake_state := VfxShake.new()
 
 var _unit: float = 1.0
+var _library: VfxLibrary
 var _presets: Dictionary[StringName, VfxPreset] = {}
 var _emitter_presets: Dictionary[StringName, VfxEmitterPreset] = {}
 var _ground: VfxStage
@@ -55,9 +56,16 @@ var _ambient_color := Vector3(0.32, 0.38, 0.46)
 
 func _ready() -> void:
 	process_priority = 1000     # dopo il gioco: legge le posizioni già aggiornate
-	for p: VfxPreset in LIBRARY.presets:
+
+
+## Il catalogo si carica al primo uso e non all'avvio: sul web le sue immagini arrivano dopo il menu.
+func _open_library() -> void:
+	if _library != null:
+		return
+	_library = load(LIBRARY)
+	for p: VfxPreset in _library.presets:
 		_presets[p.id] = p
-	for e: VfxEmitterPreset in LIBRARY.emitters:
+	for e: VfxEmitterPreset in _library.emitters:
 		_emitter_presets[e.id] = e
 
 
@@ -67,6 +75,7 @@ func _ready() -> void:
 ## screen_layer: CanvasLayer delle deformazioni, che deve stare sopra il mondo e sotto l'HUD.
 func bind(ground: Node2D, air: Node2D, camera: Camera2D = null, unit: float = 1.0, screen_layer: int = 5) -> void:
 	unbind()
+	_open_library()
 	_unit = unit
 	_ground = VfxStage.new()
 	_ground.name = "VfxGround"
@@ -80,7 +89,7 @@ func bind(ground: Node2D, air: Node2D, camera: Camera2D = null, unit: float = 1.
 	tracers.name = "Tracers"
 	tracers.z_index = 2         # sopra a tutto; z 1 resta al gioco per ciò che va davanti agli scoppi (monete, bonus)
 	tracers.unit = unit
-	tracers.setup(LIBRARY.tracers)
+	tracers.setup(_library.tracers)
 	air.add_child(tracers)
 	_screen = VfxScreen.new()
 	_screen.layer = screen_layer
@@ -124,14 +133,17 @@ func is_bound() -> bool:
 
 
 func has_effect(id: StringName) -> bool:
+	_open_library()
 	return _presets.has(id)
 
 
 func effect_ids() -> Array[StringName]:
+	_open_library()
 	return _presets.keys()
 
 
 func emitter_ids() -> Array[StringName]:
+	_open_library()
 	return _emitter_presets.keys()
 
 
