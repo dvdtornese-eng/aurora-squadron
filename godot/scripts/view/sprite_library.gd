@@ -6,6 +6,7 @@ extends RefCounted
 const FOLDERS: Array[String] = [
 	"res://assets/aircraft/", "res://assets/enemies/air/", "res://assets/enemies/ground/",
 	"res://assets/enemies/sea/", "res://assets/bosses/", "res://assets/effects/", "res://assets/ui/icons/",
+	"res://assets/enemies/mutation/", "res://assets/enemies/machines/", "res://assets/enemies/invasion/",
 ]
 
 
@@ -80,7 +81,7 @@ static func sheet(e: Entry, key: String) -> Texture2D:
 ## Da chiamare a schermo nero, prima di un quadro: legge tutto ciò che può comparire e lascia andare i fogli grandi che non servono più.
 static func prepare(ids: Array[StringName]) -> void:
 	_preparing = true
-	_livery = Liveries.of_stage(Game.sim.level) if Game.sim != null else {}
+	_livery = Liveries.of_stage(Game.sim.stage.number) if Game.sim != null else {}
 	var kept: Dictionary[StringName, bool] = {}
 	for id in ids:
 		var e := get_entry(id)
@@ -110,6 +111,20 @@ static func files(ids: Array[StringName], stage: int) -> PackedStringArray:
 ## La voce del manifest, senza leggere l'immagine.
 static func info_of(id: StringName) -> Dictionary:
 	return _entries[id].info if has(id) else {}
+
+
+## Un nemico con i suoi pezzi: nelle cartelle dei capitoli torretta, relitto e danni si chiamano come lui (`walker_turret`,
+## `walker_dead`). Vuoto se il nemico non ha un disegno con il suo nome.
+static func set_of(id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not has(id):
+		return out
+	out.append(id)
+	if not Roster.roles(id).is_empty():
+		for other in ids_in(_entries[id].folder()):
+			if other.begins_with(id + "_") and Roster.roles(other).is_empty():
+				out.append(other)
+	return out
 
 
 ## Tutti i soggetti di una cartella, per nome.

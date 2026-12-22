@@ -18,11 +18,11 @@ site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel
 [resource]
 script = ExtResource("1_fwui5")
 number = 7
-title = "HENDERSON FIELD · SEPTEMBER 1942"
-brief = "The jungle airfield is under attack. Intercept incoming bombers before they reach the runway and fuel stores."
+title = "SCRAP DESERT · THE DEPOT"
+brief = "Machines built to clean the world have started with us. Hold the depot: it is all the fuel we have left."
 world = 1
-look = &"jungle"
+scenery = &"henderson_field"
 boss_type = &"nightwing"
-boss_name = "G5N LIZ HEAVY BOMBER"
+boss_name = "SCRAP HAULER"
 screenplay = "air:loop flak mission column debut:tank_heavy lull fighters air:spiral darts heli debut:train lull bomber ground air:twin mix finale"
 mission = SubResource("mission")

@@ -273,30 +273,35 @@ func _on_stage_started(_n: int) -> void:
 	auto_quality.restart()
 
 
-## Gli aerei nemici sono fogli grandi: si tengono solo quelli già in servizio in questo quadro. Il resto pesa poco.
+## Gli aerei nemici e gli attori dei capitoli sono fogli grandi: si tengono solo quelli in scena in questo quadro. Il resto pesa poco.
 static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringName]:
 	var ids: Array[StringName] = [pilot.sprite, &"prop_us", &"prop_jp"]
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
-	for id: StringName in Roster.INFO:
-		if Roster.available(id, stage.number) and SpriteLibrary.has(id) and id not in ids:
-			ids.append(id)
+	for id in Roster.on_stage(stage):
+		for part in SpriteLibrary.set_of(id):
+			if part not in ids:
+				ids.append(part)
 	if stage.mission != null and stage.mission.kind == MissionData.Kind.ESCORT:
 		ids.append_array([&"transport", &"transport_dead"] as Array[StringName])
-	ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
+	if stage.has_boss():
+		ids.append_array(BossView.sprites(stage.boss_type, stage.boss_look))
 	return ids
 
 
 ## A schermo nero, tra un quadro e l'altro: sul web si aspetta il resto del gioco, poi si leggono le immagini a piccoli passi.
 func _next_is_ready() -> bool:
-	if ExtraPack.missing_for(sim.level + 1):
+	var next := Campaign.next_of(sim.stage.number)
+	if next == 0:
+		return true
+	if ExtraPack.missing_for(next):
 		if not ExtraPack.is_waiting():
-			Game.save_progress(sim.level + 1, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
-			ExtraPack.wait_for(sim.level + 1)
+			Game.save_progress(next, sim.next_checkpoint())      # se intanto la pagina si chiude, si riparte da lì
+			ExtraPack.wait_for(next)
 		return false
 	if _loader == null:
-		_loader = StageLoader.new(Campaign.stage(sim.level + 1), sim.pilot)
+		_loader = StageLoader.new(Campaign.stage(next), sim.pilot)
 	return not _loader.step()
 
 
@@ -343,7 +348,7 @@ func _process(delta: float) -> void:
 		return      # nel menu il mondo non si vede
 	if _warming():
 		return
-	if sim.fade_dir > 0 and sim.fade > 0.95 and sim.level < Campaign.STAGE_COUNT and not _next_is_ready():
+	if sim.fade_dir > 0 and sim.fade > 0.95 and not _next_is_ready():
 		_blacken(1.0)
 		return
 	var dt := minf(delta, 0.1) * Vfx.time_scale

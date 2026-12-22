@@ -43,8 +43,8 @@ def read(name):
 
 
 packs, sizes = {}, {}      # nell'ordine in cui si scaricano
-for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "planes", "gallery", "charts", "front", "music_late",
-		"far_front"):
+for name in ("index.wasm", "index.pck", "menu", "hangar", "flight", "music", "planes", "gallery", "charts", "chapter_1", "music_late",
+		"chapter_2", "chapter_3", "chapter_4"):
 	first = name.startswith("index.")
 	file = name if first else name + ".pck"
 	whole = read(file)

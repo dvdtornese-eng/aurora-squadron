@@ -16,11 +16,11 @@ ships = 3
 [resource]
 script = ExtResource("1_tanw7")
 number = 5
-title = "GUADALCANAL · AUGUST 1942"
-brief = "The first days of the Guadalcanal campaign. Cover the landing force and keep the airfield in Allied hands."
-look = &"atoll"
+title = "MUTANT JUNGLE · THE LAST SHIPS"
+brief = "Three ships carry the survivors past a jungle that hunts. Bring them to open water."
+scenery = &"guadalcanal"
 boss_type = &"reapers"
-boss_name = "LUNGA AIR STRIKE"
+boss_name = "JUNGLE ACES"
 boss_look = &"reaper_ace_lunga"
 screenplay = "air:swoop naval darts lull debut:destroyer flotilla mission air:twin lull debut:titan heli fleet fighters ground mix finale"
 mission = SubResource("mission")

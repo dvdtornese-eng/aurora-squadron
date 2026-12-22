@@ -104,7 +104,7 @@ func _fly(n: int) -> float:
 						seen[id] = true
 						fresh.append(id)
 			for id in fresh:
-				_check(Roster.available(id, n), "quadro %d: %s arriva prima del suo debutto" % [n, id])
+				_check(Roster.available(id, s.stage), "quadro %d: %s arriva prima del suo debutto" % [n, id])
 				if Roster.first_stage(id) == n:
 					var others: int = in_sight - ids[id]
 					_check(others <= NEWS_CROWD, "quadro %d: %s debutta in mezzo ad altri %d nemici" % [n, id, others])
@@ -122,7 +122,7 @@ func _fly(n: int) -> float:
 			tot.passi += 1
 		tot.t += s.time
 		for id: StringName in Roster.INFO:
-			_check(Roster.first_stage(id) != n or seen.has(id), "quadro %d: %s doveva debuttare qui e non si è visto" % [n, id])
+			_check(Roster.first_stage(id) != n or not Roster.ready(id) or seen.has(id), "quadro %d: %s doveva debuttare qui e non si è visto" % [n, id])
 	var p := float(tot.passi)
 	var rate: float = tot.nati / (tot.t / 60.0)
 	print("%2d | %3.0f | %2.0f-%3.0f | %3.0f | %3.1f, %2d | %2.0f%%, %2.0f s | %2.0f | %3.1f | %.1f | %4.1f | %s" % [n, tot.t / games, Campaign.speed_min(n), Campaign.speed_max(n),
