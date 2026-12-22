@@ -388,6 +388,18 @@ func _back() -> void:
 	await _wait(5)
 	_check(not paused and _top() == "", "Esc dalla pausa riprende il volo")
 	_check(_heard.count(&"pause_requested") == 1 and _heard.count(&"resume_requested") == 1, "una pausa e una ripresa, senza doppioni")
+	# «Indietro» di Android arriva come tasto, come avviso del sistema o in tutti e due i modi.
+	for how: String in ["tasto", "avviso", "tasto e avviso"]:
+		var before: int = ui.device
+		if how.contains("tasto"):
+			await _key(KEY_BACK)
+		if how.contains("avviso"):
+			root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _wait(12)
+		_check(paused and _top() == "pause" and ui.device == before, "indietro del telefono (%s) mette in pausa e non fa comparire i tasti" % how)
+		root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _wait(12)
+		_check(not paused, "e ripremuto riprende il volo")
 
 
 # ================= più dita =================
