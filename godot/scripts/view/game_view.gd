@@ -33,6 +33,7 @@ var player: PlayerView
 var boss: BossView
 var _views: Dictionary[int, ActorView] = {}
 var _allies: Dictionary[Ally, AllyView] = {}
+var _cages: Dictionary[Captive, CaptiveView] = {}
 var _style := {}
 var _weather: StringName
 var _hit_t := 0.0
@@ -155,6 +156,9 @@ func _on_run_started() -> void:
 	sim.ally_hit.connect(_on_ally_hit)
 	sim.ally_lost.connect(_on_ally_lost)
 	sim.bomb_landed.connect(_on_bomb_landed)
+	sim.prisoners_seen.connect(_on_prisoners_seen)
+	sim.prisoners_freed.connect(func(c: Captive) -> void: Vfx.play(&"pickup", Vector2(c.x, c.y), 2.4))
+	sim.prisoners_removed.connect(_on_prisoners_removed)
 	sim.boss_arrived.connect(_on_boss_arrived)
 	sim.boss_enraged.connect(func(_b: Boss) -> void: boss.enrage(); Vfx.shake(0.5))
 	sim.boss_part_destroyed.connect(_on_part_destroyed)
@@ -360,6 +364,9 @@ func _clear_actors() -> void:
 	for a in _allies:
 		_allies[a].remove()
 	_allies.clear()
+	for c in _cages:
+		_cages[c].queue_free()
+	_cages.clear()
 	if is_instance_valid(boss):
 		boss.remove()
 	boss = null
@@ -404,6 +411,8 @@ func _draw_world(dt: float) -> void:
 		for e in list:
 			_update_enemy(e, dt)
 	_update_allies()
+	for c in _cages:
+		_cages[c].update()
 	if player != null and player.plane != null and sim.playing:
 		player.update(dt)
 		scenery.clear_around(player.plane.global_position)
@@ -577,6 +586,17 @@ func _on_ally_lost(a: Ally) -> void:
 	wrecks.sink(a.id, SpriteLibrary.get_entry(&"transport_dead"), at, a.dir, a.wy)
 	_allies[a].remove()
 	_allies.erase(a)
+
+
+func _on_prisoners_seen(c: Captive) -> void:
+	_cages[c] = CaptiveView.new().setup(c)
+	ground_actors.add_child(_cages[c])
+
+
+func _on_prisoners_removed(c: Captive) -> void:
+	if _cages.has(c):
+		_cages[c].queue_free()
+		_cages.erase(c)
 
 
 ## Le bombe che non trovano più niente da colpire scoppiano lo stesso.
