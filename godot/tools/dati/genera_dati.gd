@@ -1,5 +1,6 @@
 extends SceneTree
-## Crea data/pilots e data/stages dai dati della campagna JavaScript (usato una volta, per la migrazione).
+## Crea data/pilots e data/stages dai dati della campagna JavaScript. Usato una volta, per la migrazione: rilanciarlo cancellerebbe
+## armi, nazioni e abilità scritte dopo nelle schede dei piloti.
 ## godot --headless --path . --script res://tools/dati/genera_dati.gd -- /percorso/campagna.json
 ## I copioni non li tocca: dal 22/12/2026 quelli buoni sono in data/stages, scritti per una campagna in crescendo.
 

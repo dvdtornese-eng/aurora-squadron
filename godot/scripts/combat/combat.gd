@@ -10,7 +10,7 @@ const Kind := Enemy.Kind
 ## Punti per un abbattimento: colpi ravvicinati fanno salire il moltiplicatore fino a x4.
 static func score(s: Sim, points: int, x: float, y: float) -> void:
 	s.combo += 1
-	s.combo_t = K.COMBO_TIME
+	s.combo_t = s.combo_time
 	s.best_combo = maxi(s.best_combo, s.combo)
 	var m := 1.0 + mini(6, s.combo / 4) * 0.5
 	if m > s.multiplier:
@@ -106,10 +106,7 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
 		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
 		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / s.pilot.fire_rate
-		for shot: Array in K.PATTERNS[gun - 1]:
-			var b := Shot.new(p.x + shot[0], p.y - 20.0, sin(shot[1]) * 600.0, -cos(shot[1]) * 600.0, 3.0)
-			b.damage = s.pilot.damage
-			s.player_shots.append(b)
+		s.player_shots.append_array(s.gun.burst(p.x, p.y - 20.0, gun, s.pilot.damage))
 		s.player_fired.emit(gun)
 	# Dal quarto livello partono da soli anche razzi leggeri a ricerca.
 	if gun >= 4 and s.phase != Sim.Phase.CLEAR:
@@ -253,15 +250,18 @@ static func resolve_player_shots(s: Sim) -> void:
 	var kept := 0
 	for b in s.player_shots:
 		for e in targets:
-			if absf(b.x - e.x) < e.r and absf(b.y - e.y) < e.r + 5.0 and not e.dead:
-				b.hit = true
-				e.hp -= b.damage
+			if absf(b.x - e.x) < e.r and absf(b.y - e.y) < e.r + 5.0 and not e.dead and not b.passed.has(e):
+				b.hit = b.pierce <= 0
+				if not b.hit:
+					b.pierce -= 1
+					b.passed.append(e)
+				e.hp -= s.gun.force(b)
 				e.flash = 0.06
 				s.impact.emit(Vector2(b.x, b.y), e)
 				if e.hp <= 0.0:
 					kill_enemy(s, e)
 				break
-		if not b.hit and BossFight.hit(s, b.x, b.y, b.damage):
+		if not b.hit and BossFight.hit(s, b.x, b.y, s.gun.force(b)):
 			b.hit = true
 			s.impact.emit(Vector2(b.x, b.y), null)
 		if not b.hit:

@@ -169,6 +169,17 @@ class Tela:
             pts.append((x + q * np.cos(a), y + q * np.sin(a)))
         self.poligono(pts, '#eeece4')
 
+    def coccarda(self, x, y, r, anelli, ry=None):
+        """Insegna a cerchi: anelli = [(frazione del raggio, colore)] dal più largo al più stretto."""
+        for k, c in anelli:
+            self.cerchio(x, y, r * k, c, ry=ry and ry * k)
+
+    def stella(self, x, y, r, colore, ang=0.0, bordo=0.0, bordo_col='#eceae2'):
+        """Stella a cinque punte, con un filo di bordo se serve."""
+        for q, c in ([(r + bordo * 2.2, bordo_col)] if bordo else []) + [(r, colore)]:
+            self.poligono([(x + q * (1 if i % 2 == 0 else .40) * np.cos(np.pi / 2 + ang + i * np.pi / 5),
+                            y + q * (1 if i % 2 == 0 else .40) * np.sin(np.pi / 2 + ang + i * np.pi / 5)) for i in range(10)], c)
+
     def testo(self, x, y, s, alto, colore='#e8e6dc', ang=0.0, alfa=1.0, font=FONT, specchio=False):
         f = ImageFont.truetype(font, max(6, int(alto * self.ppm * 1.38)))
         b = f.getbbox(s)

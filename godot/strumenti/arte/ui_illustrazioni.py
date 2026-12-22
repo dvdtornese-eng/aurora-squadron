@@ -31,9 +31,10 @@ PITTURA = "Fine art oil painting, semi-realistic, confident visible brushwork, r
 
 RITRATTO = (STILE + "Character portrait of an original fictional person, head and shoulders bust, body turned "
     "three quarters, face near the camera and looking at the viewer, head centred with a little space above, "
-    "shoulders cut by the bottom edge. Refined lifelike face with natural symmetrical eyes. Behind: a calm, "
-    "dim, softly blurred dark blue-grey aircraft carrier ready room with plain painted steel. Warm golden key "
-    "light and rim light from the upper left. Plain unmarked clothing. The subject: ")
+    "shoulders cut by the bottom edge. Refined lifelike face with natural symmetrical eyes. {luogo}"
+    "Plain unmarked clothing. The subject: ")
+HANGAR = ("Behind: a calm, dim, softly blurred dark blue-grey aircraft carrier ready room with plain painted steel. "
+    "Warm golden key light and rim light from the upper left. ")
 
 SOGGETTI = {
     "vega": "a woman fighter pilot about 30 years old with copper-red hair, a brown leather flying helmet pushed "
@@ -54,6 +55,40 @@ SOGGETTI = {
             "flight jacket with a soft collar, a precise, calm, focused look.",
     "rafael": "a Brazilian man about 38 years old with short curly dark hair, a short trimmed beard, a weathered "
               "sun-tanned face with laugh lines, a teal-grey naval flight jacket, a calm experienced look.",
+    "archie": "a British man about 55 years old with a magnificent white handlebar moustache curled at the tips, "
+              "silver hair combed back, ruddy cheeks, a plain blue-grey wool flight jacket, a navy blue silk scarf with "
+              "small white polka dots, one raised eyebrow, an amused and dignified look.",
+    "sora": "a Japanese man about 26 years old with long black hair tied up in a high knot with a few loose strands, a "
+            "thin scar through his left eyebrow, a plain dark indigo quilted cotton flight jacket, a white scarf printed "
+            "with pale pink cherry blossom petals, calm and intense eyes.",
+    "mei": "a Chinese woman about 24 years old with one long thick black braid falling over her shoulder, a small jade "
+           "hairpin, a brown leather flight coat with a cream shearling collar, a bright jade green silk scarf, a fierce "
+           "playful grin.",
+    "greta": "a German woman about 48 years old, an engineer, with short messy ash-blond hair turning grey, round "
+             "wire-rimmed glasses, oil smudges on one cheek, a pencil tucked behind her ear, plain grey work overalls, an "
+             "acid yellow scarf, a sharp curious smile.",
+    "misha": "a huge broad-shouldered Russian man about 45 years old with a thick full ginger-brown beard, a grey fur "
+             "ushanka hat with the ear flaps tied up and no badge, a thick dark padded winter flight coat, a crimson wool "
+             "scarf, deep laugh lines, a jovial booming smile.",
+    "arjan": "an Indian Sikh man about 36 years old with a neatly wrapped saffron orange turban, a full well groomed black "
+             "beard, a khaki cotton flight jacket with a soft collar, a proud and serene look.",
+    "colette": "a French woman about 29 years old with short wavy chestnut hair under a tilted dark navy beret, a violet "
+               "silk scarf, a black leather flight jacket, red lipstick, a daring mischievous smile with one eyebrow raised.",
+    "marsh": "a man about 45 years old changed by the sea, half human and half sea creature. One side of his face is an "
+             "ordinary weathered man with grey stubble and a kind tired smile; the other side is covered with smooth teal "
+             "fish scales with small glowing aquamarine spots, a golden fish eye and a fin instead of the ear. Small "
+             "branches of orange coral grow from his temple and shoulder. He wears a worn canvas diving suit with a brass "
+             "collar ring.",
+    "ooma": "a gentle alien pilot, not human: smooth pearl-lilac skin, very large dark violet eyes with tiny star "
+            "reflections, no hair, two elegant curved crests sweeping back from the forehead, faint glowing violet lines "
+            "on the cheeks, a slender neck, a flight suit of iridescent white shell plates, a calm and curious expression.",
+}
+# chi non viene dall'hangar della portaerei: sfondo e luce diversi
+LUOGHI = {
+    "marsh": "Behind: a dim, softly blurred sea cave with green glowing water light and plain wet rock. Aquamarine rim "
+             "light from the right, warm lamp light from the upper left. ",
+    "ooma": "Behind: a dim, softly blurred curved cabin of dark mother-of-pearl with a few soft violet lights. Cool violet "
+            "rim light from the right, warm light from the upper left. ",
 }
 
 SFONDI = {
@@ -153,7 +188,7 @@ SAGOME = {("menu_sky_h", 1942): ([(587, 505), (607, 499), (621, 496), (634, 498)
 def lavori():
     d = {}
     for k, s in SOGGETTI.items():
-        d[k] = dict(tipo="ritratto", testo=RITRATTO + s, dim=(896, 1120), finale=(768, 960))
+        d[k] = dict(tipo="ritratto", testo=RITRATTO.format(luogo=LUOGHI.get(k, HANGAR)) + s, dim=(896, 1120), finale=(768, 960))
     for base, testo in SFONDI.items():
         for t, (bozza, finale, inizio) in TAGLI.items():
             stile = PITTURA if base == "defeat" else STILE

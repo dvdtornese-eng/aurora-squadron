@@ -1,9 +1,13 @@
 class_name HangarScreen
 extends UiScreen
-## L'hangar della portaerei: si gira l'aereo, si legge la scheda del pilota e si decolla.
+## L'hangar della portaerei: si sceglie il pilota dalla fila di volti, si gira il suo aereo, si legge la scheda e si decolla.
 ## Con «stage» negli argomenti il pulsante decolla; senza, sceglie il pilota e torna al menu.
 
 const STATS := ["SPEED", "FIRE RATE", "FIREPOWER", "ARMOR"]
+const PORTRAIT := "res://assets/ui/art/portraits/%s.webp"
+## Volti per riga con lo schermo in piedi, e spazio tra l'uno e l'altro.
+const PER_ROW := 5
+const GAP := 14.0
 
 var _back: Backdrop
 var _plane: AircraftSpin
@@ -16,13 +20,15 @@ var _pilot_card: PanelContainer
 var _portrait: TextureRect
 var _pilot_name: Label
 var _tag: Label
+var _flag: TextureRect
 var _bio: Label
 var _stats_card: PanelContainer
 var _bars: Array[StatBar] = []
+var _weapon: Label
 var _perk: Label
-var _bar: HBoxContainer
 var _go: UiButton
-var _dots: Control
+var _roster: Control
+var _cells: Array[PilotCell] = []
 var _index := 0
 
 
@@ -83,52 +89,64 @@ func build() -> void:
 	_names.add_child(_role)
 	_build_pilot()
 	_build_stats()
-	_dots = Control.new()
-	_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dots.draw.connect(_draw_dots)
-	add_child(_dots)
-	_bar = row(18)
-	add_child(_bar)
-	_bar.add_child(UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 140))
+	_roster = Control.new()
+	_roster.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_roster)
+	for i in Campaign.PILOT_IDS.size():
+		var c := PilotCell.create(Campaign.pilot(Campaign.PILOT_IDS[i]), func() -> void: _choose(i); _go.grab_focus())
+		c.focus_entered.connect(_choose.bind(i))
+		_roster.add_child(c)
+		_cells.append(c)
 	_go = UiButton.create("LAUNCH" if args.has("stage") else "SELECT", _done, true, &"", 140)
 	_go.sound = &"ui_avvia" if args.has("stage") else &"ui_conferma"
-	_bar.add_child(_go)
-	_bar.add_child(UiButton.symbol(&"ui_arrow_right", _step.bind(1), 140))
+	add_child(_go)
 	_index = Campaign.PILOT_IDS.find(Profile.pilot)
+	ExtraPack.mounted.connect(func(_pack: StringName) -> void: _show_portrait())
 	_show()
 
 
 func _build_pilot() -> void:
 	_pilot_card = panel()
 	add_child(_pilot_card)
-	var r := row(30)
-	_pilot_card.add_child(r)
+	var all := column(14)
+	_pilot_card.add_child(all)
+	var r := row(26)
+	all.add_child(r)
 	var frame := panel(&"WellPanel")
 	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_portrait = TextureRect.new()
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_portrait.custom_minimum_size = Vector2(232, 290)
+	_portrait.custom_minimum_size = Vector2(184, 230)
 	_portrait.clip_contents = true
 	frame.add_theme_stylebox_override(&"panel", UiStyle.box("well", 24, 6, Vector2(8, 8)))
 	frame.add_child(_portrait)
 	r.add_child(frame)
-	var c := column(6)
+	var c := column(4)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(c)
+	var origin := row(14)
+	c.add_child(origin)
+	_flag = TextureRect.new()
+	_flag.custom_minimum_size = Vector2(54, 36)
+	_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_flag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	origin.add_child(_flag)
 	_tag = label("", &"EyebrowLabel")
 	_tag.add_theme_font_size_override(&"font_size", 24)
 	_tag.add_theme_font_override(&"font", UiStyle.spaced(UiStyle.BOLD, 2))
-	c.add_child(_tag)
+	origin.add_child(_tag)
 	_pilot_name = label("", &"HeadLabel")
 	c.add_child(_pilot_name)
 	_bio = label("", &"SmallLabel")
 	_bio.custom_minimum_size.y = 118
 	c.add_child(_bio)
+	_weapon = label("", &"SmallLabel")
 	_perk = label("", &"SmallLabel")
 	_perk.add_theme_color_override(&"font_color", UiStyle.YELLOW)
-	_perk.add_theme_font_override(&"font", UiStyle.SEMI)
-	c.add_child(_perk)
+	for l: Label in [_weapon, _perk]:
+		l.add_theme_font_override(&"font", UiStyle.SEMI)
+		all.add_child(l)
 
 
 func _build_stats() -> void:
@@ -153,37 +171,60 @@ func _build_stats() -> void:
 func arrange() -> void:
 	call_to_shop(_shop)
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
-	var bar_h := tall(_bar)
+	var go_h := tall(_go)
 	var grid: GridContainer = _stats_card.get_node("Grid")
 	grid.columns = 2 if wide else 4
 	if wide:
 		var side := minf(900.0 * big, area.size.x * 0.31)
 		var mid := area.size.x - side * 2.0 - 240.0
+		place_big(_go, Rect2(size.x / 2.0 - 340.0 * big, area.end.y - go_h - 40.0, 680.0 * big, go_h))
+		var cell := minf(236.0, (area.size.x - 160.0 + GAP) / _cells.size() - GAP)
+		_line_up(_cells.size(), Vector2(cell, clampf(cell * 0.75, 132.0, 168.0)), _go.position.y - 34.0)
+		var floor_y := _roster.position.y - 30.0
 		var hook := _back.at(Vector2(0.503, 0.585))
-		place_big(_bar, Rect2(size.x / 2.0 - 480.0 * big, area.end.y - bar_h - 60.0, 960.0 * big, bar_h))
-		_plane.zoom = 2.0
-		place(_plane, Rect2(size.x / 2.0 - mid / 2.0, hook.y - 190.0, mid, 700.0))
+		_plane.zoom = 1.9
+		place(_plane, Rect2(size.x / 2.0 - mid / 2.0, minf(hook.y - 190.0, floor_y - 740.0), mid, 700.0))
 		place(_names, Rect2(size.x / 2.0 - mid / 2.0, area.position.y + 60.0, mid, 150.0))
 		_write_pilot(side / big)
+		var top := area.position.y + 170.0
 		var ph := tall(_pilot_card)
-		place_big(_pilot_card, Rect2(area.position.x + 80.0, area.position.y + (area.size.y - ph) * 0.5, side, ph))
+		place_big(_pilot_card, Rect2(area.position.x + 80.0, top + (floor_y - top - ph) * 0.5, side, ph))
 		var sh := tall(_stats_card)
-		place_big(_stats_card, Rect2(area.end.x - side - 80.0, area.position.y + (area.size.y - sh) * 0.5, side, sh))
+		place_big(_stats_card, Rect2(area.end.x - side - 80.0, top + (floor_y - top - sh) * 0.5, side, sh))
 	else:
 		var w := minf(1000.0, area.size.x - 50.0)
 		var x := size.x / 2.0 - w / 2.0
-		place_big(_bar, Rect2(x, area.end.y - bar_h - 36.0, w, bar_h))
+		place_big(_go, Rect2(x, area.end.y - go_h - 30.0, w, go_h))
+		_line_up(PER_ROW, Vector2((w + GAP) / PER_ROW - GAP, 124.0), _go.position.y - 26.0)
 		var sh := _stats_card.get_combined_minimum_size().y
-		place_big(_stats_card, Rect2(x, _bar.position.y - sh - 30.0, w, sh))
+		place_big(_stats_card, Rect2(x, _roster.position.y - sh - 22.0, w, sh))
 		_write_pilot(w)
 		var ph := _pilot_card.get_combined_minimum_size().y
-		place_big(_pilot_card, Rect2(x, _stats_card.position.y - ph - 14.0, w, ph))
-		place(_names, Rect2(x, _pilot_card.position.y - 168.0, w, 140.0))
-		# L'aereo pende dal gancio dipinto nello sfondo.
-		_plane.zoom = minf(1.6, size.x / 660.0)
-		var hook := minf(_back.at(Vector2(0.504, 0.385)).y, _names.position.y - 400.0)
-		place(_plane, Rect2(0, hook - 260.0, size.x, 720.0))
-	place(_dots, Rect2(size.x / 2.0 - 150.0, _bar.position.y + bar_h + 6.0, 300.0, 20.0))
+		place_big(_pilot_card, Rect2(x, _stats_card.position.y - ph - 12.0, w, ph))
+		place(_names, Rect2(x, _pilot_card.position.y - 176.0, w, 140.0))
+		# L'aereo sta tra il titolo e il suo nome, appeso al gancio dipinto nello sfondo quando c'è posto.
+		var room := Rect2(0, _head.position.y + 124.0, size.x, _names.position.y - _head.position.y - 124.0)
+		_plane.zoom = clampf(room.size.y / 330.0, 1.15, minf(1.6, size.x / 660.0))
+		var hook := minf(_back.at(Vector2(0.504, 0.385)).y + 100.0, room.get_center().y)
+		place(_plane, Rect2(0, hook - 360.0, size.x, 720.0))
+
+
+## Dispone i volti in righe centrate, l'ultima sopra `bottom`.
+func _line_up(columns: int, cell: Vector2, bottom: float) -> void:
+	var rows := ceili(_cells.size() / float(columns))
+	var box := Vector2(columns * (cell.x + GAP) - GAP, rows * (cell.y + GAP) - GAP)
+	place(_roster, Rect2(Vector2(size.x / 2.0 - box.x / 2.0, bottom - box.y), box))
+	for i in _cells.size():
+		var line := i / columns
+		var here := mini(columns, _cells.size() - line * columns)
+		var indent := (columns - here) * (cell.x + GAP) / 2.0
+		place(_cells[i], Rect2(Vector2(indent + (i % columns) * (cell.x + GAP), line * (cell.y + GAP)), cell))
+
+
+## Dal pulsante in basso la freccia su torna al volto scelto, non a quello che gli sta sopra.
+func _link_focus() -> void:
+	super()
+	_go.focus_neighbor_top = _go.get_path_to(_cells[_index])
 
 
 func first_focus() -> Control:
@@ -191,7 +232,7 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["LAUNCH" if args.has("stage") else "SELECT", [JOY_BUTTON_A], ["ENTER"]], ["AIRCRAFT", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]],
+	return [["LAUNCH" if args.has("stage") else "SELECT", [JOY_BUTTON_A], ["ENTER"]], ["PILOT", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]],
 			["TURN", [Glyph.STICK_RIGHT], []], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
 
 
@@ -205,7 +246,15 @@ func pilot() -> PilotData:
 
 
 func _step(by: int) -> void:
-	_index = wrapi(_index + by, 0, Campaign.PILOT_IDS.size())
+	_choose(wrapi(_index + by, 0, Campaign.PILOT_IDS.size()))
+	if get_viewport().gui_get_focus_owner() is PilotCell:
+		_cells[_index].grab_focus()
+
+
+func _choose(index: int) -> void:
+	if index == _index:
+		return
+	_index = index
 	Audio.suona(&"ui_carta")
 	_show()
 	if not Settings.reduced_motion:
@@ -219,28 +268,33 @@ func _show() -> void:
 	_plane.show_aircraft(p.sprite)
 	_plane_name.text = p.plane_name
 	_role.text = p.role.to_upper()
-	_portrait.texture = load("res://assets/ui/art/portraits/%s.webp" % p.id)
+	_show_portrait()
+	_flag.texture = load(PilotCell.FLAG % p.nation)
 	_pilot_name.text = p.pilot_name
 	_tag.text = p.tag.to_upper()
 	for i in 4:
 		_bars[i].value = p.stats[i]
-	_dots.queue_redraw()
+		_bars[i].tint = p.accent
+	for i in _cells.size():
+		_cells[i].chosen = i == _index
 	if _built:
 		_relayout()
 
 
+## Finché il ritratto non è arrivato (sul web) si vede quello piccolo della fila.
+func _show_portrait() -> void:
+	var file := PORTRAIT % pilot().id
+	_portrait.texture = load(file if ResourceLoader.exists(file) else PilotCell.FACE % pilot().id)
+
+
 ## I testi del pilota, a capo nella larghezza che resta accanto al ritratto.
 func _write_pilot(card_width: float) -> void:
-	var room := card_width - 96.0 - 30.0 - 248.0
+	var inside := card_width - 96.0
+	var room := inside - 26.0 - 200.0
 	_pilot_name.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, pilot().pilot_name, room, 54))
 	write(_bio, pilot().bio, room)
-	write(_perk, pilot().perk, room)
-
-
-func _draw_dots() -> void:
-	for i in Campaign.PILOT_IDS.size():
-		var at := Vector2(_dots.size.x / 2.0 + (i - 2.5) * 34.0, 10.0)
-		_dots.draw_circle(at, 7.0 if i == _index else 5.0, UiStyle.YELLOW if i == _index else Color(UiStyle.CREAM, 0.45), true, -1.0, true)
+	write(_weapon, pilot().weapon, inside)
+	write(_perk, pilot().perk, inside)
 
 
 func _done() -> void:
