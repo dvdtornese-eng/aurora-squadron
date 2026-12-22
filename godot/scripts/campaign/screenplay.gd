@@ -327,6 +327,11 @@ func _write_beat(a: float, s: float, arg: StringName) -> void:
 			_one(a + s * 0.5, &"truck")
 			if _stage.level() >= 5:
 				_one(a + s * 0.8, &"raptor")
+		&"rocks":      # solo nei quadri bonus: massi piccoli, oppure uno grande ogni tre
+			for i in _many(8, 15):
+				_add(a + s * i / _many(8, 15), &"rock", null, 0, 1 if arg == &"big" and i % 3 == 0 else 0)
+		&"coins":
+			_add(a + s * 0.05, &"coins", arg)
 		&"finale":
 			_formation(a, &"fan")
 			_one(a + s * 0.2, &"viper")
@@ -341,6 +346,9 @@ func _write_beat(a: float, s: float, arg: StringName) -> void:
 ## `far` è il punto del quadro, da 0 a 1.
 func _write_patrol(bi: int, far: float, a: float, s: float) -> void:
 	_beat = &"patrol"
+	if _stage.bonus:
+		_add(a + s * 0.6, &"rock")
+		return
 	var count := roundi(lerpf(_many(1, 2), _many(2, 4), far))
 	for i in count:
 		var at := a + s * (0.14 + i * 0.86 / count)

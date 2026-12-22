@@ -21,7 +21,7 @@ func _draw() -> void:
 	_end = strip_end.call()
 	for list: Array[Enemy] in [sim.air, sim.ground]:
 		for e in list:
-			if e.max_hp >= 6.0 and e.hp < e.max_hp and not e.under:
+			if e.max_hp >= 6.0 and e.hp < e.max_hp and not e.under and (e.kind != Enemy.Kind.ZOMBIE or e.heavy):
 				_bar(Vector2(e.x, e.y - e.r - 9.0), minf(44.0, e.r * 2.0), e.hp / e.max_hp)
 			if e.kind == Enemy.Kind.TORPEDO or e.payload > 0 and e.prey != null:
 				_brackets(Vector2(e.x, e.y), e.r + 6.0)

@@ -4,6 +4,8 @@ extends UiScreen
 
 var _panel: PanelContainer
 var _resume: UiButton
+## I premi presi finora, nella modalità a ondate.
+var _perks: Label
 
 
 func _init() -> void:
@@ -24,18 +26,25 @@ func build() -> void:
 	c.add_child(label("TRAINING" if training else "%s · %s" % [sim.stage.heading(), sim.mode.title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label("PAUSED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label(sim.stage.title.get_slice(" · ", 0), &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if sim.survival != null and not sim.survival.perks.is_empty():
+		_perks = label("", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)
+		c.add_child(_perks)
 	c.add_child(HSeparator.new())
 	_resume = UiButton.create("RESUME", func() -> void: ui.resume_requested.emit(), true, &"ui_play", 150)
 	c.add_child(_resume)
 	if training:
 		c.add_child(UiButton.create("SKIP TRAINING", _skip, false, &"ui_arrow_right"))
+	elif sim.survival != null:
+		c.add_child(UiButton.create("START OVER", ui.open.bind(&"confirm", {
+			"title": "START OVER?", "text": "This run ends here. Your wave and score still count.",
+			"yes": "START OVER", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	else:
 		c.add_child(UiButton.create("RESTART STAGE", ui.open.bind(&"confirm", {
 			"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.",
 			"yes": "RESTART", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	c.add_child(UiButton.create("SETTINGS", ui.open.bind(&"settings"), false, &"ui_settings"))
 	c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
-		"title": "LEAVE THE FLIGHT?", "text": "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
+		"title": "LEAVE THE FLIGHT?", "text": "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
 		"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
 	c.add_child(QuickBar.new(true))
 	enter([_panel])
@@ -48,6 +57,10 @@ func _skip() -> void:
 
 func arrange() -> void:
 	var w := minf(760.0 * big, area.size.x - 80.0)
+	if _perks != null:
+		var taken := Game.sim.survival.perks
+		write(_perks, " · ".join(taken.keys().map(func(id: StringName) -> String:
+			return Survival.PERKS[id].title + (" x%d" % taken[id] if taken[id] > 1 else ""))), w / big - 100.0)
 	var h := tall(_panel)
 	place_big(_panel, Rect2(size.x / 2.0 - w / 2.0, size.y / 2.0 - h / 2.0, w, h))
 

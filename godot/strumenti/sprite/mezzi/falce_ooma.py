@@ -8,7 +8,7 @@ from tela import Tela
 
 META = dict(id='crescent', cartella='aircraft', nome='THE CRESCENT', apertura_m=9.8, apertura_u=46, riquadro_u=(54, 52), verso=1, virata=4, tonneau=True,
             eliche=[], bocche=[(-3.05, 4.35), (3.05, 4.35)], punte_ala=[(-4.8, .3), (4.8, .3)], scarichi=[(0, -4.3)], fumo=[(0, -3.4)],
-            voce=dict(jet='#c58cff'), tagli_u=dict(ala=9, muso=.34, coda=.80))
+            voce=dict(jet=True, flame='#c58cff'), tagli_u=dict(ala=9, muso=.34, coda=.80))
 
 PERLA, OMBRA, VIOLA, INDACO, ORO = '#bdb3d2', '#8f86b0', '#9d45ff', '#2b1b4d', '#d3a848'
 FUORI, DENTRO = ((0, .0), 4.9), ((0, 1.35), 3.72)         # centro e raggio dei due cerchi che fanno la falce

@@ -3,7 +3,10 @@ extends Node2D
 ## Un boss: scafo o grandi aerei, parti che si rompono, fumo e fiamme che crescono con i danni.
 
 ## Aspetto di base di ogni tipo; il quadro può sceglierne un altro (StageData.boss_look).
-const LOOKS := {&"carrier": &"carrier", &"dread": &"battleship", &"reapers": &"reaper_ace", &"nightwing": &"nightwing"}
+const LOOKS := {&"carrier": &"carrier", &"dread": &"battleship", &"reapers": &"reaper_ace", &"nightwing": &"nightwing",
+	&"hive": &"mother_rot", &"carrion": &"carrion_king"}
+## I boss che sono un aereo solo, e che cosa copre una parte rotta (vuoto: solo fuoco).
+const WHOLE := {&"nightwing": &"nightwing_engine_dead", &"hive": &"mother_rot_sac_dead", &"carrion": &""}
 const SINK_TIME := 5.6
 ## Rinculo di una torretta che spara: quanto arretra e in quanto torna.
 const RECOIL := 1.8
@@ -21,6 +24,7 @@ var _wake: ShipWake
 ## Per ogni torretta: quanto mancava al colpo dopo e quanto rinculo resta (da 1 a 0).
 var _reload := PackedFloat32Array()
 var _kick := PackedFloat32Array()
+var _lean := 0.0
 
 
 static func look_of(type: StringName, look: StringName) -> StringName:
@@ -30,11 +34,13 @@ static func look_of(type: StringName, look: StringName) -> StringName:
 ## Immagini che servono a un boss, per averle pronte prima che arrivi.
 static func sprites(type: StringName, look: StringName) -> Array[StringName]:
 	var id := look_of(type, look)
-	match type:
-		&"reapers":
-			return [id]
-		&"nightwing":
-			return [id, &"nightwing_engine_dead"]
+	if type == &"reapers":
+		return [id]
+	if WHOLE.has(type):
+		var parts: Array[StringName] = [id]
+		if WHOLE[type] != &"":
+			parts.append(WHOLE[type])
+		return parts
 	var turret := turret_of(id)
 	return [id, StringName(id + "_damaged"), turret, dead_turret_of(turret)]
 
@@ -58,7 +64,7 @@ func setup(b: Boss, shadow_layer: Node2D) -> BossView:
 		&"reapers":
 			for p in b.parts:
 				_add_plane(_look, 1.3)
-		&"nightwing":
+		&"nightwing", &"hive", &"carrion":
 			_add_plane(_look, 1.8)
 		_:
 			_entry = SpriteLibrary.get_entry(_look)
@@ -94,6 +100,10 @@ func update(delta: float) -> void:
 				_recoil(i, p, delta)
 	elif boss.type == &"nightwing":
 		_planes[0].place(Vector2(boss.x, boss.y), PI, -cos(boss.t * 0.3) * 9.0, delta)
+	elif WHOLE.has(boss.type):      # si inclina da dove si sposta
+		var side := (boss.x - _planes[0].position.x) / maxf(delta, 0.001)
+		_lean = lerpf(_lean, clampf(-side * 0.35, -24.0, 24.0), 1.0 - exp(-delta * 5.0))
+		_planes[0].place(Vector2(boss.x, boss.y), PI, _lean, delta)
 	else:
 		for i in _planes.size():
 			var p := boss.parts[i]
@@ -103,7 +113,7 @@ func update(delta: float) -> void:
 	var worn := 1.0 - clampf(boss.hp / boss.max_hp, 0.0, 1.0)
 	if _hull != null:
 		_hull.set_instance_shader_parameter(&"damage", clampf(worn * 0.7, 0.0, 0.7))
-	elif boss.type == &"nightwing":
+	elif WHOLE.has(boss.type):
 		_planes[0].sprite.set_instance_shader_parameter(&"damage", clampf(worn * 0.7, 0.0, 0.7))
 	else:
 		for i in _planes.size():
@@ -126,7 +136,7 @@ func _recoil(i: int, p: Boss.Part, delta: float) -> void:
 
 func _show_hits() -> void:
 	var on := boss.flash > 0.0
-	var whole := _planes[0].sprite if boss.type == &"nightwing" else _hull
+	var whole := _planes[0].sprite if WHOLE.has(boss.type) else _hull
 	if whole != null:
 		# Su un boss tutto d'un pezzo il lampo pieno abbaglierebbe e ne cancellerebbe la livrea: basta un accenno.
 		whole.set_instance_shader_parameter(&"hit_flash", 0.16 if on else 0.0)
@@ -140,7 +150,7 @@ func _show_hits() -> void:
 
 ## Scafo o ali squarciati: si cambia immagine; sulle navi si accendono gli incendi.
 func enrage() -> void:
-	if boss.type == &"nightwing":
+	if WHOLE.has(boss.type):
 		_planes[0].tear()
 	if _hull == null:
 		return
@@ -171,14 +181,14 @@ func break_part(p: Boss.Part) -> void:
 		_turrets[i].texture = SpriteLibrary.get_entry(dead_turret_of(turret_of(_look))).texture
 		_turrets[i].position = Vector2(p.ox, p.oy)
 		_burn(self, Vector2(p.ox, p.oy), 0.9)
-	elif boss.type == &"nightwing":
+	elif WHOLE.has(boss.type):
 		_break_engine(p)
 	elif i < _planes.size():
 		_planes[i].remove()
 		_planes[i].visible = false
 
 
-## Gondola bruciata sul motore colpito e la sua elica ferma. L'aereo è girato di 180 gradi: la x si inverte.
+## Gondola bruciata sul motore colpito e la sua elica ferma, oppure una sacca scoppiata. L'aereo è girato di 180 gradi: la x si inverte.
 ## La posizione esatta la dà il manifest, perché il punto da colpire e il disegno non coincidono sempre.
 func _break_engine(p: Boss.Part) -> void:
 	var plane := _planes[0]
@@ -186,8 +196,8 @@ func _break_engine(p: Boss.Part) -> void:
 	for e in plane.entry.points("engines"):
 		if absf(e.x + p.ox) < 6.0:
 			at = Vector2(e.x, e.y)
-	var dead := ActorView.make_sprite(SpriteLibrary.get_entry(&"nightwing_engine_dead"), plane, false)
-	dead.position = at
+	if WHOLE[boss.type] != &"":
+		ActorView.make_sprite(SpriteLibrary.get_entry(WHOLE[boss.type]), plane, false).position = at
 	var props := plane.entry.points("props")
 	for i in props.size():
 		if absf(props[i].x - at.x) < 6.0:
@@ -205,7 +215,7 @@ func _burn(on: Node2D, at: Vector2, size: float) -> void:
 ## Il boss è distrutto: una nave diventa un relitto che si spezza e affonda nello strato `wrecks`,
 ## torrette comprese. Il bombardiere va in pezzi nello strato `falling`; gli assi sono già caduti uno per uno.
 func sink(wrecks: WrecksLayer, falling: FallingLayer) -> void:
-	if boss.type == &"nightwing":
+	if WHOLE.has(boss.type):
 		falling.add(_planes[0], Vector2(0.0, 45.0), false)
 	if _hull == null:
 		remove()

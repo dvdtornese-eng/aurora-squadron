@@ -14,6 +14,8 @@ static func for_type(type: StringName) -> BossBrain:
 		&"carrier": return CarrierBrain.new()
 		&"reapers": return AcesBrain.new()
 		&"nightwing": return BomberBrain.new()
+		&"hive": return HiveBrain.new()
+		&"carrion": return CarrionBrain.new()
 		_: return BattleshipBrain.new()
 
 

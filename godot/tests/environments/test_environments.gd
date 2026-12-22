@@ -1,6 +1,10 @@
 extends SceneTree
 ## Prove degli scenari: godot --headless -s res://tests/environments/test_environments.gd
-## Controlla i dati degli undici teatri, i percorsi usati da carri, treni e battelli e lo scorrimento della scena.
+## Controlla i dati di tutti gli scenari, i percorsi usati da carri, treni e battelli e lo scorrimento della scena.
+
+## Mondi senza mare, e quelli fatti di un suolo solo o quasi: acciaio, asfalto, polvere, vuoto.
+const DRY: Array[StringName] = [&"volcano", &"mutant_jungle", &"scrap_desert", &"ruined_city", &"moon", &"alien_shore"]
+const PLAIN: Array[StringName] = [&"ruined_city", &"machine_core", &"moon", &"deep_space"]
 
 var _checks := 0
 var _failures := 0
@@ -10,6 +14,7 @@ func _initialize() -> void:
 	for level: StringName in SceneryMap.LEVELS:
 		_check_map(level)
 		_check_mirror(level)
+		_check_seam(level)
 		_check_objects(level)
 		_check_open_sea(level)
 	_check_names()
@@ -46,13 +51,13 @@ func _check_map(level: StringName) -> void:
 		if kind not in valid or kind != twin.type_at(x, wy):
 			bad += 1
 	_expect(bad == 0, "%s: suoli validi e sempre uguali" % level)
-	_expect(seen.get(0, 0) > 100, "%s: c'è mare profondo" % level)
-	_expect(seen.size() >= 4, "%s: almeno quattro tipi di suolo" % level)
+	_expect(level in DRY or seen.get(0, 0) > 100, "%s: c'è mare profondo" % level)
+	_expect(level in PLAIN or seen.size() >= 4, "%s: almeno quattro tipi di suolo" % level)
 	_expect(map.type_at(-400.0, 100.0) in valid and map.type_at(800.0, 100.0) in valid, "%s: fuori mappa non si rompe" % level)
 	for path: StringName in [&"road", &"rail", &"river"]:
 		_check_path(map, path, level)
 	var theme: SceneryTheme = load(WorldScenery.THEMES % level)
-	_expect(theme != null and theme.soils.size() == 6 and theme.later != null, "%s: tema completo" % level)
+	_expect(theme != null and theme.soils.size() == (0 if theme.space else 6) and theme.later != null, "%s: tema completo" % level)
 
 
 ## Un percorso non salta di lato, e il suolo sotto è quello giusto: strada asciutta (o ponte corto), fiume bagnato.
@@ -88,16 +93,31 @@ func _check_mirror(level: StringName) -> void:
 	for i in 2000:
 		var spot: float = fposmod(i * 37.7, 700.0) - 350.0
 		var y: float = fposmod(i * 11.3, map.length)
-		if map.type_at(SceneryMap.to_field(spot, 0), y) != map.type_at(SceneryMap.to_field(spot, 1), y + map.length):
+		if map.type_at(map.to_field(spot, 0), y) != map.type_at(map.to_field(spot, 1), y + map.length):
 			wrong += 1
 	_expect(wrong <= 40, "%s: il giro specchiato è la stessa mappa (%d diversi)" % [level, wrong])
 	_expect(SceneryMap.loop_side(0) == 1.0 and SceneryMap.loop_side(1) == -1.0 and SceneryMap.loop_side(-1) == -1.0, "un giro sì e uno no è specchiato")
-	_expect(is_equal_approx(SceneryMap.to_map(SceneryMap.to_field(77.0, 3), 3), 77.0), "andata e ritorno fra mappa e campo")
+	_expect(is_equal_approx(map.to_map(map.to_field(77.0, 3), 3), 77.0), "andata e ritorno fra mappa e campo")
+
+
+## I mondi inventati ripetono la mappa a giri specchiati: dove un giro finisce e l'altro comincia il suolo prosegue senza salti.
+func _check_seam(level: StringName) -> void:
+	var map := SceneryMap.open(level)
+	if not map.sewn:
+		return
+	for loop: int in [1, 2]:
+		var broken := 0
+		for x in range(0, 361, 4):
+			var before: int = map.type_at(x, map.length * loop - 3.0)
+			var after: int = map.type_at(x, map.length * loop + 3.0)
+			broken += 1 if (before <= 1) != (after <= 1) else 0
+		_expect(broken <= 6, "%s: il giro %d si attacca al precedente (%d punti su 91 no)" % [level, loop, broken])
 
 
 ## Gli oggetti della mappa stanno tutti nell'atlante, e una base ha hangar e ripari (i relitti e le basi si contano per nome).
 func _check_objects(level: StringName) -> void:
-	var index: Dictionary = (load(SceneryChunks.PROPS + "props.json") as JSON).data
+	var theme: SceneryTheme = load(WorldScenery.THEMES % level)
+	var index: Dictionary = (load(SceneryChunks.folder(theme.atlas) + "props.json") as JSON).data
 	var names: Dictionary[int, String] = {}
 	for key: String in index:
 		names[int(index[key][0])] = key

@@ -1,5 +1,5 @@
 extends Node
-## Ogni quadro e il suo boss dentro il browser vero, con il motore ridotto e i pacchi scaricati dal sito.
+## Ogni quadro e il suo boss, e le ondate di zombie, dentro il browser vero, con il motore ridotto e i pacchi scaricati dal sito.
 ## Lo aggiunge tests/platforms/giro_browser.sh a una copia del gioco: nella versione pubblicata non c'è.
 
 const FLIGHT_SECONDS := 9.0
@@ -17,7 +17,10 @@ func _ready() -> void:
 func _run() -> void:
 	Profile.load_from("user://giro_browser.json")
 	Profile.tutorial_done = true
-	for stage in range(1, 12):
+	var stages: Array = range(1, 12) + [Survival.STAGE]
+	if FileAccess.file_exists("res://giro_quadri.json"):      # per provarne solo alcuni: [1, 20]
+		stages = JSON.parse_string(FileAccess.get_file_as_string("res://giro_quadri.json"))
+	for stage: int in stages:
 		print("GIRO quadro %d" % stage)
 		var asked := Time.get_ticks_msec()
 		get_tree().current_scene.ui.play_requested.emit(stage, Profile.pilot)
@@ -33,8 +36,12 @@ func _run() -> void:
 		var music := Audio.lettore_musica
 		print("GIRO quadro %d: musica «%s» a %.1f secondi, la suona %s" % [stage, music.corrente(), music.posizione(),
 				"il browser" if music.dal_browser() else "il motore"])
-		Game.sim.scroll = Game.sim.stage_length - 20.0
-		Game.sim.next_cue = Game.sim.script_cues.size()
+		if Game.sim.survival != null:
+			Game.sim.survival.wave = Survival.BOSS_EVERY - 1
+			Game.sim.survival.rest(Game.sim, 0.1)
+		else:
+			Game.sim.scroll = Game.sim.stage_length - 20.0
+			Game.sim.next_cue = Game.sim.script_cues.size()
 		await _fly(BOSS_SECONDS, 0.0)
 		print("GIRO foto boss%d" % stage)
 		if Game.sim.boss == null:

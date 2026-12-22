@@ -8,7 +8,7 @@ from tela import Tela
 
 META = dict(id='flyingfish', cartella='aircraft', nome='EXO-1 FLYING FISH', apertura_m=10.0, apertura_u=46, riquadro_u=(52, 50), verso=1, virata=4, tonneau=True,
             eliche=[], bocche=[(-.44, 3.7), (.44, 3.7)], scarichi=[(-.52, -3.25), (.52, -3.25)],
-            punte_ala=[(-4.8, -1.4), (4.8, -1.4)], fumo=[(0, -2.4)], voce=dict(jet='#6dffe0'), tagli_u=dict(ala=5.5, muso=.28, coda=.74))
+            punte_ala=[(-4.8, -1.4), (4.8, -1.4)], fumo=[(0, -2.4)], voce=dict(jet=True, flame='#6dffe0'), tagli_u=dict(ala=5.5, muso=.28, coda=.74))
 
 DORSO, FIANCO, VENTRE, LUCE, CORALLO, NOTTE = '#0c4a57', '#1c8c8f', '#a4c6ba', '#4dffcf', '#ff8a5c', '#072a34'
 

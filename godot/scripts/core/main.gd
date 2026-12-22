@@ -37,7 +37,9 @@ func _ready() -> void:
 		ui.bind_sim(Game.sim)
 		view.bars.strip_end = ui.hud.strip_end)
 	Game.state_changed.connect(_on_state)
-	Game.run_ended.connect(func(run: Dictionary) -> void: ui.show_victory(run) if run.won else ui.show_game_over(run))
+	Game.run_ended.connect(func(run: Dictionary) -> void: ui.show_victory(run) if run.won and run.stage == Campaign.STAGE_COUNT else ui.show_game_over(run))
+	Game.story_began.connect(ui.show_story)
+	ui.story_over.connect(Game.end_story)
 	_on_state(Game.State.MENU)
 
 

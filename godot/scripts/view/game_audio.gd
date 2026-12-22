@@ -2,7 +2,8 @@ class_name GameAudio
 extends Node
 ## Traduce ciò che succede nella partita in suoni e musica. I nomi degli eventi sono in scripts/audio/catalogo.gd.
 
-const BOSS_MUSIC := {&"carrier": &"boss_portaerei", &"reapers": &"boss_caccia", &"nightwing": &"boss_bombardieri", &"dread": &"boss_corazzata"}
+const BOSS_MUSIC := {&"carrier": &"boss_portaerei", &"reapers": &"boss_caccia", &"nightwing": &"boss_bombardieri", &"dread": &"boss_corazzata",
+	&"hive": &"boss_bombardieri", &"carrion": &"boss_caccia"}
 const HEAVY := [Enemy.Kind.TANK, Enemy.Kind.TURRET, Enemy.Kind.SHIP, Enemy.Kind.RAIL, Enemy.Kind.BOMBER]
 
 ## Rumore di fondo per ogni tempo dello scenario (`SceneryTheme.weather`): cicli e volume.
@@ -142,6 +143,9 @@ func _on_stage(_n: int) -> void:
 
 func _on_phase(p: Sim.Phase) -> void:
 	match p:
+		Sim.Phase.RUN when _boss_music:      # a ondate: caduto il boss si ricomincia
+			_boss_music = false
+			Audio.musica(sim.stage.song(), &"sfuma", &"teatro_01")
 		Sim.Phase.WARN:
 			Audio.suona(&"sirena_allarme")
 			Audio.musica(&"allarme", &"subito")
@@ -184,7 +188,7 @@ func _on_impact(at: Vector2, e: Enemy) -> void:
 
 func _on_destroyed(e: Enemy) -> void:
 	var id := &"esplosione_media"
-	if e.kind == Enemy.Kind.PROP:
+	if e.kind == Enemy.Kind.PROP or e.kind == Enemy.Kind.ZOMBIE and not e.heavy:
 		id = &"esplosione_piccola"
 	elif e.kind == Enemy.Kind.BOMBER or e.id == &"destroyer" or e.id == &"loco" or e.heavy:
 		id = &"esplosione_grande"
@@ -202,7 +206,9 @@ func _on_ally_lost(a: Ally) -> void:
 func _on_enemy_added(e: Enemy) -> void:
 	if e.kind == Enemy.Kind.TORPEDO:
 		Audio.suona(&"arma_siluro", Vector2(e.x, e.y))
-	if e.kind == Enemy.Kind.DART or e.kind == Enemy.Kind.FIGHTER:
+	if e.kind == Enemy.Kind.ZOMBIE and e.under:
+		Audio.suona(&"esplosione_acqua", Vector2(e.x, e.y), 0.5)
+	elif e.kind == Enemy.Kind.DART or e.kind == Enemy.Kind.FIGHTER or e.id == &"shrieker":
 		Audio.suona(&"picchiata_nemico", Vector2(e.x, 40.0))
 	elif e.kind == Enemy.Kind.JET and sim.time - _pass_t > 1.5:
 		_pass_t = sim.time

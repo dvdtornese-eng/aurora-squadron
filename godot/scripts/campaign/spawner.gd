@@ -6,6 +6,8 @@ const Kind := Enemy.Kind
 ## Tipi di squadriglia, dal più debole: vita e nome crescono insieme.
 const SQUAD_IDS: Array[StringName] = [&"hornet", &"wasp", &"ghost", &"reaper"]
 const SQUAD_HP: Array[int] = [1, 2, 2, 3]
+## Discesa delle monete in fila.
+const TRAIL_SPEED := 105.0
 
 
 ## Falso se per ora non c'è posto: una nave sopra un'isola, un treno dove il binario non passa.
@@ -31,6 +33,10 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 		&"train": train(s, rng)
 		&"ship": ship(s, rng, c.arg)
 		&"raid": raid(s, rng, c.arg, c.arg2)
+		&"rock": rock(s, rng, c.tier > 0)
+		&"coins":
+			coins(s, rng, c.arg)
+			return true
 	for i in range(first_air, s.air.size()):
 		s.air[i].luck = rng.randf()
 	for i in range(first_ground, s.ground.size()):
@@ -222,6 +228,65 @@ static func _enemy(kind: Kind, id: StringName, hp: float, r: float, points: int)
 	e.r = r
 	e.points = points
 	return e
+
+
+# ================= quadri bonus =================
+
+## Un masso che cade: quello grande si spezza in due. Dove cade e quanto in fretta lo decide il seme, come per tutti.
+static func rock(s: Sim, rng: Mulberry, big := false) -> void:
+	if s.stage.rocks == &"":
+		return
+	var e := _enemy(Kind.ROCK, s.stage.rocks, 5 + s.level if big else 2, 26.0 if big else 15.0, 160 if big else 60)
+	e.heavy = big
+	e.purse = 5 if big else 2
+	e.x = lerpf(e.r, K.W - e.r, rng.randf())
+	e.y = -34.0
+	e.vy = lerpf(105.0, 165.0, minf(1.0, s.difficulty)) * _pick(rng, 0.35, 0.85) * (0.8 if big else 1.0)
+	e.vx = (rng.randf() - 0.5) * 60.0
+	_roll(e, rng.randf(), rng.randf())
+	s.add_air(e)
+
+
+## I due pezzi di un masso grande, uno per parte.
+static func split_rock(s: Sim, whole: Enemy) -> void:
+	for side: float in [-1.0, 1.0]:
+		var e := _enemy(Kind.ROCK, whole.id, 2, 15.0, 60)
+		e.purse = 2
+		e.x = whole.x + side * 12.0
+		e.y = whole.y
+		e.vx = side * 55.0 + whole.vx * 0.5
+		e.vy = whole.vy * 1.1
+		e.luck = whole.luck
+		_roll(e, whole.phase + side * 0.2, 0.5 + side * 0.4)
+		s.add_air(e)
+
+
+## Posa di partenza e giri al secondo.
+static func _roll(e: Enemy, start: float, how: float) -> void:
+	e.phase = start
+	e.sway = lerpf(0.25, 0.6, absf(how * 2.0 - 1.0)) * (1.0 if how > 0.5 else -1.0)
+
+
+## Monete in fila: `line` in verticale, `wave` a serpentina, `arc` ad arco, `wall` da un lato all'altro.
+static func coins(s: Sim, rng: Mulberry, path: StringName) -> void:
+	const GAP := 24.0
+	const EDGE := 40.0
+	var x := lerpf(EDGE + 50.0, K.W - EDGE - 50.0, rng.randf())
+	var side := -1.0 if rng.randf() < 0.5 else 1.0
+	for i in {&"line": 9, &"wave": 16, &"arc": 13, &"wall": 10}[path] as int:
+		var at := Vector2(x, -20.0 - i * GAP)
+		match path:
+			&"wave":
+				at.x = K.W / 2.0 + side * sin(i * 0.42) * 105.0
+			&"arc":
+				var a := PI * i / 12.0
+				at = Vector2(K.W / 2.0 - side * cos(a) * 125.0, -20.0 - sin(a) * 110.0)
+			&"wall":
+				at = Vector2(EDGE + i * (K.W - 2.0 * EDGE) / 9.0, -20.0)
+		var c := Coin.new(at.x, at.y, 0.0, TRAIL_SPEED, i * 0.5)
+		c.fall = TRAIL_SPEED
+		c.life = 14.0
+		s.coins.append(c)
 
 
 # ================= terra =================

@@ -7,7 +7,7 @@ const PROP_FPS := 24.0
 ## Fiammata di uno scarico, che si vede solo di notte: larghezza e lunghezza per un caccia di 32 unità.
 const FLAME := Vector2(4.2, 10.0)
 const FLAME_COLOR := Color(1.0, 0.52, 0.20)
-## Chi vola senza elica ha un getto sempre acceso, nel colore scritto nel manifest (`jet`).
+## Chi vola senza elica ha un getto sempre acceso: nel manifest `jet`, con il colore in `flame`.
 const JET := Vector2(8.0, 22.0)
 
 static var _glow: GradientTexture2D
@@ -19,6 +19,8 @@ var _prop_points: Array[Vector3] = []
 var _flames: Array[Sprite2D] = []
 var _jet := false
 var _altitude := 1.0
+## Quanto è uscito dal mare, da 0 a 1: chi risale è piccolo, scuro e senza ombra.
+var _rise := 1.0
 var _torn := false
 var _clock := randf()
 
@@ -31,7 +33,7 @@ func setup(id: StringName, shadow_layer: Node2D, altitude := 1.0) -> AircraftVie
 	shadow.scale *= 0.9
 	sprite = make_sprite(entry, self)
 	_prop_points = entry.points("props")
-	_jet = entry.info.has("jet")
+	_jet = entry.info.get("jet", false)
 	var disc := SpriteLibrary.get_entry(StringName(entry.info.get("prop_sprite", "prop_jp")))
 	for i in _prop_points.size():
 		var p := make_sprite(disc, self, false)
@@ -59,6 +61,16 @@ func place(at: Vector2, angle: float, roll: float, delta: float) -> void:
 	shadow.position = at + SHADOW_OFFSET * _altitude
 	shadow.rotation = angle
 	shadow.frame = f
+
+
+## Chi risale dal mare cresce fino alla sua misura mentre prende il colore pieno.
+func surface(rise: float) -> void:
+	if rise == _rise:
+		return
+	_rise = rise
+	scale = Vector2.ONE * lerpf(0.5, 1.0, rise)
+	modulate = Color(0.45, 0.62, 0.5, 0.35).lerp(Color.WHITE, rise)
+	shadow.visible = rise >= 1.0
 
 
 ## Di notte gli scarichi dei motori si vedono: una lingua di fuoco corta che trema. I getti si vedono sempre.
@@ -101,7 +113,7 @@ func _make_flame() -> Sprite2D:
 	f.texture = _glow
 	f.material = _glow_material
 	f.offset = Vector2(0.0, _glow.get_height() * 0.38)
-	f.modulate = Color(String(entry.info.jet)) if _jet else FLAME_COLOR
+	f.modulate = Color(entry.info.get("flame", FLAME_COLOR))
 	add_child(f)
 	return f
 

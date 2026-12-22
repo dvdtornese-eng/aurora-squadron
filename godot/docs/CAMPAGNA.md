@@ -35,12 +35,12 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 | 15 | 4, bonus | `spazio` | `deep_space` | vuoto | nessuno | |
 
 - Il **numero** non cambia mai: è la chiave dei salvataggi (da 1 a 11 come prima, i bonus sono 12-15). L'ordine in cui si volano sta in
-  `Campaign.ORDER`. Il 20 è riservato alla modalità zombie, che non fa parte della campagna.
+  `Campaign.ORDER`. Il 20 è la modalità zombie (`ZOMBIE.md`), che non fa parte della campagna.
 - `Sim.stage.number` dice **quale** quadro è; `Sim.level` dice **quanto è duro** (da 1 a 11, `StageData.rank`): vite, punti e boss si regolano
   con `level`. Nei quadri della campagna i due numeri coincidono, nei bonus no.
 - Ogni quadro ha la sua scheda in `data/stages/stage_NN.tres`, ogni capitolo in `data/chapters/chapter_N.tres` (titolo, colore, testi).
 - `Campaign.drafts` elenca i quadri che aspettano ancora il loro scenario: non si volano e sulla mappa non ci sono. Così il ramo di
-  integrazione si può pubblicare in ogni momento. Oggi sono i quattro bonus.
+  integrazione si può pubblicare in ogni momento. Oggi è vuoto: tutti i quadri hanno il loro scenario.
 - `Profile.chapter_done(n)` dice se un capitolo è finito, `Profile.is_open(quadro)` se un quadro si può scegliere: chi sblocca qualcosa con
   la campagna (aerei, modalità) chiede a loro.
 - Un quadro a parte (la modalità zombie) usa la sua scheda e `Campaign.stage(n)`: dopo non viene niente, `Campaign.next_of` risponde 0.
@@ -48,10 +48,11 @@ nazioni, niente simboli storici, niente nomi di navi o reparti veri.
 ## Come si aggancia ogni lavoro
 
 ### Scenari
-Cartella `assets/environments/levels/<scenario>/`, tema `resources/environments/<scenario>.tres`, nome in `SceneryMap.LEVELS`. Quando è pronto si
-cambia una riga sola, `scenery = &"…"` nel quadro: finché non succede il quadro usa uno degli scenari del Pacifico.
-- I quadri 7 e 10 difendono cinque edifici: nella scheda ci sono le posizioni (`sites`, x del campo e strada). Con uno scenario nuovo le
-  posizioni vanno rifatte dove c'è terra; il 5 e l'11 hanno bisogno di un canale d'acqua continuo per il convoglio.
+Cartella `assets/environments/levels/<scenario>/`, tema `resources/environments/<scenario>.tres`, nome in `SceneryMap.LEVELS`. Tutti i
+quadri hanno il loro (22/12/2026); per cambiarlo basta `scenery = &"…"` nella scheda del quadro. Aspetto e percorsi di ognuno: `docs/SCENARI.md`.
+- I quadri 7 e 10 difendono cinque edifici: le posizioni sono in `sites` (x del campo e strada) e lo scenario lascia lì il posto libero
+  (`DEPOSITO` e `costaaliena` in `tools/environments/levels.py`). Il 5 e l'11 hanno un canale d'acqua continuo per il convoglio, largo
+  abbastanza per i siluri. Chi sposta `sites` o l'inizio della missione deve ritoccare anche la mappa.
 - `world` decide quali mezzi possono nascere: acqua per le navi, strade per colonne e camion, binari per il treno, `SPACE` niente a terra.
 
 ### Nemici: le parti e gli attori
@@ -68,10 +69,11 @@ così i superstiti della Black Tide si mescolano ai primi mutanti, e il quadro c
 | `hammer`, il suo fratello pesante | | | `gyro_heavy`, due rotori (9) | |
 | `titan`, grande e lento | bombardiere | `maw`, bestia alata che sputa spore (6) | `foundry`, sforna droni (9) | `reaver`, incrociatore alieno (11) |
 | `tank`, a terra | carro | `crawler`, granchio corazzato (5) | `walker`, robot su quattro zampe (8) | `strider`, treppiede (10) |
-| `flak`, fermo | contraerea | `bloom`, fiore che spara acido (6) | `pylon`, torre laser (8) | `obelisk`, monolite (11) |
+| `flak`, fermo | contraerea | `bloom`, fiore che spara acido (5) | `pylon`, torre laser (8) | `obelisk`, monolite (10) |
 | `torpedo_boat`, in acqua | motosilurante | `serpent`, serpente di mare (4) | `skimmer`, hovercraft (9) | |
 
-Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima.
+Tra parentesi il quadro del debutto. Una casella vuota vuol dire che la parte resta all'attore di prima. I quadri 6 e 11 sono in mare aperto:
+lì non debutta niente che stia a terra.
 - Un attore si dichiara in `Roster.INFO`: nome mostrato, tipo, quadro del debutto, parte. Finché è anche in `Roster.drafts` **non esiste
   ancora**: il copione lo salta e la parte resta a chi c'era. Chi consegna disegno e comportamento lo toglie da lì, e il gioco lo usa subito.
 - Il comportamento è quello della parte, a meno che `Spawner.act` non ne abbia uno suo per quel nome.
@@ -99,5 +101,17 @@ capitolo**: quello che nessuno nomina finisce nel pacco del primo volo e lo appe
 ## I quadri bonus
 Uno alla fine di ogni capitolo: brevi, senza boss, pieni di monete. Si aprono finendo il capitolo e si vola subito dentro; poi restano sulla
 mappa. Chi cade in un bonus non perde la partita: passa al capitolo dopo con quello che aveva prima di entrare.
-- Pericolo principale: massi che cadono (`rock`), con un aspetto per tema: `rock_lava`, `rock_ice`, `rock_moon`, `rock_space`.
+- Pericolo principale: massi che cadono, `Enemy.Kind.ROCK`. L'aspetto lo dice `rocks` nella scheda del quadro: `rock_lava`, `rock_ice`,
+  `rock_moon`, `rock_space`. Quello grande si spezza in due, e ogni masso distrutto lascia monete. Le immagini le disegna
+  `strumenti/arte/rocce.py`, senza IA.
+- Parole del copione: `rocks` fa cadere massi, `rocks:big` uno grande; `coins:line`, `coins:wave`, `coins:arc` e `coins:wall` stendono una
+  scia di monete che scende da sola.
 - Il bonus del capitolo 4 si apre vincendo la campagna.
+
+## La mappa e la storia
+- La mappa (`CampaignScreen`, `ChapterView`) è una pagina per capitolo: l'illustrazione `assets/ui/art/chapter_N`, le tappe sopra, l'aereo che ci
+  vola. Le posizioni delle tappe sono in `ChapterView.SPOTS`, in frazioni della parte libera dello schermo.
+- La storia tra un capitolo e l'altro è `StoryScreen`: compare quando si passa dall'ultimo quadro di un capitolo a quello dopo. Le pagine le
+  decide `Campaign.story(da, a)`, i testi e l'illustrazione stanno nella scheda del capitolo (`turn_title`, `turn_text`, `turn_art`).
+- `blast` nella scheda del capitolo vuol dire che finisce con un'esplosione: lo schermo diventa bianco invece che nero. Con «meno lampi»
+  nelle impostazioni il bianco non c'è.

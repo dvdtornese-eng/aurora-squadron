@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Aurora Squadron"
-config/description="Sparatutto a scorrimento verticale, Pacifico 1942."
+config/description="Sparatutto a scorrimento verticale: si parte dal Pacifico, poi il lampo cambia il mondo."
 config/version="0.1.0"
 run/main_scene="res://scenes/boot/main.tscn"
 config/use_custom_user_dir=true

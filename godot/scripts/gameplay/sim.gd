@@ -53,7 +53,7 @@ signal impact(at: Vector2, e: Enemy)
 signal explosion(at: Vector2, size: float, kind: Blast)
 
 enum Phase { TUTORIAL, RUN, WARN, BOSS, CLEAR }
-enum Blast { MISSILE, BOSS_CHAIN }
+enum Blast { MISSILE, BOSS_CHAIN, TOXIC }
 
 const MAX_STEP := 0.033
 const OVER_DELAY := 1.1
@@ -113,6 +113,8 @@ var _retry_at := 0.0
 var tutorial: Tutorial
 ## Scorta o difesa di questo quadro; nulla se non ne ha.
 var mission: Mission
+## La modalità a ondate; nulla nella campagna.
+var survival: Survival
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
@@ -249,6 +251,13 @@ func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
 		tutorial_changed.emit(tutorial.current())
 
 
+## La modalità a ondate al posto della campagna: un quadro solo, senza fine, senza punti di ripresa.
+func start_survival() -> void:
+	playing = true
+	survival = Survival.new()
+	_enter_stage(Survival.STAGE)
+
+
 func _equip(from: Dictionary) -> void:
 	points = int(from.get("points", 0))
 	bombs = clampi(int(from.get("bombs", 0)), bombs, pilot.max_bombs)
@@ -347,9 +356,12 @@ func _enter_stage(number: int) -> void:
 	waiting_cues.clear()
 	_retry_at = 0.0
 	_stage_points = points
-	checkpoint = _checkpoint_at(number, _distance_before)
+	checkpoint = _checkpoint_at(number, _distance_before) if survival == null else {}
 	set_phase(Phase.RUN)
-	_introduce()
+	if survival == null:
+		_introduce()
+	else:
+		survival.begin(self)
 	stage_started.emit(number)
 
 
@@ -377,7 +389,11 @@ func _equipment() -> Dictionary:
 
 ## Quello che si avrà all'inizio del prossimo quadro, a quadro finito.
 func next_checkpoint() -> Dictionary:
-	return _checkpoint_at(Campaign.next_of(stage.number), _distance_before + scroll)
+	var ck := _checkpoint_at(Campaign.next_of(stage.number), _distance_before + scroll)
+	if _swept:
+		for what: String in ["lives", "bombs", "missiles"]:
+			ck[what] = checkpoint[what]
+	return ck
 
 
 func _introduce() -> void:
@@ -461,6 +477,8 @@ func _step_phase(dt: float) -> void:
 		Phase.TUTORIAL:
 			if not tutorial.step(self, dt):
 				_end_tutorial()
+		Phase.RUN when survival != null:
+			survival.step(self, dt)
 		Phase.RUN:
 			var p := progress()
 			intensity = clampf(p / CLIMB, 0.0, 1.0)
@@ -512,6 +530,8 @@ func _step_scroll(dt: float) -> void:
 		target = lerpf(Campaign.speed_min(level), Campaign.speed_max(level), intensity)
 		if mission != null and mission.state == Mission.State.RUNNING:
 			target = mission.data.speed
+		if survival != null:
+			target = 52.0 + 34.0 * intensity
 	elif phase == Phase.CLEAR:
 		var next := Campaign.next_of(stage.number)
 		target = Campaign.speed_min(Campaign.stage(next).level() if next > 0 else level)
@@ -710,6 +730,8 @@ func take_defeat() -> bool:
 
 
 func lose() -> void:
+	if survival != null and survival.revive(self):
+		return
 	playing = false
 	player.dead = true
 	_swept = stage.bonus and Campaign.next_of(stage.number) > 0

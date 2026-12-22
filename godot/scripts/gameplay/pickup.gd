@@ -11,6 +11,8 @@ var t := 0.0
 var phase := 0.0
 ## Paracadutato dagli alleati: scende dritto e non scappa.
 var supply := false
+## Velocità a cui scende un paracadutato.
+var fall := 38.0
 var taken := false
 
 

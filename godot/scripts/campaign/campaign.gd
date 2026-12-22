@@ -8,7 +8,7 @@ const CHAPTER_COUNT := 4
 ## L'ordine di volo: ogni capitolo finisce con il suo bonus.
 const ORDER: Array[int] = [1, 2, 3, 12, 4, 5, 6, 13, 7, 8, 9, 14, 10, 11, 15]
 ## Quadri che aspettano ancora lo scenario: non si volano e sulla mappa non ci sono.
-static var drafts: Array[int] = [12, 13, 14, 15]
+static var drafts: Array[int] = []
 const PILOT_IDS: Array[StringName] = [&"vega", &"marco", &"kofi", &"zyx", &"aiko", &"rafael", &"archie", &"sora", &"mei",
 	&"marsh", &"ooma", &"greta", &"misha", &"arjan", &"colette"]
 
@@ -47,6 +47,17 @@ static func next_of(n: int) -> int:
 static func next_in_story(n: int) -> int:
 	var after := next_of(n)
 	return next_of(after) if is_bonus(after) else after
+
+
+## Quello che si racconta tra un quadro e il successivo, una pagina per volta: la fine di un capitolo, l'inizio del prossimo o tutt'e due.
+static func story(from: int, to: int) -> Array[Dictionary]:
+	var pages: Array[Dictionary] = []
+	var now := chapter(chapter_of(from))
+	if from == now.last():
+		pages.append({"chapter": now.number, "ending": true})
+	if chapter_of(to) != now.number:
+		pages.append({"chapter": chapter_of(to), "ending": false})
+	return pages
 
 
 static func pilot(id: StringName) -> PilotData:

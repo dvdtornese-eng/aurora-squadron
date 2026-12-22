@@ -54,4 +54,24 @@ Un aereo nuovo va scritto in quattro posti: `ExtraPack.ON_DEMAND`, un gruppo in 
 `exclude_filter` del profilo «Web» non lo copre già, `export_presets.cfg`.
 
 ## Equilibrio
-@@MISURA@@
+Misura del 22/12/2026: giocatore simulato medio, quadri 7 e 11 al primo tentativo, difficoltà normale, nessun potenziamento.
+
+| Pilota | Partite | Passate | Colpi presi | Corazza | Durata del boss |
+|---|---|---|---|---|---|
+| Vega | 39 | 20% | 6.4 | 3 | 87 s |
+| Marco | 20 | 20% | 4.2 | 2 | 71 s |
+| Kofi | 20 | 45% | 4.5 | 4 | 63 s |
+| Jack (`zyx`) | 20 | 20% | 3.5 | 2 | 68 s |
+| Aiko | 20 | 10% | 4.2 | 2 | 69 s |
+| Rafael | 16 | 44% | 4.2 | 4 | 54 s |
+| Archie | 20 | 30% | 4.7 | 3 | 73 s |
+| Sora | 20 | 20% | 5.0 | 2 | 76 s |
+| Mei | 20 | 20% | 5.4 | 3 | 77 s |
+
+Con una ventina di partite a testa l'incertezza è di circa 10 punti: serve a scoprire chi è fuori scala, non a fare una classifica.
+Il giocatore simulato non sfrutta apposta velocità e abilità, quindi chi vive di quelle in mano a una persona rende probabilmente di più (non misurato).
+Chi sta sotto il 5% o sopra il 60% si ritocca: prima cadenza e danno, poi il raggio del bersaglio, per ultima la corazza, che pesa più di tutto.
+
+    godot --headless --path . --script res://tests/collaudo/prova_difficolta.gd -- pilota=mei quadro=7 livello=medio partite=10 immortale=1
+
+`immortale=1` fa finire ogni partita: il quadro è passato se i colpi presi sono meno della corazza.
