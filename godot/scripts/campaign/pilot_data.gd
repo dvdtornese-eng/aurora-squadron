@@ -23,6 +23,7 @@ extends Resource
 @export var start_bombs := 2
 @export var max_bombs := 3
 @export var start_missiles := 3
+@export var max_missiles := 6
 ## Distanza da cui i bonus vengono attirati.
 @export var magnet := 70.0
 @export var shield_mult := 1.0
