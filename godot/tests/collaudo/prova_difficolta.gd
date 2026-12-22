@@ -2,13 +2,15 @@ extends SceneTree
 ## Misura della difficoltà con un giocatore simulato imperfetto (pilota_umano.gd), sul terreno vero e senza schermo.
 ## godot --headless --path . --script res://tests/collaudo/prova_difficolta.gd -- pilota=vega quadro=3 livello=medio partite=4
 ##   immortale=1 rimette le vite a ogni ferita: si contano tutte le ferite del quadro e del boss, senza fermarsi alla sconfitta
-##   campagna=1  gioca dal quadro 1 all'11 e, quando perde, riprende dal quadro come fa «Retry»
+##   campagna=1  gioca dal quadro 1 all'11 e, quando perde, riprende dal boss se ci era arrivato, altrimenti dal quadro
+##   difficolta=easy|normal|ace   dal_boss=1 comincia dall'allarme del boss, come chi ci ritenta
 ## Stampa una riga JSON per ogni quadro giocato, preceduta da «DATI ».
 
 const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const MAX_TENTATIVI := 12
 
-var _opt := {"pilota": "vega", "quadro": "1", "livello": "medio", "partite": "3", "campagna": "0", "seme": "1", "campo": "640", "immortale": "0"}
+var _opt := {"pilota": "vega", "quadro": "1", "livello": "medio", "partite": "3", "campagna": "0", "seme": "1", "campo": "640", "immortale": "0",
+	"difficolta": "normal", "dal_boss": "0"}
 var _d := {}
 
 
@@ -21,7 +23,7 @@ func _init() -> void:
 		if _opt.campagna == "1":
 			_campagna(seme)
 		else:
-			_quadro(seme, int(_opt.quadro), {}, false)
+			_quadro(seme, int(_opt.quadro), {"boss": {}} if _opt.dal_boss == "1" else {}, false)
 	quit()
 
 
@@ -49,6 +51,7 @@ func _campagna(seme: int) -> void:
 ## Gioca da un quadro in avanti finché muore (o finisce il solo quadro chiesto).
 func _quadro(seme: int, da: int, ck: Dictionary, avanti: bool, tentativo := 1) -> Dictionary:
 	var s := Sim.new(Campaign.pilot(StringName(_opt.pilota)))
+	s.set_mode(Difficulty.of(StringName(_opt.difficolta)))
 	s.field_h = float(_opt.campo)
 	s.rng.seed = seme
 	s.terrain_factory = func(stage: StageData) -> TerrainMap: return SceneryTerrain.new(SceneryMap.open(stage.scenery_id()))

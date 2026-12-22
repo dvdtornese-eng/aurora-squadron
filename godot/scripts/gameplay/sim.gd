@@ -60,10 +60,17 @@ const CLIMB := 0.92
 ## Una comparsa senza posto ci riprova ogni tante unità di strada, e per quante al massimo.
 const RETRY_EVERY := 24.0
 const RETRY_FOR := 400.0
+## Chi riparte dal boss ha almeno quest'arma e la corazza al massimo: senza, il boss sarebbe un muro.
+const BOSS_RETRY_GUN := 4
+## Secondi tra l'allarme e il boss in posizione: l'arma potenziata comincia a scadere solo dopo.
+const BOSS_ENTRY := 6.4
 
 # ---- impostazione ----
 var pilot: PilotData
 var stage: StageData
+var mode := Difficulty.of(&"normal")
+## La difficoltà più bassa con cui si è volata questa campagna.
+var flown_on := &"normal"
 var terrain := TerrainMap.new()
 ## Chi crea la mappa del terreno per un quadro: (StageData) -> TerrainMap. Senza, è mare aperto.
 var terrain_factory := Callable()
@@ -101,7 +108,10 @@ var mission: Mission
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
+## Come si era all'inizio del quadro e, da quando suona l'allarme, sotto «boss», come si era lì.
 var checkpoint: Dictionary = {}
+## Vero se in questo quadro si è ripartiti dal boss.
+var from_boss := false
 
 # ---- in campo ----
 var player := Player.new()
@@ -192,24 +202,63 @@ func _init(pilot_data: PilotData) -> void:
 	boost_time = K.BOOST_TIME * pilot.boost_mult
 
 
+## Da chiamare prima di `start`: in volo la difficoltà non cambia.
+func set_mode(m: Difficulty) -> void:
+	mode = m
+	flown_on = m.id
+	lives = pilot.armor + m.armor
+	max_lives = lives + 2
+
+
 # ================= inizio e quadri =================
 
+## `from` è un punto di ripresa. Se contiene «boss» si salta il quadro e si riparte dal suo allarme.
 func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
 	playing = true
 	if not from.is_empty():
-		points = int(from.get("points", 0))
 		_distance_before = float(from.get("distance", 0.0))
-		bombs = clampi(int(from.get("bombs", 0)), bombs, pilot.max_bombs)
-		missile_stock = maxi(missile_stock, int(from.get("missiles", 0)))
-		coin_count = int(from.get("coins", 0))
-		best_combo = int(from.get("combo", 0))
+		flown_on = Difficulty.easier(mode.id, StringName(str(from.get("mode", mode.id))))
+		_equip(from)
 	_enter_stage(number)
-	if with_tutorial and number == 1:
+	if from.has("boss"):
+		_skip_to_boss(from.boss)
+	elif with_tutorial and number == 1:
 		tutorial = Tutorial.new()
 		brief_t = 0.0
 		banner_t = 0.0
 		set_phase(Phase.TUTORIAL)
 		tutorial_changed.emit(tutorial.current())
+
+
+func _equip(from: Dictionary) -> void:
+	points = int(from.get("points", 0))
+	bombs = clampi(int(from.get("bombs", 0)), bombs, pilot.max_bombs)
+	missile_stock = maxi(missile_stock, int(from.get("missiles", 0)))
+	coin_count = int(from.get("coins", 0))
+	best_combo = int(from.get("combo", 0))
+
+
+func _skip_to_boss(from: Dictionary) -> void:
+	from_boss = true
+	_equip(from)
+	boost = maxi(int(from.get("gun", 1)), BOSS_RETRY_GUN) - 1
+	boost_t = boost_time + BOSS_ENTRY
+	lives = max_lives
+	scroll = stage_length
+	next_cue = script_cues.size()
+	speed = Campaign.speed_max(level)
+	intensity = 1.0
+	difficulty = Campaign.difficulty_max(level)
+	brief_t = 0.0
+	_meet_boss()
+
+
+## Suona l'allarme: da qui in poi chi cade può ripartire dal boss.
+func _meet_boss() -> void:
+	checkpoint.boss = _equipment()
+	checkpoint.boss.gun = gun_level()
+	set_phase(Phase.WARN)
+	show_banner("WARNING", "GIANT ENEMY INBOUND", 3.2)
 
 
 func skip_tutorial() -> void:
@@ -241,6 +290,7 @@ func _end_tutorial() -> void:
 func _enter_stage(number: int) -> void:
 	_distance_before += scroll
 	level = clampi(number, 1, Campaign.STAGE_COUNT)
+	from_boss = false
 	stage = Campaign.stage(level)
 	scroll = 0.0
 	stage_origin = 0.0
@@ -272,10 +322,13 @@ func _enter_stage(number: int) -> void:
 
 
 func _checkpoint_at(number: int, distance: float) -> Dictionary:
-	return {
-		"stage": number, "points": points, "distance": distance, "bombs": bombs,
-		"missiles": missile_stock, "coins": coin_count, "combo": best_combo,
-	}
+	var ck := _equipment()
+	ck.merge({"stage": number, "distance": distance, "mode": String(flown_on)})
+	return ck
+
+
+func _equipment() -> Dictionary:
+	return {"points": points, "bombs": bombs, "missiles": missile_stock, "coins": coin_count, "combo": best_combo}
 
 
 ## Quello che si avrà all'inizio del prossimo quadro, a quadro finito.
@@ -320,8 +373,8 @@ func step(dt: float) -> void:
 	_step_scroll(dt)
 	_step_timers(dt)
 	enemies_may_fire = playing and (phase == Phase.RUN or phase == Phase.BOSS)
-	shot_speed = 90.0 + 95.0 * minf(1.0, difficulty)
-	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.0, difficulty)))
+	shot_speed = (90.0 + 95.0 * minf(1.0, difficulty)) * mode.shot_speed
+	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.0, difficulty))) / mode.fire_rate
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
 		player.move(dt, input_axis.clamp(-Vector2.ONE, Vector2.ONE), input_target, pilot.speed, field_h)
@@ -363,8 +416,7 @@ func _step_phase(dt: float) -> void:
 			intensity = clampf(p / CLIMB, 0.0, 1.0)
 			difficulty = lerpf(Campaign.difficulty_min(level), Campaign.difficulty_max(level), intensity)
 			if p >= 1.0:
-				set_phase(Phase.WARN)
-				show_banner("WARNING", "GIANT ENEMY INBOUND", 3.2)
+				_meet_boss()
 		Phase.WARN:
 			phase_t += dt
 			if phase_t > 3.4:
@@ -499,6 +551,13 @@ func progress() -> float:
 
 func total_distance() -> int:
 	return roundi(_distance_before + scroll)
+
+
+## Dà punti al giocatore secondo la difficoltà. Restituisce quelli veri, da scrivere sullo schermo.
+func add_points(base: float) -> int:
+	var v := roundi(base * mode.score)
+	points += v
+	return v
 
 
 ## Punti fatti dall'inizio di questo quadro.

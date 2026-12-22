@@ -1,7 +1,7 @@
 class_name AircraftSpin
 extends Control
 ## L'aereo dell'hangar: 36 viste a 10 gradi l'una, da girare con il dito, il mouse o le frecce.
-## Tiene in memoria solo l'aereo mostrato.
+## Tiene in memoria solo l'aereo mostrato. Sul web le viste degli altri aerei arrivano dopo l'hangar: intanto c'è il disegno del menu.
 
 const FOLDER := "res://assets/hangar/"
 
@@ -11,18 +11,33 @@ var zoom := 1.6
 var sway := 1.0
 var _info: Dictionary = {}
 var _sheets: Array[Texture2D] = []
+var _sprite: StringName = &""
+var _still: Texture2D
 var _speed := 0.0
 var _target := NAN
 var _t := randf() * 10.0
 var _grabbed := false
 
 
+func _ready() -> void:
+	ExtraPack.mounted.connect(func(_pack: StringName) -> void:
+		if _sheets.is_empty() and not _sprite.is_empty():
+			show_aircraft(_sprite))
+
+
 func show_aircraft(sprite: StringName, spin_in := true) -> void:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "manifest.json"))
 	_info = all[String(sprite)]
+	_sprite = sprite
 	_sheets.clear()
-	for file: String in _info.files:
-		_sheets.append(load(FOLDER + file))
+	_still = null
+	if ResourceLoader.exists(FOLDER + String(_info.files[0])):
+		for file: String in _info.files:
+			_sheets.append(load(FOLDER + file))
+	else:
+		ExtraPack.hurry(ExtraPack.GALLERY)
+		if ResourceLoader.exists(FlightView.FOLDER % sprite):
+			_still = load(FlightView.FOLDER % sprite)
 	yaw = 0.0
 	_speed = 0.0
 	_target = NAN
@@ -65,15 +80,19 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if _sheets.is_empty():
+	if _sheets.is_empty() and _still == null:
 		return
-	var n := posmod(roundi(yaw / float(_info.yaw_step)), int(_info.frames))
-	var per := int(_info.per_file)
-	var tex := _sheets[mini(n / per, _sheets.size() - 1)]
-	var cell := Vector2(tex.get_width() / float(_info.cols), tex.get_height() / float(_info.rows))
-	var i := n % per
-	var src := Rect2(Vector2(i % int(_info.cols), i / int(_info.cols)) * cell, cell)
 	var calm := 0.0 if Settings.reduced_motion else sway
 	draw_set_transform(size / 2.0 + Vector2(4.0 * sin(_t * 0.7), 7.0 * sin(_t * 1.1)) * calm, deg_to_rad(0.9 * sin(_t * 0.83)) * calm, Vector2.ONE * zoom)
-	draw_texture_rect_region(tex, Rect2(-cell / 2.0, cell), src)
+	if _sheets.is_empty():
+		var room := Vector2(_info.w, _info.h) * float(_info.scale)
+		var still := _still.get_size() * minf(room.x / _still.get_width(), room.y / _still.get_height())
+		draw_texture_rect(_still, Rect2(-still / 2.0, still), false)
+	else:
+		var n := posmod(roundi(yaw / float(_info.yaw_step)), int(_info.frames))
+		var per := int(_info.per_file)
+		var tex := _sheets[mini(n / per, _sheets.size() - 1)]
+		var cell := Vector2(tex.get_width() / float(_info.cols), tex.get_height() / float(_info.rows))
+		var i := n % per
+		draw_texture_rect_region(tex, Rect2(-cell / 2.0, cell), Rect2(Vector2(i % int(_info.cols), i / int(_info.cols)) * cell, cell))
 	draw_set_transform(Vector2.ZERO)

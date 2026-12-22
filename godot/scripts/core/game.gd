@@ -7,7 +7,7 @@ signal state_changed(state: State)
 signal run_preparing
 ## Una partita nuova è pronta: `sim` è già quella nuova.
 signal run_started
-## Partita finita: { score, distance, gun, stage, pilot, combo, coins, won, record }.
+## Partita finita: { score, distance, gun, stage, pilot, combo, coins, mode, boss, won, record }; `boss` è vero se si può ripartire da lì.
 signal run_ended(run: Dictionary)
 
 enum State { MENU, PLAY, PAUSE, OVER }
@@ -19,6 +19,8 @@ var last_run: Dictionary = {}
 var field_h := K.H
 ## Monete di questa partita già contate nel profilo.
 var _coins_banked := 0
+## La riga di questo volo nel registro, se è già finito una volta contro il boss.
+var _log_line: Dictionary = {}
 
 
 func _ready() -> void:
@@ -47,17 +49,27 @@ func skip_tutorial() -> void:
 		sim.skip_tutorial()
 
 
-## Riparte dall'inizio dell'ultimo quadro raggiunto, con quello che si aveva allora.
+## Riparte dall'inizio dell'ultimo quadro raggiunto, o dal suo boss se ci si era arrivati, con quello che si aveva allora.
 func resume_checkpoint() -> void:
 	var ck := Profile.checkpoint
 	_begin(int(ck.get("stage", 1)), ck)
 
 
-## Ripete il quadro in cui la partita è finita.
+## Ripete dall'inizio il quadro in cui la partita è finita.
 func retry_stage() -> void:
-	var ck: Dictionary = sim.checkpoint if sim != null else {}
+	var ck: Dictionary = sim.checkpoint.duplicate() if sim != null else {}
+	ck.erase("boss")
 	_close_defeat()
 	_begin(int(ck.get("stage", 1)), ck)
+
+
+## Ripete solo il boss. Vale come lo stesso volo: nel registro resta una riga sola, la migliore.
+func retry_boss() -> void:
+	var ck := sim.checkpoint
+	_close_defeat()
+	var line := _log_line
+	await _begin(int(ck.stage), ck)
+	_log_line = line
 
 
 func pause() -> void:
@@ -88,12 +100,15 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -
 	run_preparing.emit()
 	sim = Sim.new(Campaign.pilot(Profile.pilot))
 	sim.field_h = field_h
+	sim.set_mode(Difficulty.of(Profile.difficulty))
+	_log_line = {}
 	sim.stage_started.connect(_on_stage_started)
 	sim.stage_cleared.connect(func(n: int) -> void: Profile.record_stage(n, sim.stage_points()))
 	sim.mission_ended.connect(func(m: Mission) -> void: Profile.record_mission(sim.level, m.saved()))
+	sim.phase_changed.connect(_on_phase_changed)
 	sim.tutorial_changed.connect(_on_tutorial_changed)
 	sim.finished.connect(_on_finished)
-	_coins_banked = int(ck.get("coins", 0))
+	_coins_banked = int(ck.get("boss", ck).get("coins", 0))
 	run_started.emit()
 	sim.start(stage, ck, training)
 	_set_state(State.PLAY)
@@ -104,6 +119,11 @@ func _on_stage_started(n: int) -> void:
 		save_progress(n, sim.checkpoint)
 
 
+func _on_phase_changed(phase: Sim.Phase) -> void:
+	if phase == Sim.Phase.WARN:
+		save_progress(sim.level, sim.checkpoint)
+
+
 ## Il punto di ripresa porta con sé le monete, quindi si contano in quel momento e non di nuovo a fine partita.
 func save_progress(n: int, ck: Dictionary) -> void:
 	_bank_coins()
@@ -112,7 +132,7 @@ func save_progress(n: int, ck: Dictionary) -> void:
 
 func _bank_coins() -> void:
 	Profile.add_coins(maxi(0, sim.coin_count - _coins_banked))
-	_coins_banked = sim.coin_count
+	_coins_banked = maxi(_coins_banked, sim.coin_count)
 
 
 func _on_tutorial_changed(step: StringName) -> void:
@@ -131,8 +151,11 @@ func _record(won: bool) -> void:
 	last_run = {
 		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.level,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
+		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
 	}
-	last_run.record = Profile.record_run(last_run)
+	last_run.record = Profile.record_run(last_run, _log_line)
+	if _log_line.is_empty() or last_run.score >= _log_line.score:
+		_log_line = last_run
 
 
 func _set_state(s: State) -> void:

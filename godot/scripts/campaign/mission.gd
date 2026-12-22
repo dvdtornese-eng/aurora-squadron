@@ -107,8 +107,7 @@ func _finish(s: Sim) -> void:
 		s.show_banner("CONVOY LOST" if data.kind == MissionData.Kind.ESCORT else "BASE LOST", "NONE SAVED", 2.6)
 	else:
 		var all := n == allies.size()
-		reward = REWARD * s.level * n * (2 if all else 1)
-		s.points += reward
+		reward = s.add_points(REWARD * s.level * n * (2 if all else 1))
 		for a in allies:
 			if not a.dead:
 				Combat.spawn_coins(s, a.x, minf(a.y, s.player.y), COINS)

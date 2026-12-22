@@ -32,6 +32,7 @@ func _vai() -> void:
 	_siluro_abbattuto()
 	_bomba_del_giocatore()
 	_alleato_perso()
+	_premio()
 	_salto()
 	_ripetibile()
 	_profilo()
@@ -248,6 +249,22 @@ func _alleato_perso() -> void:
 			s.mission.hit(s, b, Vector2(b.x, b.y))
 	s.step(DT)
 	_regola(s.mission.state == Mission.State.OVER, "Persi tutti, la missione finisce subito e il quadro riparte", s.mission.state)
+
+
+## Il premio segue la difficoltà come ogni altro punto, e la scritta dice quello vero.
+func _premio() -> void:
+	var visti: Array[int] = []
+	for modo: StringName in Difficulty.IDS:
+		var s := Sim.new(Campaign.pilot(&"vega"))
+		s.set_mode(Difficulty.of(modo))
+		s.terrain_factory = SceneryTerrain.for_stage
+		s.start(5)
+		_alla_missione(s)
+		var prima := s.points
+		s.mission._finish(s)
+		_regola(s.points - prima == s.mission.reward, "Il premio scritto è quello dato («%s»)" % modo, "%d, %d" % [s.points - prima, s.mission.reward])
+		visti.append(s.mission.reward)
+	_regola(visti[0] * 2 == visti[1] and visti[2] * 2 == visti[1] * 3, "Il premio segue la difficoltà: metà, intero, una volta e mezza", visti)
 
 
 ## Chi riparte dal boss arriva con la strada già fatta: la missione non deve cominciare in ritardo.

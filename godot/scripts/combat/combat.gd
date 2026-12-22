@@ -18,14 +18,12 @@ static func score(s: Sim, points: int, x: float, y: float) -> void:
 		s.multiplier_flash = 0.7
 		s.pop(x, y - 18.0, "COMBO x%s" % String.num(m, 1).trim_suffix(".0"), Color("ff5fd2"), 16, 0.9)
 		s.combo_raised.emit(m)
-	var v := roundi(points * m)
-	s.points += v
+	var v := s.add_points(points * m)
 	s.pop(x, y, "+" + K.fmt_int(v), Color("ffd36b") if m > 1.0 else Color.WHITE, 14 if m > 1.0 else 12)
 
 
 static func _bonus(s: Sim, e: Enemy, label: String, points: int, lift: float, color: Color) -> void:
-	s.points += points
-	s.pop(e.x, e.y - lift, "%s +%s" % [label, K.fmt_int(points)], color, 15, 1.1)
+	s.pop(e.x, e.y - lift, "%s +%s" % [label, K.fmt_int(s.add_points(points))], color, 15, 1.1)
 	s.group_destroyed.emit(e)
 
 
@@ -308,8 +306,7 @@ static func step_coins(s: Sim, dt: float) -> void:
 		if s.playing and d < 16.0:
 			c.taken = true
 			s.coin_count += 1
-			var v := roundi(10.0 * s.level * s.multiplier)
-			s.points += v
+			var v := s.add_points(10.0 * s.level * s.multiplier)
 			s.coin_picked.emit(Vector2(c.x, c.y))
 			if s.rng.randf() < 0.35:
 				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)

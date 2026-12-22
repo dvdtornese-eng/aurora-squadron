@@ -5,7 +5,7 @@ extends Node
 ## usa un proprio generatore casuale e non tocca mai collisioni, punteggio, Engine.time_scale o la simulazione.
 ## Vedi docs/VFX.md.
 
-## Un effetto è partito: utile per agganciare suoni e vibrazione.
+## Un effetto è partito: utile per agganciare suoni.
 signal played(id: StringName, position: Vector2, scale: float)
 signal hit_stop_started
 signal hit_stop_ended

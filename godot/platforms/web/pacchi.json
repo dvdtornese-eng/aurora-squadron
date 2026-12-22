@@ -4,10 +4,32 @@
 		"assets/audio/musica/*",
 		"assets/audio/effetti/*.ogg"
 	],
+	"menu": [
+		"assets/audio/musica_web/menu_*",
+		"assets/ui/art/flight/airacobra.*",
+		"assets/ui/art/flight/dauntless.*",
+		"assets/ui/art/flight/devastator.*",
+		"assets/ui/art/flight/warhawk.*",
+		"assets/ui/art/flight/lightning.*"
+	],
+	"gallery": [
+		"assets/hangar/airacobra_*",
+		"assets/hangar/dauntless_*",
+		"assets/hangar/devastator_*",
+		"assets/hangar/warhawk_*",
+		"assets/hangar/lightning_*"
+	],
 	"hangar": [
 		"assets/hangar/*",
 		"assets/ui/art/hangar_*",
 		"assets/ui/art/portraits/*"
+	],
+	"planes": [
+		"assets/aircraft/airacobra*",
+		"assets/aircraft/dauntless*",
+		"assets/aircraft/devastator*",
+		"assets/aircraft/warhawk*",
+		"assets/aircraft/lightning*"
 	],
 	"music": [
 		"assets/audio/musica_web/teatro_01_*",
