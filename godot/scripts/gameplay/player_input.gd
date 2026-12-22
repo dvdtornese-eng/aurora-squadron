@@ -7,7 +7,7 @@ enum Device { MOUSE, TOUCH, KEYBOARD, GAMEPAD }
 
 signal device_changed(device: Device)
 
-var sim: Sim
+var sim: Sim: set = _set_sim
 ## Trasforma un punto dello schermo in un punto del campo.
 var to_field := Callable()
 var device := first_device()
@@ -33,6 +33,17 @@ func _use(d: Device) -> void:
 
 func release() -> void:
 	_finger = -1
+
+
+func _set_sim(value: Sim) -> void:
+	if value != null and value != sim:
+		value.stage_started.connect(_on_stage_started)
+	sim = value
+
+
+## Il quadro nuovo rimette l'aereo al centro: un dito rimasto giù lo guida da lì.
+func _on_stage_started(_n: int) -> void:
+	_grab = Vector2(sim.player.x, sim.player.y) - _touch
 
 
 func _process(_delta: float) -> void:

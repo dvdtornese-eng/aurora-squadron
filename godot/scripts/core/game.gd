@@ -56,6 +56,7 @@ func resume_checkpoint() -> void:
 ## Ripete il quadro in cui la partita è finita.
 func retry_stage() -> void:
 	var ck: Dictionary = sim.checkpoint if sim != null else {}
+	_close_defeat()
 	_begin(int(ck.get("stage", 1)), ck)
 
 
@@ -70,9 +71,14 @@ func resume() -> void:
 
 
 func to_menu() -> void:
-	if sim != null and sim.take_defeat():      # si esce mentre l'aereo sta cadendo: la partita vale lo stesso
-		_record(false)
+	_close_defeat()
 	_set_state(State.MENU)
+
+
+## Si esce o si ricomincia mentre l'aereo sta cadendo: la partita vale lo stesso.
+func _close_defeat() -> void:
+	if sim != null and sim.take_defeat():
+		_record(false)
 
 
 func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done) -> void:

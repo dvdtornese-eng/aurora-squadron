@@ -21,6 +21,7 @@ func _vai() -> void:
 	await _continua()
 	await _monete()
 	await _primato()
+	await _ricomincia_cadendo()
 	_dissolvenza()
 	_finale()
 	_cadenza()
@@ -99,6 +100,16 @@ func _primato() -> void:
 			"salvati %d, fatti %d, entrato con 50000" % [salvato, s.stage_points()])
 
 
+## RESTART STAGE mentre l'aereo sta cadendo: la partita appena persa va nel registro come le altre.
+func _ricomincia_cadendo() -> void:
+	_profilo_nuovo()
+	await _game._begin(2, {"stage": 2, "points": 50000})
+	var prima: int = _profile.runs_played
+	_game.sim.lose()
+	await _game.retry_stage()
+	_regola(_profile.runs_played == prima + 1, "RESTART STAGE durante la caduta registra la partita", "partite %d → %d" % [prima, _profile.runs_played])
+
+
 ## La dissolvenza dopo STAGE CLEAR dura 0,9 s e i caccia lanciati dalla portaerei sono ancora in volo.
 func _dissolvenza() -> void:
 	var s := _sim(1)
@@ -159,6 +170,22 @@ func _dito() -> void:
 	_manda(ingresso, _tocco(1, Vector2(300, 400), true))
 	var guida: int = ingresso._finger
 	_regola(guida == 1, "Alzato il dito alla sconfitta, nella partita nuova il dito nuovo guida l'aereo", "guida il dito %d invece di 1" % guida)
+	# Il dito resta giù mentre si passa al quadro dopo, che rimette l'aereo al centro: da lì si riparte, senza salti.
+	var s: Sim = _sim(1)
+	ingresso.sim = s
+	_manda(ingresso, _tocco(1, Vector2(300, 400), false))
+	_manda(ingresso, _tocco(1, Vector2(300, 400), true))
+	s.player.x = 40.0
+	s.player.y = 300.0
+	_manda(ingresso, _tocco(1, Vector2(300, 400), true))
+	s._enter_stage(2)
+	var mossa := InputEventScreenDrag.new()
+	mossa.index = 1
+	mossa.position = Vector2(302, 400)
+	mossa.relative = Vector2(2, 0)
+	_manda(ingresso, mossa)
+	var salto := s.input_target.distance_to(Vector2(s.player.x, s.player.y))
+	_regola(salto < 5.0, "Con il dito giù al cambio di quadro l'aereo non salta", "salto di %.0f unità per 2 punti di dito" % salto)
 	ingresso.free()
 
 

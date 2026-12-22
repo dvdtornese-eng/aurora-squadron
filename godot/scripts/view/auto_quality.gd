@@ -93,7 +93,10 @@ func effects() -> int:
 		Settings.Quality.MEDIUM: return Vfx.Quality.MEDIUM
 		Settings.Quality.HIGH: return Vfx.Quality.HIGH
 		Settings.Quality.ULTRA: return Vfx.Quality.ULTRA
-	return [Vfx.Quality.HIGH, Vfx.Quality.MEDIUM, Vfx.Quality.MEDIUM, Vfx.Quality.LOW][level]
+	# Nel browser del telefono si parte senza luci e onde d'urto: metà degli shader da preparare prima del primo decollo.
+	if level == 0 and not DeviceProfile.phone_browser():
+		return Vfx.Quality.HIGH
+	return Vfx.Quality.LOW if level == LAST else Vfx.Quality.MEDIUM
 
 
 func scenery() -> WorldScenery.Quality:

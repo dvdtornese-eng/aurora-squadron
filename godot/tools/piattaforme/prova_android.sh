@@ -42,5 +42,6 @@ apri; sleep 10; scatta ritorno
 adb logcat -d -s godot:V AndroidRuntime:E DEBUG:F > "$foto/android.log"
 adb shell am force-stop $pacco
 avvia; scatta secondo_avvio
-if grep -nE " E godot|FATAL|SCRIPT ERROR" "$foto/android.log" | head -20 | grep .; then echo "Errori nel registro del gioco"; exit 1; fi
+# Il telefono simulato non rilegge dalla memoria gli shader delle particelle già compilati e li ricompila: Godot lo segna come errore, non lo è.
+if grep -nE " E godot|FATAL|SCRIPT ERROR" "$foto/android.log" | grep -vE "Failed to load cached shader, recompiling|at: _load_from_cache" | head -20 | grep .; then echo "Errori nel registro del gioco"; exit 1; fi
 echo "TUTTO BENE"
