@@ -1,6 +1,6 @@
 # Aurora Squadron 2D (Godot): costruisce le versioni per Windows, macOS, Linux, Android e il progetto per iPhone, poi le avvia davvero:
 # un computer Windows, un Mac, un telefono Android 16 simulato, un iPhone e un iPad simulati. Alla fine restano le fotografie dello schermo.
-# Parte a mano (Actions → Run workflow), con un'etichetta aurora-2d-v… e quando una pull request cambia ciò che riguarda le piattaforme.
+# Parte solo a mano (Actions → Run workflow) o con un'etichetta aurora-2d-v…: si lavora sulla versione web e i Mac di GitHub servono a lei.
 # Non pubblica nulla: né nei negozi né tra i rilasci. Il repository è pubblico, quindi i minuti sono gratuiti.
 name: Aurora 2D, versioni da scaricare
 
@@ -8,13 +8,6 @@ on:
   workflow_dispatch: {}
   push:
     tags: ['aurora-2d-v*']
-  pull_request:
-    paths:
-      - '.github/workflows/aurora-2d-versioni.yml'
-      - 'godot/export_presets.cfg'
-      - 'godot/platforms/icone/**'
-      - 'godot/scripts/services/device_profile.gd'
-      - 'godot/tools/piattaforme/**'
 
 concurrency:
   group: aurora-2d-versioni-${{ github.ref }}

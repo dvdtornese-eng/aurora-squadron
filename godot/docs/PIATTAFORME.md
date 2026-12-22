@@ -35,17 +35,20 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
   piccolo e lasciare l'interfaccia a piena risoluzione.
 
 ## Stato
-22 dicembre 2026. «GitHub» è `aurora-2d-versioni.yml`, che lascia le fotografie dello schermo per tre giorni.
+**Fermo dal 22 dicembre 2026**: Davide ha scelto di lavorare solo sulla versione web. Qui c'è il punto a cui si è arrivati, per riprendere.
+
+«GitHub» è `aurora-2d-versioni.yml`, che lascia le fotografie dello schermo per tre giorni.
 
 | Versione | Provata su | Esito |
 |---|---|---|
 | Windows | computer Windows di GitHub, senza scheda grafica | titolo, menu, hangar, volo, pausa, secondo avvio: a posto. Velocità non misurabile |
 | macOS | Mac di GitHub (disegna con ANGLE) | come Windows, 60 fotogrammi al secondo; «Esci» chiude il gioco |
 | macOS | MacBook Pro M3 Pro, 3456×2234 a 120 Hz, dall'editor | media 103-114 fotogrammi al secondo; circa 1 su 100 dura più di 25 ms: misura fatta prima di `ShaderWarmup`, da ripetere. ANGLE non li toglie e va più lento: si resta su OpenGL |
+| macOS | Mac virtuale di GitHub (ANGLE), quadro 11 prima e dopo `ShaderWarmup` | prima: un blocco di 0,7-1 s alla prima esplosione in 4 voli su 4. Dopo: in 6 voli su 7 il fotogramma peggiore va da 0,13 a 0,36 s; nel settimo uno da 0,67 s, momento non registrato. I fotogrammi lunghi rimasti cambiano punto a ogni volo, quasi sempre senza un evento del gioco accanto, su una macchina molto carica: da rimisurare su un Mac vero. Dare ai campioni lo stesso formato di vertici del volo non cambia niente |
 | Linux | desktop virtuale, disegno con il processore | titolo, menu, hangar, volo, pausa: a posto; schermo intero al primo avvio e F per la finestra |
 | Android | Android 16 simulato | titolo, menu, hangar, volo e trascinamento con il dito a posto; uscendo dal gioco si mette in pausa da solo; circa 460 MB. Velocità non misurabile |
 | Android Play (AAB) | – | costruito, non installato |
-| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone 16 Pro Max e un iPad Pro 11 simulati titolo e hangar sono a posto, anche sotto la tacca. Il volo è da vedere: il simulatore disegna con il processore ed è molto lento |
+| iPhone e iPad | Xcode 26.6 | si compila per i dispositivi veri; su un iPhone 16 Pro Max e un iPad Pro 11 simulati titolo e hangar sono a posto, anche sotto la tacca. **Il volo non si è mai visto**: il decollo resta al 60% per circa due minuti (poi la prova finisce), cioè da quando si comincia a disegnare il mondo (`view.show()` in `main.gd`). Il simulatore disegna con il processore: può essere solo lentezza o un blocco vero, non si sa. Da capire prima di un'app per iPhone |
 | Steam | – | `carica.sh` con `PROVA=1` prepara i tre depositi; nessun invio |
 
 Mai provati: telefono vero, controller vero, gli eseguibili su un computer con scheda grafica diversa dal Mac.
