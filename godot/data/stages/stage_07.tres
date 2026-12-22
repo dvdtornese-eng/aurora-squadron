@@ -11,4 +11,4 @@ world = 1
 look = &"jungle"
 boss_type = &"nightwing"
 boss_name = "G5N LIZ HEAVY BOMBER"
-screenplay = "air:loop flak lull train fighters air:spiral darts lull column bomber air:twin lull train fighters flak air:dloop mix finale"
+screenplay = "air:loop flak column debut:tank_heavy lull fighters air:spiral darts flak heli debut:train lull bomber ground air:twin mix finale"

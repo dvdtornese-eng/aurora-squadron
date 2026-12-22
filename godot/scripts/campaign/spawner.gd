@@ -6,31 +6,34 @@ const Kind := Enemy.Kind
 ## Tipi di squadriglia, dal più debole: vita e nome crescono insieme.
 const SQUAD_IDS: Array[StringName] = [&"hornet", &"wasp", &"ghost", &"reaper"]
 const SQUAD_HP: Array[int] = [1, 2, 2, 3]
-const FREE_PATHS: Array[StringName] = [&"snake", &"zig", &"split", &"swoop", &"split", &"loop", &"cross", &"fan", &"fan", &"spiral", &"dloop", &"twin", &"dloop"]
 
 
-static func run_cue(s: Sim, c: Screenplay.Cue) -> void:
+## Falso se per ora non c'è posto: una nave sopra un'isola, un treno dove il binario non passa.
+static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 	var rng := Mulberry.new(c.rng_seed)
 	var first_air := s.air.size()
 	var first_ground := s.ground.size()
+	if c.action == &"train" and c.top and not _rail_ready(s):
+		return false
 	match c.action:
-		&"formation": formation(s, rng, c.arg, c.arg2)
+		&"formation": formation(s, rng, c.arg, c.arg2, c.tier, c.top)
 		&"jet": jet(s, rng)
 		&"pair":
 			jet(s, rng)
 			jet(s, rng)
 		&"dart": dart(s, rng)
-		&"heli": heli(s, rng)
+		&"heli": heli(s, rng, c.tier > 0, c.top)
 		&"fighter": fighter(s, rng)
 		&"bomber": bomber(s, rng)
-		&"ground": ground(s, rng, c.arg)
-		&"column": column(s, rng, c.arg, c.arg2)
+		&"ground": ground(s, rng, c.arg, c.tier > 0, c.top)
+		&"column": column(s, rng, c.arg, c.arg2, c.tier > 0)
 		&"train": train(s, rng)
 		&"ship": ship(s, rng, c.arg)
 	for i in range(first_air, s.air.size()):
 		s.air[i].luck = rng.randf()
 	for i in range(first_ground, s.ground.size()):
 		s.ground[i].luck = rng.randf()
+	return s.air.size() > first_air or s.ground.size() > first_ground
 
 
 static func _pick(rng: Mulberry, a: float, b: float) -> float:
@@ -39,15 +42,12 @@ static func _pick(rng: Mulberry, a: float, b: float) -> float:
 
 # ================= aria =================
 
-static func formation(s: Sim, rng: Mulberry, path: StringName, fixed_count := 0) -> void:
+## `best` è il tipo più forte ammesso; con `sure` arriva proprio quello.
+static func formation(s: Sim, rng: Mulberry, path: StringName, fixed_count := 0, best := 0, sure := false) -> void:
 	var d := minf(1.0, s.difficulty)
-	if path == &"":
-		var allowed := 13 if d > 0.55 else 9 if d > 0.3 else 5 if d > 0.12 else 2
-		path = FREE_PATHS[int(rng.randf() * allowed)]
-	var n := fixed_count if fixed_count > 0 else mini(12, 5 + int(d * 6.0 + rng.randf() * 2.0))
-	var v := lerpf(100.0, 170.0, d)
-	var avail := 4 if s.level >= 8 else 3 if s.level >= 6 else 2 if s.level >= 3 else 1
-	var tier := avail - 1 if rng.randf() < 0.45 else int(rng.randf() * avail)
+	var n := fixed_count if fixed_count > 0 else mini(11, 4 + int(d * 6.5 + rng.randf() * 1.6))
+	var v := lerpf(72.0, 165.0, d)
+	var tier := best if rng.randf() < 0.45 or sure else int(rng.randf() * (best + 1))
 	s.announce(SQUAD_IDS[tier])
 	if path == &"cross":
 		for left: bool in [true, false]:
@@ -108,7 +108,7 @@ static func jet(s: Sim, rng: Mulberry) -> void:
 	var e := _enemy(Kind.JET, &"raptor", 2, 12.0, 60)
 	e.x = 60.0 + rng.randf() * (K.W - 120.0)
 	e.y = -24.0
-	e.v0 = 105.0 + 55.0 * minf(1.0, s.difficulty) + rng.randf() * 30.0
+	e.v0 = lerpf(80.0, 160.0, minf(1.0, s.difficulty)) + rng.randf() * 25.0
 	e.phase = rng.randf() * 6.0
 	e.cd = _pick(rng, 0.6, 0.9)
 	s.announce(e.id)
@@ -130,13 +130,13 @@ static func dart(s: Sim, rng: Mulberry) -> void:
 	var e := _enemy(Kind.DART, &"lancer", 2, 12.0, 120)
 	e.x = 50.0 + rng.randf() * 70.0 if rng.randf() < 0.5 else K.W - 50.0 - rng.randf() * 70.0
 	e.y = -30.0
-	e.v0 = 160.0
+	e.v0 = lerpf(110.0, 165.0, minf(1.0, s.difficulty))
 	s.announce(e.id)
 	s.add_air(e)
 
 
-static func heli(s: Sim, rng: Mulberry) -> void:
-	var heavy := s.level >= 6 and rng.randf() < 0.4
+static func heli(s: Sim, rng: Mulberry, may_be_heavy := false, sure := false) -> void:
+	var heavy := may_be_heavy and (rng.randf() < 0.4 or sure)
 	var e := _enemy(Kind.HELI, &"hammer" if heavy else &"gunship", 16 if heavy else 7, 16.0, 400 if heavy else 200)
 	e.heavy = heavy
 	e.x = 50.0 + rng.randf() * (K.W - 100.0)
@@ -154,7 +154,7 @@ static func fighter(s: Sim, rng: Mulberry) -> void:
 	var e := _enemy(Kind.FIGHTER, &"viper", 4 + s.level, 17.0, 150)
 	e.x = 50.0 + rng.randf() * (K.W - 100.0)
 	e.y = -30.0
-	e.v0 = 115.0 + 30.0 * minf(1.0, s.difficulty)
+	e.v0 = lerpf(90.0, 145.0, minf(1.0, s.difficulty))
 	e.cd = 1.6
 	s.announce(e.id)
 	s.add_air(e)
@@ -206,11 +206,8 @@ static func _in_sight(x: float) -> bool:
 	return x >= 14.0 and x <= K.W - 14.0
 
 
-## `what`: tank, turret o truck. In mare ogni mezzo diventa la nave corrispondente.
-static func ground(s: Sim, rng: Mulberry, what: StringName) -> void:
-	if s.stage.is_sea():
-		ship(s, rng, {&"tank": Enemy.Ship.TORPEDO, &"turret": Enemy.Ship.DESTROYER, &"truck": Enemy.Ship.GUNBOAT}[what])
-		return
+## `what`: tank, turret o truck.
+static func ground(s: Sim, rng: Mulberry, what: StringName, may_be_heavy := false, sure := false) -> void:
 	var wy := s.spawn_line()
 	var map := s.terrain
 	if what == &"truck":
@@ -232,14 +229,14 @@ static func ground(s: Sim, rng: Mulberry, what: StringName) -> void:
 			s.announce(&"flak")
 			s.add_ground(_vehicle(&"flak", Kind.TURRET, 6 + s.level, 13.0, 180, x, wy, _pick(rng, 1.0, 1.5)))
 			return
-		var heavy := s.level >= 6 and rng.randf() < 0.3
+		var heavy := may_be_heavy and (rng.randf() < 0.3 or sure)
 		var dir := rng.randf() * 6.28
 		var t := _tank(s, heavy, x, wy, _pick(rng, 1.5, 1.5), 260 if heavy else 120)
 		t.dir = dir
 		s.add_ground(t)
 		return
 	if what == &"tank" and _in_sight(map.road_x(wy)) and map.type_at(map.road_x(wy), wy) > TerrainMap.Ground.SHALLOW:
-		var t := _tank(s, s.level >= 6, map.road_x(wy), wy, 1.5, 150)
+		var t := _tank(s, may_be_heavy, map.road_x(wy), wy, 1.5, 150)
 		t.r = 13.0
 		t.on_road = true
 		s.add_ground(t)
@@ -249,16 +246,12 @@ static func ground(s: Sim, rng: Mulberry, what: StringName) -> void:
 
 
 ## Colonna sulla strada: camion davanti, carri dietro.
-static func column(s: Sim, rng: Mulberry, trucks: int, tanks: int) -> void:
-	if s.stage.is_sea():
-		for i in 3:
-			ship(s, rng, Enemy.Ship.TORPEDO)
-		return
+static func column(s: Sim, rng: Mulberry, trucks: int, tanks: int, may_be_heavy := false) -> void:
 	var wy := s.spawn_line()
 	var map := s.terrain
 	if not map.road_dry(wy, 200.0, 120.0):
 		for i in tanks + 1:
-			ground(s, rng, &"tank")
+			ground(s, rng, &"tank", may_be_heavy)
 		return
 	var x := map.road_x(wy)
 	s.announce(&"truck")
@@ -269,18 +262,30 @@ static func column(s: Sim, rng: Mulberry, trucks: int, tanks: int) -> void:
 		s.add_ground(e)
 		off += 24.0
 	for i in tanks:
-		var t := _tank(s, s.level >= 6 and i == tanks - 1, x, wy + off + 6.0, 1.5 + i * 0.4, 150)
+		var t := _tank(s, may_be_heavy and i == tanks - 1, x, wy + off + 6.0, 1.5 + i * 0.4, 150)
 		t.r = 13.0
 		t.on_road = true
 		s.add_ground(t)
 		off += 30.0
 
 
+static func _train_cars(s: Sim) -> int:
+	return 4 + mini(3, s.level / 3)
+
+
+## Il binario passa in campo, all'asciutto, per tutta la lunghezza del treno.
+static func _rail_ready(s: Sim) -> bool:
+	var wy := s.spawn_line()
+	var x := s.terrain.rail_x(wy)
+	return _in_sight(x) and _in_sight(s.terrain.rail_x(wy + (_train_cars(s) - 1) * 25.0)) \
+			and s.terrain.type_at(x, wy) > TerrainMap.Ground.SHALLOW
+
+
 static func train(s: Sim, rng: Mulberry) -> void:
 	var wy := s.spawn_line()
 	var map := s.terrain
-	var n := 4 + mini(3, s.level / 3)
-	if not _in_sight(map.rail_x(wy)) or not _in_sight(map.rail_x(wy + (n - 1) * 25.0)) or map.type_at(map.rail_x(wy), wy) <= TerrainMap.Ground.SHALLOW:
+	var n := _train_cars(s)
+	if not _rail_ready(s):
 		column(s, rng, 2, 1)
 		return
 	s.announce(&"train")

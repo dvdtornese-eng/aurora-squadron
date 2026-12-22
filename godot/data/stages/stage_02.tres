@@ -11,4 +11,4 @@ world = 1
 look = &"jungle"
 boss_type = &"reapers"
 boss_name = "ZERO FIGHTER ESCORT"
-screenplay = "column air:zig lull train jets flak air:swoop lull heli convoy air:split train lull jets column air:loop mix finale"
+screenplay = "air:snake jets debut:truck air:zig debut:tank ground lull debut:flak air:split column finale"

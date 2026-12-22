@@ -11,4 +11,4 @@ world = 2
 look = &"storm"
 boss_type = &"dread"
 boss_name = "IJN KIRISHIMA BATTLESHIP"
-screenplay = "flak air:spiral lull train fighters column air:dloop lull bomber heli darts air:twin lull flak train fighters air:cross mix finale"
+screenplay = "fleet air:spiral fighters subs flotilla lull air:dloop bomber heli darts fleet lull air:twin fighters subs bomber air:cross mix finale"

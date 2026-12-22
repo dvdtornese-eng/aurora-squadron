@@ -10,4 +10,4 @@ brief = "The central Pacific. Find the Japanese carrier force and protect the Am
 world = 2
 boss_type = &"carrier"
 boss_name = "AKAGI CARRIER GROUP"
-screenplay = "air:snake jets lull fighters ground air:loop train lull heli air:cross flak fighters lull convoy air:fan jets mix finale"
+screenplay = "air:zig naval debut:wasp jets debut:torpedo_boat air:loop lull debut:gunship naval air:fan mix finale"
