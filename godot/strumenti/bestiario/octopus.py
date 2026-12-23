@@ -37,19 +37,31 @@ def _ingranaggio(k, mat, x, y, z, r, denti, alto=2.4):
     k.piastra(pts, z, z + alto, mat, .3)
 
 
-@soggetto('octopus_arm', DIR, 142, 28, pxu=3, verso=1, detriti=False)
+@soggetto('octopus_arm', DIR, 30, 36, pxu=4, verso=1, detriti=False, voce=dict(anello=9.0, gomito='octopus_elbow'))
 def octopus_arm(k):
-    """Un braccio a segmenti: radice a sinistra. Blu notte, giunti d'ottone, una luce per segmento e le ventose sul bordo."""
+    """Un segmento del braccio (macchina a sinistra): tamburo blu notte, collare d'ottone, una luce e le ventose ai lati."""
     m = Polpo(k, seme=3)
-    x, r = [-66, -30, 10, 44, 65], [10.2, 8.8, 7.0, 5.2, 4.2]
-    k.tubo([(a, 0, -2) for a in x], [q * .72 for q in r], m.nero)
-    for i, a in enumerate(np.arange(-60, 66, 13.2)):
-        t = float(np.interp(a, x, r))
-        k.cil((a - 5.6, 0, 0), (a + 4.2, 0, 0), t, m.notte_liscia, r2=t * .92)
-        k.anello(a + 5.4, 0, 0, t * .82, t * .26, m.ottone, asse='x')
-        k.palla(a - .6, 0, t * .86, t * .26, m.viola, (1.9, 1, .7))
-        for q in (-1, 1):
-            k.palla(a - .6, q * t * .92, t * .12, t * .34, m.ottone, (1, .8, .9), seg=16)
+    k.cil((-7, 0, -2), (6, 0, -2), 9.2, m.nero, r2=8.4)
+    k.cil((-6, 0, 0), (5, 0, 0), 9.6, m.notte, r2=8.6)
+    k.anello(6.2, 0, 0, 7.8, 2.4, m.ottone, asse='x')
+    k.anello(-5.6, 0, 0, 9.4, 1.2, m.bronzo, asse='x')
+    k.palla(-.4, 0, 8.6, 2.6, m.viola, (1.8, 1, .7))
+    for x in (-3.4, 2.6):
+        k.palla(x, 0, 9.2, 1.0, m.ottone, seg=12)
+    for q in (-1, 1):
+        k.palla(-.4, q * 9.2, 1.4, 3.2, m.ottone, (1.1, .8, .9), seg=16)
+        k.palla(-.4, q * 10.8, 2.6, 1.5, m.ventosa, (1, 1, .8), seg=14)
+
+
+@soggetto('octopus_elbow', DIR, 34, 34, pxu=4, verso=1, detriti=False)
+def octopus_elbow(k):
+    """Il giunto a meta' braccio: un ingranaggio d'ottone con il perno acceso."""
+    m = Polpo(k, seme=9)
+    _ingranaggio(k, m.bronzo, 0, 0, 7, 13, 12, 3.0)
+    k.palla(0, 0, 9, 8.6, m.notte, (1, 1, .7))
+    k.anello(0, 0, 13.4, 5.6, 1.5, m.ottone)
+    k.palla(0, 0, 13, 4.0, m.viola, (1, 1, .7))
+    _chiodi(k, m, 7.4, 6, 12.6, 0, 0, .9)
 
 
 @soggetto('octopus_claw', DIR, 46, 50, pxu=3, verso=1, perno=(0, 17), detriti=False, relitto=True)

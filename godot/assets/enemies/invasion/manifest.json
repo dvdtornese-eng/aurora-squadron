@@ -1025,14 +1025,16 @@
  },
  "octopus_arm": {
   "file": "octopus_arm.webp",
-  "w": 142,
-  "h": 28,
-  "scale": 3,
+  "w": 30,
+  "h": 36,
+  "scale": 4,
   "frames": 1,
   "level": 0,
-  "span": 131.3,
-  "length": 24.0,
-  "piatto": 0.029
+  "span": 15.5,
+  "length": 24.5,
+  "anello": 9.0,
+  "gomito": "octopus_elbow",
+  "piatto": 0.037
  },
  "octopus_claw": {
   "file": "octopus_claw.webp",
@@ -1055,6 +1057,17 @@
   "h": 50,
   "scale": 3,
   "frames": 1
+ },
+ "octopus_elbow": {
+  "file": "octopus_elbow.webp",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 26.0,
+  "length": 26.0,
+  "piatto": 0.0
  },
  "octopus_gear": {
   "file": "octopus_gear.webp",

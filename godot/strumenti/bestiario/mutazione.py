@@ -878,18 +878,30 @@ def king_claw(k):
     _cirripedi(k, m, [(8, -16, 7, 2.2), (11.4, -12.6, 6.6, 1.4), (-13, 2, 7, 1.7)])
 
 
-@soggetto('king_arm', M_, 90, 20, pxu=3, verso=1, detriti=False)
+@soggetto('king_arm', M_, 32, 38, pxu=4, verso=1, detriti=False, voce=dict(anello=9.0, gomito='king_elbow'))
 def king_arm(k):
-    """Il braccio corazzato teso fra lo scafo e la chela: radice a sinistra."""
+    """Un anello del braccio corazzato (scafo a sinistra): il gioco ne infila tanti fino alla chela."""
     m = Mut(k, seme=10)
-    k.tubo([(-40, 0, 0), (0, 0, 0), (40, 0, 0)], [4.8, 4.4, 3.8], m.viola_liscio)
-    for x, lungo, r, mat in ((-27, 25, 7.6, m.viola), (0, 25, 7.0, m.bile), (26, 23, 6.4, m.viola)):
-        k.palla(x, 0, 1, 1.0, mat, (lungo / 2 + 1, r, r * .8))
-        for q in (1, -1):
-            k.spina(x, q * r * .72, 3, 4.6, 1.7, m.osso, (.7, q, .1))
-        k.palla(x, 0, r * .8 + .6, 1.7, m.acido, (1.8, 1, .5))
-    for x in (-13.5, 13.5):
-        k.anello(x, 0, 0, 5.0, 1.5, m.osso, asse='x')
+    k.carne([(-4, 0, -2, 9.5, (1, 1, .75)), (3, 0, -2, 9, (1, 1, .75))], m.viola, passo=.7, rilievo=1.0, scala=5)
+    pts = [(-8, -7.6), (-1, -9.4), (5, -6.4), (10, 0), (5, 6.4), (-1, 9.4), (-8, 7.6), (-5, 0)]
+    k.piastra(pts, 4, 7.4, m.bile, 1.2, gonfio=1.0)
+    k.tubo([(-6, 0, 9.6), (1, 0, 10.4), (8, 0, 7.6)], [1.1, 1.0, .2], m.osso)
+    for q in (-1, 1):
+        k.tubo([(-8, 8 * q, 1), (0, 9.6 * q, 2.4), (8, 7.6 * q, 1)], [1.2, 2.8, .9], m.viola_liscio)
+        k.spina(-2, 9.6 * q, 2, 6.4, 2.0, m.osso, (-.6, q, .1))
+    k.palla(1.5, 4.6, 8.4, 1.5, m.acido)
+
+
+@soggetto('king_elbow', M_, 36, 38, pxu=4, verso=1, detriti=False)
+def king_elbow(k):
+    """Il gomito del Re Annegato: un nodo d'osso con la lamiera inchiodata sopra."""
+    m = Mut(k, seme=14)
+    k.carne([(0, 0, -1, 10.5, (1.05, 1, .8))], m.viola, passo=.7, rilievo=1.2, scala=5)
+    k.anello(0, 0, 5.4, 7.2, 2.0, m.osso)
+    _lamiera(k, m, [(-6, -4.6), (3.6, -6), (6.4, 3), (-3.6, 6)], 7, 9.6, m.ruggine)
+    for q in (-1, 1):
+        k.spina(-4, 7.6 * q, 5, 10, 2.8, m.osso, (-.6, .75 * q, .2))
+    _cirripedi(k, m, [(3, 4, 10, 1.6)])
 
 
 @soggetto('king_leg', M_, 52, 28, pxu=3, verso=1, perno=(-21, 0), detriti=False)

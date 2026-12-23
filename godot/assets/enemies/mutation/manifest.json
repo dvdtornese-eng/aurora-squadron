@@ -534,14 +534,16 @@
  },
  "king_arm": {
   "file": "king_arm.webp",
-  "w": 90,
-  "h": 20,
-  "scale": 3,
+  "w": 32,
+  "h": 38,
+  "scale": 4,
   "frames": 1,
   "level": 0,
-  "span": 80.7,
-  "length": 18.7,
-  "piatto": 0.063
+  "span": 24.2,
+  "length": 30.0,
+  "anello": 9.0,
+  "gomito": "king_elbow",
+  "piatto": 0.065
  },
  "king_claw": {
   "file": "king_claw.webp",
@@ -557,6 +559,17 @@
    25
   ],
   "piatto": 0.116
+ },
+ "king_elbow": {
+  "file": "king_elbow.webp",
+  "w": 36,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 20.5,
+  "length": 30.5,
+  "piatto": 0.044
  },
  "king_leg": {
   "file": "king_leg.webp",
