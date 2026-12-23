@@ -1,12 +1,15 @@
 class_name SortieResultScreen
 extends UiScreen
-## Il risultato di una sortita: le stelle che si accendono una alla volta, l'obiettivo o quanto mancava, e subito il prossimo volo.
+## Il risultato di un quadro: le stelle che si accendono una alla volta, com'è andata con ognuna, e subito il prossimo volo.
 ## Argomento: il risultato di `Game.run_ended`.
 
 ## Quando si accende la prima stella, e ogni quanto le altre.
 const FIRST_STAR := 0.45
 const STAR_EVERY := 0.42
 const COUNT_TIME := 1.1
+## Una stella presa e una mancata, sulla carta.
+const STAR_ON := Color("d08a10")
+const STAR_OFF := Color("b3a98e")
 
 var _head: VBoxContainer
 var _stars: StarRow
@@ -52,11 +55,16 @@ func _build_report(goal: Sorties.Plan) -> void:
 	add_child(_panel)
 	var c := column(8)
 	_panel.add_child(c)
-	c.add_child(label(goal.title, &"InkSmallLabel"))
-	var told := label("DONE" if args.won else args.short, &"InkLabel")
+	c.add_child(label(goal.type_name(), &"InkSmallLabel"))
+	var told := label(goal.name if args.won else args.short, &"InkLabel")
 	told.add_theme_color_override(&"font_color", Color("3f7d3a") if args.won else UiStyle.GREASE)
 	told.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, told.text, 800.0, 72))
 	c.add_child(told)
+	var orders: Array = args.orders
+	var told_of: Array[String] = ["MISSION COMPLETE" if args.won else goal.main.words(),
+		" · ".join(orders.map(func(o: Dictionary) -> String: return o.text)), "%s, %d AT MOST" % ["NO HITS TAKEN" if args.hits == 0 else "1 HIT TAKEN" if args.hits == 1 else "%d HITS TAKEN" % args.hits, goal.hits]]
+	for i in told_of.size():
+		c.add_child(star_line(told_of[i], STAR_ON if args.won and args.marks[i] else STAR_OFF, &"InkSmallLabel", 820.0))
 	var line := ColorRect.new()
 	line.color = Color(UiStyle.INK, 0.5)
 	line.custom_minimum_size.y = 3
@@ -73,7 +81,6 @@ func _build_report(goal: Sorties.Plan) -> void:
 		won.add_theme_color_override(&"font_color", Color("a8670f"))
 		won.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, won.text, 800.0, 54))
 		c.add_child(won)
-	c.add_child(label(goal.next_star(args.stars), &"InkSmallLabel"))
 
 
 func _line(to: VBoxContainer, what: String, value: String) -> Label:
@@ -102,7 +109,7 @@ func _build_menu() -> void:
 		_main = UiButton.create("MAP", to_map, true, &"", 166)
 	else:
 		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(Sorties.after(args.sortie)), true, &"", 166)
-		_main.two_lines("NEXT MISSION", Sorties.goal(Sorties.after(args.sortie)).title)
+		_main.two_lines("NEXT MISSION", Sorties.goal(Sorties.after(args.sortie)).name)
 	_main.sound = &"ui_avvia"
 	_menu.add_child(_main)
 	var r := row(18)

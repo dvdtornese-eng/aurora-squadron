@@ -9,9 +9,9 @@ const GRADES: Array[int] = [0, 8000, 25000, 60000, 120000, 220000, 380000, 60000
 const GRADE_NAMES: Array[String] = ["CADET", "AIRMAN", "SERGEANT", "FLIGHT SERGEANT", "PILOT OFFICER", "FLYING OFFICER",
 	"LIEUTENANT", "CAPTAIN", "MAJOR", "COMMANDER", "COLONEL", "ACE OF ACES"]
 
-## Gli aerei di chi comincia adesso, e a quanti voli vinti si aprono gli altri, nell'ordine di `Campaign.PILOT_IDS`.
+## Gli aerei di chi comincia adesso, e a quanti quadri vinti si aprono gli altri, nell'ordine di `Campaign.PILOT_IDS`.
 const STARTERS: Array[StringName] = [&"vega", &"marco", &"kofi"]
-const FLEET_AT: Array[int] = [5, 10, 20, 35, 50, 65, 80, 100, 120, 140, 160, 180]
+const FLEET_AT: Array[int] = [2, 4, 7, 10, 14, 18, 22, 26, 30, 35, 40, 45]
 
 ## Le scelte di ogni casella: [nome, etichetta, grado, valore]. La prima è quella di fabbrica.
 const COLORS: Array = [

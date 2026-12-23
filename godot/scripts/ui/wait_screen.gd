@@ -91,13 +91,13 @@ func _build_card(s: StageData) -> void:
 	var number := label(s.heading(), &"InkSmallLabel")
 	number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(number)
-	top.add_child(label(s.title.get_slice(" · ", 1), &"InkSmallLabel"))
-	var title := label(s.title.get_slice(" · ", 0), &"InkLabel")
+	top.add_child(label(s.title.get_slice(" · ", 1) if s.sortie == 0 else s.place(), &"InkSmallLabel"))
+	var title := label(s.place() if s.sortie == 0 else Sorties.goal(s.sortie).name, &"InkLabel")
 	title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, title.text, 760.0, 64))
 	c.add_child(title)
 	_brief = label("", &"TypedLabel")
 	c.add_child(_brief)
-	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else "GOAL  %s" % Sorties.goal(s.sortie).title if s.sortie > 0 else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
+	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else Sorties.goal(s.sortie).type_name() if s.sortie > 0 else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
 	target.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	c.add_child(target)
 
