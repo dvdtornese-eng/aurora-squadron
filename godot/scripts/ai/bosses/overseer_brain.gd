@@ -17,7 +17,8 @@ func setup(b: Boss) -> void:
 	b.half_w = 72.0
 	b.half_h = 88.0
 	for o: Vector2 in [Vector2(-88, -50), Vector2(88, -50), Vector2(-88, 50), Vector2(88, 50)]:
-		b.add_part(o.x, o.y, 19.0, 44 + b.level * 5)
+		b.add_part(o.x, o.y, 19.0, 44 + b.level * 5, "FAN")
+	b.add_part(0.0, 70.0, 15.0, 40 + b.level * 5, "DRONE HATCH")
 
 
 func move(_s: Sim, b: Boss, _dt: float) -> void:
@@ -37,11 +38,11 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 				bullet(s, eye.x, eye.y, b.t * 0.9 * (1.0 if int(b.t / 9.0) % 2 == 0 else -1.0) + i * TAU / arms, sp * 0.68)
 	elif ready(b.cooldowns, &"fan", 2.0 if b.enraged else 2.6, dt):
 		fan(s, eye.x, eye.y + 16.0, b.aim, 5, 0.16, sp * 0.9)
-	for i in b.parts.size():
+	for i in 4:
 		var p := b.parts[i]
 		if p.alive and ready(p.cooldowns, &"fire", 3.5 + i * 0.17, dt):
 			fan(s, p.x, p.y + 14.0, aim(s, p.x, p.y), 2, 0.14, sp * 0.8)
-	if ready(b.cooldowns, &"drones", 5.5 if b.enraged else 7.0, dt) and Species.brood(s, &"drone") < 4:
+	if b.has(4) and ready(b.cooldowns, &"drones", 5.5 if b.enraged else 7.0, dt) and Species.brood(s, &"drone") < 4:
 		b.launched += 1
 		for side: float in [-1.0, 1.0]:
 			Species.hatch(s, &"drone", 2, b.x + side * 26.0, b.y + 78.0, 70.0, b.launched * 1.9 + side)

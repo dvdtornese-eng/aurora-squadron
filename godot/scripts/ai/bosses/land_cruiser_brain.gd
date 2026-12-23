@@ -20,7 +20,8 @@ func setup(b: Boss) -> void:
 	b.half_w = 62.0
 	b.half_h = 92.0
 	for o: Vector2 in [Vector2(-44, -58), Vector2(44, -58), Vector2(-44, 40), Vector2(44, 40)]:
-		b.add_part(o.x, o.y, 13.0, 32 + b.level * 3)
+		b.add_part(o.x, o.y, 13.0, 32 + b.level * 3, "TURRET")
+	b.add_part(0.0, -40.0, 15.0, 36 + b.level * 3, "MORTAR")
 
 
 func move(_s: Sim, b: Boss, _dt: float) -> void:
@@ -55,6 +56,10 @@ func _shell(s: Sim, b: Boss, gun: Vector2, sp: float) -> void:
 	bullet(s, mouth.x, mouth.y, b.aim, sp * 1.7, 9.0)
 	for side: float in ([-0.34, 0.34] if not b.enraged else [-0.5, -0.26, 0.26, 0.5]):
 		bullet(s, mouth.x, mouth.y, b.aim + side, sp * 0.95)
+
+
+func can_special(b: Boss) -> bool:
+	return b.beams.is_empty() and b.has(4)
 
 
 ## Una salva di mortaio: il primo colpo dove si è adesso, gli altri tutto intorno, uno dopo l'altro.
