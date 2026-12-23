@@ -413,10 +413,12 @@ func _listen(id: StringName) -> void:
 
 
 ## Vero quando il brano suona davvero (al massimo due secondi: si carica in secondo piano).
+# Il brano si carica a parte, a tempo vero: con --fixed-fps i fotogrammi volano, e a macchina carica 120 finivano prima di lui
 func _music(track: StringName) -> bool:
 	for i in 120:
 		if root.get_node("Audio").musica_corrente() == track:
 			return true
+		OS.delay_msec(20)
 		await process_frame
 	return false
 
