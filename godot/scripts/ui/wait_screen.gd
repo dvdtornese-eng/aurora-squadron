@@ -206,7 +206,7 @@ func _flying() -> Array:
 		PlayerInput.Device.TOUCH:
 			return [&"ui_play", "FLY WITH ONE FINGER", "Drag anywhere on the screen: the plane moves with your finger, never under it. Your guns fire on their own."]
 		PlayerInput.Device.MOUSE:
-			return [&"ui_play", "FLY WITH THE MOUSE", "The plane follows the pointer and the guns fire on their own. Left click launches missiles, right click drops the bomb."]
+			return [&"ui_play", "FLY WITH THE MOUSE", "The plane moves with your mouse or touchpad and the guns fire on their own. Left click launches missiles, right click drops the bomb."]
 	var pad := ui.device == PlayerInput.Device.GAMEPAD
 	var names: Array = [&"missiles", &"bomb"].map(func(a: StringName) -> String: return Glyph.word(Bindings.button(a)) if pad else Bindings.key_name(a))
 	return [&"ui_play", "FLY WITH THE LEFT STICK" if pad else "FLY WITH THE ARROW KEYS", "Your guns fire on their own. %s launches missiles, %s drops the bomb." % names]

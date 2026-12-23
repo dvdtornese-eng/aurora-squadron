@@ -16,6 +16,8 @@ var low := 0.0
 var high := 1.0
 var step := 0.05
 var names: PackedStringArray
+## Il cursore scrive anche quanto vale, accanto al nome.
+var percent := false
 var _down := false
 var _drag := false
 var _start := Vector2.ZERO
@@ -147,7 +149,7 @@ func _draw() -> void:
 	draw_line(Vector2(0, size.y + 2.0), Vector2(size.x, size.y + 2.0), Color(1, 1, 1, 0.06), 2.0)
 	if has_focus(true):
 		draw_style_box(UiStyle.box("focus", 40, 0), Rect2(Vector2(-14, 2), size + Vector2(28, -4)))
-	draw_string(UiStyle.SEMI, Vector2(12, mid + 14.0), title, HORIZONTAL_ALIGNMENT_LEFT, _zone().position.x - 30.0, 40, UiStyle.CREAM)
+	draw_string(UiStyle.SEMI, Vector2(12, mid + 14.0), title + (" %d%%" % roundi(value * 100.0) if percent else ""), HORIZONTAL_ALIGNMENT_LEFT, _zone().position.x - 30.0, 40, UiStyle.CREAM)
 	var z := _zone()
 	match kind:
 		Kind.SLIDER:
