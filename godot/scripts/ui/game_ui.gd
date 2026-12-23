@@ -17,6 +17,7 @@ signal resume_requested
 signal menu_requested
 signal bomb_pressed
 signal missiles_pressed
+signal special_pressed
 signal story_over
 signal scene_over
 ## Cambia quando il giocatore passa da dito a tastiera, mouse o controller: i suggerimenti si adeguano.
@@ -67,6 +68,8 @@ var sortie := 0
 
 ## Classifica condivisa e trofei, solo sul sito.
 var board := SquadronBoard.new()
+## Gli stessi progressi su ogni dispositivo di chi ha fatto l'accesso.
+var cloud := CloudSave.new()
 var hints := HintBar.new()
 var haptics := Haptics.new(self)
 ## Quanto sono ingrandite le pagine, e sotto quale altezza dello schermo (in punti) succede.
@@ -85,6 +88,11 @@ func _ready() -> void:
 	Bindings.start()
 	add_child(board)
 	board.start()
+	# I progressi degli altri dispositivi si prendono solo dal menu principale: lì nessuno sta volando né guardando dei numeri.
+	cloud.can_adopt = func() -> bool: return top() is MainMenu
+	cloud.adopted.connect(_on_adopted)
+	add_child(cloud)
+	cloud.start()
 	hints.ui = self
 	add_child(hints)
 	move_child(hints, curtain.get_index())
@@ -97,6 +105,7 @@ func _ready() -> void:
 	hud.pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	hud.bomb_button.pressed.connect(func() -> void: bomb_pressed.emit())
 	hud.missile_button.pressed.connect(func() -> void: missiles_pressed.emit())
+	hud.special_button.pressed.connect(func() -> void: special_pressed.emit())
 	hud.tutorial.skipped.connect(func() -> void: tutorial_skipped.emit())
 	pause_requested.connect(func() -> void: Audio.suona(&"ui_pausa"))
 	ExtraPack.waiting.connect(func(stage: int) -> void: open(&"wait", {"stage": stage}))
@@ -108,6 +117,13 @@ func _ready() -> void:
 func bind_sim(sim: Sim) -> void:
 	hud.bind(sim)
 	haptics.bind(sim)
+
+
+## Sono arrivati i progressi di un altro dispositivo: il menu si ridisegna con quelli.
+func _on_adopted() -> void:
+	if _stack.size() == 1 and top() is MainMenu:
+		_clear()
+		open(&"main")
 
 
 func show_menu() -> void:

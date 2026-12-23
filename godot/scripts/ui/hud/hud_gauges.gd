@@ -93,7 +93,8 @@ func _draw() -> void:
 		_draw_powers()
 	if _combo_shown():
 		_draw_combo()
-	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN and not hush:
+	# Il nome della mossa speciale lo annuncia già HudBanner, con il volto del pilota.
+	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN and not hush and sim.message != sim.pilot.special_name + "!":
 		var a := clampf(sim.message_t * 4.0, 0.0, 1.0)
 		# fascia scura dietro: sulla sabbia e sulla schiuma il giallo da solo non si legge
 		var said := UiStyle.spaced(UiStyle.BOLD, 3)

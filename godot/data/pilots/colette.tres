@@ -23,3 +23,5 @@ armor = 3
 hit_radius = 4.7
 graze = 0.6
 stats = PackedInt32Array(5, 3, 3, 3)
+special = &"chrono"
+special_name = "BALLET"

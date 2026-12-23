@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
 
-MODULI = ('pezzi', 'marea', 'mutazione', 'macchine', 'invasione', 'octopus', 'prigionieri', 'stracci', 'pirati')
+MODULI = ('pezzi', 'marea', 'mutazione', 'macchine', 'invasione', 'octopus', 'prigionieri', 'stracci', 'pirati', 'armi')
 RADICE = os.path.abspath(os.path.join(QUI, '..', '..', 'assets'))
 
 
