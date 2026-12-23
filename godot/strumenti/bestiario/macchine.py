@@ -513,7 +513,7 @@ def overseer_hatch(k):
           voce=voce(A_PARTI, [0, 40, 17]),
           rig=zampe_aracne()
           + [dict(sprite='arachne_joint', x=x, y=y, z=2, parte=i, morto='arachne_joint_dead') for i, (x, y, _) in enumerate(A_PARTI)]
-          + [dict(sprite='arachne_tail', x=0, y=-34, z=12, parte=4, morto='arachne_tail_dead'), luce_rossa(0, 41, 18, 1.1, ampiezza=.14)])
+          + [dict(sprite='arachne_tail', x=0, y=-34, z=12, moto='mira', parte=4, morto='arachne_tail_dead'), luce_rossa(0, 41, 18, 1.1, ampiezza=.14)])
 def arachne(k):
     """Ragno meccanico: addome con le griglie in alto, testa piena di occhi in basso."""
     M = vernici(k, (10.0, 12.0), seme=17)

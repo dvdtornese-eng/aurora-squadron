@@ -158,6 +158,7 @@
     "x": 0,
     "y": -34,
     "z": 12,
+    "moto": "mira",
     "parte": 4,
     "morto": "arachne_tail_dead"
    },
