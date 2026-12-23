@@ -154,6 +154,11 @@ Lasciare il valore di Godot (`audio/general/default_playback_type.web=1`, **Samp
 quindi non gracchia quando il gioco rallenta. In Sample **non esistono gli effetti dei bus** né `AudioStreamSynchronized`:
 il codice se ne accorge da solo (`Audio.campioni`) e compensa. Su PC e telefono nativi non cambia nulla.
 
+Su iPhone e iPad il browser, da solo, tace con l'interruttore del silenzioso. La pagina si dichiara quindi «riproduzione»
+(`navigator.audioSession`, Safari 16.4 o successivo, in `platforms/web/musica.js`): si sente anche in silenzioso e ferma la musica
+delle altre app. Col gioco muto (tasto altoparlante o volume generale a zero) torna «ambiente» e non ferma niente. Lo controlla,
+insieme al fatto che il suono esca davvero nel menu e in volo, `tests/web/prova_suono.cjs` sull'esportazione.
+
 | Nativo | Web |
 |---|---|
 | un lettore con strati sincronizzati e passa-basso | musiche suonate da `platforms/web/musica.js`, col suo passa-basso |

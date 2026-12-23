@@ -64,6 +64,7 @@ func _ready() -> void:
 	catalogo.campioni = campioni
 	catalogo.carica(radice)
 	volumi.carica()
+	_dichiara_sessione()
 	_collega_pacchi.call_deferred()
 	_ultimo_us = Time.get_ticks_usec()
 
@@ -206,6 +207,7 @@ func _applica_sospensioni() -> void:
 func volume(bus: StringName, valore: float) -> void:
 	if volumi.imposta(bus, valore):
 		_attesa_salvataggio = RITARDO_SALVATAGGIO
+		_dichiara_sessione()
 		volume_cambiato.emit(bus, volumi.leggi(bus))
 
 
@@ -215,6 +217,7 @@ func leggi_volume(bus: StringName) -> float:
 
 func muto(attivo: bool) -> void:
 	volumi.imposta_muto(attivo)
+	_dichiara_sessione()
 	_attesa_salvataggio = RITARDO_SALVATAGGIO
 
 
@@ -226,6 +229,15 @@ func e_muto() -> bool:
 func salva_subito() -> void:
 	if salva_volumi and volumi.da_salvare:
 		volumi.salva()
+
+
+## Sul web dice al telefono se il gioco vuole suonare anche con l'interruttore del silenzioso (platforms/web/musica.js).
+func _dichiara_sessione() -> void:
+	if not OS.has_feature("web"):
+		return
+	var pagina: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	if pagina != null:
+		pagina.auroraSessione(volumi.muto or volumi.leggi(&"Master") <= 0.0)
 
 
 # --- Vita dell'app -------------------------------------------------------------

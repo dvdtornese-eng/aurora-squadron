@@ -105,6 +105,12 @@ jobs:
           python3 -m pip install --quiet --break-system-packages -r godot/tools/requisiti_web.txt
           godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
 
+      - name: Prova nel browser che il suono esca davvero (menu, volo, iPhone in silenzioso)
+        run: |
+          npm install --prefix /tmp/playwright --no-audit --no-fund playwright@1.63.0
+          /tmp/playwright/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_suono.cjs "$GITHUB_WORKSPACE/gioco-web"
+
       - name: Controlla i Secrets e la cartella sul server
         id: dove
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
