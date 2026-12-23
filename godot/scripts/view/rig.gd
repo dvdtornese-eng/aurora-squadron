@@ -10,6 +10,8 @@ const JOINTS := 9
 ## Sotto questa misura un pezzo non fa ombra: non si vedrebbe.
 const SHADE_FROM := 13.0
 const RECOIL := 1.6
+## Quante immagini diverse stanno al massimo sotto a un corpo piccolo (rank).
+const UNDER := 4
 ## Grossezza di una frusta a segmenti, dalla radice alla punta.
 const WHIP_PROFILE: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(1.0, 0.65)]
 
@@ -185,8 +187,21 @@ static func _dress(s: Sprite2D, entry: SpriteLibrary.Entry) -> void:
 	s.offset = -entry.point("pivot") / entry.scale
 
 
+## Un piano per ogni immagine diversa, sopra o sotto a `body`: i pezzi uguali di tutto lo sciame finiscono in fila (ActorView.line_up).
+func rank(body: Sprite2D) -> void:
+	var over: Array[Texture2D] = []
+	var under: Array[Texture2D] = []
+	for p in pieces:
+		var side := over if p.node.get_index() > body.get_index() else under
+		var image: Texture2D = p.node.get(&"texture")
+		if image not in side:
+			side.append(image)
+		p.node.z_index = side.find(image) + 1 if side == over else side.find(image) - UNDER
+
+
 ## Ombre dei pezzi grandi, attaccate a quella del corpo. `below` è la scala dell'ombra rispetto al corpo.
 func shade(shadow: Sprite2D) -> void:
+	var images: Array[Texture2D] = []
 	for p in pieces:
 		var s := p.node as Sprite2D
 		if s == null or p.glow or p.move == &"scorre" or s.texture.get_width() * p.size < SHADE_FROM or p.move == &"mira":
@@ -196,6 +211,10 @@ func shade(shadow: Sprite2D) -> void:
 		p.shade.offset = s.offset
 		p.shade.material = ActorView.shadow_material()
 		shadow.add_child(p.shade)
+		# Un piano per immagine: le ombre uguali di aerei diversi finiscono in fila. Sono tutte nere, chi sta sopra non si vede.
+		if s.texture not in images:
+			images.append(s.texture)
+		p.shade.z_index = images.find(s.texture) + 1
 
 
 ## `tilt` è il rollio del corpo e `turned` la sua rotazione, in radianti; `aim` dove guarda chi mira, sullo schermo; `aims` lo stesso

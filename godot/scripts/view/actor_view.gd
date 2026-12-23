@@ -72,6 +72,20 @@ static func make_sprite(entry: SpriteLibrary.Entry, parent: Node, with_fx := tru
 func add_shadow(entry: SpriteLibrary.Entry, layer: Node2D) -> void:
 	shadow = make_sprite(entry, layer, false)
 	shadow.material = shadow_material()
+	line_up(shadow, layer, entry.texture)
+
+
+## Mette `node` nello strato accanto all'ultimo che usa la stessa immagine. La scheda grafica disegna in un colpo solo le immagini
+## uguali che sono in fila: mescolate, un disegno per ognuna, e in uno sciame sono centinaia.
+static func line_up(node: Node2D, layer: Node2D, image: Texture2D) -> void:
+	node.set_meta(&"image", image)
+	if node.get_parent() == null:
+		layer.add_child(node)
+	for i in range(layer.get_child_count() - 1, -1, -1):
+		var other := layer.get_child(i)
+		if other != node and other.has_meta(&"image") and other.get_meta(&"image") == image:
+			layer.move_child(node, i + 1 if node.get_index() > i else i)
+			return
 
 
 ## `health` da 0 a 1: sporca lo sprite e accende fumo, poi fuoco.

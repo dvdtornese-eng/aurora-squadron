@@ -18,6 +18,16 @@ func quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ua: Vector2, ub: Vecto
 	indices.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
 
 
+## Una forma qualsiasi già tagliata in triangoli; `triangles` conta dal primo dei suoi punti.
+func mesh(shape: PackedVector2Array, places: PackedVector2Array, tints: PackedColorArray, triangles: PackedInt32Array) -> void:
+	var n := points.size()
+	points.append_array(shape)
+	uvs.append_array(places)
+	colors.append_array(tints)
+	for i in triangles:
+		indices.append(n + i)
+
+
 ## Un'immagine dritta centrata in `at`. `region` è la parte usata, da 0 a 1.
 func stamp(at: Vector2, half: Vector2, color: Color, region := Rect2(0.0, 0.0, 1.0, 1.0)) -> void:
 	quad(at - half, at + Vector2(half.x, -half.y), at + half, at + Vector2(-half.x, half.y),

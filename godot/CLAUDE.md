@@ -81,6 +81,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
 | `tests/platforms/prova_shader.sh [quadro] [secondi]` (si lancia da solo, Linux) | nessuno shader compilato a volo iniziato: ognuno è uno scatto |
 | `tests/platforms/giro_browser.sh <foto>` (si lancia da solo) | tutti i quadri e i boss nel browser vero; `aurora-2d-safari.yml` lo fa in Safari sul Mac e nel motore di Safari con il profilo di un iPhone |
+| `res://tests/platforms/prova_disegni.gd -- quadri=1,10 voli=11 massimo=240` (con `xvfb-run` e `--fixed-fps 60`, senza `--headless`) | disegni a fotogramma nel momento più affollato: sopra 400 Safari perdeva la grafica in volo |
 | `res://tests/prova_visiva.gd` (con `xvfb-run`, senza `--headless`) | immagini da guardare |
 
 «Funziona» vuol dire provato nel gioco avviato. La fluidità si dichiara solo dopo una misura su un dispositivo vero.
