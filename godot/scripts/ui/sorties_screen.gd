@@ -1,26 +1,27 @@
 class_name SortiesScreen
 extends UiScreen
-## La campagna lunga: la mappa che sale con i suoi 200 voli e la scheda di quello scelto, con l'obiettivo e il decollo.
-## Argomento facoltativo: sortie, il volo da mostrare. Senza, il primo ancora da vincere.
+## La campagna: la mappa che sale con i suoi quadri e la scheda di quello scelto, con la storia, gli ordini e il decollo.
+## Argomento facoltativo: sortie, il quadro da mostrare. Senza, il primo ancora da vincere.
 
 ## Altezza della fascia con il titolo: la mappa comincia sotto.
 const HEAD := 180.0
-const TIER_COLORS: Array[Color] = [Color("3f7d3a"), Color("a8670f"), UiStyle.GREASE]
+const GAIN := Color("3f7d3a")
+const STAR := Color("b98a2e")
 
-var sortie := 1
+var sortie := 0
 var _back: Backdrop
 var _map: SortieMap
 var _head: HBoxContainer
 var _total: Label
 var _card: PanelContainer
 var _eyebrow: Label
-var _tier: Label
+var _type: Label
 var _title: Label
 var _stars: StarRow
 var _best: Label
-var _rule: Label
+var _brief: Label
+var _asks: VBoxContainer
 var _prize: Label
-var _next: Label
 var _menu: VBoxContainer
 var _go: UiButton
 var _shop: UiButton
@@ -52,12 +53,13 @@ func build() -> void:
 	r.add_child(story)
 	r.add_child(ModeButton.new(ui))
 	_menu.add_child(r)
-	if Profile.everything_open:      # in prova si salta di un posto alla volta, senza scorrere duecento voli
+	if Profile.everything_open:      # in prova si salta di un posto alla volta, senza scorrere tutta la mappa
 		var jumps := row(18)
-		jumps.add_child(UiButton.create("BACK 10", _jump.bind(-Sorties.PER_PLACE)))
-		jumps.add_child(UiButton.create("SKIP 10", _jump.bind(Sorties.PER_PLACE)))
+		jumps.add_child(UiButton.create("PLACE BEFORE", _jump.bind(-1)))
+		jumps.add_child(UiButton.create("NEXT PLACE", _jump.bind(1)))
 		_menu.add_child(jumps)
-	sortie = clampi(int(args.get("sortie", Profile.next_sortie())), 1, Sorties.COUNT)
+	var asked := int(args.get("sortie", 0))
+	sortie = asked if Sorties.has(asked) else Profile.next_sortie()
 	_show(true)
 
 
@@ -86,24 +88,24 @@ func _build_card() -> void:
 	_eyebrow = label("", &"InkSmallLabel")
 	_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_eyebrow)
-	_tier = label("", &"InkSmallLabel")
-	top.add_child(_tier)
+	_type = label("", &"InkSmallLabel")
+	_type.add_theme_color_override(&"font_color", UiStyle.GREASE)
+	top.add_child(_type)
 	c.add_child(top)
 	_title = label("", &"InkLabel")
 	c.add_child(_title)
-	_rule = label("", &"InkSmallLabel")
-	_rule.add_theme_color_override(&"font_color", UiStyle.GREASE)
-	c.add_child(_rule)
+	_brief = label("", &"TypedLabel")
+	c.add_child(_brief)
+	_asks = column(2)
+	c.add_child(_asks)
 	_prize = label("", &"InkSmallLabel")
-	_prize.add_theme_color_override(&"font_color", TIER_COLORS[0])
+	_prize.add_theme_color_override(&"font_color", GAIN)
 	c.add_child(_prize)
 	var facts := row(18)
 	_stars = StarRow.create(0, 56.0)
 	facts.add_child(_stars)
-	_next = label("", &"InkSmallLabel")
-	_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	facts.add_child(_next)
 	_best = label("", &"InkSmallLabel")
+	_best.size_flags_horizontal = Control.SIZE_SHRINK_END | Control.SIZE_EXPAND
 	facts.add_child(_best)
 	c.add_child(facts)
 
@@ -113,6 +115,7 @@ func arrange() -> void:
 	big = minf(big, 1.15)
 	var w := 880.0 * big if wide else minf(980.0, area.size.x - 60.0)
 	var gap := 24.0 * big
+	_write_orders(w / big - 100.0)
 	var parts: Array[Control] = [_card, _menu]
 	var h := parts.reduce(func(sum: float, p: Control) -> float: return sum + tall(p), gap) as float
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
@@ -141,8 +144,21 @@ func _select(id: int) -> void:
 	_show(false)
 
 
+## Al primo quadro del posto dopo, o di quello prima.
 func _jump(by: int) -> void:
-	_select(Sorties.at(Sorties.number(sortie) + by))
+	var at := Sorties.PLACES.find(Sorties.place_of(sortie)) + by
+	_select(Sorties.of_place(Sorties.PLACES[clampi(at, 0, Sorties.PLACES.size() - 1)])[0])
+
+
+## Una riga per stella: che cosa chiede.
+func _write_orders(width: float) -> void:
+	var goal := Sorties.goal(sortie)
+	write(_brief, goal.brief, width)
+	for old in _asks.get_children():
+		_asks.remove_child(old)
+		old.queue_free()
+	for words: String in [goal.main.words(), goal.orders_text(), goal.hits_text()]:
+		_asks.add_child(star_line(words, STAR, &"InkSmallLabel", width))
 
 
 func _show(at_once: bool) -> void:
@@ -150,18 +166,14 @@ func _show(at_once: bool) -> void:
 	var stars: int = Profile.sortie_stars.get(sortie, 0)
 	var best: int = Profile.sortie_best.get(sortie, 0)
 	_eyebrow.text = "MISSION %d · %s" % [Sorties.number(sortie), Campaign.stage(Sorties.place_of(sortie)).place()]
-	_tier.text = Sorties.TIER_NAMES[goal.tier]
-	_tier.add_theme_color_override(&"font_color", TIER_COLORS[goal.tier])
-	_title.text = goal.title
-	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.title, 840.0 if not wide else 760.0, 72))
-	_rule.text = Sorties.RULES.get(goal.rule, "")
-	_rule.visible = goal.rule != &""
+	_type.text = goal.type_name()
+	_title.text = goal.name
+	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.name, 840.0 if not wide else 760.0, 72))
 	var who := _map.prize(sortie)
 	_prize.visible = who != &""
 	if who != &"":
 		_prize.text = "WIN IT TO GET THE %s" % Campaign.pilot(who).plane_name
 	_stars.lit = stars
-	_next.text = goal.next_star(stars)
 	_best.text = "BEST  %s" % K.fmt_int(best) if best > 0 else ""
 	var open := Profile.sortie_open(sortie)
 	_go.disabled = not open

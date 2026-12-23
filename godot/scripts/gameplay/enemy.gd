@@ -26,6 +26,8 @@ var points := 0
 ## Monete che lascia sempre a chi lo distrugge, oltre a quelle delle serie.
 var purse := 0
 var heavy := false
+## L'asso di un quadro (`Spawner.ace`): se ne va da solo, e a toccarlo non cade.
+var ace := false
 var dead := false
 var gone := false
 ## Colpito da poco: secondi di lampo rimasti.

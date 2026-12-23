@@ -1,20 +1,19 @@
 extends SceneTree
-## La taratura dei voli della campagna lunga. La lancia `tools/tara_voli.py`, che raccoglie le righe e scrive `sortie_tuning.gd`.
-## godot --headless --path . --script res://tests/collaudo/tara_voli.gd -- fase=tratti|conta|prova partite=12 voli=1,2,3
-##   tratti   per ogni posto assegna a ogni volo il pezzo di mappa che gli serve: strade per i camion, mare per le navi
-##   conta    fa volare i voli senza limite e dice quanto si riesce a fare: da lì vengono le quantità
-##   prova    fa volare i voli come sono: quanti ne vince un principiante e un giocatore medio, quanto durano, quanti punti
+## Le misure della campagna. Le lancia `tools/tara_voli.py`, che raccoglie le righe.
+## godot --headless --path . --script res://tests/collaudo/tara_voli.gd -- fase=tratti|misura|campagna partite=8 voli=11,12 livelli=novizio,medio,esperto
+##   tratti     per ogni posto assegna a ogni quadro il pezzo di mappa che gli serve: strade per i camion, mare per le navi
+##   misura     fa volare ogni quadro com'è disegnato, senza il passo di chi gioca: quanti se ne vincono, colpi presi, ordini finiti
+##   campagna   fa volare la campagna intera, uno dopo l'altro, con `Pacer` che impara. Qui `partite` sono campagne
 
 const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const DT := 1.0 / 60.0
 const PASSO := 32.0
-const SENZA_FINE := 100000
-const MAI := [Sorties.Goal.BOSS, Sorties.Goal.END, Sorties.Goal.ESCORT, Sorties.Goal.DEFEND, Sorties.Goal.PRISONERS]
+const PROVE := 6      ## in una campagna, dopo tante sconfitte di fila si passa oltre
 const NAVI: Array[StringName] = [&"gunboat", &"torpedo_boat", &"destroyer", &"submarine"]
 const AZIONI_MARE: Array[String] = ["naval", "flotilla", "fleet", "subs"]
 const AZIONI_TERRA: Array[String] = ["ground", "flak", "column", "convoy", "train", "mix"]
 
-var _opt := {"fase": "prova", "partite": "8", "voli": ""}
+var _opt := {"fase": "misura", "partite": "8", "voli": "", "livelli": "novizio,medio,esperto", "seme": "100", "passo": "0"}
 
 
 func _initialize() -> void:
@@ -26,15 +25,26 @@ func _initialize() -> void:
 func _vai() -> void:
 	var voli: Array = Array(_opt.voli.split(",", false)).map(func(v: String) -> int: return int(v))
 	if voli.is_empty():
-		voli = range(1, Sorties.COUNT + 1)
-	if _opt.fase == "tratti":
-		for posto: int in Sorties.PLACES:
-			if Sorties.of_place(posto)[0] in voli:
-				_tratti(posto)
-	else:
-		for id: int in voli:
-			for livello: StringName in [&"novizio", &"medio"]:
-				_vola(id, livello)
+		voli = Sorties.ORDER
+	if _opt.has("prova"):      # per scegliere le costanti di `Pacer`: HEAT, HIDE e CROWD, dal primo grado all'undicesimo
+		var v: PackedFloat64Array = _opt.prova.split_floats(",")
+		Pacer.HEAT = Vector2(v[0], v[1])
+		Pacer.HIDE = Vector2(v[2], v[3])
+		Pacer.CROWD = Vector2(v[4], v[5])
+	match _opt.fase:
+		"tratti":
+			for posto: int in Sorties.PLACES:
+				if Sorties.of_place(posto)[0] in voli:
+					_tratti(posto)
+		"misura":
+			for id: int in voli:
+				for livello: String in _opt.livelli.split(","):
+					for i in int(_opt.partite):
+						_racconta(id, StringName(livello), _vola(id, StringName(livello), int(_opt.seme) + i, float(_opt.passo)), {})
+		"campagna":
+			for livello: String in _opt.livelli.split(","):
+				for i in int(_opt.partite):
+					_campagna(StringName(livello), int(_opt.seme) + i)
 	quit()
 
 
@@ -103,7 +113,7 @@ func _tratti(posto: int) -> void:
 func _esigenze(id: int) -> Dictionary:
 	var c := Sorties.card(id)
 	var e := {"strada": 0.0, "terra": 0.0, "mare": 0.0, "canale": 0.0, "difesa": false, "forza": 0.0}
-	for t in Sorties.goal(id).tasks:
+	for t: Sorties.Task in Sorties.goal(id).orders + [Sorties.goal(id).main]:
 		match t.kind:
 			Sorties.Goal.ESCORT: e.canale += 4.0
 			Sorties.Goal.DEFEND:
@@ -137,41 +147,45 @@ func _chiede(e: Dictionary, chi: StringName, c: StageData, quanto: float) -> voi
 
 # ================= voli =================
 
-func _vola(id: int, livello: StringName) -> void:
-	var conta: bool = _opt.fase == "conta"
-	var voci := {"id": id, "livello": livello, "vinti": 0, "caduti": 0, "secondi": [], "punti": [], "fatti": [], "chiesti": []}
-	for i in int(_opt.partite):
-		var s := Sim.new(Campaign.pilot(&"vega"))
-		s.terrain_factory = SceneryTerrain.for_stage
-		s.start_sortie(id)
-		s.rng.seed = 100 + i
-		if i == 0:
-			voci.chiesti = s.sortie.goal.tasks.map(func(t: Sorties.Task) -> int: return t.amount)
-		if conta:
-			for t in s.sortie.goal.tasks:
-				if t.kind not in MAI:
-					t.amount = SENZA_FINE
-		var u := Umano.new(livello, 100 + i)
-		var fine := {"stop": false}
-		s.finished.connect(func(_w: bool) -> void: fine.stop = true)
-		var t := 0.0
-		var in_volo := 0.0
-		var salvi := 0
-		while not fine.stop and t < 300.0:
-			if s.playing:
-				u.muovi(s, DT)
-			if s.mission != null and s.mission.state != Mission.State.WAITING:
-				salvi = s.mission.saved()
-			s.step(DT)
-			t += DT
-			if s.phase != Sim.Phase.CLEAR:
-				in_volo = t
-			elif conta:
+var _asso := 0.0      ## vita rimasta all'asso quando se n'è andato, da 0 a 1
+
+
+func _vola(id: int, livello: StringName, seme: int, passo: float) -> Sim:
+	var s := Sim.new(Campaign.pilot(&"vega"))
+	s.terrain_factory = SceneryTerrain.for_stage
+	s.pace = passo
+	s.start_sortie(id)
+	s.rng.seed = seme
+	var u := Umano.new(livello, seme)
+	_asso = 1.0
+	s.ace_left.connect(func(e: Enemy, _down: bool) -> void: _asso = snappedf(maxf(0.0, e.hp / e.max_hp), 0.01))
+	var fine := {"stop": false}
+	s.finished.connect(func(_w: bool) -> void: fine.stop = true)
+	var t := 0.0
+	while not fine.stop and t < 480.0 and s.phase != Sim.Phase.CLEAR:
+		if s.playing:
+			u.muovi(s, DT)
+		s.step(DT)
+		t += DT
+	return s
+
+
+func _campagna(livello: StringName, seme: int) -> void:
+	var sa := {}
+	for n in range(1, Sorties.COUNT + 1):
+		for prova in PROVE:
+			var s := _vola(Sorties.at(n), livello, seme * 1000 + n * 10 + prova, sa.get("offset", 0.0))
+			var vinto := s.sortie.state == Sortie.State.WON
+			_racconta(Sorties.at(n), livello, s, {"seme": seme, "passo": snappedf(sa.get("offset", 0.0), 0.01), "prova": prova + 1})
+			sa = Pacer.learn(sa, n, vinto, Pacer.read(vinto, s.hits, s.pilot.armor, s.progress()))
+			if vinto:
 				break
-		voci.fatti.append(s.sortie.goal.tasks.map(func(k: Sorties.Task) -> int: return salvi if s.mission != null else k.done))
-		voci.caduti += 1 if s.player.dead else 0
-		if s.sortie.state == Sortie.State.WON:
-			voci.vinti += 1
-			voci.secondi.append(snappedf(in_volo, 0.1))
-			voci.punti.append(roundi(s.sortie.worth(s)))
-	print("TARA ", JSON.stringify(voci))
+
+
+func _racconta(id: int, livello: StringName, s: Sim, altro: Dictionary) -> void:
+	var r := {"id": id, "n": Sorties.number(id), "livello": livello, "vinto": s.sortie.state == Sortie.State.WON, "strada": snappedf(s.progress(), 0.01), "colpi": s.hits,
+		"secondi": roundi(s.time), "tipo": s.sortie.goal.type, "boss": s.stage.has_boss(), "stelle": s.sortie.stars(s), "asso": _asso,
+		"voto": snappedf(Pacer.read(s.sortie.state == Sortie.State.WON, s.hits, s.pilot.armor, s.progress()), 0.001), "atteso": snappedf(Pacer.target(Sorties.number(id)), 0.001),
+		"ordini": s.sortie.goal.orders.map(func(t: Sorties.Task) -> Array: return [t.noun(2), t.done, t.amount])}
+	r.merge(altro)
+	print("TARA ", JSON.stringify(r))

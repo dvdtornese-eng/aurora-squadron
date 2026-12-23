@@ -38,15 +38,15 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 ## Missione che interrompe il copione dove c'è la parola `mission`. Vuota: il quadro non ne ha.
 @export var mission: MissionData
 
-## Queste le riempie `Sorties.card` per i voli della campagna lunga; nei file restano vuote.
-## Quale volo è, e chi ci si è già incontrato in quelli prima.
+## Queste le riempie `Sorties.card` per i quadri della campagna; nei file restano vuote.
+## Quale quadro è, e chi ci si è già incontrato in quelli prima.
 var sortie := 0
+## Il grado di difficoltà esatto, con la virgola (`Pacer.authored`). Zero: vale `level()`.
+var grade := 0.0
 var met: Array[StringName] = []
 ## Da quale punto della mappa si parte, e con quale luce (`SceneryLight`).
 var start := 0.0
 var light := &"day"
-## Quanta vita ha il boss rispetto a quando è il boss del posto.
-var boss_share := 1.0
 ## Tra un'azione e l'altra cadono massi, senza pattuglie.
 var quiet := false
 ## Lunghezza decisa da una missione, al posto dei secondi di volo.

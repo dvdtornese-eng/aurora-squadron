@@ -23,6 +23,8 @@ const SWAY_RATE := 2.6
 @onready var air_actors: Node2D = $Air/Actors
 ## Bende, corde e acqua che ribolle degli zombie, sotto gli aerei.
 var rags := RagsLayer.new()
+## Buio, fulmini e corsa dei quadri che cambiano regola a metà.
+var twists := TwistLayer.new()
 @onready var falling: FallingLayer = $Air/Falling
 @onready var items: ItemsLayer = $Air/Items
 @onready var bars: BarsLayer = $Air/Bars
@@ -65,6 +67,8 @@ func _ready() -> void:
 	move_child(scenery, 0)
 	air_actors.add_sibling(rags)
 	rags.get_parent().move_child(rags, air_actors.get_index())
+	twists.view = func() -> Rect2: return Rect2(camera.position - visible_field() / 2.0, visible_field()).grow(8.0)
+	air_actors.add_sibling(twists)
 	Vfx.bind(ground, air, camera)
 	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
@@ -133,6 +137,7 @@ func show_menu() -> void:
 	items.sim = null
 	bars.sim = null
 	rags.sim = null
+	twists.sim = null
 	rags.queue_redraw()
 	_blacken(0.0)
 	sound.menu()
@@ -156,6 +161,7 @@ func _on_run_started() -> void:
 	items.sim = sim
 	bars.sim = sim
 	rags.sim = sim
+	twists.sim = sim
 	sim.stage_started.connect(_on_stage_started)
 	sim.enemy_added.connect(_on_enemy_added)
 	sim.enemy_removed.connect(_on_enemy_removed)
@@ -180,6 +186,7 @@ func _on_run_started() -> void:
 	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy())
 	sim.shield_broken.connect(func() -> void: Vfx.play(&"impact_shield", player.plane.position, 2.2))
 	sim.perk_used.connect(func() -> void: Vfx.play(&"impact_shield" if sim.pilot.phase_shift > 0.0 else &"pickup", player.plane.position, 1.8))
+	sim.lightning_fell.connect(_on_lightning)
 	sim.pickup_taken.connect(func(it: Pickup) -> void: Vfx.play(&"pickup", Vector2(it.x, it.y)))
 	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)))
 	sim.tutorial_changed.connect(func(step: StringName) -> void: if step == &"": _open_sea())
@@ -666,6 +673,11 @@ func _on_boss_dying(b: Boss) -> void:
 func _on_boss_destroyed(_b: Boss) -> void:
 	boss.sink(wrecks, falling)
 	boss = null
+
+
+func _on_lightning(_x: float) -> void:
+	Vfx.flash(Color(0.75, 0.86, 1.0, 0.28))
+	Vfx.shake(0.25)
 
 
 func _on_player_hurt() -> void:
