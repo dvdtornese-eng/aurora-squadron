@@ -43,23 +43,26 @@ const server = http.createServer((richiesta, risposta) => {
 });
 
 // Il salvataggio sta nel database del browser, dove lo mette Godot. Con `monete` se ne aggiungono, come dopo un volo.
+// Si risponde a transazione chiusa: se la pagina cambia prima, il browser la annulla e le monete aggiunte spariscono (succede una volta ogni tanto).
 const salvataggio = (pagina, monete = 0) => pagina.evaluate((quante) => new Promise((fatto, no) => {
 	const apri = indexedDB.open('/userfs');
 	apri.onerror = () => no(apri.error);
 	apri.onsuccess = () => {
-		const cassetto = apri.result.transaction('FILE_DATA', 'readwrite').objectStore('FILE_DATA');
-		const cerca = cassetto.openCursor();
+		const scrittura = apri.result.transaction('FILE_DATA', 'readwrite');
+		let letto = null;
+		scrittura.oncomplete = () => { apri.result.close(); fatto(letto); };
+		scrittura.onabort = () => no(scrittura.error);
+		const cerca = scrittura.objectStore('FILE_DATA').openCursor();
 		cerca.onsuccess = () => {
 			const c = cerca.result;
-			if (!c) { apri.result.close(); return fatto(null); }
+			if (!c) return;
 			if (!String(c.key).endsWith('/profile.json')) return c.continue();
 			const d = JSON.parse(new TextDecoder().decode(c.value.contents));
 			if (quante) {
 				d.total_coins += quante;
 				c.update({ ...c.value, timestamp: new Date(), contents: new TextEncoder().encode(JSON.stringify(d)) });
 			}
-			apri.result.close();
-			fatto(d);
+			letto = d;
 		};
 	};
 }), monete);
