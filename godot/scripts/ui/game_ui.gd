@@ -69,6 +69,10 @@ var sortie := 0
 var board := SquadronBoard.new()
 var hints := HintBar.new()
 var haptics := Haptics.new(self)
+## Quanto sono ingrandite le pagine, e sotto quale altezza dello schermo (in punti) succede.
+const LENS := 1.25
+const SMALL := 520.0
+var lens := 1.0
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
 var _back_held := false
@@ -84,6 +88,8 @@ func _ready() -> void:
 	hints.ui = self
 	add_child(hints)
 	move_child(hints, curtain.get_index())
+	get_viewport().size_changed.connect(_magnify)
+	_magnify()
 	hud.ui = self
 	hud.hide()
 	device_changed.connect(_on_device)
@@ -346,6 +352,7 @@ func _on_device(d: PlayerInput.Device) -> void:
 
 ## Controller scollegato o scarico mentre si vola: si va in pausa.
 func _on_pad(id: int, connected: bool) -> void:
+	Glyph.forget()
 	hud.update_hints()
 	hints.refresh()
 	if connected or id != Bindings.pad or device != PlayerInput.Device.GAMEPAD:
@@ -425,6 +432,25 @@ func ask_quit() -> void:
 
 
 ## Quanto spazio tengono in basso i suggerimenti. Con il dito non servono; con il mouse lo spazio resta, così niente si sposta sotto la freccia.
+## Sul telefono in orizzontale menu e strumenti disegnati per il monitor diventano minuscoli: lì si ingrandiscono tutti insieme.
+func _magnify() -> void:
+	var view := get_viewport().get_visible_rect().size
+	lens = LENS if view.x > view.y * 1.05 and WebPage.tall() < SMALL else 1.0
+	for c: Control in [pages, hints, hud]:
+		c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		c.grow_horizontal = Control.GROW_DIRECTION_END
+		c.grow_vertical = Control.GROW_DIRECTION_END
+		c.scale = Vector2.ONE * lens
+		c.position = Vector2.ZERO
+		c.size = view / lens
+
+
+## La zona sicura nelle misure delle pagine, che possono essere ingrandite.
+func page_area() -> Rect2:
+	var r := safe_area()
+	return Rect2(r.position / lens, r.size / lens)
+
+
 func hint_height() -> float:
 	return 0.0 if device == PlayerInput.Device.TOUCH else HintBar.HEIGHT
 

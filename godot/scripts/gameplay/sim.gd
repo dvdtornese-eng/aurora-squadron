@@ -149,6 +149,8 @@ var survival: Survival
 var sortie: Sortie
 ## La regola che è cambiata in questo tratto.
 var twist := Twist.new(0)
+## Tiene vivo il cielo quando il copione tace. Solo nella campagna.
+var filler := Filler.new(0)
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
@@ -214,6 +216,8 @@ var _stage_points := 0
 
 # ---- testi e lampi per l'interfaccia ----
 var pops: Array[Pop] = []
+var _purse: Pop
+var _purse_sum := 0
 var banner := ""
 var banner_sub := ""
 var banner_t := 0.0
@@ -410,6 +414,7 @@ func _enter_stage(number: int) -> void:
 	heat = 1.0 if sortie == null else Pacer.heat(grade)
 	hide = 1.0 if sortie == null else Pacer.hide(grade)
 	twist = Twist.new(stage.sortie)
+	filler = Filler.new(stage.sortie)
 	scroll = stage.start
 	stage_origin = stage.start
 	_distance_before -= stage.start
@@ -538,6 +543,7 @@ func step(dt: float) -> void:
 		director.step(self, dt)
 		_run_script()
 		twist.step(self, dt)
+		filler.step(self, dt)
 		if boss != null:
 			BossFight.step(self, dt)
 	if mission != null:
@@ -812,6 +818,19 @@ func pop(x: float, y: float, text: String, color := Color.WHITE, size := 13, lif
 	pops.append(q)
 	if pops.size() > 28:
 		pops.remove_at(0)
+
+
+## Le monete prese di fila fanno una scritta sola, di fianco all'aereo, che somma: una per moneta si ammucchiavano.
+func pop_coins(points: int) -> void:
+	if not pops.has(_purse) or _purse.t > 0.45:
+		pop(player.x, player.y, "", Color("ffd84a"), 12, 0.8)
+		_purse = pops[-1]
+		_purse_sum = 0
+	_purse_sum += points
+	_purse.text = "+" + K.fmt_int(_purse_sum)
+	_purse.x = clampf(player.x + 34.0, 24.0, K.W - 24.0)
+	_purse.y = player.y - 6.0
+	_purse.t = minf(_purse.t, 0.12)      # ogni moneta la tiene accesa
 
 
 func say(text: String, seconds: float) -> void:

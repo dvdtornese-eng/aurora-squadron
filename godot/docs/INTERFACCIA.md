@@ -3,6 +3,12 @@
 Menu, campagna, hangar, potenziamenti, impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
 regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `Game`.
 
+## Telefono in orizzontale
+Sotto i 520 punti di altezza `GameUI._magnify` ingrandisce di un quarto pagine, suggerimenti e HUD: disegnati per il monitor, lì diventavano illeggibili.
+Le schermate non se ne accorgono: usano `size` e `page_area()`, che sono già nelle loro misure. Chi legge posizioni del mondo le converte (`HudPops`).
+Nelle prove: `misure=4155x1920@390`, nelle foto `punti=390`. I pulsanti del controller li sceglie `Glyph.family_of`; nel browser il nome vero lo dà
+la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stesso modo.
+
 ## Dove sta
 | Cosa | File |
 |---|---|

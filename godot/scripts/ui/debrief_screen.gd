@@ -151,7 +151,10 @@ func _build_menu(stage: StageData) -> void:
 func arrange() -> void:
 	call_to_shop(_shop)
 	# In altezza ci deve stare tutto: qui si ingrandisce solo quanto basta.
-	big = minf(big, 1.15)
+	var bare := 0.0
+	for p: Control in [_head, _panel, _menu]:
+		bare += p.get_combined_minimum_size().y
+	big = minf(minf(big, 1.15), (area.size.y - 88.0 - 48.0) / bare)
 	var w := minf(940.0 * big, area.size.x - 90.0)
 	var head_h := tall(_head)
 	var paper_h := tall(_panel)
