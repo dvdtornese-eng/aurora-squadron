@@ -137,10 +137,25 @@ mappa. Chi cade in un bonus non perde la partita: passa al capitolo dopo con que
   scia di monete che scende da sola.
 - Il bonus del capitolo 4 si apre vincendo la campagna.
 
+## Le scene
+Prima del primo quadro di ogni luogo della campagna c'è una scena di mezzo minuto al massimo (`SceneScreen`): il proprio aereo in viaggio, i
+compagni accanto, sotto la terra del luogo, e due o tre personaggi che si parlano. Dice perché si va lì e che cosa è appena successo.
+- I copioni stanno in `scripts/campaign/scene_book.gd`, uno per luogo più `ENDING`, dopo l'ultima vittoria. In testa al file c'è come si
+  scrive una riga. Trama e nomi sono quelli di `sortie_book.gd`: se cambia un quadro si rilegge la scena del suo luogo.
+- Ogni pilota ha una scena in cui parla lui, e quattro risposte (`REPLIES`: `go`, `joke`, `wonder`, `vow`) per quando è lui a volare.
+- Regole: battute di 88 lettere al massimo, non più di sei, inglese semplice, si scherza sulle situazioni e mai su un popolo. Le controlla
+  `tests/ui/prova_scene.gd`, che le apre tutte su cinque schermi.
+- Un tocco passa alla battuta dopo; SKIP e «indietro» chiudono la scena e il volo parte. Ognuna parte da sola una volta (`Profile.scenes_seen`);
+  poi si rivede con il pulsante ▶ accanto a LAUNCH.
+- Lo sfondo è `Crossing`: un solo riquadro (`shaders/ui/crossing.gdshader`) stende in prospettiva la carta `assets/ui/saga/place_NN` e ci mette
+  sopra cielo, sole e foschia; il resto (`SIGHTS`) si disegna da sé. Un luogo nuovo ha la sua scena senza immagini in più. I compagni sono
+  `wing_*`, fatti da `strumenti/arte/ui_compagni.py`.
+- I piloti hanno un ritratto solo: parlando non muovono la bocca.
+
 ## La mappa e la storia
 - La mappa (`CampaignScreen`, `ChapterView`) è una pagina per capitolo: l'illustrazione `assets/ui/art/chapter_N`, le tappe sopra, l'aereo che ci
   vola. Le posizioni delle tappe sono in `ChapterView.SPOTS`, in frazioni della parte libera dello schermo.
-- La storia tra un capitolo e l'altro è `StoryScreen`: compare quando si passa dall'ultimo quadro di un capitolo a quello dopo. Le pagine le
+- Nel volo lungo la storia tra un capitolo e l'altro è `StoryScreen`: compare quando si passa dall'ultimo quadro di un capitolo a quello dopo. Le pagine le
   decide `Campaign.story(da, a)`, i testi e l'illustrazione stanno nella scheda del capitolo (`turn_title`, `turn_text`, `turn_art`).
 - `blast` nella scheda del capitolo vuol dire che finisce con un'esplosione: lo schermo diventa bianco invece che nero. Con «meno lampi»
   nelle impostazioni il bianco non c'è.

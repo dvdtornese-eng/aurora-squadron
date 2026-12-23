@@ -19,6 +19,7 @@ var who: StringName
 var talking := false
 var _shut: Texture2D
 var _open: Texture2D
+var _crop := Rect2(0, 0, 1, 1)
 var _t := 0.0
 ## Da quanto sta parlando e quanto è aperta la bocca, da 0 a 1.
 var _said := 0.0
@@ -32,7 +33,8 @@ func _ready() -> void:
 func show_face(id: StringName) -> void:
 	who = id
 	_shut = Speaker.face(id)
-	_open = Speaker.face(id, true)
+	_open = Speaker.face(id, true) if Speaker.CAST.has(id) else null
+	_crop = Speaker.crop(id)
 	_t = 0.0
 	_said = 0.0
 	_mouth = 0.0
@@ -80,7 +82,7 @@ func _draw() -> void:
 		# Un filo d'ingrandimento lascia spazio al movimento senza scoprire i bordi.
 		var uv := PackedVector2Array()
 		for p in frame:
-			uv.append((p / size - Vector2(0.5, 0.5)) * 0.95 + Vector2(0.5, 0.5 - bob / size.y))
+			uv.append(_crop.position + _crop.size * ((p / size - Vector2(0.5, 0.5)) * 0.95 + Vector2(0.5, 0.5 - bob / size.y)))
 		draw_polygon(frame, PackedColorArray([Color.WHITE]), uv, _shut)
 		if _mouth > 0.0 and _open != null:
 			draw_polygon(frame, PackedColorArray([Color(Color.WHITE, _mouth)]), uv, _open)

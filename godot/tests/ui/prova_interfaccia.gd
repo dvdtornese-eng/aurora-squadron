@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"sorties", &"sortie_result"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"sorties", &"sortie_result"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -56,6 +56,7 @@ func _run() -> void:
 	profile.fleet_all = true       # ogni aereo va provato: chi comincia ne ha tre (tests/prova_officina.gd)
 	Campaign.drafts.clear()      # sulla mappa ci devono stare anche i bonus che aspettano lo scenario
 	profile.tutorial_done = true
+	profile.scenes_seen.assign(SceneBook.all())
 	profile.stage_reached = 11
 	profile.best_score = 1236480
 	profile.total_coins = 98765
@@ -102,7 +103,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (Sorties.ORDER.filter(func(n: int) -> bool: return Sorties.number(n) % 6 == 1 or n == Sorties.last() or Sorties.goal(n).orders_text().length() > 50) if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else [0]))))))))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (Sorties.ORDER.filter(func(n: int) -> bool: return Sorties.number(n) % 6 == 1 or n == Sorties.last() or Sorties.goal(n).orders_text().length() > 50) if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else (["1", "4", "8", "end"] if id == &"scene" else [0])))))))))
 		for v: Variant in variants:
 			if id == &"hangar":
 				profile.pilot = StringName(v)
@@ -145,6 +146,8 @@ func _open(id: StringName, v: Variant) -> Control:
 			return ui.open(id, RUN.merged({"stage": Survival.STAGE, "wave": 104, "kills": 12873} if v is String else {"boss": v}, true))
 		&"finale":
 			return ui.open(id, RUN)
+		&"scene":
+			return ui.open(id, {"scene": StringName(v if v is String else "1")})
 		&"sorties":
 			return ui.open(id, {"sortie": v})
 		&"sortie_result":      # quante stelle; la terza è dell'ultima sortita
@@ -410,10 +413,12 @@ func _listen(id: StringName) -> void:
 
 
 ## Vero quando il brano suona davvero (al massimo due secondi: si carica in secondo piano).
+# Il brano si carica a parte, a tempo vero: con --fixed-fps i fotogrammi volano, e a macchina carica 120 finivano prima di lui
 func _music(track: StringName) -> bool:
 	for i in 120:
 		if root.get_node("Audio").musica_corrente() == track:
 			return true
+		OS.delay_msec(20)
 		await process_frame
 	return false
 
@@ -802,6 +807,7 @@ func _waves() -> void:
 ## La campagna lunga: dal menu alla mappa, al volo, al risultato e di nuovo in volo, senza toccare il volo lungo.
 func _sorties() -> void:
 	print("Campagna")
+	profile.scenes_seen.assign(SceneBook.all())
 	var a := Sorties.first()
 	var b := Sorties.after(a)
 	profile.sortie_stars = {} as Dictionary[int, int]
@@ -938,19 +944,20 @@ func _finger(c: Control, at: Vector2, down: bool) -> void:
 	c._gui_input(e)
 
 
-## Il primo volo di un capitolo racconta la storia, una volta sola. L'ultimo di tutti porta il telegramma.
+## Il primo volo di un luogo comincia con la sua scena, una volta sola (tutte: `prova_scene.gd`). L'ultimo di tutti porta il telegramma.
 func _chapter_turn() -> void:
 	var closed := Sorties.ORDER.filter(func(id: int) -> bool: return Sorties.chapter_of(id) == 1).size()      # i quadri del capitolo 1, nell'ordine della mappa
 	var first := Sorties.at(closed + 1)
 	for n in range(1, closed + 1):
 		profile.sortie_stars[Sorties.at(n)] = 1
 	var reached: int = profile.stage_reached
+	profile.scenes_seen.erase(SceneBook.before(first))
 	var sim: Sim = game.sim
 	ui.sortie_requested.emit(first)
 	await _wait(40)
-	_check(_top() == "story" and _words(ui.top()).contains(Campaign.chapter(1).turn_title), "prima del volo %d si chiude il capitolo 1: %s" % [first, _words(ui.top()) if ui.top() != null else ""])
-	if _top() == "story":
-		ui.end_story()
+	_check(_top() == "scene", "prima del volo %d c'è la scena del luogo: %s" % [first, _top()])
+	if _top() == "scene":
+		ui.top().skip()
 	await _until_new(sim)
 	_check(game.sim.sortie != null and game.sim.sortie.id == first, "e poi si vola")
 	game.sim.sortie.win(game.sim)
@@ -958,14 +965,16 @@ func _chapter_turn() -> void:
 	sim = game.sim
 	ui.sortie_requested.emit(first)
 	await _until_new(sim)
-	_check(game.sim != sim and game.sim.sortie.id == first, "rifacendolo la storia non torna")
+	_check(game.sim != sim and game.sim.sortie.id == first, "rifacendolo la scena non torna")
 	sim = game.sim
 	ui.sortie_requested.emit(Sorties.last())
 	await _until_new(sim)
 	game.sim.sortie.win(game.sim)
 	for i in 1200:
 		await process_frame
-		if _top() == "finale":
+		if _top() == "scene":
+			ui.top().skip()
+		elif _top() == "finale":
 			break
 	_check(_top() == "finale" and not ui.board.sending, "vinto l'ultimo arriva il telegramma: " + _top())
 	_named(ui.top(), "CONTINUE").pressed.emit()
