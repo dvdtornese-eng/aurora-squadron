@@ -2,6 +2,8 @@
 
 Richiesta di Davide del 23/12/2026: un amico usa il proprio telefono come secondo joystick nella stessa partita.
 
+Il pulsante 2P compare solo se `incontro.php` risponde: il gioco e il sito si pubblicano separati.
+
 ## Come si gioca
 1. Chi gioca: menu o pausa, pulsante **2P**, «Invite a second phone»: compare un codice di quattro caratteri.
 2. L'amico: apre lo stesso gioco, **2P**, «Use this phone as the joystick», scrive il codice e trascina il pollice.

@@ -19,7 +19,7 @@ const server = http.createServer((richiesta, risposta) => {
 			const q = JSON.parse(corpo);
 			if (q.do === 'open') stanze.PR42 = { offer: null, answer: null };
 			const stanza = stanze[q.do === 'open' ? 'PR42' : q.code];
-			if (!stanza) { risposta.writeHead(404); return risposta.end('{}'); }
+			if (!stanza) { risposta.writeHead(404); return risposta.end('{"errore":"codice"}'); }
 			if (q.do === 'offer') Object.assign(stanza, { offer: { id: q.id, sdp: q.sdp }, answer: null });
 			if (q.do === 'answer') stanza.answer = { id: q.id, sdp: q.sdp };
 			risposta.end(JSON.stringify(q.do === 'open' ? { code: 'PR42' } : stanza));

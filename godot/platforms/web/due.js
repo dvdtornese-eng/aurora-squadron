@@ -37,8 +37,11 @@
 	chip.addEventListener('click', () => { card.hidden = !card.hidden; });
 	close.addEventListener('click', () => { card.hidden = true; });
 	// Solo nel menu e in pausa: in volo coprirebbe il campo.
+	let there = false; // il punto d'incontro risponde: senza, il pulsante non serve a niente
+	let inMenu = false;
 	api.screen = (menu) => {
-		chip.hidden = !menu;
+		inMenu = menu;
+		chip.hidden = !(menu && there);
 		if (!menu) card.hidden = true;
 	};
 
@@ -48,6 +51,15 @@
 			return r.json();
 		});
 	const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+	// Il gioco e il sito si pubblicano separati: a una richiesta senza codice il punto d'incontro, se c'è, risponde «codice».
+	fetch(MEET, { method: 'POST', headers: { 'X-Aurora-Due': '1' }, body: '{"do":"read"}', cache: 'no-store' })
+		.then((r) => r.json())
+		.then((d) => {
+			there = d.errore === 'codice';
+			api.screen(inMenu);
+		})
+		.catch(() => {});
 
 	let channel = null;
 	let peer = null;
