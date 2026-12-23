@@ -14,6 +14,7 @@ func _init() -> void:
 	crowd = 3
 	hover_y = 148.0
 	hint = "HIT THE EYE WHEN IT OPENS!"
+	special_name = "SINGULARITY"
 
 
 func setup(b: Boss) -> void:
@@ -64,3 +65,10 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		b.launched += 1
 		var side := 1.0 if b.launched % 2 == 0 else -1.0
 		bullet(s, b.x + side * (52.0 + (b.launched * 29) % 60), b.y + 40.0, PI / 2.0, sp * 0.8)
+
+
+## Anelli che si stringono su chi vola: si esce dal varco prima che si chiuda.
+func special(s: Sim, b: Boss) -> float:
+	for i in 1 + b.stage_n:
+		closing_ring(s, b, i * 1.15, 105.0)
+	return 2.6 + b.stage_n * 1.15

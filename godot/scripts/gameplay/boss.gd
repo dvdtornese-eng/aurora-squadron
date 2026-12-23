@@ -46,6 +46,15 @@ var aim := PI / 2.0
 var guarded := false
 var open := 0.0
 var beams: Array[Beam] = []
+## A che punto è lo scontro: 0 intero, 1 corazza saltata, 2 furia. Sale e non torna indietro.
+var stage_n := 0
+## Secondi di urlo tra una fase e l'altra, in cui non attacca.
+var shift_t := 0.0
+## Secondi in cui l'attacco speciale lo tiene occupato, e quanti mancano al prossimo.
+var busy_t := 0.0
+var special_in := 7.0
+var zones: Array[Zone] = []
+var waves: Array[Wave] = []
 
 
 ## Torretta, motore o aereo gregario: si distrugge da solo.
@@ -95,6 +104,94 @@ class Beam extends RefCounted:
 
 	func burning() -> bool:
 		return warn <= 0.0 and live > 0.0
+
+
+## Un punto che scoppia: il proiettile parte da `from`, l'ombra e il mirino dicono dove cade, poi brucia un istante.
+class Zone extends RefCounted:
+	var at := Vector2.ZERO
+	var from := Vector2.ZERO
+	var r := 26.0
+	## Secondi prima che parta, poi secondi di volo (con il mirino in vista), poi di scoppio.
+	var delay := 0.0
+	var warn := 1.1
+	var flight := 1.1
+	var live := 0.22
+
+
+## Un fronte che avanza e ha un solo varco: un anello che si allarga o si stringe, oppure un muro che scende.
+class Wave extends RefCounted:
+	var wall := false
+	## Anello: centro, raggio e velocità (negativa = si stringe); varco come angolo e mezza apertura.
+	var center := Vector2.ZERO
+	var radius := 20.0
+	var gap := PI / 2.0
+	var half := 0.3
+	## Muro: altezza, e centro e larghezza del varco.
+	var y := 0.0
+	var gap_x := 180.0
+	var gap_w := 100.0
+	var speed := 120.0
+	var thick := 14.0
+	var delay := 0.0
+	var warn := 1.0
+	var t := 0.0
+
+
+	## Quanto è lontano `p` dal fronte: negativo dentro lo spessore. Nel varco è sempre lontano.
+	func clearance(p: Vector2) -> float:
+		if wall:
+			if absf(p.x - gap_x) < gap_w / 2.0:
+				return INF
+			return absf(p.y - y) - thick / 2.0
+		var d := p - center
+		if absf(angle_difference(gap, d.angle())) < half:
+			return INF
+		return absf(d.length() - radius) - thick / 2.0
+
+
+func add_zone(at: Vector2, from: Vector2, r: float, delay: float, warn := 1.1) -> Zone:
+	var z := Zone.new()
+	z.at = at
+	z.from = from
+	z.r = r
+	z.delay = delay
+	z.warn = warn
+	z.flight = warn
+	zones.append(z)
+	return z
+
+
+func add_ring(center: Vector2, radius: float, speed: float, gap: float, half: float, delay := 0.0, warn := 1.0) -> Wave:
+	var w := Wave.new()
+	w.center = center
+	w.radius = radius
+	w.speed = speed
+	w.gap = gap
+	w.half = half
+	w.delay = delay
+	w.warn = warn
+	waves.append(w)
+	return w
+
+
+func add_wall(y: float, speed: float, gap_x: float, gap_w: float, delay := 0.0, warn := 1.0) -> Wave:
+	var w := Wave.new()
+	w.wall = true
+	w.y = y
+	w.speed = speed
+	w.gap_x = gap_x
+	w.gap_w = gap_w
+	w.thick = 18.0
+	w.delay = delay
+	w.warn = warn
+	waves.append(w)
+	return w
+
+
+func clear_hazards() -> void:
+	beams.clear()
+	zones.clear()
+	waves.clear()
 
 
 func add_beam(at: Vector2, angle: float, width: float, warn: float, live: float, turn := 0.0) -> Beam:

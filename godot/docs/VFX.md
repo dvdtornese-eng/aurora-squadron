@@ -138,3 +138,18 @@ godot --path . --resolution 270x480 res://tests/vfx/overdraw_vfx.tscn  # area di
 ```
 
 Per rifare i flipbook: `python3 tools/vfx/bake_flipbooks.py sim` e poi `pack` (circa 15 minuti su 4 core).
+
+## Lo spettacolo dei boss
+
+Sta tutto in `scripts/view/boss_show.gd` (entrata, ruggito, cambio di fase, speciale, fine), che ascolta i segnali della simulazione e non
+cambia nessuna regola del gioco. Le parti:
+
+- `boss_hazards.gd`: bombe in volo con ombra e mirino (raggio = area che fa danno), fronti e muri d'acqua, polvere, energia o veleno con il
+  varco segnato, corsia trasparente durante il preavviso.
+- `boss_chunks.gd`: pezzi di corazza che si staccano, con spessore, ombra e fumo.
+- `boss_art.gd` e `boss_batch.gd`: le texture calcolate a schermo nero (nessun file nuovo) e il disegno a gruppi. I colori di ogni boss
+  stanno in `BossArt.THEMES`.
+- `scripts/ui/hud/hud_boss.gd`: i cartelli col nome, "ARMOR BROKEN", "ENRAGED", lo speciale e "DESTROYED".
+
+Con `reduced_flashes` e `reduced_motion` si spengono lampi e scosse. Un modo di disegno nuovo va aggiunto anche a
+`scripts/view/shader_warmup.gd` (`_forms`), o lo shader si compila a metà combattimento.

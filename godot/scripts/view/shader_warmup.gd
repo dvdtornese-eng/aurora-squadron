@@ -44,12 +44,30 @@ func _everything(scenery: WorldScenery) -> void:
 	beam.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_sprite(beam)
 	_kept.append(beam)
+	_forms(null)      # pericoli dei boss: poligoni, strisce e linee, anche in additivo
+	_forms(beam)
 	for id in ["cloud", "cloud_shadow", "props", "props_shadow", "glow", "smoke_column", "strip"]:
 		_mesh(scenery.shader(id))
 	_mesh(TRAIL)
 	_multimesh(TRACER)
 	_frame()
 	_shapes()
+
+
+## Lo stesso shader si compila una volta per ogni modo di disegnare: poligono con la sua immagine, pezzo di tre o quattro punti, linea.
+func _forms(mat: Material) -> void:
+	var n := Node2D.new()
+	n.material = mat
+	n.draw.connect(func() -> void:
+		var corners := PackedVector2Array([Vector2.ZERO, Vector2(SIDE, 0.0), Vector2(SIDE, SIDE)])
+		var white := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+		var uv := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE])
+		n.draw_polygon(corners, white, uv, BossArt.glow())
+		n.draw_primitive(corners, white, uv, BossArt.glow())
+		n.draw_line(Vector2.ZERO, Vector2(SIDE, SIDE), Color.WHITE)
+		n.draw_arc(Vector2.ZERO, SIDE, 0.0, TAU, 8, Color.WHITE, 2.0, true)
+		n.draw_texture_rect(BossArt.glow(), Rect2(0.0, 0.0, SIDE, SIDE), false))
+	add_child(n)
 
 
 ## Mostra i prossimi campioni. Falso quando sono passati tutti.

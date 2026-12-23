@@ -18,6 +18,8 @@ var centre := 540.0
 var top := 20.0
 var _score := 0.0
 var _boss_ghost := 1.0
+## Vero mentre un cartellino del boss dice la stessa cosa del suggerimento.
+var hush := false
 var _boss_in := 0.0
 var _hit := 0.0
 var _last_hp := 1.0
@@ -91,7 +93,7 @@ func _draw() -> void:
 		_draw_powers()
 	if sim.combo > 1:
 		_draw_combo()
-	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN:
+	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN and not hush:
 		var a := clampf(sim.message_t * 4.0, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(centre, top + 268.0), sim.message, 42, Color(UiStyle.YELLOW, a), HORIZONTAL_ALIGNMENT_CENTER, 12)
 
