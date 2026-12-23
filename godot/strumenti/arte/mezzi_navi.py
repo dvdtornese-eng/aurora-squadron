@@ -22,7 +22,7 @@ def cannone(k, morto=False):
     """pezzo singolo da 80 con scudo aperto dietro: si vedono culatta e serventi; perno al centro"""
     v = k.vernice('tor', '#98a4a6', usura=.95, sporco=.55, ruggine=.08); v2 = k.vernice('tor2', '#6d7a7f', usura=.8)
     sc = k.vernice('canna', '#485154', metal=.55, rough=.35, usura=.9, ruggine=.04); ot = k.vernice('ottone', '#b08a45', metal=.6, rough=.35, usura=.3, ruggine=0)
-    k.cil((0, 0, 0), 2.7, .4, v2, seg=36, bev=.12); k.cil((0, 0, .4), 1.5, .9, v2, seg=28, bev=.15)
+    k.cil((0, 0, 0), 2.7, .4, v2, seg=36, bev=.12); k.anello((0, 0, .2), 2.6, .5, v, 40); k.cil((0, 0, .4), 1.5, .9, v2, seg=28, bev=.15)
     for q in (-1, 1): k.scatola((q * .95, .1, 1.0), (.4, 2.4, 1.6), v, .12)                         # orecchioniere
     k.tubo((0, -2.4, 2.1), (0, 1.6, 2.1), .62, sc, .55, seg=18, bev=.08); k.scatola((0, -2.3, 1.6), (1.1, 1.0, 1.1), sc, .15)
     if morto: k.tubo((0, 1.5, 2.1), (.6, 4.0, 1.7), .42, sc, .34, seg=14)
@@ -61,7 +61,7 @@ def caccia_som(k):
     """cacciasommergibili: 11 x 35 unita, un pezzo a prua e uno a poppa (small_gun), plancia scoperta"""
     base_navale(k, '#8f9b9c', '#6a777c')
     S = scafo([(18.0, .12), (15.6, 1.75), (11.5, 3.6), (5.5, 5.0), (-1, 5.5), (-8, 5.25), (-13.5, 4.2), (-17.0, 2.7)])
-    k.prisma(S, 0, 3.4, k.v2, .3, .74); k.prisma(restringi(S, .08), 3.3, 4.0, k.v, .18)
+    k.prisma(S, 0, 3.4, k.v2, .3, .74); k.prisma(restringi(S, .08), 3.3, 4.0, k.v, .18); k.cordone(restringi(S, .65), 3.6, .72, k.v)
     t = coperta(k, 'cs', '#8a6f58', 21); [t.mesci('#cbb07a', .30 * t.rett(-7, y, 7, y + .13)) for y in np.arange(-17, 6, 1.7)]
     t.mesci('#7d898b', t.rett(-7, 5.2, 7, 19) * (.9 + .1 * t.n(2, 4))); t.scala(.92 + .16 * t.n(2.2, 25))
     m = k.vernice('coperta', '#8a6f58', img=t.salva('csom'), usura=0, ruggine=0, sporco=.75, rough=.75); k.prisma(restringi(S, .6), 3.95, 4.15, m, .05); Z = 4.15
@@ -95,7 +95,7 @@ def peschereccio(k):
     """peschereccio requisito e armato: 12 x 34 unita, un pezzo sul castello, reti e fusti in coperta"""
     base_navale(k, '#7b7f78', '#3f4644'); sca = k.vernice('scafo_p', '#39423f', usura=.7, ruggine=.5, sporco=.6)
     S = scafo([(17.4, .2), (15.2, 2.5), (11, 4.7), (4.5, 5.9), (-4, 6.1), (-11, 5.4), (-15.4, 3.6), (-16.8, 1.9)])
-    k.prisma(S, 0, 4.4, sca, .35, .74); k.prisma(restringi(S, .05), 4.3, 5.0, k.vernice('falchetta', '#8a7350', usura=.6, ruggine=.05), .15)
+    k.prisma(S, 0, 4.4, sca, .35, .74); k.prisma(restringi(S, .05), 4.3, 5.0, k.vernice('falchetta', '#8a7350', usura=.6, ruggine=.05), .15); k.cordone(restringi(S, .75), 4.6, .85, k.vernice('capodibanda', '#8a7350', usura=.6, ruggine=.05))
     t = coperta(k, 'pp', '#a98a60', 31, .8); t.scala(1 - .28 * sfuma(.5, .85, t.n((1.4, 5), 9))); t.mesci('#6a5238', .30 * sfuma(.55, .8, t.n(4, 12)))
     m = k.vernice('coperta', '#a98a60', img=t.salva('pes'), usura=0, ruggine=0, sporco=.8, rough=.85); k.prisma(restringi(S, .7), 4.2, 4.5, m, .04); Z = 4.5
     C = [p for p in S if p[1] > 7.6]; C = [p for p in C if p[0] >= 0] + [(5.4, 7.6), (-5.4, 7.6)] + [p for p in C if p[0] < 0]
@@ -149,7 +149,7 @@ def akizuki(k, relitto=False):
     mim = lambda n, us: k.vernice(n, '#8c9990', img=f, usura=us, sporco=.6, ruggine=.10, rough=.6)
     k.v = mim('mim_v', .75); k.tetto = k.v
     S = scafo([(44, .12), (40.5, 1.9), (34, 3.9), (25, 5.6), (10, 6.6), (-14, 6.6), (-28, 5.9), (-38, 4.2), (-43.4, 2.3)])
-    k.prisma(S, 0, 3.8, k.v2, .3, .78); k.prisma(restringi(S, .08), 3.7, 4.5, k.v, .2)
+    k.prisma(S, 0, 3.8, k.v2, .3, .78); k.prisma(restringi(S, .08), 3.7, 4.5, k.v, .2); k.cordone(restringi(S, .7), 4.1, .8, k.v)
     d = mimetica(k, 64, '#8c9189', VERDE_COP)
     for y in np.arange(-41, 13, 2.4): d.mesci('#2c372f', .35 * d.rett(-8, y - .09, 8, y + .09))
     m = k.vernice('coperta', '#7f8c83', img=d.salva('aki_cop'), usura=0, ruggine=0, sporco=.75, rough=.75); k.prisma(restringi(S, .6), 4.4, 4.7, m, .05); Z = 4.7

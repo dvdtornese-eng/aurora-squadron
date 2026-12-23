@@ -5,6 +5,7 @@
 		"h": 58.0,
 		"scale": 3.034,
 		"frames": 16,
+		"piatto": 0.0,
 		"note": "masso dei quadri bonus: 16 pose di un giro completo"
 	},
 	"rock_ice": {
@@ -13,6 +14,7 @@
 		"h": 58.0,
 		"scale": 3.034,
 		"frames": 16,
+		"piatto": 0.0,
 		"note": "masso dei quadri bonus: 16 pose di un giro completo"
 	},
 	"rock_moon": {
@@ -21,6 +23,7 @@
 		"h": 58.0,
 		"scale": 3.034,
 		"frames": 16,
+		"piatto": 0.009,
 		"note": "masso dei quadri bonus: 16 pose di un giro completo"
 	},
 	"rock_space": {
@@ -29,6 +32,7 @@
 		"h": 58.0,
 		"scale": 3.034,
 		"frames": 16,
+		"piatto": 0.0,
 		"note": "masso dei quadri bonus: 16 pose di un giro completo"
 	}
 }

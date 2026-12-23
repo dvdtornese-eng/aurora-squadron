@@ -318,6 +318,19 @@ class Kit:
         for i in range(n): bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
         return s._ogg(bm, mat, bev, seg)
 
+    def cordone(s, pts, z, r, mat, sez=12):
+        """bordo tondo chiuso lungo una sagoma (falchetta, corrimano dei carri): senza, il piano arriva vivo al taglio e sembra cartone"""
+        P = [Vector((p[0], p[1], z)) for p in pts]
+        P = [p for i, p in enumerate(P) if (p - P[i - 1]).length > .05]
+        bm = bmesh.new(); rows = []; n = len(P)
+        for i, p in enumerate(P):
+            t = (P[(i + 1) % n] - P[i - 1]).normalized(); lato = Vector((-t.y, t.x, 0))
+            rows.append([bm.verts.new(p + lato * math.cos(k / sez * math.tau) * r + Vector((0, 0, math.sin(k / sez * math.tau) * r))) for k in range(sez)])
+        for i in range(n):
+            A, B = rows[i], rows[(i + 1) % n]
+            for k in range(sez): bm.faces.new((A[k], A[(k + 1) % sez], B[(k + 1) % sez], B[k]))
+        return s._ogg(bm, mat, ang=180)
+
     def buca(s, o, altri):
         """toglie da o i volumi in altri (booleana)"""
         bpy.context.view_layer.update()
