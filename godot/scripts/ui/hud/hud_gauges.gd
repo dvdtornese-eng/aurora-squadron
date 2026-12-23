@@ -18,6 +18,8 @@ var centre := 540.0
 var top := 20.0
 var _score := 0.0
 var _boss_ghost := 1.0
+## Vero mentre un cartellino del boss dice la stessa cosa del suggerimento.
+var hush := false
 var _boss_in := 0.0
 var _hit := 0.0
 var _last_hp := 1.0
@@ -92,8 +94,12 @@ func _draw() -> void:
 	if sim.combo > 1:
 		_draw_combo()
 	# Il nome della mossa speciale lo annuncia già HudBanner, con il volto del pilota.
-	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN and sim.message != sim.pilot.special_name + "!":
+	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN and not hush and sim.message != sim.pilot.special_name + "!":
 		var a := clampf(sim.message_t * 4.0, 0.0, 1.0)
+		# fascia scura dietro: sulla sabbia e sulla schiuma il giallo da solo non si legge
+		var said := UiStyle.spaced(UiStyle.BOLD, 3)
+		var wide := minf(said.get_string_size(sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x + 90.0, 1060.0)
+		UiStyle.band(self, Rect2(centre - wide / 2.0, top + 220.0, wide, 66.0), Color(UiStyle.NAVY, 0.72 * a))
 		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(centre, top + 268.0), sim.message, 42, Color(UiStyle.YELLOW, a), HORIZONTAL_ALIGNMENT_CENTER, 12)
 
 

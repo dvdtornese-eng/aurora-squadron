@@ -4,6 +4,11 @@ extends RefCounted
 
 ## Quanta vita del boss se ne va distruggendo tutte le sue parti.
 const PARTS_SHARE := 0.4
+## Quota di vita sotto cui salta la corazza, e sotto cui il boss va in furia.
+const STAGE_1 := 0.7
+const STAGE_2 := 0.42
+## Secondi di urlo al cambio di fase.
+const ROAR := 1.4
 
 
 static func begin(s: Sim) -> void:
@@ -18,6 +23,8 @@ static func begin(s: Sim) -> void:
 	b.shot_speed = s.mode.shot_speed * brain.haste
 	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health * Pacer.boss_health(s.boss_grade))
 	brain.setup(b)
+	# navi e bestie lunghe si fermano un po' più giù: in cima al campo il nome e la barra ne coprirebbero il muso
+	b.hover_y = maxf(brain.hover_y, minf(b.half_h + 62.0, brain.hover_y + 26.0))
 	var total := 0.0
 	for p in b.parts:
 		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health * Pacer.boss_health(s.boss_grade))
@@ -63,14 +70,25 @@ static func _place_parts(b: Boss) -> void:
 
 
 static func _fight(s: Sim, b: Boss, dt: float) -> void:
-	if not b.enraged and b.hp < b.max_hp * 0.45:
-		b.enraged = true
-		s.say("IT IS ENRAGED!", 1.8)
-		s.boss_enraged.emit(b)
+	var stage := 2 if b.hp < b.max_hp * STAGE_2 else (1 if b.hp < b.max_hp * STAGE_1 else 0)
+	if stage > b.stage_n:
+		_shift(s, b, stage)
 	s.boss_brain.move(s, b, dt)
 	_place_parts(b)
 	_burn(s, b, dt)
-	s.boss_brain.attack(s, b, dt * s.boss_brain.pace * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate * Pacer.boss_fury(s.boss_grade))
+	_hazards(s, b, dt)
+	if b.shift_t > 0.0:
+		b.shift_t -= dt
+	elif b.busy_t > 0.0:      # sta eseguendo il suo attacco speciale: il resto tace, così si legge
+		b.busy_t -= dt
+	else:
+		var rate := dt * s.boss_brain.pace * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate * Pacer.boss_fury(s.boss_grade)
+		s.boss_brain.attack(s, b, rate)
+		b.special_in -= dt * (1.25 if b.enraged else 1.0)
+		if b.special_in <= 0.0 and s.playing and s.boss_brain.can_special(b):
+			b.special_in = s.boss_brain.special_every
+			b.busy_t = s.boss_brain.special(s, b)
+			s.boss_special.emit(b, s.boss_brain.special_name)
 	if not s.playing or s.inv > 0.0:
 		return
 	var p := Vector2(s.player.x, s.player.y)
@@ -79,6 +97,59 @@ static func _fight(s: Sim, b: Boss, dt: float) -> void:
 		touch = touch or (part.alive and p.distance_to(Vector2(part.x, part.y)) < part.r + 8.0)
 	if touch:
 		Combat.hurt_player(s)
+
+
+## Cambio di fase: il boss urla, i colpi in volo spariscono e subito dopo arriva il suo attacco speciale.
+static func _shift(s: Sim, b: Boss, stage: int) -> void:
+	b.stage_n = stage
+	b.shift_t = ROAR
+	b.busy_t = 0.0
+	b.special_in = 0.8
+	b.clear_hazards()
+	s.enemy_shots.clear()
+	s.boss_phase.emit(b, stage)
+	if stage == 2:
+		b.enraged = true
+		s.say("IT IS ENRAGED!", 1.8)
+		s.boss_enraged.emit(b)
+	else:
+		s.say("ARMOR BROKEN!", 1.6)
+
+
+## Bombe a bersaglio e fronti col varco: colpiscono solo dopo il loro avviso.
+static func _hazards(s: Sim, b: Boss, dt: float) -> void:
+	var me := Vector2(s.player.x, s.player.y)
+	for i in range(b.zones.size() - 1, -1, -1):
+		var z := b.zones[i]
+		if z.delay > 0.0:
+			z.delay -= dt
+		elif z.warn > 0.0:
+			z.warn -= dt
+			if z.warn <= 0.0:
+				s.boss_blast.emit(z.at, z.r)
+		else:
+			z.live -= dt
+			if z.live <= 0.0:
+				b.zones.remove_at(i)
+			elif s.playing and me.distance_to(z.at) < z.r + s.pilot.hit_radius:
+				Combat.hurt_player(s)
+	for i in range(b.waves.size() - 1, -1, -1):
+		var w := b.waves[i]
+		if w.delay > 0.0:
+			w.delay -= dt
+			continue
+		w.t += dt
+		if w.warn > 0.0:
+			w.warn -= dt
+			continue
+		if w.wall:
+			w.y += w.speed * dt
+		else:
+			w.radius += w.speed * dt
+		if (w.y > s.field_h + 30.0 if w.wall else w.radius > 700.0 or w.radius < 10.0):
+			b.waves.remove_at(i)
+		elif s.playing and w.clearance(me) < s.pilot.hit_radius:
+			Combat.hurt_player(s)
 
 
 ## I raggi: prima l'avviso, poi bruciano chi ci sta dentro.
@@ -142,7 +213,7 @@ static func kill(s: Sim, b: Boss) -> void:
 		return
 	b.phase = Boss.Phase.DYING
 	b.death_t = 0.0
-	b.beams.clear()
+	b.clear_hazards()
 	s.enemy_shots.clear()
 	var v := s.add_points(2000 * s.level)
 	s.pop(b.x, b.y, "+" + K.fmt_int(v), Color("ffd36b"), 20, 1.2)
