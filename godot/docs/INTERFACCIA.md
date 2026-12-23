@@ -15,7 +15,8 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd` |
 | Mappa del volo lungo, una pagina per capitolo | `campaign_screen.gd`, `chapter_view.gd` |
-| Storia tra un capitolo e l'altro | `story_screen.gd`, aperta da `Game.story_began` |
+| Storia tra un capitolo e l'altro, nel volo lungo | `story_screen.gd`, aperta da `Game.story_began` |
+| Scene fra i luoghi della campagna | `scene_screen.gd` con lo sfondo `crossing.gd`; si aprono con `await ui.play_scene(nome)` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
 | Disegno di tasti, pulsanti del controller e mouse; riga dei suggerimenti in basso | `scripts/ui/glyph.gd`, `scripts/ui/hint_bar.gd` |

@@ -139,7 +139,8 @@
 		"assets/ui/saga/place_12.*",
 		"assets/ui/saga/place_21.*",
 		"assets/ui/saga/place_26.*",
-		"assets/ui/saga/place_27.*"
+		"assets/ui/saga/place_27.*",
+		"assets/ui/saga/wing_*"
 	],
 	"gallery": [
 		"assets/hangar/airacobra_*",
