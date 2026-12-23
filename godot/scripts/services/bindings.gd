@@ -4,8 +4,8 @@ extends RefCounted
 ## Le frecce volano sempre e le voci dei menu (frecce, Invio, Esc) non cambiano mai: non si può restare chiusi fuori.
 
 const PATH := "user://controls.cfg"
-const KEYS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right", &"missiles", &"bomb"]
-const BUTTONS: Array[StringName] = [&"missiles", &"bomb"]
+const KEYS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right", &"missiles", &"bomb", &"special"]
+const BUTTONS: Array[StringName] = [&"missiles", &"bomb", &"special"]
 const ARROWS: Array[int] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 ## Azioni con un compito fisso: i loro tasti non si possono dare ad altro.
 const FIXED: Array[StringName] = [&"pause", &"mute", &"toggle_fullscreen", &"skip_training"]

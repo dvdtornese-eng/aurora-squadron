@@ -7,7 +7,7 @@ const TABS := ["TOUCH", "MOUSE", "KEYBOARD", "CONTROLLER"]
 const DEVICES: Array[PlayerInput.Device] = [PlayerInput.Device.TOUCH, PlayerInput.Device.MOUSE, PlayerInput.Device.KEYBOARD, PlayerInput.Device.GAMEPAD]
 const NAMES := {
 	&"move_up": "Fly up", &"move_down": "Fly down", &"move_left": "Fly left", &"move_right": "Fly right",
-	&"missiles": "Homing missiles", &"bomb": "Bomb",
+	&"missiles": "Homing missiles", &"bomb": "Bomb", &"special": "Special move",
 }
 const PATIENCE := 8.0
 

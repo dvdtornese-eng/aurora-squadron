@@ -75,6 +75,28 @@ turbolenza. Per gli scoppi ogni emettitore sarebbe un nodo con il suo calcolo e 
 `emit_particle()`, che permetterebbe di condividerne uno, non funziona nel renderer Compatibility (web e telefoni vecchi).
 I campi danno lo stesso risultato su tutti e tre i renderer.
 
+## Armi raccolte, mosse speciali e colpi
+
+La partita sta in `scripts/combat/` (`docs/ARMI.md`); qui c'è solo ciò che si vede. La vista legge `Sim` e i suoi segnali e non scrive mai.
+
+| Cosa | Dove |
+|---|---|
+| Casse d'armi col paracadute (lettera e colore di ogni arma), razzo pesante | `assets/effects/armory/`, `scripts/view/items_layer.gd` |
+| SOLAR LASER, DRAGON FLAME, gregari, lampi di volata | `scripts/view/arsenal_view.gd`, `shaders/view/beam.gdshader`, `flame_jet.gdshader` |
+| Fulmini di TESLA e tempesta | `scripts/view/bolts_layer.gd` |
+| Sei mosse speciali | `scripts/view/specials_view.gd`, `shaders/view/time_veil.gdshader`, `nova_ring.gdshader` (`beam` con `column` per `lance`) |
+| Titolo della mossa col volto del pilota | `scripts/ui/hud/hud_banner.gd`, `assets/effects/faces/` |
+| Tempo rimasto dell'arma, sotto l'aereo | `scripts/view/bars_layer.gd` |
+| Abbattimento di un mezzo medio o grosso | `GameView._kill_punch`: `kill_medium` (da 5 punti vita) e `kill_heavy` (da 16, bombardieri e navi; l'unico col fermo immagine) |
+
+Ricette nuove: `thunder_burst`, `kill_medium`, `kill_heavy`, `laser_burn`, `tesla_hit`, `lance_mote`, `nova_core`; continue `dragon_flame` e `thunder_trail`.
+
+- Le immagini stanno sotto `assets/effects/`, quindi arrivano col pacco «flight» e non pesano sul primo.
+- Gli shader nuovi sono in `ShaderWarmup`: se se ne aggiunge uno va messo lì.
+- Con «flash ridotti» la tempesta non schiarisce, il velo di `chrono` non pulsa e la barra dell'arma non lampeggia; con «movimento ridotto»
+  il titolo non scivola e gli anelli stanno fermi; in qualità bassa il raggio perde la grana e i fulmini hanno meno rami.
+- Per rifare le casse: `python strumenti/bestiario/cuoci.py armi`, poi `python strumenti/bestiario/rilievo.py armi`.
+
 ## Qualità e sicurezza
 
 | | LOW | MEDIUM | HIGH | ULTRA |
