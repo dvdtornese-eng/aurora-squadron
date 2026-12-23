@@ -103,9 +103,9 @@ func _flights(chapter: int, place := 0) -> void:
 		await _fly(FLIGHT_SECONDS / 5.0)
 		var sim: Object = _game.sim
 		if sim.stage.has_boss() and sim.sortie.state == 0:
-			sim.scroll = sim.stage_length - 20.0
+			sim.scroll = sim.stage_origin + sim.stage_length - 20.0
 			sim.next_cue = sim.script_cues.size()
-			await _fly(BOSS_SECONDS)
+			await _fly(BOSS_SECONDS / 4.0)
 			if sim.boss == null:
 				printerr("ERROR: volo %d, il boss non è arrivato" % id)
 		var late: Array = load("res://scripts/view/sprite_library.gd").late
