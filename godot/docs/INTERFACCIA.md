@@ -67,6 +67,8 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 - Levetta e tasti muovono l'aereo a `Player.STICK_SPEED` per l'agilità dell'aereo: con la levetta a fondo circa mezzo secondo da un bordo
   all'altro, appena spinta poco più di due. Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
   vede e sugli schermi larghi uscirebbe dal campo. Vicino al bordo della finestra il mouse rende di più, così si arriva sempre in fondo.
+- La vista accompagna l'aereo ai lati (`GameView.SWAY`, spenta da «Reduce motion»); il dito porta l'aereo con sé anche mentre la vista si sposta.
+  Oltre 16 unità si vedrebbero nascere i nemici di fianco e sparire i colpi.
 - «Plane sensitivity» (da 50% a 200%) moltiplica tutti: velocità di levetta e tasti, strada di dito, mouse e touchpad.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
 - L'addestramento si salta con il pulsante SKIP, con Tab, con il pulsante VIEW del controller o dal menu di pausa.
