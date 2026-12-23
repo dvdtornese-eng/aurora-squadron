@@ -1,11 +1,11 @@
-# La campagna lunga: 200 voli brevi
+# La campagna lunga: i voli brevi
 
 Davide, 22/12/2026: adattare Candy Crush Saga «come filosofia di gioco», senza caramelle. 23/12: «una campagna lunghissima di quadri (modello
 candy crush saga e metal slug)». Il gioco resta uno sparatutto verticale: cambia il giro. Il quadro completo è in `SPECIFICA.md`.
 Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La campagna di prima resta nel menu come **LONG FLIGHT**.
 
 ## Come si gioca
-- **200 voli = 4 capitoli × 5 posti × 10.** Ognuno dura circa un minuto e dice l'obiettivo prima di decollare.
+- **Ogni posto ha dieci voli**, e ogni capitolo almeno cinque posti (oggi 210 voli, 21 posti). Ognuno dura circa un minuto e dice l'obiettivo prima di decollare.
 - **Raggiunto l'obiettivo il volo finisce subito.** La strada e la corazza risparmiate diventano punti; poi il **gran finale**: bombe e missili
   rimasti scoppiano da soli, uno dopo l'altro, e i punti salgono.
 - **Stelle.** La prima è l'obiettivo, la seconda e la terza sono soglie di punti. Non si perdono mai: per aprire il volo dopo ne basta una.
@@ -14,7 +14,7 @@ Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La ca
 - **La decina di ogni posto** ha sempre lo stesso respiro (`SPECIFICA.md`, 6.3): si comincia facile, un mezzo boss al quinto, il volo più duro al
   nono, il boss del posto al decimo. Dopo uno difficile ne viene uno facile, e ognuno presenta al massimo un nemico nuovo.
 - **Due voli dello stesso posto** non hanno mai insieme lo stesso tratto di mappa, la stessa luce e lo stesso obiettivo.
-- Il primo volo di un capitolo comincia con la storia, finché non lo si vince. Il volo 200 finisce con il telegramma del comando.
+- Il primo volo di un capitolo comincia con la storia, finché non lo si vince. L'ultimo volo della mappa finisce con il telegramma del comando.
 - **Aerei.** Dodici voli portano un aereo nuovo (`Garage.FLEET_AT`): la mappa mostra il ritratto del pilota accanto al volo, la scheda e il
   risultato dicono quale aereo è. Chi giocava già prima dell'officina li ha tutti e non vede premi.
 - Monete e potenziamenti valgono come sempre. Primati, registro, ripresa e classifica del sito del volo lungo non si toccano.
@@ -27,11 +27,19 @@ Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La ca
 | Regole comuni, obiettivi, scheda di volo (`Sorties.card`) | `scripts/sorties/sorties.gd` |
 | Volo: contatori, regola speciale, vittoria, gran finale, stelle | `scripts/sorties/sortie.gd` (`sim.sortie`, nullo altrove) |
 | Ordine dei posti | `places` nelle schede di `data/chapters/` |
-| I cinque posti che il volo lungo non ha | `data/stages/stage_21.tres` … `stage_25.tres` |
+| I posti che il volo lungo non ha | `data/stages/stage_21.tres` … `stage_26.tres` |
 | Le luci: alba, giorno, tramonto, notte, tempesta | `scripts/environments/scenery_light.gd` |
 | Salvataggio | `Profile.sortie_stars` e `sortie_best`, con chiave il numero del volo: i numeri non si cambiano |
 | Mappa, risultato, contatori in volo | `scripts/ui/sorties_screen.gd` e `sortie_map.gd`, `sortie_result_screen.gd`, `hud/hud_sortie.gd` |
 | I quadretti della mappa | `assets/ui/saga/`, fotografati dal terreno vero con `tools/mappa_luoghi.gd` |
+
+## Aggiungere un posto
+Il numero di un volo è la chiave dei salvataggi; la sua posizione sulla mappa è un'altra cosa.
+- `Sorties.NUMBERING` elenca i posti nell'ordine degli id, dieci per riga: un posto nuovo si aggiunge **in fondo** (i suoi voli prendono gli id dopo).
+- Dove sta sulla mappa lo dice `places` nel capitolo. `number(id)` è il «MISSION n» che si legge; `at`, `before`, `after` e `last` camminano sulla mappa.
+  Chi scorre i voli in ordine di gioco usa questi, non `id + 1`.
+- La riga in `SortieBook.PLACES` va in fondo anche lì, la miniatura `place_NN` nel pacco `saga`, poi `tara_voli.py --voli`.
+- Un posto aggiunto in mezzo non toglie niente a chi era già più avanti: non pesa sui gradi né sugli aerei, che si contano sui posti di prima.
 
 ## Scrivere un volo
 Una riga di `SortieBook.PLACES`: `[obiettivo, impegno, luce, regola, copione]`.
@@ -53,9 +61,9 @@ Ogni `prova` in più rifà solo i voli corretti; `--solo-stelle` misura senza co
 Bersagli: un volo facile lo vince un principiante almeno 9 volte su 10; uno difficile un giocatore medio da 5 a 8; la terza stella 1 volta su 4 circa.
 Il giocatore simulato mira meglio di una persona: gli obiettivi vanno confermati da chi gioca davvero.
 
-`res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` vola tutti i 200, senza un campione.
+`res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` li vola tutti, senza un campione.
 
 ## Il web
 La mappa e i posti del capitolo 1 stanno nel pacco `saga`, che arriva subito dopo quello del menu; gli altri posti nei pacchi dei capitoli. Se un
-posto non è ancora arrivato al suo posto si vedono il colore del capitolo e le nuvole. `tests/platforms/prova_pacchi.sh` vola tutti i 200 con i soli
+posto non è ancora arrivato al suo posto si vedono il colore del capitolo e le nuvole. `tests/platforms/prova_pacchi.sh` li vola tutti con i soli
 pacchi del loro capitolo.

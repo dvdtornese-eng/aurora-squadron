@@ -5,7 +5,7 @@ Servono Python 3 con `numpy scipy numba pillow bpy` (Blender 5.3 come modulo) e 
 | Passo | Comando | Risultato |
 |---|---|---|
 | 1. Texture CC0 | `python3 polyhaven.py tex aerial_beach_02 coast_sand_01 rocky_terrain_02 grass_ground aerial_rocks_02 aerial_rocks_04 mossy_rock dirt_aerial_02 dirt_aerial_03 brown_mud_leaves_01 coral_gravel snow_field_aerial burned_ground_01 rock_boulder_cracked mud_cracked_dry_03 concrete_debris aerial_asphalt_01 red_mud_stones` | `$SCENARI/ph` |
-| 2. Oggetti | `python3 blender/natura.py`, `python3 blender/uomo.py`, `python3 blender/mare.py` (relitti e detriti), `python3 blender/mondi.py [nome ...]` (oggetti dei mondi inventati) | `$SCENARI/out` |
+| 2. Oggetti | `python3 blender/natura.py`, `python3 blender/uomo.py`, `python3 blender/mare.py` (relitti e detriti), `python3 blender/mondi.py [nome ...]` (oggetti dei mondi inventati), `python3 blender/giappone.py [nome ...]` (il castello) | `$SCENARI/out` |
 | 3. Suoli, acqua, nuvole, strade | `python3 textures.py $SCENARI/ph $SCENARI/out` | `assets/environments/ground`, `sky` |
 | 4. Atlante | `python3 atlas.py $SCENARI/out` | `assets/environments/props`; con uno o più nomi di `MONDI` (`python3 atlas.py $SCENARI/out mutation`) rifà i loro atlanti in `props/<nome>` |
 | 5. Mappe | `python3 build_levels.py [id ...]` (circa 20 secondi l'una; per i mondi inventati `RIGHE=2048`, 5 secondi, e lo mette da solo) | `assets/environments/levels` |
