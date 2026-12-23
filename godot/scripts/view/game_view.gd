@@ -483,6 +483,9 @@ func _update_enemy(e: Enemy, dt: float) -> void:
 	var v := _views.get(e.uid) as ActorView
 	if v == null:
 		return
+	if v is TentacleView:
+		(v as TentacleView).update(dt)
+		return
 	if v is AircraftView:
 		var angle := (PI / 2.0 if is_nan(e.heading) else e.heading) + PI / 2.0
 		(v as AircraftView).place(Vector2(e.x, e.y), angle, rad_to_deg(e.bank) * 1.5, dt)
@@ -522,6 +525,11 @@ func _on_enemy_added(e: Enemy) -> void:
 	if e.is_ground():
 		v = GroundView.new().setup(e, Campaign.chapter_of(sim.stage.number) == 1)
 		ground_actors.add_child(v)
+	elif e.kind == Enemy.Kind.TENTACLE:
+		v = TentacleView.new().setup(e)
+		air_actors.add_child(v)
+		_views[e.uid] = v
+		return
 	elif e.kind == Enemy.Kind.ROCK:
 		v = RockView.new().setup(e, shadows)
 		air_actors.add_child(v)
@@ -558,6 +566,11 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 		Enemy.Kind.SHIP:
 			Vfx.play(&"explosion_ship", at, clampf(e.r / 24.0, 0.5, 1.2))
 			wrecks.add(e)
+		Enemy.Kind.TENTACLE:
+			Vfx.play(&"burst_toxic", at, 0.9)
+			var arm := _views.get(e.uid) as TentacleView
+			if arm != null:
+				arm.cut()
 		Enemy.Kind.TORPEDO:
 			Vfx.play(&"splash_large", at, 0.7)
 		Enemy.Kind.ROCK:

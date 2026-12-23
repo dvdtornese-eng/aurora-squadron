@@ -8,6 +8,8 @@ const LIMBS := {
 	&"drowned_king": [&"king_arm", &"king_claw", 1.0],
 	&"harvester": [&"", &"harvester_node", 1.0],
 	&"magnatoll": [&"magnatoll_arm", &"magnatoll_hand", 1.0],
+	# le sue braccia sono tubi disegnati da `TentacleSkin`: pelle e ventose
+	&"kraken": [&"tentacle_skin", &"sucker", 1.0],
 	&"octopus": [&"octopus_arm", &"octopus_claw", 1.0],
 }
 ## Colore dei raggi, per capitolo del boss che li usa.
@@ -15,6 +17,11 @@ const BEAMS := {&"harvester": Color(0.55, 0.6, 1.0), &"hive_mind": Color(0.45, 0
 		&"magnatoll": Color(0.4, 1.0, 0.8), &"octopus": Color(0.75, 0.35, 1.0)}
 const BEAM_RED := Color(1.0, 0.24, 0.14)
 const LIMB_POINTS := 14
+## Chi sta nell'acqua: sale dal mare e ha la schiuma intorno.
+const RISERS: Array[StringName] = [&"magnatoll", &"kraken"]
+## Nodi di un braccio del Kraken e mezza larghezza alla spalla e in punta.
+const COIL_POINTS := 18
+const COIL := Vector2(15.0, 3.6)
 ## Ombra di chi vola e di chi cammina.
 const HIGH := Vector2(22.0, 36.0)
 const LOW := Vector2(5.0, 7.0)
@@ -26,6 +33,9 @@ class Limb extends RefCounted:
 	var part: Boss.Part
 	var arm: Line2D
 	var tip: Sprite2D
+	## Il braccio a tubo del Kraken, al posto di striscia e punta.
+	var coil: Node2D
+	var spine := PackedVector2Array()
 	var phase := 0.0
 
 
@@ -85,7 +95,7 @@ func setup(b: Boss, shadow_layer: Node2D) -> BossView:
 			_rig.shade(_shadow)
 	if LIMBS.has(b.type):
 		_grow_limbs(LIMBS[b.type], material)
-	if b.type == &"magnatoll":      # sta nell'acqua: la schiuma si allarga tutto intorno
+	if b.type in RISERS:      # sta nell'acqua: la schiuma si allarga tutto intorno
 		_foam = Node2D.new()
 		_foam.draw.connect(_draw_foam)
 		add_child(_foam)
@@ -106,6 +116,10 @@ func _grow_limbs(look: Array, material: ShaderMaterial) -> void:
 		var l := Limb.new()
 		l.part = p
 		l.phase = i * 1.7
+		if boss.type == &"kraken":
+			_coil_limb(l)
+			_limbs.append(l)
+			continue
 		if look[0] != &"":
 			l.arm = Rig.strip(SpriteLibrary.get_entry(look[0]), look[2])
 			l.arm.material = material
@@ -116,6 +130,22 @@ func _grow_limbs(look: Array, material: ShaderMaterial) -> void:
 		l.tip.material = material
 		l.tip.offset = -tip.point("pivot") / tip.scale
 		_limbs.append(l)
+
+
+func _coil_limb(l: Limb) -> void:
+	l.coil = Node2D.new()
+	l.coil.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	add_child(l.coil)
+	move_child(l.coil, _hull.get_index())      # la spalla sta sotto la testa
+	var skin := SpriteLibrary.get_entry(&"tentacle_skin").texture
+	var sucker := SpriteLibrary.get_entry(&"sucker").texture
+	l.coil.draw.connect(func() -> void:
+		var widths := PackedFloat32Array()
+		for i in l.spine.size():
+			widths.append(lerpf(COIL.x, COIL.y, pow(i / float(COIL_POINTS - 1), 0.85)))
+		var side := signf(l.part.root.x)
+		TentacleSkin.draw(l.coil, l.spine, widths, skin, sucker, side, 0.0, Color.WHITE, Vector2(8.0, 13.0))
+		TentacleSkin.draw(l.coil, l.spine, widths, skin, sucker, side, 0.0, l.coil.self_modulate))
 
 
 func update(delta: float) -> void:
@@ -180,6 +210,9 @@ func _move_limb(l: Limb) -> void:
 	if not p.alive:
 		return
 	var tip := (Vector2(p.x, p.y) - position).rotated(-rotation)
+	if l.coil != null:
+		_bend_coil(l, tip)
+		return
 	if l.arm == null:
 		l.tip.position = tip
 		l.tip.rotation = p.aim + PI / 2.0
@@ -199,6 +232,26 @@ func _move_limb(l: Limb) -> void:
 	# prima di colpire si accende
 	var warm := 1.0 + 0.55 * (0.5 + 0.5 * sin(_t * 26.0)) if p.strike >= 0.0 and p.strike < BossBrain.WINDUP else 1.0
 	l.tip.self_modulate = Color(warm, warm, warm)
+
+
+## La spina va dalla spalla alla punta, gonfia di lato e ondeggiante; a riposo la punta si arriccia e prima di colpire si accende.
+func _bend_coil(l: Limb, tip: Vector2) -> void:
+	var p := l.part
+	var way := tip - p.root
+	var slack := clampf(1.0 - way.length() / 250.0, 0.12, 1.0)
+	var side := signf(p.root.x)
+	var mid := p.root + way * 0.5 + way.orthogonal().normalized() * side * 52.0 * slack * (1.0 if way.y * side < 0.0 else -1.0)
+	var pts := PackedVector2Array()
+	pts.resize(COIL_POINTS)
+	for i in COIL_POINTS:
+		var u := i / float(COIL_POINTS - 1)
+		var at := p.root.lerp(mid, u).lerp(mid.lerp(tip, u), u)
+		pts[i] = at + way.orthogonal().normalized() * sin(_t * 2.6 + l.phase - u * 6.0) * 10.0 * slack * sin(u * PI)
+	l.spine = pts
+	var warm := p.strike >= 0.0 and p.strike < BossBrain.WINDUP
+	var glow := 1.0 + 0.5 * (0.5 + 0.5 * sin(_t * 26.0)) if warm else 1.0
+	l.coil.self_modulate = Color(2.0, 1.6, 1.5) if p.flash > 0.0 else Color(glow, glow, glow)
+	l.coil.queue_redraw()
 
 
 ## Il cerchio rosso dice dove cadrà un arto.
@@ -295,7 +348,7 @@ func _show_hits() -> void:
 		if boss.parts[i].flash > 0.0 and boss.parts[i].alive and _rig != null:
 			_rig.flash(i)
 	for l in _limbs:
-		if l.part.flash > 0.0 and l.part.alive:
+		if l.part.flash > 0.0 and l.part.alive and l.tip != null:
 			Vfx.hit_flash(l.tip)
 
 
@@ -316,6 +369,12 @@ func break_part(p: Boss.Part) -> void:
 	for l in _limbs:
 		if l.part != p:
 			continue
+		if l.coil != null:      # il moncherino resta, scuro e fermo
+			l.spine = l.spine.slice(0, 6)
+			l.coil.self_modulate = Color(0.6, 0.45, 0.5)
+			l.coil.queue_redraw()
+			_burn(self, l.spine[5], 0.7)
+			return
 		var dead := StringName(LIMBS[boss.type][1] + "_dead")
 		if SpriteLibrary.has(dead):
 			l.tip.texture = SpriteLibrary.get_entry(dead).texture

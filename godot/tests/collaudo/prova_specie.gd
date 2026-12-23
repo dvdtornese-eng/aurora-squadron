@@ -25,7 +25,7 @@ func _init() -> void:
 			var half: float = (info.w + info.h) / 4.0
 			_check(Species.RADIUS[id] < half * 1.2 and Species.RADIUS[id] > half * 0.4, "%s: si colpisce dove si vede" % id, [Species.RADIUS[id], half])
 		var role: StringName = id if Roster.roles(id).is_empty() else Roster.roles(id)[0]
-		if role in [&"tank", &"flak", &"torpedo_boat"]:
+		if role in [&"tank", &"flak", &"torpedo_boat", &"sloop", &"galleon", &"tentacle"]:      # mezzi di mare e di terra, e le braccia del Kraken
 			continue
 		_air(id, role)
 	print("%s: %d difetti su %d regole" % ["ERRORI" if _errors else "TUTTO BENE", _errors, _rules])

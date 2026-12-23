@@ -1,6 +1,5 @@
 {
 	"never": [
-		"assets/environments/levels/eastern_solomons/*",
 		"assets/environments/levels/henderson_field/*",
 		"assets/environments/levels/buna_gona/*",
 		"assets/ui/icons/icon_1024.png",
@@ -227,6 +226,12 @@
 	],
 	"chapter_2": [
 		"assets/environments/levels/ironbottom_sound/*",
+		"assets/environments/levels/eastern_solomons/*",
+		"assets/ui/saga/place_27.*",
+		"assets/enemies/raiders/sloop*",
+		"assets/enemies/raiders/galleon*",
+		"assets/enemies/raiders/sucker*",
+		"assets/enemies/raiders/tentacle*",
 		"assets/ui/saga/place_04.*",
 		"assets/ui/saga/place_05.*",
 		"assets/ui/saga/place_06.*",

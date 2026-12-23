@@ -595,6 +595,46 @@
   "length": 30.3,
   "piatto": 0.147
  },
+ "kraken": {
+  "file": "kraken.webp",
+  "w": 190,
+  "h": 214,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 170.0,
+  "length": 181.7,
+  "rig": [
+   {
+    "sprite": "glow_orange",
+    "x": -33,
+    "y": 20,
+    "z": 8,
+    "scala": 2.2,
+    "moto": "pulsa",
+    "ritmo": 0.45,
+    "ampiezza": 0.14,
+    "somma": true
+   },
+   {
+    "sprite": "glow_orange",
+    "x": 33,
+    "y": 20,
+    "z": 8,
+    "scala": 2.2,
+    "moto": "pulsa",
+    "ritmo": 0.45,
+    "ampiezza": 0.14,
+    "somma": true
+   }
+  ],
+  "nucleo": [
+   0,
+   46,
+   20
+  ],
+  "piatto": 0.05
+ },
  "magnatoll": {
   "file": "magnatoll.webp",
   "w": 226,
