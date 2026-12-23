@@ -76,6 +76,11 @@ contro il secondo riparte da lì.
 - `Boss.guarded` dimezza i colpi sul punto debole finché è chiuso (`open`). Distrutte tutte le parti, è sempre scoperto o la vita è già bassa.
 - Le parti nel cervello e i punti `parti` e `nucleo` nel manifest devono coincidere: lo controlla `prova_boss.gd`.
 
+## Braccia a segmenti (`RigBossView`)
+Un arto lungo di boss non è più una striscia stirata quando il suo disegno ha nel manifest `anello` (passo in unità): il gioco infila un segmento
+pieno ogni `anello` lungo la curva spalla-mano, così piega e si allunga senza aprirsi; `gomito` è il nodo a metà. La mano resta orientata col
+braccio (il polso piega poco). Lo usa Magnatoll; strisce piatte restano solo al Re Annegato e a Octopus, da rifare.
+
 ## Pirati e Kraken (`scripts/ai/tentacle_ai.gd`, `scripts/view/tentacle_view.gd`)
 - **Braccio del Kraken** (`tentacle`): bolle e ombra sott'acqua (1,15 s), il braccio si alza, il cerchio rosso segna dove colpirà (il punto del
   giocatore in quel momento), frusta e resta un attimo, poi torna sotto. Fa male solo fuori dall'acqua; gli si può sparare da quando emerge.

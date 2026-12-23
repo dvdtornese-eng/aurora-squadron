@@ -17,6 +17,11 @@ const BEAMS := {&"harvester": Color(0.55, 0.6, 1.0), &"hive_mind": Color(0.45, 0
 		&"magnatoll": Color(0.4, 1.0, 0.8), &"octopus": Color(0.75, 0.35, 1.0)}
 const BEAM_RED := Color(1.0, 0.24, 0.14)
 const LIMB_POINTS := 14
+## Braccio a segmenti: grossezza lungo il braccio (spalla, gomito, avambraccio, polso), dove sta il gomito e quanto la mano può
+## piegarsi sul polso rispetto al braccio.
+const CHAIN_PROFILE: Array[Vector2] = [Vector2(0.0, 1.3), Vector2(0.42, 0.92), Vector2(0.66, 1.06), Vector2(1.0, 0.74)]
+const ELBOW_AT := 0.45
+const WRIST := 0.6
 ## Chi sta nell'acqua: sale dal mare e ha la schiuma intorno.
 const RISERS: Array[StringName] = [&"magnatoll", &"kraken"]
 ## Nodi di un braccio del Kraken e mezza larghezza alla spalla e in punta.
@@ -32,6 +37,10 @@ const DIVE_TIME := 2.6
 class Limb extends RefCounted:
 	var part: Boss.Part
 	var arm: Line2D
+	## Il braccio a segmenti pieni, al posto della striscia: il nodo che li disegna, il segmento e il gomito.
+	var chain: Node2D
+	var link: SpriteLibrary.Entry
+	var elbow: SpriteLibrary.Entry
 	var tip: Sprite2D
 	## Il braccio a tubo del Kraken, al posto di striscia e punta.
 	var coil: Node2D
@@ -65,6 +74,9 @@ static func images(type: StringName, look: StringName) -> Array[StringName]:
 	for extra: StringName in LIMBS.get(type, []).slice(0, 2):
 		if extra != &"":
 			out.append(extra)
+			var elbow := StringName(SpriteLibrary.info_of(extra).get("gomito", ""))
+			if elbow != &"":
+				out.append(elbow)
 	for extra: StringName in [StringName(id + "_beam"), StringName(id + "_dead")]:
 		if SpriteLibrary.has(extra):
 			out.append(extra)
@@ -121,10 +133,17 @@ func _grow_limbs(look: Array, material: ShaderMaterial) -> void:
 			_limbs.append(l)
 			continue
 		if look[0] != &"":
-			l.arm = Rig.strip(SpriteLibrary.get_entry(look[0]), look[2])
-			l.arm.material = material
-			add_child(l.arm)
-			move_child(l.arm, _hull.get_index())      # le radici stanno sotto il corpo
+			var entry := SpriteLibrary.get_entry(look[0])
+			var limb: CanvasItem
+			if entry.info.has("anello"):
+				_chain_limb(l, entry)
+				limb = l.chain
+			else:
+				l.arm = Rig.strip(entry, look[2])
+				limb = l.arm
+			limb.material = material
+			add_child(limb)
+			move_child(limb, _hull.get_index())      # le radici stanno sotto il corpo
 		var tip := SpriteLibrary.get_entry(look[1])
 		l.tip = ActorView.make_sprite(tip, self)
 		l.tip.material = material
@@ -146,6 +165,45 @@ func _coil_limb(l: Limb) -> void:
 		var side := signf(l.part.root.x)
 		TentacleSkin.draw(l.coil, l.spine, widths, skin, sucker, side, 0.0, Color.WHITE, Vector2(8.0, 13.0))
 		TentacleSkin.draw(l.coil, l.spine, widths, skin, sucker, side, 0.0, l.coil.self_modulate))
+
+
+func _chain_limb(l: Limb, entry: SpriteLibrary.Entry) -> void:
+	l.link = entry
+	var elbow := StringName(entry.info.get("gomito", ""))
+	if elbow != &"":
+		l.elbow = SpriteLibrary.get_entry(elbow)
+	l.chain = Node2D.new()
+	l.chain.draw.connect(_draw_chain.bind(l))
+
+
+## Segmenti ogni `anello` unità lungo la spina, quanti ne servono: il braccio piega e si allunga senza aprirsi né stirarsi.
+func _draw_chain(l: Limb) -> void:
+	var far := PackedFloat32Array([0.0])
+	for i in range(1, l.spine.size()):
+		far.append(far[i - 1] + l.spine[i - 1].distance_to(l.spine[i]))
+	if far.size() < 2:
+		return
+	var flip := signf(l.part.root.x)      # a sinistra sono specchiati: la luce resta in alto
+	var n := maxi(2, ceili(far[-1] / float(l.link.info.anello)))
+	for k in range(n, -1, -1):      # dalla punta: l'anello verso la spalla copre quello dopo
+		var u := k / float(n)
+		var j := 1
+		while j < CHAIN_PROFILE.size() - 1 and u > CHAIN_PROFILE[j].x:
+			j += 1
+		var wide := remap(u, CHAIN_PROFILE[j - 1].x, CHAIN_PROFILE[j].x, CHAIN_PROFILE[j - 1].y, CHAIN_PROFILE[j].y)
+		_stamp(l, l.link, far, u, Vector2(wide, wide * flip))
+	if l.elbow != null:
+		_stamp(l, l.elbow, far, ELBOW_AT, Vector2(1.0, flip))
+
+
+func _stamp(l: Limb, e: SpriteLibrary.Entry, far: PackedFloat32Array, u: float, size: Vector2) -> void:
+	var d := u * far[-1]
+	var i := clampi(far.bsearch(d), 1, far.size() - 1)
+	var a := l.spine[i - 1]
+	var b := l.spine[i]
+	var at := a.lerp(b, clampf((d - far[i - 1]) / maxf(far[i] - far[i - 1], 0.001), 0.0, 1.0))
+	l.chain.draw_set_transform(at, (b - a).angle(), size * e.scale)
+	l.chain.draw_texture(e.texture, -e.texture.get_size() / 2.0)
 
 
 func update(delta: float) -> void:
@@ -231,7 +289,7 @@ func _move_limb(l: Limb) -> void:
 	if l.coil != null:
 		_bend_coil(l, tip)
 		return
-	if l.arm == null:
+	if l.arm == null and l.chain == null:
 		l.tip.position = tip
 		l.tip.rotation = p.aim + PI / 2.0
 		return
@@ -243,10 +301,16 @@ func _move_limb(l: Limb) -> void:
 		var u := i / float(LIMB_POINTS - 1)
 		var wave := sin(_t * 2.4 + l.phase - u * 5.0) * 9.0 * slack * u
 		points.append(p.root + way * u + (bow * sin(u * PI)) + way.orthogonal().normalized() * wave)
-	l.arm.points = points
 	l.tip.position = points[LIMB_POINTS - 1]
 	var along := (points[LIMB_POINTS - 1] - points[LIMB_POINTS - 3]).angle()
-	l.tip.rotation = (p.aim - rotation if p.aim != PI / 2.0 else along) + PI / 2.0
+	var want := p.aim - rotation if p.aim != PI / 2.0 else along
+	if l.chain != null:      # la mano resta attaccata: il polso piega solo fin lì
+		want = along + clampf(angle_difference(along, want), -WRIST, WRIST)
+		l.spine = points
+		l.chain.queue_redraw()
+	else:
+		l.arm.points = points
+	l.tip.rotation = want + PI / 2.0
 	# prima di colpire si accende
 	var warm := 1.0 + 0.55 * (0.5 + 0.5 * sin(_t * 26.0)) if p.strike >= 0.0 and p.strike < BossBrain.WINDUP else 1.0
 	l.tip.self_modulate = Color(warm, warm, warm)
@@ -401,6 +465,15 @@ func break_part(p: Boss.Part) -> void:
 			l.tip.texture = SpriteLibrary.get_entry(dead).texture
 		else:
 			l.tip.visible = false
+		if l.chain != null:      # il moncherino si ritira
+			l.spine = l.spine.slice(0, LIMB_POINTS / 2)
+			l.elbow = null
+			l.chain.self_modulate = Color(0.55, 0.5, 0.5)
+			l.chain.queue_redraw()
+			if not l.spine.is_empty():      # la mano bruciata penzola in fondo al moncherino
+				l.tip.position = l.spine[-1]
+				_burn(self, l.spine[-1], 0.7)
+			return
 		if l.arm != null:      # il moncherino si ritira
 			var stump := l.arm
 			var points := stump.points.slice(0, 5)

@@ -675,7 +675,16 @@
     "moto": "ondeggia",
     "ritmo": 0.22,
     "ampiezza": 5,
-    "parte": 4
+    "parte": 4,
+    "morto": "magnatoll_lure_dead"
+   },
+   {
+    "sprite": "magnatoll_volcano",
+    "x": 0,
+    "y": -50,
+    "z": 34,
+    "parte": 5,
+    "morto": "magnatoll_volcano_dead"
    }
   ],
   "parti": [
@@ -694,29 +703,53 @@
  },
  "magnatoll_arm": {
   "file": "magnatoll_arm.webp",
-  "w": 130,
-  "h": 40,
-  "scale": 3,
+  "w": 36,
+  "h": 48,
+  "scale": 4,
   "frames": 1,
   "level": 0,
-  "span": 119.0,
-  "length": 31.3,
-  "piatto": 0.069
+  "span": 34.0,
+  "length": 35.0,
+  "anello": 10.5,
+  "gomito": "magnatoll_elbow",
+  "piatto": 0.019
+ },
+ "magnatoll_elbow": {
+  "file": "magnatoll_elbow.webp",
+  "w": 48,
+  "h": 50,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 32.8,
+  "length": 39.5,
+  "piatto": 0.058
  },
  "magnatoll_hand": {
   "file": "magnatoll_hand.webp",
-  "w": 66,
-  "h": 70,
-  "scale": 3,
+  "w": 78,
+  "h": 84,
+  "scale": 4,
   "frames": 1,
   "level": 0,
-  "span": 66.0,
+  "span": 69.5,
   "length": 69.0,
   "pivot": [
    0,
    26
   ],
-  "piatto": 0.047
+  "piatto": 0.03
+ },
+ "magnatoll_hand_dead": {
+  "file": "magnatoll_hand_dead.webp",
+  "w": 78,
+  "h": 84,
+  "scale": 4,
+  "frames": 1,
+  "pivot": [
+   0,
+   26
+  ]
  },
  "magnatoll_lure": {
   "file": "magnatoll_lure.webp",
@@ -732,6 +765,35 @@
    -32
   ],
   "piatto": 0.103
+ },
+ "magnatoll_lure_dead": {
+  "file": "magnatoll_lure_dead.webp",
+  "w": 50,
+  "h": 92,
+  "scale": 3,
+  "frames": 1,
+  "pivot": [
+   -14,
+   -32
+  ]
+ },
+ "magnatoll_volcano": {
+  "file": "magnatoll_volcano.webp",
+  "w": 54,
+  "h": 54,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 45.5,
+  "length": 48.5,
+  "piatto": 0.018
+ },
+ "magnatoll_volcano_dead": {
+  "file": "magnatoll_volcano_dead.webp",
+  "w": 54,
+  "h": 54,
+  "scale": 4,
+  "frames": 1
  },
  "manta": {
   "file": "manta.webp",
