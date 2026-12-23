@@ -2,8 +2,8 @@ extends SceneTree
 ## Prove degli scenari: godot --headless -s res://tests/environments/test_environments.gd
 ## Controlla i dati di tutti gli scenari, i percorsi usati da carri, treni e battelli e lo scorrimento della scena.
 
-## Mondi senza mare, e quelli fatti di un suolo solo o quasi: acciaio, asfalto, polvere, vuoto.
-const DRY: Array[StringName] = [&"volcano", &"mutant_jungle", &"scrap_desert", &"ruined_city", &"moon", &"alien_shore"]
+## Mondi senza mare (il castello sta nell'entroterra, con i soli fossati), e quelli fatti di un suolo solo o quasi: acciaio, asfalto, polvere, vuoto.
+const DRY: Array[StringName] = [&"volcano", &"mutant_jungle", &"scrap_desert", &"ruined_city", &"moon", &"alien_shore", &"castle"]
 const PLAIN: Array[StringName] = [&"ruined_city", &"machine_core", &"moon", &"deep_space"]
 
 var _checks := 0
