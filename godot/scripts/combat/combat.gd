@@ -3,6 +3,10 @@ extends RefCounted
 ## Armi, colpi, punteggio, combo, monete e bonus.
 
 const Kind := Enemy.Kind
+## Riga sotto la striscia di punti e obiettivo: più su i nemici non si vedono e i colpi del giocatore non arrivano.
+const REACH_TOP := 96.0
+## Nei capitoli la striscia è più bassa: ordini e ondate non ci sono.
+const REACH_SHORT := 60.0
 ## Forza delle ondate di bomba dopo la prima, e dopo quanto arrivano.
 const ECHO := 0.7
 const ECHO_AFTER := 0.75
@@ -292,7 +296,7 @@ static func _step_rocket(s: Sim, m: Missile, dt: float) -> void:
 		m.done = true
 	if m.done:
 		Arsenal.burst(s, at)
-	elif m.y < -40.0:
+	elif m.y < maxf(-40.0, reach(s)):
 		m.done = true
 
 
@@ -327,6 +331,13 @@ static func bend_shots(s: Sim, dt: float) -> void:
 		way = way.rotated(clampf(lean, -s.gun.turn * dt, s.gun.turn * dt))
 		b.vx = way.x
 		b.vy = way.y
+
+
+## Fin dove arrivano i colpi del giocatore: sotto gli strumenti in alto, così nessuno cade dove non lo si vede. I boss si colpiscono ovunque.
+static func reach(s: Sim) -> float:
+	if s.boss != null:
+		return -20.0
+	return REACH_TOP if s.sortie != null or s.survival != null else REACH_SHORT
 
 
 ## Colpi del giocatore contro nemici e boss. Le collisioni si calcolano qui e non con Area2D:

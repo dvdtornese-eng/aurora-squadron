@@ -141,9 +141,10 @@ static func send_crate(s: Sim, id: StringName, x: float) -> void:
 ## Chi si può colpire in questo momento.
 static func targets(s: Sim) -> Array[Enemy]:
 	var out: Array[Enemy] = []
+	var top := maxf(8.0, Combat.reach(s))      # come le mitragliatrici: nessuno cade dietro gli strumenti
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:
-			if not e.dead and not e.gone and not e.under and e.y >= 8.0 and e.y < s.field_h and e.x > 0.0 and e.x < K.W:
+			if not e.dead and not e.gone and not e.under and e.y >= top and e.y < s.field_h and e.x > 0.0 and e.x < K.W:
 				out.append(e)
 	return out
 
@@ -181,7 +182,7 @@ static func wound_boss(s: Sim, at: Vector2, damage: float) -> bool:
 static func _laser(s: Sim) -> void:
 	var damage := (1.5 + 0.6 * s.gun_level()) * power(s)
 	var x := s.player.x
-	s.beam_end = -20.0
+	s.beam_end = Combat.reach(s)
 	var y := s.player.y - 24.0
 	while y > 0.0:
 		if wound_boss(s, Vector2(x, y), damage):

@@ -9,6 +9,8 @@ const WAVE_ICONS: Dictionary[StringName, StringName] = {
 	&"perk_racks": &"bomb", &"perk_switch": &"ui_retry", &"payday": &"coin", &"purge": &"bomb", &"racks": &"missile",
 }
 const BONE := Color("f2ecd2")
+## Le monete stanno un passo indietro rispetto ai colpi nemici: piccole e un poco spente.
+const COIN_DIM := Color(0.86, 0.84, 0.74, 0.88)
 const CRATE := Vector2(43.0, 27.0)
 ## La cassa d'armi: quanto la calotta sta sopra il contenitore.
 const CHUTE_UP := 34.0
@@ -119,7 +121,7 @@ func _draw_coins() -> void:
 		if c.t > 5.0 and int(c.t * 10.0) % 2 == 1:
 			continue
 		var f := int((c.t + c.phase) * 14.0) % coin.frames
-		draw_texture_rect_region(coin.texture, Rect2(c.x - 5.0, c.y - 5.0, 10.0, 10.0), Rect2(f * px, 0, px, px))
+		draw_texture_rect_region(coin.texture, Rect2(c.x - 3.8, c.y - 3.8, 7.6, 7.6), Rect2(f * px, 0, px, px), COIN_DIM)
 
 
 func _draw_pickup(it: Pickup) -> void:
