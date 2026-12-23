@@ -173,7 +173,7 @@ func _pay(s: Sim, at: Vector2, points: int) -> void:
 
 ## I punti che contano per le stelle: senza il moltiplicatore della difficoltà, altrimenti in facile la terza non si prenderebbe mai.
 func worth(s: Sim) -> float:
-	return s.stage_points() / s.mode.score
+	return (s.stage_points() - s.scenery_points) / s.mode.score
 
 
 ## Quante soglie dei punti sono già passate, anche a volo in corso.

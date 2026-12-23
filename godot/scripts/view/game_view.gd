@@ -23,6 +23,8 @@ const SWAY_RATE := 2.6
 @onready var air_actors: Node2D = $Air/Actors
 ## Bende, corde e acqua che ribolle degli zombie, sotto gli aerei.
 var rags := RagsLayer.new()
+## La vita dello scenario (docs/SCENARI.md, «I quadri vivi»): battaglie lontane e bersagli sul terreno, eventi sopra le nuvole basse.
+var living: Array[LivingLayer] = [LivingBattle.new(), LivingTargets.new(), LivingEvents.new()]
 @onready var falling: FallingLayer = $Air/Falling
 @onready var items: ItemsLayer = $Air/Items
 @onready var bars: BarsLayer = $Air/Bars
@@ -63,6 +65,12 @@ func _ready() -> void:
 	scenery = SCENERY.instantiate()
 	add_child(scenery)
 	move_child(scenery, 0)
+	for layer in living:
+		layer.name = StringName(layer.get_script().get_global_name())
+		ground.add_child(layer)
+	# battaglie e bersagli sotto relitti e mezzi, gli eventi sopra
+	ground.move_child(living[0], 0)
+	ground.move_child(living[1], 1)
 	air_actors.add_sibling(rags)
 	rags.get_parent().move_child(rags, air_actors.get_index())
 	Vfx.bind(ground, air, camera)
@@ -283,6 +291,8 @@ func _on_stage_started(_n: int) -> void:
 	_clear_actors()
 	SpriteLibrary.prepare(stage_sprites(sim.stage, sim.pilot))
 	_loader = null
+	for layer in living:
+		layer.begin(sim, scenery)
 	player = PlayerView.new().setup(sim, shadows)
 	player.z_index = 1      # il giocatore si vede sempre, anche dentro al fumo
 	air_actors.add_child(player)
@@ -378,6 +388,8 @@ func _warming() -> bool:
 
 func _clear_actors() -> void:
 	Vfx.clear()
+	for layer in living:
+		layer.end()
 	for uid in _views:
 		_views[uid].remove()
 	_views.clear()
@@ -446,6 +458,8 @@ func _draw_world(dt: float) -> void:
 		scenery.clear_around(player.plane.global_position)
 	if boss != null and sim.boss != null:
 		boss.update(dt)
+	for layer in living:
+		layer.update(dt)
 	wrecks.update(sim.scroll, sim.field_h, dt)
 	falling.update(dt, sim.speed)
 	items.update()
@@ -468,6 +482,8 @@ func _set_light(light: Color) -> void:
 	air_actors.modulate = light
 	ground_actors.modulate = light
 	rags.modulate = light
+	for layer in living:
+		layer.modulate = light
 	wrecks.modulate = light
 	if absf(light.r - _light.r) + absf(light.g - _light.g) + absf(light.b - _light.b) > 0.02:
 		_light = light
