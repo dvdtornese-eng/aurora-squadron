@@ -31,7 +31,7 @@ const PLACES: Dictionary[StringName, Array] = {
 	&"glacier": [&"avalanche", &"birds"],
 	&"moon": [&"meteors", &"lander"],
 	&"deep_space": [&"station", &"meteors"],
-	&"rotten_skies": [&"birds", &"storm"],
+	&"rotten_skies": [&"birds", &"searchlights"],
 	&"guadalcanal": [&"birds", &"storm"],
 	&"ironbottom_sound": [&"searchlights", &"wreck"],
 	&"aleutians": [&"whale", &"avalanche"],
@@ -74,6 +74,9 @@ func _begin() -> void:
 	live.clear()
 	played.clear()
 	var kinds: Array = PLACES.get(place, [])
+	# dove il copione fa cadere fulmini veri (`Twist.BOLTS`) non se ne mettono di finti: si confonderebbero
+	if sim.stage.screenplay.contains(Twist.WORD % Twist.BOLTS):
+		kinds = kinds.filter(func(k: StringName) -> bool: return k != &"storm")
 	if kinds.is_empty():
 		return
 	back = Node2D.new()

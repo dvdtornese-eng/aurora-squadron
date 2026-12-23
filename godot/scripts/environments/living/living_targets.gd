@@ -21,6 +21,8 @@ const PAINT: Dictionary = {&"barrel": Color(1.3, 0.82, 0.62), &"ammo": Color(0.9
 const PLANES: Array[StringName] = [&"hornet", &"raptor", &"hornet_mk2", &"raptor_mk2"]
 const BOMB_DAMAGE := 30.0
 const MISSILE_DAMAGE := 5.0
+## Al secondo, col raggio o con la fiammata.
+const BEAM_DAMAGE := 16.0
 const GAP := Vector2(300.0, 470.0)  ## strada fra un complesso e il successivo
 const LOW_GAP := 1.9                ## in qualità bassa i complessi sono circa la metà
 const CHUNKS := 48                  ## schegge in volo, al massimo
@@ -200,11 +202,15 @@ func _begin() -> void:
 	_busy = true
 	if not sim.bomb_dropped.is_connected(_on_bomb):
 		sim.bomb_dropped.connect(_on_bomb)
+		sim.rocket_burst.connect(_on_rocket_burst)
+		sim.explosion.connect(_on_blast)
 
 
 func _end() -> void:
 	if sim.bomb_dropped.is_connected(_on_bomb):
 		sim.bomb_dropped.disconnect(_on_bomb)
+		sim.rocket_burst.disconnect(_on_rocket_burst)
+		sim.explosion.disconnect(_on_blast)
 	for s in _smokes:
 		if s.emitter != null:
 			s.emitter.stop()
@@ -315,6 +321,7 @@ func _update(delta: float) -> void:
 	if sim.playing and delta > 0.0 and busy:
 		_read_shots(delta)
 		_read_missiles(delta)
+		_read_weapon(delta)
 	_read_bombs()
 	_run_later(delta)
 	_age_chunks(delta)
@@ -582,6 +589,47 @@ func _read_missiles(delta: float) -> void:
 
 func _on_bomb(at: Vector2) -> void:
 	_bombs.append(at)
+
+
+## Le armi raccolte: il raggio e la fiammata bruciano quello che hanno davanti, come fanno coi nemici.
+func _read_weapon(delta: float) -> void:
+	if sim.weapon != &"laser" and sim.weapon != &"flame":
+		return
+	var nose := Vector2(sim.player.x, sim.player.y - 20.0)
+	for g in groups:
+		if not g.seen or g.alive == 0:
+			continue
+		for p in g.parts:
+			var ahead := nose.y - p.at.y
+			if p.dead or ahead < 0.0 or p.at.y < 6.0:
+				continue
+			var wide := Arsenal.LASER_HALF
+			if sim.weapon == &"flame":
+				if ahead > Arsenal.FLAME_RANGE:
+					continue
+				wide = lerpf(Arsenal.FLAME_NEAR, Arsenal.FLAME_FAR, ahead / Arsenal.FLAME_RANGE)
+			if absf(p.at.x - nose.x) < wide + p.half.x * 0.7:
+				_hurt(p, BEAM_DAMAGE * delta, p.at)
+
+
+func _on_rocket_burst(at: Vector2, radius: float) -> void:
+	_splash(at, radius, MISSILE_DAMAGE * 2.0)
+
+
+## Gli scoppi delle mosse speciali e dei missili arrivano anche a terra, lì vicino.
+func _on_blast(at: Vector2, size: float, kind: Sim.Blast) -> void:
+	if kind == Sim.Blast.MISSILE:
+		_splash(at, 34.0 * size, MISSILE_DAMAGE)
+
+
+## In coda, non subito: il segnale arriva a metà del passo della simulazione.
+func _splash(at: Vector2, radius: float, damage: float) -> void:
+	for g in groups:
+		if not g.seen or g.alive == 0:
+			continue
+		for p in g.parts:
+			if not p.dead and p.at.y > -6.0 and p.at.distance_to(at) < radius + p.half.x:
+				_after(0.04, p, damage)
 
 
 ## La bomba arriva a tutto ciò che si vede, da vicino a lontano.

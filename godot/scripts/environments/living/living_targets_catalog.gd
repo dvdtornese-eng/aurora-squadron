@@ -46,7 +46,7 @@ const PLACES: Dictionary = {
 	# ---------------- Pacifico ----------------
 	&"coral_sea": [
 		{name = "SEAPLANE PIER", on = "water", bonus = 170, pad = 0.0,
-			base = [["molo_tratto_r090", -22, 0, 1.3], ["molo_tratto_r090", 22, 0, 1.3]],
+			base = [["molo_testa_r000", -21, 0, 1.45], ["molo_testa_r180", 21, 0, 1.45]],
 			parts = [["barca_02_r000", -30, 22, 1.5, &"boat"], ["barca_03_r000", 4, 24, 1.4, &"boat"], ["fusti_01", -22, -2, 1.7, &"barrel"],
 				["fusti_02", 2, -2, 1.7, &"barrel"], ["casse_02", 28, -1, 1.6, &"ammo"]]},
 		{name = "ISLAND CAMP", on = "land", bonus = 150, pad = 46.0,

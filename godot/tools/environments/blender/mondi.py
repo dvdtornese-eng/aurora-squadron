@@ -155,20 +155,35 @@ def ingranaggio(nome, R, denti):
     b = Banco(nome); ruota(b, (0, 0, -.2), R, R * .20, denti, RUGG * 1.1, (.10, .16, 1.)); b.giro(b.D, (0, 0, .1), [(R * .26, 0), (R * .26, R * .26), (.01, R * .26)], ACC * .8, 20, None, 0, (.10, .16, 1.))
     for i in range(5): a = i * PI2 / 5; d = np.array([math.cos(a), math.sin(a), 0]); b.scatola(d * R * .4 + SU * (.1 - .0 * i), (R * .40, R * .13, R * .13), RUGG * .8, a, piega=(-.1 * math.cos(a) - .16 * math.sin(a), 0))
     return b.fine(duro=(.6, .4, 5., .35, .1))
-def palazzo(nome, w, l, h, passo=3.0, giu=.35, gira=0., col=rgb(.235, .225, .205), tetto=rgb(.16, .155, .145)):
-    """palazzo sventrato: muri a pezzi, solai bucati uno sotto l'altro, macerie ai piedi"""
-    b = Banco(nome); ca, sa = math.cos(gira), math.sin(gira); G = lambda x, y, z: (x * ca - y * sa, x * sa + y * ca, z); nx, ny = max(2, round(w / passo)), max(2, round(l / passo)); px, py = w / nx, l / ny; angolo = b.r.uniform(-1, 1, 2)
-    danno = lambda x, y: (x / w * 2 * np.sign(angolo[0]) + y / l * 2 * np.sign(angolo[1])) * .5 + b.r.normal(0, .22); piani = max(1, round(h / 3.4)); alti = np.zeros((nx, ny))
+def palazzo(nome, w, l, h, passo=1.5, giu=.35, gira=0., col=rgb(.235, .225, .205), tetto=rgb(.16, .155, .145)):
+    """palazzo sventrato: muri a pezzi, solaio a triangoli storti (i buchi hanno il bordo rotto, mai a quadretti), macerie dentro e ai piedi"""
+    b = Banco(nome); ca, sa = math.cos(gira), math.sin(gira); G = lambda x, y, z: (x * ca - y * sa, x * sa + y * ca, z); nx, ny = max(4, round(w / passo)), max(4, round(l / passo)); px, py = w / nx, l / ny; angolo = b.r.uniform(-1, 1, 2)
+    nodi = np.stack(np.meshgrid(np.arange(nx + 1) * px - w / 2, np.arange(ny + 1) * py - l / 2, indexing='ij'), -1); j_ = b.r.uniform(-.30, .30, nodi.shape) * [px, py]; j_[[0, -1], :, 0] = 0; j_[:, [0, -1], 1] = 0; nodi = nodi + j_
+    fasi = b.r.uniform(0, PI2, 6); onda = lambda x, y: (math.sin(x * .55 + fasi[0]) * math.sin(y * .47 + fasi[1]) + .6 * math.sin((x + y) * .31 + fasi[2]) + .35 * math.sin((x - y) * 1.1 + fasi[3])) * .32
+    danno = lambda x, y: (x / w * 2 * np.sign(angolo[0]) + y / l * 2 * np.sign(angolo[1])) * .5 + onda(x, y); piani = max(1, round(h / 3.4)); alti = np.zeros((nx, ny))
+    def lastra(tre, z, c):
+        q = np.asarray(tre); cen = q.mean(0); anelli = [np.c_[q, np.zeros(3)], np.c_[q, np.full(3, z)], np.c_[q, np.full(3, z)], np.c_[np.tile(cen, (3, 1)), np.full(3, z)]]
+        P = np.stack([np.array([G(*v) for v in a]) for a in anelli]); b.D.griglia(P[None], np.stack([c * .7, c, c, c])[None, :, None, :], None, True)
     for i in range(nx):
         for j in range(ny):
-            x, y = (i + .5) * px - w / 2, (j + .5) * py - l / 2; k = int(np.clip(round(piani * (1 - max(danno(x, y) - (1 - 2 * giu), 0) * 2.2)), 0, piani)); alti[i, j] = k; z = k * h / piani
-            if k: b.scatola(G(x, y, 0), (px, py, z), tetto * b.r.uniform(.88, 1.1) * (1 if k == piani else .62), gira)
-            else: b.scatola(G(x, y, 0), (px, py, .3), tetto * .4, gira)
-            for lato, (dx, dy, lx, ly, bordo) in enumerate(((-.5, 0, .30, py, i == 0), (.5, 0, .30, py, i == nx - 1), (0, -.5, px, .30, j == 0), (0, .5, px, .30, j == ny - 1))):
-                if bordo and b.r.random() < .92: H = max(z + (.8 if k == piani else b.r.uniform(-.5, 2.6)), b.r.uniform(.6, 2.4)); b.scatola(G(x + dx * (px - .3), y + dy * (py - .3), 0), (lx, ly, H), col * b.r.uniform(.85, 1.12), gira, sopra=1.35)
+            v = [nodi[i, j], nodi[i + 1, j], nodi[i + 1, j + 1], nodi[i, j + 1]]; tagli = ((0, 1, 2), (0, 2, 3)) if b.r.random() < .5 else ((0, 1, 3), (1, 2, 3)); quote = []
+            for t in tagli:
+                x, y = np.mean([v[k] for k in t], 0); k = int(np.clip(round(piani * (1 - max(danno(x, y) - (1 - 2 * giu), 0) * 2.2)), 0, piani)); quote.append(k)
+                sporco = 1 + .09 * onda(x * 2.3 + 7, y * 2.1)
+                if k: lastra([v[m] for m in t], k * h / piani, tetto * sporco * (1 if k == piani else .62))
+                else: lastra([v[m] for m in t], .3, tetto * .4 * sporco)
+            alti[i, j] = min(quote); x, y = np.mean(v, 0)
+            if min(quote) < piani:
+                for _ in range(b.r.integers(1, 4)): d = b.r.uniform(.25, .9); b.scatola(G(x + b.r.normal(0, .5), y + b.r.normal(0, .5), min(quote) * h / piani), (d, d * b.r.uniform(.3, 1), d * .5), col * b.r.uniform(.45, .95), b.r.uniform(0, 3), piega=b.r.normal(0, .5, 2))
+    k_at = lambda x, y: alti[min(nx - 1, max(0, int((x + w / 2) / px))), min(ny - 1, max(0, int((y + l / 2) / py)))]
+    for lato, lungo, n in (((0, -1), w, nx), ((0, 1), w, nx), ((-1, 0), l, ny), ((1, 0), l, ny)):
+        passi = np.linspace(-lungo / 2, lungo / 2, n + 1)
+        for a0, a1 in zip(passi[:-1], passi[1:]):
+            m = (a0 + a1) / 2; x = m if lato[0] == 0 else lato[0] * (w / 2 - .15); y = m if lato[1] == 0 else lato[1] * (l / 2 - .15); k = k_at(x, y)
+            if b.r.random() < .9: H = max(k * h / piani + (.8 if k == piani else b.r.uniform(-.5, 2.6)), b.r.uniform(.6, 2.4)); b.scatola(G(x, y, 0), (a1 - a0, .30, H) if lato[0] == 0 else (.30, a1 - a0, H), col * b.r.uniform(.9, 1.08), gira, sopra=1.35)
     for i in range(int(w * l / 40) + 2):
-        x, y = b.r.uniform(-.38, .38) * w, b.r.uniform(-.38, .38) * l; k = alti[int((x + w / 2) / px), int((y + l / 2) / py)]
-        if k == piani: b.scatola(G(x, y, h), (b.r.uniform(1, 2.2), b.r.uniform(1, 1.8), b.r.uniform(.5, 1.3)), ACC * b.r.uniform(.7, 1.3), gira + b.r.normal(0, .1))
+        x, y = b.r.uniform(-.38, .38) * w, b.r.uniform(-.38, .38) * l
+        if k_at(x, y) == piani: b.scatola(G(x, y, h), (b.r.uniform(1, 2.2), b.r.uniform(1, 1.8), b.r.uniform(.5, 1.3)), ACC * b.r.uniform(.7, 1.3), gira + b.r.normal(0, .1))
     for i in range(int((w + l) * 2.2)):
         a = b.r.uniform(0, PI2); x, y = math.cos(a) * (w / 2 + b.r.uniform(-1.5, 2.2)), math.sin(a) * (l / 2 + b.r.uniform(-1.5, 2.2)); s_ = b.r.uniform(.4, 1.5); b.scatola(G(np.clip(x, -w / 2 - 2, w / 2 + 2), np.clip(y, -l / 2 - 2, l / 2 + 2), -.1), (s_, s_ * b.r.uniform(.5, 1), s_ * .5), col * b.r.uniform(.6, 1.1), b.r.uniform(0, 3), piega=b.r.normal(0, .25, 2))
     return b.fine(duro=(.92, .1, 1.6, .22, .1))
@@ -312,7 +327,7 @@ CATALOGO = {
     'bulbi_01': lambda n: bulbi(n, 9, 3.4, CARNE, V_AC), 'bulbi_02': lambda n: bulbi(n, 5, 2.1, CARNE * .8, V_GI), 'rovo_01': lambda n: rovo(n, 6, 13., .55, rgb(.10, .055, .075), rgb(.42, .34, .24)), 'rovo_02': lambda n: rovo(n, 4, 9., .42, rgb(.075, .070, .045), rgb(.42, .34, .24)),
     'cristallo_tox_01': lambda n: cristalli(n, 'tossico', 12, 2.7, 5.4), 'cristallo_tox_02': lambda n: cristalli(n, 'tossico', 7, 1.6, 3.2), 'corallone_01': lambda n: corallone(n, 4., [rgb(.45, .07, .22), rgb(.50, .16, .05), rgb(.20, .08, .34)], False), 'corallone_02': lambda n: corallone(n, 4.4, [rgb(.10, .30, .26), rgb(.34, .10, .30)], True),
     'rottami_01': lambda n: rottami(n, 90, 6.5, 4.), 'rottami_02': lambda n: rottami(n, 45, 4., 2.4), 'rottami_03': lambda n: rottami(n, 150, 9.5, 5.5), 'ingranaggio_01': lambda n: ingranaggio(n, 6., 16), 'ingranaggio_02': lambda n: ingranaggio(n, 3.4, 12), 'traliccio_01': lambda n: traliccio(n, 26., 3., .6), 'traliccio_02': lambda n: traliccio(n, 20., 2.4, 2.2, RUGG),
-    'palazzo_01': lambda n: palazzo(n, 20, 30, 17), 'palazzo_02': lambda n: palazzo(n, 26, 18, 10, giu=.45), 'palazzo_03': lambda n: palazzo(n, 16, 16, 26, giu=.25), 'palazzo_04': lambda n: palazzo(n, 32, 22, 7, 3.6, .55, col=rgb(.26, .15, .10)), 'palazzo_05': lambda n: palazzo(n, 14, 24, 13, giu=.5, col=rgb(.25, .19, .14)),
+    'palazzo_01': lambda n: palazzo(n, 20, 30, 17), 'palazzo_02': lambda n: palazzo(n, 26, 18, 10, giu=.45), 'palazzo_03': lambda n: palazzo(n, 16, 16, 26, giu=.25), 'palazzo_04': lambda n: palazzo(n, 32, 22, 7, 1.7, .55, col=rgb(.26, .15, .10)), 'palazzo_05': lambda n: palazzo(n, 14, 24, 13, giu=.5, col=rgb(.25, .19, .14)),
     'auto_01': lambda n: automobile(n, RUGG * 1.2, .3), 'auto_02': lambda n: automobile(n, ACC * 1.4, 1.9), 'auto_03': lambda n: automobile(n, GIALLO * .8, 2.7), 'ciminiera_01': lambda n: ciminiera(n, 3.4, 26.),
     'server_01': lambda n: server(n, 13, 20, 7, rgb(1., .16, .08)), 'server_02': lambda n: server(n, 9, 11, 11, rgb(1., .42, .06)), 'server_03': lambda n: server(n, 21, 12, 5, rgb(1., .16, .08)), 'nucleo_01': lambda n: nucleo(n, 12., rgb(1., .22, .06)), 'nucleo_02': lambda n: nucleo(n, 6.5, rgb(1., .46, .08)), 'torre_macchina_01': lambda n: torre_macchina(n, rgb(1., .14, .06)),
     'cupola_01': lambda n: cupola(n, 6., False), 'lander_01': lander, 'pannelli_01': lambda n: pannelli(n, .35), 'pannelli_02': lambda n: pannelli(n, 1.8), 'parabola_01': lambda n: parabola(n, 5.5, (-.45, .30, 1.)),
