@@ -12,7 +12,7 @@ enum Tier { EASY, MEDIUM, HARD }
 
 const PER_PLACE := 10
 ## I posti nell'ordine in cui hanno preso i loro numeri: il primo ha i voli 1-10, il secondo 11-20. Un posto nuovo si aggiunge IN CODA.
-const NUMBERING: Array[int] = [1, 2, 21, 12, 3, 4, 5, 13, 22, 6, 7, 23, 8, 14, 9, 10, 24, 25, 15, 11, 26]
+const NUMBERING: Array[int] = [1, 2, 21, 12, 3, 4, 5, 13, 22, 6, 7, 23, 8, 14, 9, 10, 24, 25, 15, 11, 26, 27]
 ## I primi venti sono la campagna di partenza: il grado di difficoltà si misura su di loro, così un posto aggiunto non lo sposta agli altri.
 const FIRST_PLACES := 20
 const TIER_NAMES: Array[String] = ["EASY", "MEDIUM", "HARD"]

@@ -270,12 +270,24 @@ const PLACES: Dictionary[int, Dictionary] = {
 		["any", H, &"night", &"", "ground air:split jets column air:zig convoy air:swoop column air:snake jets finale"],
 		["boss", M, &"dusk", &"", "column jets"],
 	]},
+	27: {"start": "nova Black sails ahead! And watch the water: bubbles mean a tentacle.", "flights": [      # Black Sail Reef
+		["down:sloop", E, &"day", &"", "debut:sloop air:snake foe:sloop:3 air:zig foe:sloop:3"],
+		["coins", E, &"dawn", &"", "coins:line corsairs coins:wave coins:arc air:zig coins:wall coins:line"],
+		["down:tentacle", M, &"dusk", &"", "debut:tentacle foe:tentacle:3 air:split foe:tentacle:3 jets foe:tentacle:3"],
+		["any", E, &"day", &"missiles", "naval corsairs air:split tentacles air:swoop"],
+		["boss:flagship", M, &"storm", &"", "corsairs air:split"],
+		["combo", E, &"dawn", &"", "air:split jets air:twin air:zig air:snake"],
+		["cages", M, &"dusk", &"", "air:snake corsairs air:zig tentacles air:split"],
+		["down:galleon down:sloop", M, &"day", &"", "debut:galleon foe:galleon:1 air:loop foe:sloop:3 foe:galleon:1 tentacles foe:sloop:3"],
+		["any", H, &"night", &"", "fleet corsairs tentacles:pair air:twin foe:galleon:2 tentacles finale"],
+		["boss", M, &"storm", &"", "tentacles corsairs"],
+	]},
 }
 
 ## Il nome con cui un boss ritorna.
 const BOSSES: Dictionary[StringName, String] = {
 	&"zeppelin": "THE IRON WHALE", &"land_cruiser": "JUGGERNAUT", &"flagship": "THE BLACK TIDE", &"magnatoll": "MAGNATOLL", &"queen": "THE WASP QUEEN",
-	&"drowned_king": "THE DROWNED KING", &"hammerhead": "HAMMERHEAD", &"arachne": "ARACHNE", &"overseer": "THE OVERSEER", &"harvester": "THE HARVESTER",
+	&"drowned_king": "THE DROWNED KING", &"hammerhead": "HAMMERHEAD", &"arachne": "ARACHNE", &"overseer": "THE OVERSEER", &"harvester": "THE HARVESTER", &"kraken": "THE KRAKEN",
 }
 
 ## Come si chiamano gli obiettivi: verbo, uno, molti.
@@ -301,6 +313,9 @@ const NOUNS: Dictionary[StringName, Array] = {
 	&"spore": ["POP", "SPORE", "SPORES"],
 	&"stinger": ["DOWN", "STINGER", "STINGERS"],
 	&"serpent": ["BEAT", "SEA SERPENT", "SEA SERPENTS"],
+	&"sloop": ["SINK", "CORSAIR", "CORSAIRS"],
+	&"galleon": ["SINK", "GALLEON", "GALLEONS"],
+	&"tentacle": ["CUT", "KRAKEN ARM", "KRAKEN ARMS"],
 	&"manta": ["DOWN", "MANTA", "MANTAS"],
 	&"crawler": ["CRACK", "CRAWLER", "CRAWLERS"],
 	&"bloom": ["BURN", "ACID BLOOM", "ACID BLOOMS"],

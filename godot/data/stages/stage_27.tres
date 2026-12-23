@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_place"]
+
+[resource]
+script = ExtResource("1_place")
+number = 27
+title = "BLACK SAIL REEF · PIRATE WATERS"
+brief = "Old pirate ships, sunset water, and something with very long arms sleeping under them."
+calls = PackedStringArray("boss doc Eight arms, one beak and no manners. The Kraken is awake!", "rage nova It is furious! Cut its arms and aim for the beak!")
+world = 0
+scenery = &"eastern_solomons"
+music = &"teatro_05"
+boss_type = &"kraken"
+boss_name = "THE KRAKEN"

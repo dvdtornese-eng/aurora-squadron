@@ -143,6 +143,9 @@ static func _ship_fire(s: Sim, e: Enemy, dt: float, in_range: bool) -> void:
 		return
 	e.volley += 1
 	var es := s.shot_speed
+	if e.id == &"galleon":
+		_broadside(s, e, es)
+		return
 	match e.ship:
 		Enemy.Ship.GUNBOAT:
 			e.cd = 2.2 * s.fire_pause
@@ -171,3 +174,18 @@ static func _ship_fire(s: Sim, e: Enemy, dt: float, in_range: bool) -> void:
 			else:
 				e.cd = 0.8 * s.fire_pause
 				s.aimed_shot(e, e.x, e.y, es)
+
+
+## La bordata del galeone: palle di cannone dalle due fiancate, una volta di traverso e una puntate.
+static func _broadside(s: Sim, e: Enemy, speed: float) -> void:
+	e.cd = 1.8 * s.fire_pause
+	var across := Vector2.from_angle(e.dir).orthogonal()
+	for side: float in [-1.0, 1.0]:
+		for o: float in [20.0, 0.0, -20.0]:
+			var at := Vector2(e.x, e.y) + Vector2.from_angle(e.dir) * o + across * side * 16.0
+			if e.volley % 2 == 1:      # di traverso, e la strada le porta giù
+				var v := across * side * speed * 0.62 + Vector2(0.0, speed * 0.36)
+				s.add_enemy_shot(at.x, at.y, v.x, v.y, 5.0)
+			elif o == 0.0:
+				s.aimed_shot(e, at.x, at.y, speed * 0.95, 5.5)
+				s.aimed_shot(e, at.x, at.y, speed * 0.95, 4.0, side * 0.2)

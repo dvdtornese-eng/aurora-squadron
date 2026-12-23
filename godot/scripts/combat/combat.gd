@@ -310,7 +310,10 @@ static func resolve_player_shots(s: Sim) -> void:
 	var kept := 0
 	for b in s.player_shots:
 		for e in targets:
-			if absf(b.x - e.x) < e.r and absf(b.y - e.y) < e.r + 5.0 and not e.dead and not b.passed.has(e):
+			# un tentacolo si colpisce su tutto il braccio, gli altri nel loro riquadro
+			var on := TentacleAI.touches(e, Vector2(b.x, b.y), b.r) if e.kind == Kind.TENTACLE \
+					else absf(b.x - e.x) < e.r and absf(b.y - e.y) < e.r + 5.0
+			if on and not e.dead and not b.passed.has(e):
 				b.hit = b.pierce <= 0
 				if not b.hit:
 					b.pierce -= 1

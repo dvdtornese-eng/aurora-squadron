@@ -22,6 +22,7 @@ static func for_type(type: StringName) -> BossBrain:
 		&"flagship": return FlagshipBrain.new()
 		# ---- capitolo 2 ----
 		&"magnatoll": return MagnatollBrain.new()
+		&"kraken": return KrakenBrain.new()
 		&"queen": return QueenBrain.new()
 		&"drowned_king": return DrownedKingBrain.new()
 		# ---- capitolo 3 ----

@@ -5,7 +5,9 @@ candy crush saga e metal slug)». Il gioco resta uno sparatutto verticale: cambi
 Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La campagna di prima resta nel menu come **LONG FLIGHT**.
 
 ## Come si gioca
-- **Ogni posto ha dieci voli**, e ogni capitolo almeno cinque posti (oggi 210 voli, 21 posti). Ognuno dura circa un minuto e dice l'obiettivo prima di decollare.
+- **Ogni posto ha dieci voli**, e ogni capitolo almeno cinque posti (220 voli, 22 posti). Ognuno dura circa un minuto e dice l'obiettivo prima di
+  decollare. I posti aggiunti stanno in coda a `Sorties.NUMBERING` (Sakura Castle, voli 201-210; Black Sail Reef, pirati e Kraken, 211-220): in
+  mappa stanno dove dice il loro capitolo.
 - **Raggiunto l'obiettivo il volo finisce subito.** La strada e la corazza risparmiate diventano punti; poi il **gran finale**: bombe e missili
   rimasti scoppiano da soli, uno dopo l'altro, e i punti salgono.
 - **Stelle.** La prima è l'obiettivo, la seconda e la terza sono soglie di punti. Non si perdono mai: per aprire il volo dopo ne basta una.

@@ -12,6 +12,9 @@ const BOMB_RANGE := 78.0
 
 static func step(s: Sim, dt: float) -> void:
 	for e in s.air:
+		if e.kind == Kind.TENTACLE:      # si muove e colpisce da sé: il suo contatto è tutto il braccio
+			TentacleAI.step(s, e, dt)
+			continue
 		match e.kind:
 			Kind.PROP:
 				if not _squad(s, e, dt):
