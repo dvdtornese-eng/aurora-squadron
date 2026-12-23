@@ -149,7 +149,10 @@
 	],
 	"hangar": [
 		"assets/hangar/*",
-		"assets/ui/art/hangar_*",
+		"assets/ui/art/hangar_faces/*",
+		"assets/ui/art/hangar_planes/*",
+		"assets/ui/art/hangar_h.*",
+		"assets/ui/art/hangar_v.*",
 		"assets/ui/art/portraits/*"
 	],
 	"planes": [

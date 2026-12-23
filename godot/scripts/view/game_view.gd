@@ -591,7 +591,7 @@ func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
 
 func _on_mission_started(m: Mission) -> void:
 	for a in m.allies:
-		_allies[a] = AllyView.new().setup(a)
+		_allies[a] = AllyView.new().setup(a, sim.pilot.nation)
 		ground_actors.add_child(_allies[a])
 
 
