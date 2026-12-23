@@ -64,12 +64,18 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 ## Comandi
 - `Bindings.start()` riparte dai comandi di `project.godot`, aggiunge quelli del controller nei menu (Godot di suo dà solo le direzioni:
   senza A e B non si conferma niente) e applica le scelte salvate in `user://controls.cfg`.
-- Levetta e tasti muovono l'aereo a `Player.STICK_SPEED` per l'agilità dell'aereo: con la levetta a fondo circa mezzo secondo da un bordo
-  all'altro, appena spinta poco più di due. Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
+- Levetta, croce e tasti partono al 30% della velocità e in un quarto di secondo arrivano a `Player.STICK_SPEED` (`PlayerInput._push`): un colpetto di
+  meno di un decimo di secondo sposta l'aereo di circa 19 unità, da un bordo all'altro ci vuole poco più di mezzo secondo. Cambiando verso si riparte
+  piano, perché di solito è una correzione. Al centro la levetta è più fine che in fondo (`CURVE`).
+- Volo di precisione (azione `precise`): L1 o Maiuscole tenuti giù, 35% della velocità.
+- «Aim assist» (solo levetta e tasti, `Combat.AIM_*`): un colpo che passerebbe entro 34 unità dal centro di un nemico si piega appena verso di lui.
+  L'aereo non si muove mai da solo. Col dito e col mouse non c'è: lì la mano basta.
+- Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
   vede e sugli schermi larghi uscirebbe dal campo. Vicino al bordo della finestra il mouse rende di più, così si arriva sempre in fondo.
 - La vista accompagna l'aereo ai lati (`GameView.SWAY`, spenta da «Reduce motion»); il dito porta l'aereo con sé anche mentre la vista si sposta.
   Oltre 16 unità si vedrebbero nascere i nemici di fianco e sparire i colpi.
-- «Plane sensitivity» (da 50% a 200%) moltiplica tutti: velocità di levetta e tasti, strada di dito, mouse e touchpad.
+- «Plane sensitivity» (da 50% a 200%): per dito, mouse e touchpad moltiplica la strada. Per levetta e tasti cambia la finezza, cioè quanto si parte piano
+  e quanto si cresce in fretta; sotto il 100% la velocità piena resta la stessa (0,75 secondi da un bordo all'altro al minimo), sopra aumenta.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
 - L'addestramento si salta con il pulsante SKIP, con Tab, con il pulsante VIEW del controller o dal menu di pausa.
 - L'hangar mostra tutti i piloti insieme, un volto e una bandiera per casella (`PilotCell`): si tocca o ci si sposta con le frecce, LB e RB fanno
@@ -93,6 +99,10 @@ non diventano un ronzio. Impostazioni → Vibration la spegne; dove il browser n
 | Safari su Mac (da 16.4) | – | sì |
 | Safari su iPhone e iPad | no | no |
 | Firefox | no | no |
+
+Chrome su Mac fa vibrare i controller PlayStation con il sistema di Apple (sorgenti di Chromium 155 e 159, lette il 23/12/2026); una guida di Amazon dice
+che con il DualSense funziona solo Safari. Per questo in Impostazioni c'è «TEST CONTROLLER VIBRATION» quando un controller è collegato: una vibrazione
+lunga e piena, e la risposta della pagina (partita, nessun controller, browser che non può).
 
 Godot 4.8 nel browser non fa vibrare i controller (`start_joy_vibration` non arriva alla pagina): lo fa `auroraHaptics` in `platforms/web/shell.js`.
 Righe dei browser da caniuse.com, ricontrollate il 23/12/2026: Safari su iPhone no fino alla 27.3 compresa. [DA VERIFICARE] quanto si sente su un telefono e un controller veri.

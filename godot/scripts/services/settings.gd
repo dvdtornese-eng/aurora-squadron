@@ -18,6 +18,8 @@ var reduced_flashes := false: set = _set_reduced_flashes
 var reduced_motion := false: set = _set_reduced_motion
 ## Quanto si sposta l'aereo rispetto a ciò che fa la mano: vale per dito, mouse, touchpad, levetta e tasti. La applica PlayerInput.
 var sensitivity := 1.0: set = _set_sensitivity
+## Con levetta e tasti i colpi si piegano appena verso chi sta quasi davanti. Lo legge PlayerInput.
+var aim_assist := true: set = _set_aim_assist
 ## Scambia di lato i pulsanti di bombe e missili.
 var left_handed := false: set = _set_left_handed
 var haptics := true: set = _set_haptics
@@ -26,7 +28,7 @@ var show_fps := false: set = _set_show_fps
 ## Gradino di alleggerimento trovato dalla qualità automatica (0 nessuno). Lo scrive AutoQuality.
 var auto_level := 0: set = _set_auto_level
 
-const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"sensitivity", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"auto_level"]
+const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"sensitivity", &"aim_assist", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"auto_level"]
 ## Quelle che seguono la persona su ogni dispositivo. Le altre dipendono dallo schermo, dalla mano o dalla potenza che si ha davanti.
 const SHARED: Array[StringName] = [&"screen_shake", &"reduced_flashes", &"reduced_motion", &"left_handed"]
 var _loading := false
@@ -106,6 +108,11 @@ func _set_reduced_motion(v: bool) -> void:
 func _set_sensitivity(v: float) -> void:
 	sensitivity = clampf(v, SENSITIVITY_MIN, SENSITIVITY_MAX)
 	_commit(&"sensitivity")
+
+
+func _set_aim_assist(v: bool) -> void:
+	aim_assist = v
+	_commit(&"aim_assist")
 
 
 func _set_left_handed(v: bool) -> void:
