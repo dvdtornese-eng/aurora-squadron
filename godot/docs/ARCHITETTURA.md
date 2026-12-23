@@ -4,7 +4,7 @@ Tre strati, dal basso. Ogni strato conosce solo quelli sotto di sé.
 
 1. **Regole** (`scripts/gameplay`, `ai`, `combat`, `campaign`): `Sim` e gli oggetti che contiene. Sono `RefCounted`, senza nodi, immagini o
    suoni: una partita intera gira senza schermo. Le funzioni di ogni sistema sono statiche e ricevono `Sim`.
-2. **Regia** (`scripts/core`, `services`): `Game` avvia, mette in pausa e chiude le partite; `Profile` e `Settings` salvano.
+2. **Regia** (`scripts/core`, `services`): `Game` avvia, mette in pausa e chiude le partite; `Profile` e `Settings` salvano; `CloudSave` tiene uguali i dispositivi della stessa persona (`docs/SALVATAGGI.md`).
 3. **Presentazione** (`scripts/view`, `vfx`, `environments`, `audio`, `ui`): legge `Sim`, ascolta i suoi segnali, non cambia mai le regole.
    Unica eccezione: comandi (`PlayerInput`) e rallentatore (`Vfx.time_scale`, applicato al tempo prima di `sim.step`).
 

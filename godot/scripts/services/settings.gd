@@ -27,6 +27,8 @@ var show_fps := false: set = _set_show_fps
 var auto_level := 0: set = _set_auto_level
 
 const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"sensitivity", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"auto_level"]
+## Quelle che seguono la persona su ogni dispositivo. Le altre dipendono dallo schermo, dalla mano o dalla potenza che si ha davanti.
+const SHARED: Array[StringName] = [&"screen_shake", &"reduced_flashes", &"reduced_motion", &"left_handed"]
 var _loading := false
 
 
@@ -45,6 +47,20 @@ func _ready() -> void:
 		# Primo avvio del gioco installato: a schermo intero, come ci si aspetta da un gioco. Dopo vale la scelta di chi gioca.
 		fullscreen = true
 	_loading = false
+
+
+func shared() -> Dictionary:
+	var out := {}
+	for key in SHARED:
+		out[String(key)] = get(key)
+	return out
+
+
+func adopt_shared(from: Dictionary) -> void:
+	for key in SHARED:
+		var value: Variant = from.get(String(key))
+		if typeof(value) == typeof(get(key)) and value != get(key):
+			set(key, value)
 
 
 func _open_window() -> void:

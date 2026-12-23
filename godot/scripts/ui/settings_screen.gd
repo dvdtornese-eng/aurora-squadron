@@ -6,6 +6,7 @@ var _head: HBoxContainer
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _first: OptionRow
+var _cloud: Label
 ## Gli interruttori, per nome dell'impostazione: tasti come F le cambiano anche a schermata aperta.
 var _switches: Dictionary[StringName, OptionRow] = {}
 
@@ -60,14 +61,24 @@ func build() -> void:
 	c.add_child(_button("CREDITS AND LICENSES", ui.open.bind(&"credits")))
 	if WebPage.version() != "":
 		c.add_child(label("Version " + WebPage.version(), &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if ui.cloud.linked():
+		_cloud = label("", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)
+		c.add_child(_cloud)
+		ui.cloud.updated.connect(_say_cloud)
+		_say_cloud()
 	if Game.state == Game.State.MENU:
 		c.add_child(_button("ERASE PROGRESS", ui.open.bind(&"confirm", {
-			"title": "ERASE ALL PROGRESS?", "text": "Stages, coins, upgrades and records on this device go back to zero. This cannot be undone.",
+			"title": "ERASE ALL PROGRESS?", "text": "Stages, coins, upgrades and records go back to zero on %s. This cannot be undone." % (
+					"every device you play on" if not Profile.cloud.is_empty() else "this device"),
 			"yes": "ERASE", "action": _erase})))
 	var end := Control.new()
 	end.custom_minimum_size.y = 20
 	c.add_child(end)
 	Settings.changed.connect(_on_setting)
+
+
+func _say_cloud() -> void:
+	_cloud.text = "Progress saved to your Tornil account" if ui.cloud.shared else "Progress saved on this device, not yet on your Tornil account"
 
 
 func _process(_delta: float) -> void:
