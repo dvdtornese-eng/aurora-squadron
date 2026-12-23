@@ -7,7 +7,7 @@ const LIFE := 58.0
 ## Spazio per metà del punteggio più lungo («1,234,567»): lì le icone degli aerei non arrivano.
 const SCORE_HALF := 188.0
 ## Fin dove arriva la barra del boss, contando da `top`.
-const BOSS_END := 204.0
+const BOSS_END := 230.0
 const ROUTE_W := 470.0
 
 var sim: Sim
@@ -99,8 +99,8 @@ func _draw() -> void:
 		# fascia scura dietro: sulla sabbia e sulla schiuma il giallo da solo non si legge
 		var said := UiStyle.spaced(UiStyle.BOLD, 3)
 		var wide := minf(said.get_string_size(sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x + 90.0, 1060.0)
-		UiStyle.band(self, Rect2(centre - wide / 2.0, top + 220.0, wide, 66.0), Color(UiStyle.NAVY, 0.72 * a))
-		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(centre, top + 268.0), sim.message, 42, Color(UiStyle.YELLOW, a), HORIZONTAL_ALIGNMENT_CENTER, 12)
+		UiStyle.band(self, Rect2(centre - wide / 2.0, top + 238.0, wide, 66.0), Color(UiStyle.NAVY, 0.72 * a))
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 3), Vector2(centre, top + 286.0), sim.message, 42, Color(UiStyle.YELLOW, a), HORIZONTAL_ALIGNMENT_CENTER, 12)
 
 
 func _draw_lives() -> void:
@@ -235,6 +235,25 @@ func _draw_boss() -> void:
 		var x := a + w * i / 4.0
 		if x < r.end.x:
 			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiStyle.NAVY, 0.7), 4.0)
+	_draw_boss_parts(Rect2(a, r.end.y + 12.0, w * fade, 12.0))
+
+
+## Sotto la barra del boss una tacca per ogni suo pezzo, con la vita che gli resta: quelli saltati restano vuoti.
+func _draw_boss_parts(row: Rect2) -> void:
+	var parts := sim.boss.parts
+	if parts.is_empty():
+		return
+	var step := row.size.x / parts.size()
+	for i in parts.size():
+		var p := parts[i]
+		var cell := Rect2(row.position.x + i * step + 4.0, row.position.y, step - 8.0, row.size.y)
+		draw_rect(cell.grow(3.0), Color(UiStyle.NAVY, 0.82))
+		if p.alive:
+			var k := clampf(p.hp / p.max_hp, 0.0, 1.0)
+			var color := UiStyle.RED.lerp(UiStyle.YELLOW, clampf(k * 2.0, 0.0, 1.0)).lerp(Color("6fe27a"), clampf(k * 2.0 - 1.0, 0.0, 1.0))
+			draw_rect(Rect2(cell.position, Vector2(cell.size.x * k, cell.size.y)), color.lerp(Color.WHITE, 0.6 if p.flash > 0.0 else 0.0))
+		else:
+			draw_line(cell.position, cell.end, Color(UiStyle.DIM, 0.6), 2.0)
 
 
 ## Quanto posto prende il combo: lì le scritte del mondo non vanno.
@@ -250,7 +269,7 @@ func _combo_shown() -> bool:
 ## Fin dove arriva, sotto `top`, quello che sta al centro in alto.
 func middle_end() -> float:
 	if sim.boss != null:
-		return 326.0
+		return 350.0
 	if sim.survival != null:
 		return 268.0 if not sim.survival.powers.is_empty() else 206.0
 	return 256.0 if sim.sortie != null else 190.0

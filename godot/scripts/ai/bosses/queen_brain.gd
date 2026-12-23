@@ -19,14 +19,17 @@ func setup(b: Boss) -> void:
 	b.half_w = 34.0
 	b.half_h = 72.0
 	for o: Vector2 in [Vector2(-40, -14), Vector2(40, -14), Vector2(-34, 22), Vector2(34, 22)]:
-		b.add_part(o.x, o.y, 15.0, 30 + b.level * 6)
+		b.add_part(o.x, o.y, 15.0, 30 + b.level * 6, "WING")
+	b.add_part(0.0, -45.0, 15.0, 36 + b.level * 5, "EGG SAC")
 
 
 func move(s: Sim, b: Boss, dt: float) -> void:
 	if b.phase != Boss.Phase.FIGHT:
 		b.y = b.hover_y
 		return
-	var alive := b.parts_alive()
+	var alive := 0
+	for i in 4:      # solo le ali la fanno volare
+		alive += int(b.has(i))
 	var dive: float = b.cooldowns.get(&"diving", -1.0)
 	if dive >= 0.0:
 		b.cooldowns[&"diving"] = dive + dt
@@ -57,7 +60,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		fan(s, head.x, head.y + 14.0, b.aim, 5, 0.15, sp * 0.95)
 	if ready(b.cooldowns, &"pollen", 4.2 if b.enraged else 5.6, dt):
 		ring(s, b.x, b.y, 16, b.t, sp * 0.55, 3, b.aim + 0.4, 6.0)
-	if ready(b.cooldowns, &"brood", 5.5 if b.enraged else 7.5, dt) and Species.brood(s, &"stinger") < 3:
+	if b.has(4) and ready(b.cooldowns, &"brood", 5.5 if b.enraged else 7.5, dt) and Species.brood(s, &"stinger") < 3:
 		b.launched += 1
 		for side: float in [-1.0, 1.0]:
 			Species.hatch(s, &"stinger", 2, b.x + side * 34.0, b.y - 50.0, 92.0, b.launched * 1.9 + side)

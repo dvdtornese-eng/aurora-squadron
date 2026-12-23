@@ -80,6 +80,8 @@ class Part extends RefCounted:
 	var root := Vector2.ZERO
 	var strike := -1.0
 	var to := Vector2.ZERO
+	## Come si chiama, per dirlo quando salta.
+	var name := ""
 
 
 	func _init(px: float, py: float, radius: float, health: float) -> void:
@@ -206,8 +208,14 @@ func add_beam(at: Vector2, angle: float, width: float, warn: float, live: float,
 	return m
 
 
-func add_part(px: float, py: float, radius: float, health: float) -> Part:
+## La parte `i` c'è ancora: finché c'è, il boss può usare ciò che porta.
+func has(i: int) -> bool:
+	return i < parts.size() and parts[i].alive
+
+
+func add_part(px: float, py: float, radius: float, health: float, title := "") -> Part:
 	var p := Part.new(px, py, radius, health)
+	p.name = title
 	parts.append(p)
 	return p
 

@@ -241,6 +241,8 @@ static func _damage_part(s: Sim, b: Boss, p: Boss.Part, amount: float) -> void:
 		p.alive = false
 		var v := s.add_points(600 * s.level)
 		s.pop(p.x, p.y, "+" + K.fmt_int(v), Color("ffd36b"), 16, 0.9)
+		if p.name != "":
+			s.pop(p.x, p.y + 16.0, p.name + " DOWN", Color.WHITE, 13, 1.4)
 		s.boss_part_destroyed.emit(b, p)
 		if not b.sum_parts:
 			b.hp -= b.max_hp * PARTS_SHARE / b.parts.size()
@@ -260,7 +262,7 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 		if p.alive and Vector2(x - p.x, y - p.y).length() < p.r:
 			_damage_part(s, b, p, damage)
 			return true
-	if b.sum_parts:
+	if b.sum_parts or _behind(b, x, y):
 		return false
 	if b.core_r > 0.0 and Vector2(x - b.x, y - b.y - b.core_y).length() < b.core_r:
 		_damage_hull(s, b, damage * (0.5 if b.guarded else 1.0))
@@ -271,6 +273,15 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 	if s.boss_brain.hull_hit(b, x, y):
 		_damage_hull(s, b, damage * 0.5)
 		return true
+	return false
+
+
+## Si spara dal basso: un pezzo montato dietro il punto debole, nella colonna di mezzo, non si raggiungerebbe mai. Finché è intero
+## i colpi che gli vanno incontro passano sopra scafo e punto debole: prima si smonta quello, poi si colpisce il cuore.
+static func _behind(b: Boss, x: float, y: float) -> bool:
+	for p in b.parts:
+		if p.alive and not p.free and p.y < b.y + b.core_y and absf(p.ox) < b.core_r and absf(x - p.x) < p.r and y > p.y:
+			return true
 	return false
 
 

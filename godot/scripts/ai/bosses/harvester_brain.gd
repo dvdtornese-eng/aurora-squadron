@@ -23,7 +23,7 @@ func setup(b: Boss) -> void:
 	b.half_h = 64.0
 	b.guarded = true
 	for i in 4:
-		var p := b.add_part(0.0, 0.0, 15.0, 42 + b.level * 5)
+		var p := b.add_part(0.0, 0.0, 15.0, 42 + b.level * 5, "EMITTER")
 		p.free = true
 
 
