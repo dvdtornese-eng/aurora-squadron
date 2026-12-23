@@ -815,9 +815,9 @@ func _sorties() -> void:
 		return
 	_check(_dim(ui.top()).is_empty(), "nessun pulsante del menu sembra spento: " + str(_dim(ui.top())))
 	for words: String in ["CAMPAIGN", "ZOMBIE"]:
-		var b: Button = _named(ui.top(), words)
-		var wide: float = b._main.get_minimum_size().x
-		_check(wide < b.size.x - 40.0, "«%s» sta dentro il suo pulsante: %d in %d" % [words, wide, b.size.x])
+		var button: Button = _named(ui.top(), words)
+		var wide: float = button._main.get_minimum_size().x
+		_check(wide < button.size.x - 40.0, "«%s» sta dentro il suo pulsante: %d in %d" % [words, wide, button.size.x])
 	play.pressed.emit()
 	await _wait()
 	_check(_top() == "sorties" and root.gui_get_focus_owner() == _named(ui.top(), "LAUNCH"), "si apre la mappa, pronta a partire")

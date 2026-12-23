@@ -11,7 +11,7 @@ const TRAIL_SPEED := 105.0
 ## Vita dell'asso, in tutto e per grado, e secondi prima che se ne vada.
 const ACE_HP := 70.0
 const ACE_HP_PER_LEVEL := 4.0
-const ACE_STAY := 26.0
+const ACE_STAY := 32.0
 
 
 ## Falso se per ora non c'è posto: una nave sopra un'isola, un treno dove il binario non passa.
@@ -196,7 +196,7 @@ static func fighter(s: Sim, rng: Mulberry) -> void:
 
 ## L'asso: un caccia con un nome, solo, che regge quanto un mezzo boss e dopo un po' se ne va. Vola l'aereo del momento.
 static func ace(s: Sim, rng: Mulberry) -> void:
-	var e := new_enemy(Kind.FIGHTER, &"viper" if s.cast.has(&"viper") else &"raptor", roundf((ACE_HP + ACE_HP_PER_LEVEL * s.level) * s.mode.boss_health * Pacer.boss_health(s.pace)), 17.0, 1500)
+	var e := new_enemy(Kind.FIGHTER, &"viper" if s.cast.has(&"viper") else &"raptor", roundf((ACE_HP + ACE_HP_PER_LEVEL * s.level) * s.mode.boss_health * Pacer.boss_health(s.pace) / s.hide), 17.0, 1500)
 	e.ace = true
 	e.purse = 20
 	e.x = K.W / 2.0

@@ -37,13 +37,14 @@ const SETTLE := 5.0
 ## Il passo più lungo in un volo solo, il sollievo in più per ogni sconfitta di fila dopo la prima, e fin dove può arrivare.
 const STRIDE := 0.8
 const RELIEF := 0.35
-const REACH := 2.5
+const LEAST := -5.0
+const MOST := 3.5
 ## Quanto cambiano la vita e la furia di un boss per ogni grado.
 const BOSS_HEALTH := 0.08
 const BOSS_FURY := 0.05
 ## Le riserve pronte per ogni azione del copione, e quante ne entrano al primo grado e all'undicesimo, da 0 a 1.
 const BENCH := 6
-static var CROWD := Vector2(0.3, 1.05)
+static var CROWD := Vector2(0.55, 1.05)
 
 
 ## Il grado disegnato di un quadro, dal suo posto sulla mappa.
@@ -83,7 +84,7 @@ static func learn(known: Dictionary, n: int, won: bool, grade: float) -> Diction
 	var by := clampf((grade - target(n)) * gain, -STRIDE, STRIDE)
 	if not won:
 		by = minf(by, 0.0) - RELIEF * (lost - 1)
-	return {"offset": clampf(float(known.get("offset", 0.0)) + by, -REACH, REACH), "flights": flights + 1, "stage": n, "lost": lost}
+	return {"offset": clampf(float(known.get("offset", 0.0)) + by, LEAST, MOST), "flights": flights + 1, "stage": n, "lost": lost}
 
 
 ## Quello che si è salvato, senza valori rovinati.
@@ -91,7 +92,7 @@ static func clean(from: Dictionary) -> Dictionary:
 	var number := func(key: String, least: float, most: float) -> float:
 		var v: Variant = from.get(key)
 		return clampf(v, least, most) if (v is float and is_finite(v)) or v is int else 0.0
-	return {"offset": number.call("offset", -REACH, REACH), "flights": int(number.call("flights", 0.0, 1e6)), "stage": int(number.call("stage", 0.0, Sorties.COUNT)), "lost": int(number.call("lost", 0.0, 1e3))}
+	return {"offset": number.call("offset", LEAST, MOST), "flights": int(number.call("flights", 0.0, 1e6)), "stage": int(number.call("stage", 0.0, Sorties.COUNT)), "lost": int(number.call("lost", 0.0, 1e3))}
 
 
 ## Vero se questa riserva entra, al grado `grade`. Salendo se ne aggiungono, e quelle di prima restano: sono sempre le stesse.

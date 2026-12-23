@@ -192,8 +192,6 @@ static func card(id: int) -> StageData:
 	var r := row(id)
 	c.sortie = id
 	c.grade = Pacer.authored(number(id))
-	if not c.has_boss():
-		c.grade += SortieTuning.TRIM.get(id, 0.0)
 	c.rank = clampi(roundi(c.grade), 1, Campaign.STAGE_COUNT)
 	c.light = r.light
 	c.start = SortieTuning.START.get(id, 0.0)
@@ -208,7 +206,8 @@ static func card(id: int) -> StageData:
 	var cut := beats.find("mission")
 	c.seconds = (beats.size() - (1 if cut >= 0 else 0)) * BEAT_SECONDS
 	c.road = Campaign.stage_length(c.rank, c.seconds) * Screenplay.stretch(c.screenplay)
-	if r.get("main", "") != "boss":
+	if r.get("main", "") != "boss":      # col boss il taglio vale per il boss (`Sim.boss_grade`)
+		c.grade += SortieTuning.TRIM.get(id, 0.0)
 		c.boss_type = &""
 		c.boss_after = &""
 	if cut >= 0:
