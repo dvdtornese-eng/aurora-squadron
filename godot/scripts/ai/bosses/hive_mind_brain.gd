@@ -21,7 +21,7 @@ func setup(b: Boss) -> void:
 	b.half_h = 78.0
 	b.guarded = true
 	for o: Vector2 in [Vector2(-104, -10), Vector2(104, -10), Vector2(-74, 44), Vector2(74, 44), Vector2(-40, -62), Vector2(40, -62)]:
-		b.add_part(o.x, o.y, 16.0, 34 + b.level * 4)
+		b.add_part(o.x, o.y, 16.0, 34 + b.level * 4, "NODE")
 
 
 func move(_s: Sim, b: Boss, dt: float) -> void:
