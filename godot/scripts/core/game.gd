@@ -217,7 +217,7 @@ func _record(won: bool) -> void:
 	last_run = {
 		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.stage.number,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
-		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
+		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"), "duo": sim.had_mate,
 		"grade_up": Profile.grade() if Profile.grade() > _grade_before else 0,
 	}
 	if sim.survival != null:      # primato a parte: né nel registro della campagna né nella classifica del sito

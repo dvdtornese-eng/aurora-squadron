@@ -44,6 +44,12 @@ func _draw() -> void:
 	var charge := Perks.charge(sim)
 	if charge >= 0.0:
 		_bar(Vector2(sim.player.x, sim.player.y + 31.0), 26.0, charge, Color(sim.pilot.accent, 1.0 if charge < 1.0 else 0.55))
+	# Sotto l'aereo del secondo giocatore: chi è, e quante vite gli restano.
+	if Wingman.flying(sim):
+		_bar(Vector2(sim.mate.x, sim.mate.y + 31.0), 24.0, float(sim.mate_lives) / Wingman.LIVES, Color("ffb86b"))
+		draw_set_transform(Vector2(sim.mate.x, sim.mate.y + 42.0), 0.0, Vector2.ONE / 3.0)
+		UiStyle.text(self, UiStyle.BOLD, Vector2.ZERO, "P2", 30, Color("ffb86b"), HORIZONTAL_ALIGNMENT_CENTER, 10)
+		draw_set_transform(Vector2.ZERO)
 	if sim.weapon != &"" and sim.playing:
 		_weapon_time(Vector2(sim.player.x, sim.player.y + (39.0 if charge >= 0.0 else 33.0)))
 	var b := sim.boss
