@@ -26,10 +26,21 @@ func disc(at: Vector2, r: float, color: Color, steps := 32) -> void:
 
 
 func arc(at: Vector2, r: float, from: float, to: float, steps: int, color: Color, width: float) -> void:
-	var line := PackedVector2Array()
+	# scritta per esteso, senza passare da `strip`: è la forma più usata in volo e così costa un terzo in meno
+	var first := _points.size()
+	var inner := r - width / 2.0
+	var outer := r + width / 2.0
+	var clear := Color(color, 0.0)
+	var d := Vector2.from_angle(from)
+	var turn := Transform2D((to - from) / steps, Vector2.ZERO)
 	for i in steps + 1:
-		line.append(at + Vector2.from_angle(lerpf(from, to, float(i) / steps)) * r)
-	strip(line, color, width)
+		_points.append_array([at + d * (outer + SOFT), at + d * outer, at + d * inner, at + d * (inner - SOFT)])
+		_colors.append_array([clear, color, color, clear])
+		if i < steps:
+			var a := first + i * 4
+			_indices.append_array([a, a + 1, a + 4, a + 4, a + 1, a + 5, a + 1, a + 2, a + 5, a + 5, a + 2, a + 6,
+					a + 2, a + 3, a + 6, a + 6, a + 3, a + 7])
+		d = turn * d
 
 
 ## Una linea spezzata di larghezza `width`, coi bordi sfumati.
