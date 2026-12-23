@@ -476,11 +476,44 @@ def zampe_aracne():
     return zampe
 
 
+@soggetto('arachne_tail', CART, 36, 40, pxu=4, virate=(0,), verso=1, detriti=False, relitto=True, fondo='terra')
+def arachne_tail(k):
+    """Il lanciaragnatele di coda: tamburo corazzato, bobina di cavo rosso e tre ugelli (verso +y)."""
+    M = k.Vernici(scocca='#c9c6ba', seme=71)
+    k.cil((0, 0, 0), (0, 0, 4), 14, M.brunito, r2=13, lati=36)
+    k.piastra([(-11, -9), (-6, -14), (6, -14), (11, -9), (10, 7), (5, 11), (-5, 11), (-10, 7)], 3.6, 11, M.scocca, 2.2, alto=.86)
+    k.cil((-7, -4, 12), (7, -4, 12), 4.6, M.ferro)
+    for x in range(-5, 6, 2):
+        k.anello(x, -4, 12, 4.8, .7, k.acceso('#d8261c', .7, '#ff8a70'), asse='x')
+    for x, g in ((-6, -.25), (0, 0), (6, .25)):
+        k.cil((x, 6, 9), (x + g * 10, 16, 9), 2.4, M.brunito, r2=2.0)
+        k.cil((x + g * 8, 14, 9), (x + g * 10.6, 17, 9), 2.8, M.ferro)
+        k.palla(x + g * 10.8, 17.4, 9, 1.3, k.acceso('#ff2a18', 1.4, '#ffd0c0'))
+    for q in (-1, 1):
+        k.piastra([(q * 10, -8), (q * 15, -5), (q * 15, 3), (q * 10, 6)], 5, 9, M.pericolo, .8)
+
+
+@soggetto('overseer_hatch', CART, 48, 40, pxu=4, virate=(0,), verso=1, detriti=False, relitto=True)
+def overseer_hatch(k):
+    """Portello dei droni: cornice a strisce, due battenti aperti e un drone che sale dal buio."""
+    M = k.Vernici(scocca='#c9c6ba', seme=73)
+    k.piastra([(-19, -15), (19, -15), (22, -10), (22, 10), (19, 15), (-19, 15), (-22, 10), (-22, -10)], 0, 5, M.scocca, 1.6, alto=.94)
+    k.piastra([(-15, -11), (15, -11), (15, 11), (-15, 11)], 4.6, 5.4, M.nero, .3)
+    for q in (-1, 1):
+        k.piastra([(q * 14, -12), (q * 21, -11), (q * 21, 11), (q * 14, 12)], 6, 9, M.pericolo, .8)
+        for y in (-11, 11):
+            k.tubo([(q * 3, y * .3, 7.4), (q * 9, y * .8, 8.4)], 1.1, M.ferro)
+            k.cil((q * 9, y * .8, 7), (q * 9, y * .8, 9.4), 4.2, M.brunito, lati=24)
+            k.cil((q * 9, y * .8, 9.4), (q * 9, y * .8, 10), 3.2, M.nero, lati=24)
+    k.palla(0, 0, 9, 5.6, M.chiara, (1, 1.15, .8))
+    k.palla(0, -3, 13, 2.4, k.acceso('#ff2a18', 1.4, '#ffd0c0'))
+
+
 @soggetto('arachne', CART, 112, 136, pxu=3, virate=(0,), verso=1, detriti=False, fondo='terra',
           voce=voce(A_PARTI, [0, 40, 17]),
           rig=zampe_aracne()
           + [dict(sprite='arachne_joint', x=x, y=y, z=2, parte=i, morto='arachne_joint_dead') for i, (x, y, _) in enumerate(A_PARTI)]
-          + [dict(sprite='arachne_gun', x=0, y=-34, z=10, moto='mira'), luce_rossa(0, 41, 18, 1.1, ampiezza=.14)])
+          + [dict(sprite='arachne_tail', x=0, y=-34, z=12, parte=4, morto='arachne_tail_dead'), luce_rossa(0, 41, 18, 1.1, ampiezza=.14)])
 def arachne(k):
     """Ragno meccanico: addome con le griglie in alto, testa piena di occhi in basso."""
     M = vernici(k, (10.0, 12.0), seme=17)
@@ -593,7 +626,8 @@ VENTOLE = [G(x, y) for x, y, _ in O_PARTI]
                for i, (x, y, _) in enumerate(O_PARTI)]
           + [dict(sprite='overseer_ring', x=0, y=14, z=12, moto='gira', ritmo=.12),
              luce_rossa(0, 14, 28, .7, z=13, ampiezza=.1)]
-          + [luce_rossa(q * 30, -79, 5, 1.6, fase=.25 * (q + 1)) for q in (-1, 1)])
+          + [luce_rossa(q * 30, -79, 5, 1.6, fase=.25 * (q + 1)) for q in (-1, 1)]
+          + [dict(sprite='overseer_hatch', x=0, y=70, z=30, parte=4, morto='overseer_hatch_dead')])
 def overseer(k):
     """Fortezza-fabbrica: quattro grandi ventole agli angoli, hangar coi nastri, antenne, un occhio enorme."""
     M = vernici(k, (13.0, 15.0), seme=23)

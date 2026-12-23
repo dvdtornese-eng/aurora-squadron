@@ -10,6 +10,8 @@ const JOINTS := 9
 ## Sotto questa misura un pezzo non fa ombra: non si vedrebbe.
 const SHADE_FROM := 13.0
 const RECOIL := 1.6
+## Grossezza di una frusta a segmenti, dalla radice alla punta.
+const WHIP_PROFILE: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(1.0, 0.65)]
 
 static var _light: CanvasItemMaterial
 
@@ -28,6 +30,8 @@ class Piece extends RefCounted:
 	var phase := 0.0
 	var amount := 0.0
 	var length := 0.0
+	## La curva di una frusta a segmenti (la striscia piatta tiene la sua nel Line2D).
+	var spine := PackedVector2Array()
 	## Parte del boss a cui è legato, -1 se a nessuna, e che cosa ne resta.
 	var part := -1
 	var dead: StringName
@@ -92,6 +96,41 @@ static func strip(entry: SpriteLibrary.Entry, scale: float) -> Line2D:
 	return line
 
 
+## Un arto a segmenti pieni (`anello` nel manifest: passo in unità): quanti ne servono lungo la spina, così piega e si allunga
+## senza aprirsi né stirarsi. `profile` è la grossezza lungo l'arto, `flip` -1 per specchiarlo (la luce resta in alto).
+static func draw_chain(on: CanvasItem, link: SpriteLibrary.Entry, spine: PackedVector2Array, profile: Array[Vector2], flip := 1.0, size := 1.0) -> void:
+	var far := along(spine)
+	if far.size() < 2:
+		return
+	var n := maxi(2, ceili(far[-1] / (float(link.info.anello) * size)))
+	for k in range(n, -1, -1):      # dalla punta: l'anello verso la radice copre quello dopo
+		var u := k / float(n)
+		var j := 1
+		while j < profile.size() - 1 and u > profile[j].x:
+			j += 1
+		var wide := size * remap(u, profile[j - 1].x, profile[j].x, profile[j - 1].y, profile[j].y)
+		stamp(on, link, spine, far, u, Vector2(wide, wide * flip))
+
+
+## Strada percorsa lungo la spina fino a ogni suo punto.
+static func along(spine: PackedVector2Array) -> PackedFloat32Array:
+	var far := PackedFloat32Array([0.0])
+	for i in range(1, spine.size()):
+		far.append(far[i - 1] + spine[i - 1].distance_to(spine[i]))
+	return far
+
+
+## Posa un'immagine a una frazione `u` della spina, girata come la spina in quel punto.
+static func stamp(on: CanvasItem, e: SpriteLibrary.Entry, spine: PackedVector2Array, far: PackedFloat32Array, u: float, size: Vector2) -> void:
+	var d := u * far[-1]
+	var i := clampi(far.bsearch(d), 1, far.size() - 1)
+	var a := spine[i - 1]
+	var b := spine[i]
+	var at := a.lerp(b, clampf((d - far[i - 1]) / maxf(far[i] - far[i - 1], 0.001), 0.0, 1.0))
+	on.draw_set_transform(at, (b - a).angle(), size * e.scale)
+	on.draw_texture(e.texture, -e.texture.get_size() / 2.0)
+
+
 static func light() -> CanvasItemMaterial:
 	if _light == null:
 		_light = CanvasItemMaterial.new()
@@ -119,7 +158,12 @@ func _add(d: Dictionary, host: Node2D, body: Sprite2D, material: ShaderMaterial)
 	var scale: float = d.get("scala", 1.0)
 	if p.move == &"frusta":
 		p.length = float(d.get("lungo", entry.size.x)) * scale
-		p.node = strip(entry, scale)
+		if entry.info.has("anello"):
+			p.node = Node2D.new()
+			var side := signf(cos(p.turn) + 0.001)
+			p.node.draw.connect(func() -> void: draw_chain(p.node, entry, p.spine, WHIP_PROFILE, side, scale))
+		else:
+			p.node = strip(entry, scale)
 	else:
 		var s := Sprite2D.new()
 		_dress(s, entry)
@@ -208,7 +252,11 @@ func _bend(p: Piece, f: float) -> void:
 		points.append(at)
 		var u := i / float(JOINTS)
 		at += Vector2.from_angle(p.turn + p.amount * u * sin(f - u * 4.0)) * step
-	(p.node as Line2D).points = points
+	if p.node is Line2D:
+		(p.node as Line2D).points = points
+	else:
+		p.spine = points
+		p.node.queue_redraw()
 
 
 ## Gli sportelli del boss: quello al centro è un'iride che si apre girando, i battenti ai lati scorrono verso l'esterno.

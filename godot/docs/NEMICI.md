@@ -79,7 +79,7 @@ contro il secondo riparte da lì.
 ## Braccia a segmenti (`RigBossView`)
 Un arto lungo di boss non è più una striscia stirata quando il suo disegno ha nel manifest `anello` (passo in unità): il gioco infila un segmento
 pieno ogni `anello` lungo la curva spalla-mano, così piega e si allunga senza aprirsi; `gomito` è il nodo a metà. La mano resta orientata col
-braccio (il polso piega poco). Lo usano Magnatoll, il Re Annegato e Octopus.
+braccio (il polso piega poco). Lo usano Magnatoll, il Re Annegato e Octopus; vale anche per un pezzo `frusta` del rig.
 
 ## Pirati e Kraken (`scripts/ai/tentacle_ai.gd`, `scripts/view/tentacle_view.gd`)
 - **Braccio del Kraken** (`tentacle`): bolle e ombra sott'acqua (1,15 s), il braccio si alza, il cerchio rosso segna dove colpirà (il punto del

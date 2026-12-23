@@ -108,6 +108,23 @@ def octopus_visor(k):
         k.palla(np.cos(a) * 22.6 - 14, np.sin(a) * 22.6, 4.8, 1.2, m.bronzo, (1, 1, .7), seg=14)
 
 
+@soggetto('octopus_ink', DIR, 30, 34, pxu=4, verso=1, detriti=False, relitto=True)
+def octopus_ink(k):
+    """Bocchettone dell'inchiostro: ampolla viola in gabbia d'ottone e l'ugello verso +y."""
+    m = Polpo(k, seme=11)
+    k.cil((0, -4, 0), (0, -4, 4), 11, m.bronzo, r2=10, lati=28)
+    k.palla(0, -4, 7, 7.6, k.velo('#c06cff', .5, .25))
+    k.palla(0, -4, 6, 4.2, m.viola, (1, 1, .8))
+    for a in (0, 60, 120):
+        t = np.radians(a)
+        c, s = np.cos(t), np.sin(t)
+        k.tubo([(c * 9, -4 + s * 9, 4), (0, -4, 15.4), (-c * 9, -4 - s * 9, 4)], .9, m.ottone)
+    k.cil((0, 3, 5), (0, 11, 5), 4.4, m.ottone, r2=3.6)
+    k.anello(0, 11, 5, 4.6, 1.5, m.bronzo, asse='y')
+    k.cil((0, 11, 5), (0, 12.6, 5), 2.8, m.nero)
+    _chiodi(k, m, 10, 6, 3.4, 0, -4, 1.1)
+
+
 SPALLE = [(np.cos(np.radians(a)) * 56, np.sin(np.radians(a)) * 50) for a in (-22, -62, 22, 62)]
 CORTI = ((40, -34, -34, 0), (54, -10, -4, .25), (54, 12, 24, .5), (38, 38, 52, .75))
 
@@ -121,7 +138,9 @@ CORTI = ((40, -34, -34, 0), (54, -10, -4, .25), (54, 12, 24, .5), (38, 38, 52, .
                dict(sprite='octopus_gear', x=0, y=-56, z=4, scala=.72, moto='gira', ritmo=-.22),
                dict(sprite='glow_violet', x=0, y=-4, z=-6, scala=8.5, moto='pulsa', ritmo=.5, ampiezza=.08, somma=True, sotto=True),
                dict(sprite='octopus_visor', x=1.2, y=10, z=20, moto='fermo', porta=True),
-               dict(sprite='octopus_visor', x=-1.2, y=10, z=20, moto='fermo', porta=True, specchio=True)])
+               dict(sprite='octopus_visor', x=-1.2, y=10, z=20, moto='fermo', porta=True, specchio=True),
+               dict(sprite='octopus_ink', x=-14, y=62, z=30, parte=4, morto='octopus_ink_dead'),
+               dict(sprite='octopus_ink', x=14, y=62, z=30, parte=5, morto='octopus_ink_dead')])
 def octopus(k):
     m = Polpo(k, seme=2)
     # scafo: disco blu notte a otto lobi, bordo d'ottone

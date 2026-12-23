@@ -1323,6 +1323,14 @@
     "ampiezza": 0.26,
     "parte": 3,
     "specchio": false
+   },
+   {
+    "sprite": "queen_sac",
+    "x": 0,
+    "y": -45,
+    "z": 30,
+    "parte": 4,
+    "morto": "queen_sac_dead"
    }
   ],
   "parti": [
@@ -1383,6 +1391,24 @@
    -4
   ],
   "piatto": 0.08
+ },
+ "queen_sac": {
+  "file": "queen_sac.webp",
+  "w": 44,
+  "h": 44,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 38.0,
+  "length": 40.0,
+  "piatto": 0.012
+ },
+ "queen_sac_dead": {
+  "file": "queen_sac_dead.webp",
+  "w": 44,
+  "h": 44,
+  "scale": 4,
+  "frames": 1
  },
  "queen_wing": {
   "file": "queen_wing.webp",

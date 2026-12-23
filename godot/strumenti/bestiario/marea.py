@@ -236,7 +236,8 @@ Z_PARTI = [[-52, -30, 13], [52, -30, 13], [-52, 40, 13], [52, 40, 13]]
 
 @soggetto('zeppelin', ARIA, 150, 252, pxu=3, virate=(0,), verso=1, detriti=False, voce=voce(Z_PARTI, [0, 70, 18]),
           rig=[dict(sprite='rotor5', x=x, y=y, z=6, scala=.60, moto='gira', ritmo=2.6 * (1 if x > 0 else -1), parte=i, morto='zeppelin_engine_dead') for i, (x, y, _) in enumerate(Z_PARTI)]
-          + [luce(0, 70, 22, .8, z=4), dict(sprite='zeppelin_gun', x=0, y=70, z=12, moto='mira'),
+          + [dict(sprite='zeppelin_bay', x=0, y=-40, z=30, parte=4, morto='zeppelin_bay_dead'),
+             luce(0, 70, 22, .8, z=4), dict(sprite='zeppelin_gun', x=0, y=70, z=12, moto='mira'),
              luce(-15, -117, 5, 2.2), luce(15, -117, 5, 2.2, fase=.5)])
 def zeppelin(k):
     """Dirigibile corazzato: involucro rattoppato a costole, quattro ventole sui bracci, la cupola col cannone verso prua (in basso)."""
@@ -331,6 +332,60 @@ def zeppelin_engine_dead(k):
     k.palla(1, -1, 1.4, 3.0, k.acceso('#c83a0a', 1.4, '#ffb050'), (1, 1, .4))
 
 
+@soggetto('zeppelin_bay', ARIA, 40, 44, pxu=4, virate=(0,), verso=1, detriti=False, relitto=True)
+def zeppelin_bay(k):
+    """Stiva delle bombe aperta sul dorso: telaio a strisce, portelloni alzati, tre bombe nel buio."""
+    M = k.Vernici(seme=36)
+    k.piastra([(-13, -17), (13, -17), (16, -12), (16, 12), (13, 17), (-13, 17), (-16, 12), (-16, -12)], 0, 5, M.scocca, 1.6, alto=.94)
+    k.piastra([(-11, -13), (11, -13), (11, 13), (-11, 13)], 4.6, 5.4, M.nero, .3)
+    for y in (-15, 15):
+        k.piastra([(-13, y - 2), (13, y - 2), (13, y + 2), (-13, y + 2)], 5, 6.4, M.pericolo, .3)
+    for q in (-1, 1):
+        k.piastra([(q * 12, -13), (q * 17.6, -12), (q * 17.6, 12), (q * 12, 13)], 6, 8.4, M.chiara, .8)
+        for y in (-8, 0, 8):
+            k.cil((q * 11, y, 7), (q * 14, y, 8), 1.2, M.ferro)
+    for x in (-6.4, 0, 6.4):
+        k.palla(x, 0, 6.4, 3.0, M.brunito, (1, 3.4, 1))
+        k.palla(x, -9, 6.6, 2.2, M.segno, (1, 1.3, 1))
+        k.anello(x, 2, 6.4, 3.0, .6, M.segno, asse='y')
+        k.piastra([(x - 3, 11.6), (x + 3, 11.6), (x + 1, 7), (x - 1, 7)], 7, 8, M.scura, .2)
+
+
+@soggetto('cruiser_mortar', ARIA, 42, 46, pxu=4, virate=(0,), verso=1, detriti=False, relitto=True, fondo='terra')
+def cruiser_mortar(k):
+    """Rampa di razzi: piattaforma tonda, cassone inclinato, sei tubi con le ogive fuori."""
+    M = k.Vernici(seme=47)
+    k.cil((0, 0, 0), (0, 0, 4), 18, M.brunito, r2=16.6, lati=40)
+    k.anello(0, 0, 4, 15.4, 1.3, M.ferro)
+    k.piastra([(-13, -13), (13, -13), (14, 12), (-14, 12)], 3.6, 11, M.scocca, 1.8, alto=.9)
+    for x in (-7.6, 0, 7.6):
+        k.cil((x, -12, 12.4), (x, 12, 14.6), 3.6, M.chiara, r2=3.4)
+        for y in (-8, 2):
+            k.anello(x, y, 13.4 + y * .09, 3.7, .7, M.brunito, asse='y')
+        k.cil((x, -16.6, 12), (x, -11.6, 12.4), .5, M.segno, r2=2.8)
+        k.cil((x, 11.6, 14.6), (x, 13, 14.8), 2.6, M.nero)
+    k.piastra([(-13, 5), (13, 5), (13, 9), (-13, 9)], 15.4, 17, M.pericolo, .3)
+    for q in (-1, 1):
+        k.tubo([(q * 12, 6, 8), (q * 17, 12, 7), (q * 12, 17, 5)], 1.3, M.ferro)
+
+
+@soggetto('flagship_catapult', ARIA, 40, 40, pxu=4, virate=(0,), verso=1, detriti=False, relitto=True)
+def flagship_catapult(k):
+    """Catapulta con il caccia pronto al lancio (muso verso -y) e il paragetto dietro."""
+    M = k.Vernici(seme=60)
+    k.piastra([(-15, -17), (15, -17), (17, 14), (-17, 14)], 0, 2.6, M.brunito, .8)
+    for q in (-1, 1):
+        k.piastra([(q * 3.4, -17), (q * 5, -17), (q * 5, 12), (q * 3.4, 12)], 2.4, 3.6, M.ferro, .3)
+    k.piastra([(-16, 13), (16, 13), (13, 18), (-13, 18)], 2, 11, M.pericolo, .8, alto=.7)
+    k.scafo([(12, 1.2, 8, 5, 2), (7, 2.6, 10, 4, 2), (-4, 3.6, 12, 4, 2), (-12, 2.4, 10, 4, 2), (-16, .6, 7.4, 6, 2)], M.chiara)
+    k.piastra([(-14, 1), (-3, -5), (3, -5), (14, 1), (14, 4.6), (3, 3), (-3, 3), (-14, 4.6)], 6, 8, M.chiara, .6)
+    k.piastra([(-6, 11), (6, 11), (5, 14), (-5, 14)], 7, 8.6, M.segno, .4)
+    for q in (-1, 1):
+        k.piastra([(q * 9, -1), (q * 14, 1.4), (q * 14, 4), (q * 9, 3)], 7.8, 8.6, M.segno, .2)
+        k.cil((q * 7.4, -4, 7), (q * 7.4, -9, 7), 1.0, M.brunito)
+    k.palla(0, -4, 11.6, 2.2, k.lucido('#20333c', bordo='#ffb066'), (1, 2, .8))
+
+
 # ----- cingolato -----
 L_PARTI = [[-44, -58, 13], [44, -58, 13], [-44, 40, 13], [44, 40, 13]]
 
@@ -359,7 +414,8 @@ def tread(px):
           rig=[dict(sprite='tread', x=q * 55, y=0, z=0, sotto=True, moto='scorre', lungo=184, ritmo=1.0) for q in (-1, 1)]
           + [torretta(x, y, i) for i, (x, y, _) in enumerate(L_PARTI)]
           + [luce(0, 10, 25, .7, z=4, ampiezza=.12), dict(sprite='cruiser_gun', x=0, y=10, z=14, moto='mira')]
-          + [luce(q * 17, -88, 6, 1.8, fase=.25 * (q + 1)) for q in (-1, 1)])
+          + [luce(q * 17, -88, 6, 1.8, fase=.25 * (q + 1)) for q in (-1, 1)]
+          + [dict(sprite='cruiser_mortar', x=0, y=-40, z=30, parte=4, morto='cruiser_mortar_dead')])
 def land_cruiser(k):
     """Corazzata di terra: due cingoli, ponte a gradoni, ciminiere dietro (in alto), vomere chiodato davanti (in basso)."""
     M = k.Vernici(scocca='#59626a', pannelli=(10.0, 12.0), seme=41)
@@ -460,7 +516,7 @@ F_PARTI = [[-34, -78, 11], [34, -78, 11], [-34, 6, 11], [34, 6, 11], [-34, 84, 1
           rig=[torretta(x, y, i, z=5, scala=.92) for i, (x, y, _) in enumerate(F_PARTI)]
           + [dict(sprite='flagship_clamp', x=q * 14, y=-6, z=8, specchio=q < 0, porta=True) for q in (-1, 1)]
           + [luce(0, -6, 24, 1.1, z=9, ampiezza=.25), dict(sprite='tide_radar', x=35, y=-36, z=22, moto='gira', ritmo=.35)]
-          + [dict(sprite='rotor5', x=x, y=y, z=6, scala=.2, moto='gira', ritmo=2.4 * s) for x, y, s in ((-13.6, -104, 1), (-2.4, -104, -1))])
+          + [dict(sprite='flagship_catapult', x=0, y=-112, z=30, parte=6, morto='flagship_catapult_dead')])
 def flagship(k):
     """Portaerei dei predoni: ponte rattoppato, isola a dritta, la bomba stretta nelle morse al centro. Prua in basso."""
     M = k.Vernici(scocca='#59626a', pannelli=(12.0, 12.0), seme=51)
@@ -510,13 +566,7 @@ def flagship(k):
     k.piastra([(-.7, gy + 11), (.7, gy + 11), (.7, gy + 22), (-.7, gy + 22)], 8, 18, M.segno, .2)
     for q in (1, -1):
         k.tubo([(q * 12, gy + 14, 4), (q * 18, gy + 28, 4), (q * 16, 40, 4), (q * 26, 44, 5)], 1.3, M.brunito)
-    # velivoli e bottino sul ponte
-    for x, y, g in ((-8, 104, 0),):
-        k.piastra([(x - 2, y - 13), (x + 2, y - 13), (x + 12, y - 4), (x + 12, y + 1), (x + 2, y + 5), (x + 1.4, y + 12), (x - 1.4, y + 12), (x - 2, y + 5), (x - 12, y + 1), (x - 12, y - 4)], 3.6, 5.4, M.chiara, .6)
-        k.piastra([(x + 8, y - 6), (x + 12, y - 4), (x + 12, y + 1), (x + 9, y + 2)], 5.4, 5.7, M.segno, .1)
-        k.piastra([(x - 8, y - 6), (x - 12, y - 4), (x - 12, y + 1), (x - 9, y + 2)], 5.4, 5.7, M.segno, .1)
-        k.ventola(x - 5.6, y, 5, 3.4, M, 1.6)
-        k.ventola(x + 5.6, y, 5, 3.4, M, 1.6)
+    # bottino sul ponte
     casse(k, M, [(14, 92, 2.4), (-15, 74, 2.4), (15, 72, 2.4), (-15, -52, 2.4), (13, -56, 2.4), (15, 118, 2.4)], 21)
     # sperone di prua
     k.cil((0, -136, -4), (0, -145, -6), 4.0, M.ferro, r2=.4)

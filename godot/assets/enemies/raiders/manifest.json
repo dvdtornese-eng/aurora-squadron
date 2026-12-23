@@ -10,6 +10,24 @@
   "length": 77.0,
   "piatto": 0.036
  },
+ "cruiser_mortar": {
+  "file": "cruiser_mortar.webp",
+  "w": 42,
+  "h": 46,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 36.5,
+  "length": 36.0,
+  "piatto": 0.015
+ },
+ "cruiser_mortar_dead": {
+  "file": "cruiser_mortar_dead.webp",
+  "w": 42,
+  "h": 46,
+  "scale": 4,
+  "frames": 1
+ },
  "flagship": {
   "file": "flagship.webp",
   "w": 104,
@@ -116,22 +134,12 @@
     "ritmo": 0.35
    },
    {
-    "sprite": "rotor5",
-    "x": -13.6,
-    "y": -104,
-    "z": 6,
-    "scala": 0.2,
-    "moto": "gira",
-    "ritmo": 2.4
-   },
-   {
-    "sprite": "rotor5",
-    "x": -2.4,
-    "y": -104,
-    "z": 6,
-    "scala": 0.2,
-    "moto": "gira",
-    "ritmo": -2.4
+    "sprite": "flagship_catapult",
+    "x": 0,
+    "y": -112,
+    "z": 30,
+    "parte": 6,
+    "morto": "flagship_catapult_dead"
    }
   ],
   "parti": [
@@ -172,6 +180,24 @@
    21
   ],
   "piatto": 0.095
+ },
+ "flagship_catapult": {
+  "file": "flagship_catapult.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 34.0,
+  "length": 35.0,
+  "piatto": 0.003
+ },
+ "flagship_catapult_dead": {
+  "file": "flagship_catapult_dead.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 4,
+  "frames": 1
  },
  "flagship_clamp": {
   "file": "flagship_clamp.webp",
@@ -603,6 +629,14 @@
     "ampiezza": 0.2,
     "somma": true,
     "fase": 0.5
+   },
+   {
+    "sprite": "cruiser_mortar",
+    "x": 0,
+    "y": -40,
+    "z": 30,
+    "parte": 4,
+    "morto": "cruiser_mortar_dead"
    }
   ],
   "parti": [
@@ -1089,6 +1123,14 @@
     "morto": "zeppelin_engine_dead"
    },
    {
+    "sprite": "zeppelin_bay",
+    "x": 0,
+    "y": -40,
+    "z": 30,
+    "parte": 4,
+    "morto": "zeppelin_bay_dead"
+   },
+   {
     "sprite": "glow_orange",
     "x": 0,
     "y": 70,
@@ -1158,6 +1200,24 @@
    18
   ],
   "piatto": 0.201
+ },
+ "zeppelin_bay": {
+  "file": "zeppelin_bay.webp",
+  "w": 40,
+  "h": 44,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 35.5,
+  "length": 34.0,
+  "piatto": 0.0
+ },
+ "zeppelin_bay_dead": {
+  "file": "zeppelin_bay_dead.webp",
+  "w": 40,
+  "h": 44,
+  "scale": 4,
+  "frames": 1
  },
  "zeppelin_engine_dead": {
   "file": "zeppelin_engine_dead.webp",

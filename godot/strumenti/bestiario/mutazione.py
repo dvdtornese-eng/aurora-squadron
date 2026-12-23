@@ -793,13 +793,30 @@ def _ali_regina():
     return out
 
 
+@soggetto('queen_sac', M_, 44, 44, pxu=4, verso=1, detriti=False, relitto=True)
+def queen_sac(k):
+    """La sacca delle uova sul dorso: grappolo lucido con l'embrione acceso dentro, legato da filamenti."""
+    m = Mut(k, seme=21)
+    k.carne([(0, 0, -2, 13, (1.1, 1.15, .6))], m.viola, passo=.7, rilievo=1.4, scala=4)
+    for x, y, r in ((0, 0, 8), (-10, 6, 5.6), (10, 5, 5.8), (-8, -9, 5.2), (9, -9, 5.4), (0, 12.6, 4.6), (0, -13.4, 4.4)):
+        z = 8 if r > 6 else 5
+        k.palla(x, y, z + r * .5, r * .5, k.acceso('#8dff34', .9, '#f4ffc0'), (1, 1.3, 1))
+        k.palla(x, y, z + r * .2, r, k.velo('#d8ff9a', .38, .12))
+        k.anello(x, y, z - 1.2, r * .95, .9, m.viola_liscio)
+    for a in range(20, 380, 60):
+        t = np.radians(a)
+        c, s = np.cos(t), np.sin(t)
+        k.tubo([(c * 8, s * 8, 12), (c * 15 - s * 3, s * 15 + c * 3, 8), (c * 20, s * 20, 1)], [1.6, 1.0, .3], m.bile_liscia)
+
+
 @soggetto('queen', M_, 96, 150, pxu=3, verso=1, detriti=True,
           voce=dict(parti=[[-40, -14, 14], [40, -14, 14], [-34, 22, 13], [34, 22, 13]], nucleo=[0, 44, 17]),
           rig=[dict(sprite='queen_abdomen', x=0, y=-19, moto='ondeggia', ritmo=.45, ampiezza=7, sotto=True)]
           + coppia('queen_leg', 17, -4, angolo=-30, sfasa=.5, scala=.95, moto='ondeggia', ritmo=.8, ampiezza=8, sotto=True)
           + coppia('queen_leg', 17, 9, angolo=8, fase=.3, sfasa=.5, moto='ondeggia', ritmo=.8, ampiezza=8, sotto=True)
           + coppia('queen_leg', 13, 22, angolo=52, fase=.6, sfasa=.5, scala=.85, moto='ondeggia', ritmo=.8, ampiezza=8, sotto=True)
-          + _ali_regina())
+          + _ali_regina()
+          + [dict(sprite='queen_sac', x=0, y=-45, z=30, parte=4, morto='queen_sac_dead')])
 def queen(k):
     """La regina dell'alveare: testa incoronata e torace corazzato di rottami. Le ali sono le parti da abbattere."""
     m = Mut(k, seme=4)

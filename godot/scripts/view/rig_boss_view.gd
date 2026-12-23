@@ -176,34 +176,13 @@ func _chain_limb(l: Limb, entry: SpriteLibrary.Entry) -> void:
 	l.chain.draw.connect(_draw_chain.bind(l))
 
 
-## Segmenti ogni `anello` unità lungo la spina, quanti ne servono: il braccio piega e si allunga senza aprirsi né stirarsi.
 func _draw_chain(l: Limb) -> void:
-	var far := PackedFloat32Array([0.0])
-	for i in range(1, l.spine.size()):
-		far.append(far[i - 1] + l.spine[i - 1].distance_to(l.spine[i]))
-	if far.size() < 2:
+	if l.spine.size() < 2:
 		return
 	var flip := signf(l.part.root.x)      # a sinistra sono specchiati: la luce resta in alto
-	var n := maxi(2, ceili(far[-1] / float(l.link.info.anello)))
-	for k in range(n, -1, -1):      # dalla punta: l'anello verso la spalla copre quello dopo
-		var u := k / float(n)
-		var j := 1
-		while j < CHAIN_PROFILE.size() - 1 and u > CHAIN_PROFILE[j].x:
-			j += 1
-		var wide := remap(u, CHAIN_PROFILE[j - 1].x, CHAIN_PROFILE[j].x, CHAIN_PROFILE[j - 1].y, CHAIN_PROFILE[j].y)
-		_stamp(l, l.link, far, u, Vector2(wide, wide * flip))
+	Rig.draw_chain(l.chain, l.link, l.spine, CHAIN_PROFILE, flip)
 	if l.elbow != null:
-		_stamp(l, l.elbow, far, ELBOW_AT, Vector2(1.0, flip))
-
-
-func _stamp(l: Limb, e: SpriteLibrary.Entry, far: PackedFloat32Array, u: float, size: Vector2) -> void:
-	var d := u * far[-1]
-	var i := clampi(far.bsearch(d), 1, far.size() - 1)
-	var a := l.spine[i - 1]
-	var b := l.spine[i]
-	var at := a.lerp(b, clampf((d - far[i - 1]) / maxf(far[i] - far[i - 1], 0.001), 0.0, 1.0))
-	l.chain.draw_set_transform(at, (b - a).angle(), size * e.scale)
-	l.chain.draw_texture(e.texture, -e.texture.get_size() / 2.0)
+		Rig.stamp(l.chain, l.elbow, l.spine, Rig.along(l.spine), ELBOW_AT, Vector2(1.0, flip))
 
 
 func update(delta: float) -> void:
