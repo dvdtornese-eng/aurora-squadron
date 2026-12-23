@@ -21,6 +21,13 @@
 		constructor(opzioni) { super(opzioni); ctx = this; }
 	};
 
+	// Pagina nascosta, telefono bloccato, altra app: tace tutto. Il gioco lì è fermo e non può spegnere i suoi rumori, e una
+	// pagina «riproduzione» sull'iPhone continuerebbe a far girare il motore in sottofondo.
+	document.addEventListener('visibilitychange', () => {
+		if (!ctx) return;
+		(document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});      // se non riparte da solo, riparte al primo tocco
+	});
+
 	const ANTICIPO = 0.02;      // secondi: gli strati partono tutti nello stesso istante, appena avanti
 	const tracce = new Map();   // nome → { stato, buffer, durata, ciclo }
 	const lettori = [null, null];

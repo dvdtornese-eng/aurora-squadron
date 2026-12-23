@@ -425,6 +425,8 @@ def leggero(nome, x):
     # i cicli restano a 44,1 kHz: il motore ricampiona con un passo arrotondato, e la giunta scatterebbe
     y, sr = (m, SR) if nome.endswith('_ciclo') else (signal.resample_poly(m, 320, 441), WEB)
     q = '-0.5' if nome in RUMORI else '-0.01'      # sotto zero ffmpeg non arriva: serve oggenc (vorbis-tools)
+    if nome == 'motore_giocatore_ciclo':
+        q = '2'      # cupo com'è, a qualità più bassa il rumore di codifica fa uno scatto alla giunzione
     os.makedirs(OUT + '_web', exist_ok=True)
     codifica(nome, y, f'{OUT}_web/{nome}.ogg', sr, lambda w, o: ['oggenc', '-Q', '--serial', '1', '-q', q, '-o', o, w])
 
