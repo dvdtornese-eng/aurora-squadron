@@ -34,7 +34,7 @@ La decide il gioco, in gradi da 1 a 11 (`Pacer`). Tre pezzi che si sommano:
 
 **Il voto.** Ogni volo prende un voto da 0 a 1: 1 senza un graffio, 0,55 vinto per un soffio, sotto 0,45 perso, secondo la strada fatta
 (`Pacer.read`). A ogni punto della campagna se ne aspetta uno (`Pacer.target`): da 0,90 all'inizio a 0,72 alla fine. È lo stesso metro per il taglio
-e per il passo: voto più alto, il gioco si fa più duro; più basso, più dolce. Mai più di 0,8 gradi in un volo e mai oltre 2,5 dal disegno.
+e per il passo: voto più alto, il gioco si fa più duro; più basso, più dolce. Mai più di 0,8 gradi in un volo, e dal disegno al massimo 3,5 in su e 5 in giù.
 Le prime volte impara in fretta, poi si muove piano; chi perde di fila lo stesso quadro trova sollievo in più.
 
 **Che cosa cambia con il grado.** Cadenza dei colpi (`HEAT`), quanto reggono i nemici (`HIDE`), quante riserve entrano a dare man forte (`CROWD`), più

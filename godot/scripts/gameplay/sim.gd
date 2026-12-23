@@ -161,7 +161,7 @@ var survival: Survival
 ## Il quadro della campagna che si sta volando; nullo nei capitoli e nelle ondate.
 var sortie: Sortie
 ## La regola che è cambiata in questo tratto.
-var twist: Twist
+var twist := Twist.new(0)
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
