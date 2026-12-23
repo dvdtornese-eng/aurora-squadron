@@ -102,6 +102,9 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/regole_partita.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/difficolta_e_ripresa.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
+          for parte in battaglie bersagli eventi; do
+            timeout 300 "$GODOT" --headless --audio-driver Dummy --path godot --script "res://tests/collaudo/prova_vivi_$parte.gd"
+          done
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
           timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_versi.gd
           timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_motore.gd

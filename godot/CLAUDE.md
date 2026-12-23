@@ -65,6 +65,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/difficolta_e_ripresa.gd` | facile, normale, asso; punti, primati e registro; ripartenza dal boss |
 | `res://tests/collaudo/prova_difficolta.gd -- quadro=11 livello=medio` | difficoltà misurata con un giocatore simulato imperfetto (`difficolta=ace`, `dal_boss=1`) |
 | `res://tests/collaudo/partita_fotografata.gd -- quadro=3` (con `xvfb-run`, senza `--headless`) | un quadro intero nella scena vera, con foto a ogni fatto |
+| `res://tests/collaudo/prova_vivi_battaglie.gd`, `…_bersagli.gd`, `…_eventi.gd` | i quadri vivi: ogni posto ha le sue battaglie, i suoi bersagli e i suoi eventi, senza toccare il caso né le stelle della partita |
 | `res://tests/environments/…`, `vfx/…`, `audio/…` | scenari, effetti, suoni (vedi i rispettivi documenti) |
 | `tests/platforms/prova_pacchi.sh` (si lancia da solo) | ogni quadro della versione web con i soli pacchi già scaricati |
 | `tests/platforms/prova_shader.sh [quadro] [secondi]` (si lancia da solo, Linux) | nessuno shader compilato a volo iniziato: ognuno è uno scatto |
