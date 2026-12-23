@@ -155,6 +155,12 @@ func _run() -> void:
 	await _run_for(3.0)
 	_check(_sounding().is_empty(), "nel menu nessun rumore continuo", _sounding())
 
+	_place = "scena fra due luoghi"
+	_main.ui.open(&"scene", {"scene": &"3"})
+	await _run_for(6.0)
+	_check(open.call() == &"scene" and _sounding().is_empty(), "nelle scene fra i luoghi nessun rumore continuo", _sounding())
+	_game.to_menu()
+
 	_check(_noisy.is_empty(), "La sentinella non ha mai sentito rumori di volo a mondo fermo", _noisy)
 	_check(_mute.is_empty(), "La sentinella ha sempre sentito il motore mentre si volava", _mute)
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)

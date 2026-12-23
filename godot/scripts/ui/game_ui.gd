@@ -18,6 +18,7 @@ signal menu_requested
 signal bomb_pressed
 signal missiles_pressed
 signal story_over
+signal scene_over
 ## Cambia quando il giocatore passa da dito a tastiera, mouse o controller: i suggerimenti si adeguano.
 signal device_changed(device: PlayerInput.Device)
 
@@ -34,6 +35,7 @@ const SCREENS := {
 	&"pause": "res://scenes/menus/pause.tscn",
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"story": "res://scenes/menus/story.tscn",
+	&"scene": "res://scenes/menus/scene.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
 	&"survival": "res://scenes/menus/survival.tscn",
@@ -168,6 +170,24 @@ func end_story() -> void:
 	story_over.emit()
 	if Game.state == Game.State.PAUSE:
 		show_pause()
+
+
+## La scena fra due luoghi della campagna, sopra a ciò che c'è: si aspetta che finisca o che la si salti. Sul web prima arrivano le
+## immagini del luogo, che poi servono al volo. Falso se il giocatore è tornato indietro mentre le aspettava.
+func play_scene(scene: StringName) -> bool:
+	var place := SceneBook.place_of(scene)
+	if not await ExtraPack.wait_for(place) or not await ExtraPack.wait([ExtraPack.SAGA, ExtraPack.CHARTS], place):
+		return false
+	hud.hide()
+	open(&"scene", {"scene": scene})
+	await scene_over
+	return true
+
+
+## Da `SceneScreen`, quando è già tutto nero.
+func end_scene() -> void:
+	_drop()
+	scene_over.emit()
 
 
 # ================= pila delle schermate =================
@@ -375,6 +395,9 @@ func _go_back(pause_key: bool) -> bool:
 			pause_requested.emit()
 			return true
 		return false
+	if t is SceneScreen:      # «indietro» la salta: il volo che la aspetta parte lo stesso
+		(t as SceneScreen).skip()
+		return true
 	if can_go_back():
 		Audio.suona(&"ui_indietro")
 		back()
