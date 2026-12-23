@@ -149,6 +149,8 @@ var survival: Survival
 var sortie: Sortie
 ## La regola che è cambiata in questo tratto.
 var twist := Twist.new(0)
+## Tiene vivo il cielo quando il copione tace. Solo nella campagna.
+var filler := Filler.new(0)
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
@@ -410,6 +412,7 @@ func _enter_stage(number: int) -> void:
 	heat = 1.0 if sortie == null else Pacer.heat(grade)
 	hide = 1.0 if sortie == null else Pacer.hide(grade)
 	twist = Twist.new(stage.sortie)
+	filler = Filler.new(stage.sortie)
 	scroll = stage.start
 	stage_origin = stage.start
 	_distance_before -= stage.start
@@ -538,6 +541,7 @@ func step(dt: float) -> void:
 		director.step(self, dt)
 		_run_script()
 		twist.step(self, dt)
+		filler.step(self, dt)
 		if boss != null:
 			BossFight.step(self, dt)
 	if mission != null:

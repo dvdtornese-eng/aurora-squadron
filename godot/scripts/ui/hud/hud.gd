@@ -60,17 +60,19 @@ func _on_setting(key: StringName) -> void:
 func arrange() -> void:
 	if not is_node_ready() or size.x < 1.0:
 		return
-	var area := ui.safe_area() if ui != null else Rect2(Vector2.ZERO, size)
+	var area := ui.page_area() if ui != null else Rect2(Vector2.ZERO, size)
 	var c := size.x / 2.0
+	var field := FIELD / scale.x      # sul telefono in orizzontale gli strumenti sono ingranditi, il campo no
 	# Sugli schermi larghi gli strumenti stanno di fianco al campo, non sopra.
-	var left := maxf(area.position.x, c - FIELD / 2.0 - 430.0) + 34.0
-	var right := minf(area.end.x, c + FIELD / 2.0 + 430.0) - 34.0
+	var left := maxf(area.position.x, c - field / 2.0 - 430.0) + 34.0
+	var right := minf(area.end.x, c + field / 2.0 + 430.0) - 34.0
 	var top := area.position.y + 22.0
 	gauges.left = left
 	gauges.right = right
 	gauges.centre = c
 	gauges.top = top
 	pops.top = top
+	pops.gauges = gauges
 	objective.centre = c
 	objective.top = top
 	sortie.centre = c
@@ -80,7 +82,7 @@ func arrange() -> void:
 	cards.card_at = Vector2(left - 6.0, top + 290.0)
 	radio.left = left - 6.0
 	radio.top = top + 286.0
-	radio.margin = c - FIELD / 2.0 - radio.left - 20.0
+	radio.margin = c - field / 2.0 - radio.left - 20.0
 	tutorial.centre = c
 	tutorial.y = top + 170.0
 	pause_button.size = Vector2(124, 124)
@@ -133,11 +135,11 @@ func _uncover_plane(delta: float) -> void:
 
 ## Fin dove arrivano, dall'alto, gli strumenti a tutta larghezza.
 func strip_end() -> float:
-	return gauges.top + HudGauges.BOSS_END if sim != null and sim.boss != null else 0.0
+	return (gauges.top + HudGauges.BOSS_END) * scale.y if sim != null and sim.boss != null else 0.0
 
 
 func _update_tint(delta: float) -> void:
-	var want := clampf(sim.hurt_t * 2.0, 0.0, 1.0) * 0.85
+	var want := clampf(sim.hurt_t * 2.0, 0.0, 1.0) * 0.62      # si deve sentire, non coprire i colpi in arrivo
 	if sim.playing and sim.lives <= 1 and sim.phase != Sim.Phase.TUTORIAL:
 		want = maxf(want, 0.34 if Settings.reduced_flashes else 0.30 + 0.12 * sin(_t * 4.0))
 	_edge = want if want > _edge else lerpf(_edge, want, 1.0 - exp(-6.0 * delta))

@@ -89,7 +89,7 @@ func _draw() -> void:
 		_draw_route()
 	if sim.survival != null:
 		_draw_powers()
-	if sim.combo > 1:
+	if _combo_shown():
 		_draw_combo()
 	if sim.message_t > 0.0 and sim.phase != Sim.Phase.WARN:
 		var a := clampf(sim.message_t * 4.0, 0.0, 1.0)
@@ -226,6 +226,25 @@ func _draw_boss() -> void:
 		var x := a + w * i / 4.0
 		if x < r.end.x:
 			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiStyle.NAVY, 0.7), 4.0)
+
+
+## Quanto posto prende il combo: lì le scritte del mondo non vanno.
+func combo_box() -> Rect2:
+	return Rect2(right - 230.0, top + 136.0, 230.0, 136.0) if sim != null and _combo_shown() else Rect2()
+
+
+## Tra un'ondata e l'altra lì passa una delle casse da scegliere.
+func _combo_shown() -> bool:
+	return sim.combo > 1 and (sim.survival == null or sim.survival.state != Survival.State.BREAK)
+
+
+## Fin dove arriva, sotto `top`, quello che sta al centro in alto.
+func middle_end() -> float:
+	if sim.boss != null:
+		return 326.0
+	if sim.survival != null:
+		return 268.0 if not sim.survival.powers.is_empty() else 206.0
+	return 256.0 if sim.sortie != null else 190.0
 
 
 func _draw_combo() -> void:
