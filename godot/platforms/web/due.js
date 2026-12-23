@@ -1,11 +1,11 @@
 // Il secondo giocatore, dalla parte di chi gioca: il pulsante «2P» apre una stanza con un codice; il telefono dell'amico (joy.html)
 // lascia lì la sua richiesta, questa pagina risponde, e da quel momento i due si parlano da soli (WebRTC). Il punto d'incontro è
-// incontro.php del sito (cartella sopra quella del gioco): ci passa solo lo scambio iniziale, mai la levetta.
+// incontro.php, accanto al gioco: ci passa solo lo scambio iniziale, mai la levetta.
 // Il gioco legge window.auroraDue.read() a ogni fotogramma (scripts/services/remote_pad.gd) e dice con screen() dove si è.
 (function () {
 	'use strict';
 
-	const MEET = '../incontro.php';
+	const MEET = 'incontro.php';
 	let stick = '';
 	let at = -1e9;
 	const fresh = () => performance.now() - at < 1500;
@@ -52,7 +52,7 @@
 		});
 	const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-	// Il gioco e il sito si pubblicano separati: a una richiesta senza codice il punto d'incontro, se c'è, risponde «codice».
+	// Dove il sito non esegue il punto d'incontro il pulsante non compare: se c'è, a una richiesta senza codice risponde «codice».
 	fetch(MEET, { method: 'POST', headers: { 'X-Aurora-Due': '1' }, body: '{"do":"read"}', cache: 'no-store' })
 		.then((r) => r.json())
 		.then((d) => {

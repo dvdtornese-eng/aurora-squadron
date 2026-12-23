@@ -69,6 +69,19 @@ signal weapon_empty
 signal mate_fired
 signal mate_hurt(at: Vector2)
 signal mate_downed(at: Vector2)
+# ---- armi raccolte e mosse speciali (vedi Arsenal e Specials) ----
+signal weapon_taken(id: StringName)
+signal weapon_ended(id: StringName)
+## Una raffica di razzi pesanti è partita; i gregari hanno sparato.
+signal rockets_fired
+signal wings_fired
+## Un razzo pesante è scoppiato.
+signal rocket_burst(at: Vector2, radius: float)
+## Un fulmine: la prima è la sua origine, le altre i punti che tocca in fila.
+signal zap(path: PackedVector2Array)
+signal special_ready
+signal special_used(kind: StringName, title: String)
+signal special_ended(kind: StringName)
 # ---- effetti ----
 ## Un colpo del giocatore a segno su un nemico, o sul boss se `e` è nullo.
 signal impact(at: Vector2, e: Enemy)
@@ -214,6 +227,26 @@ var echo_left := 0
 var echo_t := 0.0
 ## Carica dell'abilità del pilota, in secondi.
 var perk_t := 0.0
+## Arma raccolta (vuoto: le mitragliatrici dell'aereo), quanto le resta e quanto durava.
+var weapon: StringName = &""
+var weapon_t := 0.0
+var weapon_time := 1.0
+var weapon_cd := 0.0
+## Fin dove arriva il raggio, dall'alto.
+var beam_end := -20.0
+## Secondi alla prossima cassa d'armi, e l'ultima arrivata.
+var crate_t := Arsenal.FIRST_CRATE
+var last_crate: StringName = &""
+## Il caso delle armi è a parte: non sposta quello dei nemici e dei bonus.
+var arsenal_rng := RandomNumberGenerator.new()
+## Carica della mossa speciale, da 0 a 1; secondi rimasti e durata di quella in corso.
+var charge := Specials.START
+var special_t := 0.0
+var special_time := 1.0
+var special_cd := 0.0
+var special_at := Vector2.ZERO
+## Chi la mossa in corso ha già colpito.
+var special_hit: Dictionary = {}
 
 # ---- punteggio ----
 var score := 0
@@ -275,6 +308,7 @@ func _init(pilot_data: PilotData) -> void:
 	boost_time = K.BOOST_TIME * pilot.boost_mult
 	combo_time = K.COMBO_TIME * pilot.combo_mult
 	perk_t = pilot.phase_shift      # si decolla con l'abilità pronta
+	arsenal_rng.seed = 7
 
 
 ## Da chiamare prima di `start`: in volo la difficoltà non cambia.
@@ -532,6 +566,9 @@ func _clear_field() -> void:
 		rescue.captives.clear()
 	salvo_left = 0
 	echo_left = 0
+	Arsenal.drop_weapon(self)
+	Specials.stop(self)
+	crate_t = Arsenal.FIRST_CRATE
 	recent_kills.clear()
 
 
@@ -546,6 +583,7 @@ func step(dt: float) -> void:
 	_step_scroll(dt)
 	_step_timers(dt)
 	enemies_may_fire = playing and (phase == Phase.RUN or phase == Phase.BOSS)
+	var foe_dt := dt * Specials.time_factor(self)
 	# Oltre 1 arriva solo il passo di chi vola senza un graffio: i nemici sparano ancora più fitto, il resto si ferma lì.
 	shot_speed = (90.0 + 95.0 * minf(1.25, difficulty)) * mode.shot_speed
 	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.25, difficulty))) / mode.fire_rate
@@ -556,22 +594,24 @@ func step(dt: float) -> void:
 		player.move(dt, input_axis, input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
 		Wingman.step(self, dt)
+		Arsenal.step(self, dt)
+		Specials.step(self, dt)
 		Perks.step(self, dt)
 		director.step(self, dt)
 		_run_script()
 		twist.step(self, dt)
 		filler.step(self, dt)
 		if boss != null:
-			BossFight.step(self, dt)
+			BossFight.step(self, foe_dt)
 	if mission != null:
 		mission.step(self, dt)
 	if rescue != null:
 		rescue.step(self, dt)
 	Combat.bend_shots(self, dt)
 	_step_shots(player_shots, dt)
-	_step_shots(enemy_shots, dt)
-	AirAI.step(self, dt)
-	GroundAI.step(self, dt)
+	_step_shots(enemy_shots, foe_dt)
+	AirAI.step(self, foe_dt)
+	GroundAI.step(self, foe_dt)
 	Combat.resolve_player_shots(self)
 	if playing:
 		Combat.step_missiles(self, dt)
@@ -880,6 +920,10 @@ func lose() -> void:
 
 
 # ================= comandi del giocatore =================
+
+func use_special() -> bool:
+	return Specials.use(self)
+
 
 func use_bomb() -> bool:
 	return Combat.use_bomb(self)

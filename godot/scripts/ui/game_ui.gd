@@ -17,6 +17,7 @@ signal resume_requested
 signal menu_requested
 signal bomb_pressed
 signal missiles_pressed
+signal special_pressed
 signal story_over
 signal scene_over
 ## Cambia quando il giocatore passa da dito a tastiera, mouse o controller: i suggerimenti si adeguano.
@@ -97,6 +98,7 @@ func _ready() -> void:
 	hud.pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	hud.bomb_button.pressed.connect(func() -> void: bomb_pressed.emit())
 	hud.missile_button.pressed.connect(func() -> void: missiles_pressed.emit())
+	hud.special_button.pressed.connect(func() -> void: special_pressed.emit())
 	hud.tutorial.skipped.connect(func() -> void: tutorial_skipped.emit())
 	pause_requested.connect(func() -> void: Audio.suona(&"ui_pausa"))
 	ExtraPack.waiting.connect(func(stage: int) -> void: open(&"wait", {"stage": stage}))

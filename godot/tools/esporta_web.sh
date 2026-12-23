@@ -23,7 +23,7 @@ fi
 # Pesano quasi solo le immagini: sul web si mandano più leggere
 "${PYTHON:-python3}" "$qui/tools/alleggerisci_web.py" "$out"
 cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$qui/platforms/web/musica.js" "$qui/platforms/web/xz.js" "$out/"
-cp "$qui"/platforms/web/due.js "$qui"/platforms/web/due.css "$qui"/platforms/web/joy.* "$out/"
+cp "$qui"/platforms/web/due.js "$qui"/platforms/web/due.css "$qui"/platforms/web/joy.* "$qui"/platforms/web/incontro.php "$out/"
 mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
 python3 - "$out" "$qui" <<'PY'

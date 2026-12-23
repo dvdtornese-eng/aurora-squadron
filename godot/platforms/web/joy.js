@@ -1,9 +1,9 @@
 // Il telefono del secondo giocatore: si scrive il codice, ci si collega al telefono che gioca (WebRTC, punto d'incontro
-// incontro.php del sito) e poi il pollice è una levetta, che nasce dove si appoggia.
+// incontro.php, accanto al gioco) e poi il pollice è una levetta, che nasce dove si appoggia.
 (function () {
 	'use strict';
 
-	const MEET = '../incontro.php';
+	const MEET = 'incontro.php';
 	const RADIUS = 60;          // punti di corsa per andare al massimo
 	const $ = (id) => document.getElementById(id);
 	const status = $('status');

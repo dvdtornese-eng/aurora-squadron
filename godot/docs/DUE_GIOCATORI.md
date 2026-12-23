@@ -2,20 +2,21 @@
 
 Richiesta di Davide del 23/12/2026: un amico usa il proprio telefono come secondo joystick nella stessa partita.
 
-Il pulsante 2P compare solo se `incontro.php` risponde: il gioco e il sito si pubblicano separati.
+Il pulsante 2P compare solo dove `incontro.php` risponde.
 
 ## Come si gioca
 1. Chi gioca: menu o pausa, pulsante **2P**, «Invite a second phone»: compare un codice di quattro caratteri.
 2. L'amico: apre lo stesso gioco, **2P**, «Use this phone as the joystick», scrive il codice e trascina il pollice.
 3. I due telefoni stanno sulla **stessa Wi-Fi**.
 
-L'amico entra su tornil.it con un accesso suo: in Regia un account «solo un'app» su Aurora Squadron 2D basta (vede il gioco e
-nient'altro). Dal link pubblico `/p/…` il pulsante non compare.
+L'amico entra su tornil.it con un accesso suo e deve poter vedere il gioco (Regia → App Manager → Vetrina). Quando il sito avrà
+gli account «solo un'app», uno di quelli su Aurora Squadron 2D basta. Dal link pubblico `/p/…` il pulsante non compare.
 
 ## Com'è fatto
 - Niente Bluetooth: Safari su iPhone non ha Web Bluetooth. I telefoni si parlano con WebRTC (canale dati, solo l'ultima posizione).
-- Il punto d'incontro è `apps/aurora-squadron-2d/incontro.php` in tornil (stanze da 10 minuti in `_privato/dati/aurora-due/`):
-  ci passa solo lo scambio iniziale. Protocollo: POST JSON con intestazione `X-Aurora-Due: 1`; `open`, `offer`, `answer`, `read`.
+- Il punto d'incontro è `platforms/web/incontro.php`, pubblicato accanto al gioco (stanze da 10 minuti fra i dati privati del
+  sito): ci passa solo lo scambio iniziale. Il sito lo esegue dietro il suo accesso; dal link pubblico rifiuta. Protocollo: POST
+  JSON con intestazione `X-Aurora-Due: 1`; `open`, `offer`, `answer`, `read`.
 - Pagine: `platforms/web/due.js` (chi gioca), `joy.html`/`joy.js` (l'amico).
 - Nel gioco: `scripts/gameplay/wingman.gd` (regole) e `scripts/services/remote_pad.gd`, che legge `window.auroraDue`. Senza
   nessuno collegato la partita è quella di sempre.

@@ -1,6 +1,6 @@
 class_name ItemsLayer
 extends Node2D
-## Bonus, monete, razzi e bombe che cadono sugli alleati: oggetti piccoli e numerosi, disegnati insieme in un solo nodo.
+## Bonus, casse d'armi col paracadute, monete, razzi e bombe che cadono sugli alleati: oggetti piccoli e numerosi, disegnati insieme in un solo nodo.
 
 const ICONS := {&"pow": &"power", &"shield": &"shield", &"med": &"med", &"bomb": &"bomb", &"msl": &"missile"}
 ## Premi e aiuti della modalità a ondate, con le icone che il gioco ha già. OVERKILL è un teschio disegnato qui.
@@ -9,7 +9,12 @@ const WAVE_ICONS: Dictionary[StringName, StringName] = {
 	&"perk_racks": &"bomb", &"perk_switch": &"ui_retry", &"payday": &"coin", &"purge": &"bomb", &"racks": &"missile",
 }
 const BONE := Color("f2ecd2")
+## Le monete stanno un passo indietro rispetto ai colpi nemici: piccole e un poco spente.
+const COIN_DIM := Color(0.86, 0.84, 0.74, 0.88)
 const CRATE := Vector2(43.0, 27.0)
+## La cassa d'armi: quanto la calotta sta sopra il contenitore.
+const CHUTE_UP := 34.0
+const CORD := Color(0.86, 0.80, 0.64, 0.95)
 ## Le scritte si disegnano grandi e si rimpiccioliscono: così sono nitide quanto quelle dell'HUD.
 const FINE := 1.0 / 3.0
 
@@ -22,6 +27,10 @@ var _trails: Dictionary[Missile, Node2D] = {}
 static func sprites() -> Array[StringName]:
 	var ids: Array[StringName] = [&"coin", &"rocket"]
 	ids.append_array(ICONS.values())
+	ids.append(&"thunder")
+	for id in Arsenal.IDS:
+		ids.append(StringName("crate_%s" % id))
+		ids.append(StringName("chute_%s" % id))
 	return ids
 
 
@@ -56,7 +65,13 @@ func _sync_trails() -> void:
 			var n := Node2D.new()
 			add_child(n)
 			n.position = Vector2(m.x, m.y)
-			Vfx.attach(&"rocket_trail", n, Vector2(0.0, 6.0 if m.mini else 9.0), 0.8 if m.mini else 1.2)
+			if m.heavy:
+				Vfx.attach(&"thunder_trail", n, Vector2(0.0, 15.0))
+			else:
+				var trail := Vfx.attach(&"rocket_trail", n, Vector2(0.0, 6.0 if m.mini else 9.0), 0.8 if m.mini else 1.2)
+				# Lo sciame di una mossa lascia scie del colore del pilota.
+				if trail != null and not m.mini and Specials.active(sim, &"swarm"):
+					trail.tint = sim.pilot.accent.lerp(Color.WHITE, 0.25)
 			_trails[m] = n
 		_trails[m].position = Vector2(m.x, m.y)
 		_trails[m].rotation = atan2(m.vy, m.vx) + PI / 2.0
@@ -73,13 +88,17 @@ func _draw() -> void:
 	for it in sim.pickups:
 		if Survival.PERKS.has(it.kind):
 			_draw_crate(it)
+		elif Arsenal.weapon_of(it.kind) != &"":
+			_draw_weapon_drop(it, Arsenal.weapon_of(it.kind))
 		else:
 			_draw_pickup(it)
 	var rocket := SpriteLibrary.get_entry(&"rocket")
+	var thunder := SpriteLibrary.get_entry(&"thunder")
 	for m in sim.missiles:
-		var k := 0.75 if m.mini else 1.15
+		var look := thunder if m.heavy else rocket
+		var k := 1.0 if m.heavy else 0.75 if m.mini else 1.15
 		draw_set_transform(Vector2(m.x, m.y), atan2(m.vy, m.vx) + PI / 2.0, Vector2.ONE * k)
-		draw_texture_rect(rocket.texture, Rect2(-rocket.size / 2.0, rocket.size), false)
+		draw_texture_rect(look.texture, Rect2(-look.size / 2.0, look.size), false)
 	if sim.mission != null:
 		for b in sim.mission.falling:
 			_draw_falling(b, rocket)
@@ -102,7 +121,7 @@ func _draw_coins() -> void:
 		if c.t > 5.0 and int(c.t * 10.0) % 2 == 1:
 			continue
 		var f := int((c.t + c.phase) * 14.0) % coin.frames
-		draw_texture_rect_region(coin.texture, Rect2(c.x - 5.0, c.y - 5.0, 10.0, 10.0), Rect2(f * px, 0, px, px))
+		draw_texture_rect_region(coin.texture, Rect2(c.x - 3.8, c.y - 3.8, 7.6, 7.6), Rect2(f * px, 0, px, px), COIN_DIM)
 
 
 func _draw_pickup(it: Pickup) -> void:
@@ -135,6 +154,33 @@ func _write(words: String, at: Vector2, body: int, color: Color) -> void:
 	draw_set_transform(at, 0.0, Vector2.ONE * FINE)
 	UiStyle.text(self, UiStyle.BOLD, Vector2.ZERO, words, body, color, HORIZONTAL_ALIGNMENT_CENTER, 9)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Un'arma che scende col paracadute: la calotta a spicchi del suo colore, i fili, il contenitore con la lettera e il nome sotto.
+## Dondola come appesa: si distingue dai bonus a colpo d'occhio, per grandezza, forma e movimento.
+func _draw_weapon_drop(it: Pickup, id: StringName) -> void:
+	var color: Color = Arsenal.COLORS[id]
+	var swing := 0.0 if Settings.reduced_motion else sin(it.t * 2.3 + it.phase) * 0.17
+	var top := Vector2(it.x, it.y - CHUTE_UP)
+	var at := top + Vector2(0.0, CHUTE_UP).rotated(swing)
+	var pulse := 1.0 + sin(it.t * 6.0) * 0.08
+	draw_texture_rect(_glow, Rect2(at - Vector2.ONE * 38.0 * pulse, Vector2.ONE * 76.0 * pulse), false, color)
+	for i in 3:
+		var from := it.t * 1.6 + TAU * i / 3.0
+		draw_arc(at, 22.0 * pulse, from, from + 1.25, 14, Color(color.lerp(Color.WHITE, 0.35), 0.95), 1.6, true)
+	var cloth := SpriteLibrary.get_entry(StringName("chute_%s" % id))
+	var canopy := top + Vector2(0.0, -1.0)
+	for x: float in [-18.0, -7.0, 7.0, 18.0]:
+		var hang := canopy + Vector2(x, 7.0 - absf(x) * 0.12).rotated(swing * 0.5)
+		draw_line(hang, at + Vector2(signf(x) * 9.0, -9.0).rotated(swing), Color(0.05, 0.08, 0.1, 0.55), 1.4, true)
+		draw_line(hang, at + Vector2(signf(x) * 9.0, -9.0).rotated(swing), CORD, 0.6, true)
+	var box := SpriteLibrary.get_entry(StringName("crate_%s" % id))
+	draw_set_transform(at, swing)
+	draw_texture_rect(box.texture, Rect2(-box.size / 2.0, box.size), false)
+	draw_set_transform(canopy, swing * 0.5 + sin(it.t * 3.7) * 0.02)
+	draw_texture_rect(cloth.texture, Rect2(-cloth.size / 2.0, cloth.size), false)
+	draw_set_transform(Vector2.ZERO)
+	_write(Arsenal.NAMES[id], at + Vector2(0.0, 26.0), 28, color.lerp(Color.WHITE, 0.3))
 
 
 ## Un premio della pausa: una cassa con scritto che cosa dà.

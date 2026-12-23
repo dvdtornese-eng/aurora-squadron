@@ -24,3 +24,5 @@ armor = 2
 hit_radius = 5.5
 boost_mult = 1.4
 stats = PackedInt32Array(4, 3, 4, 2)
+special = &"lance"
+special_name = "TWIN LANCE"

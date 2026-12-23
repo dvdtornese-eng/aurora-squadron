@@ -12,7 +12,7 @@ const stanze = {};
 
 const server = http.createServer((richiesta, risposta) => {
 	const via = richiesta.url.split('?')[0];
-	if (via === '/incontro.php') {
+	if (via === '/gioco/incontro.php') {
 		let corpo = '';
 		richiesta.on('data', (d) => { corpo += d; });
 		return richiesta.on('end', () => {
