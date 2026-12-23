@@ -559,7 +559,7 @@ func _pausa_pericolo_sospensione() -> void:
 	audio.pausa(true)
 	await _aspetta(0.8)
 	var mare := audio.cicli.ciclo(&"mare_ciclo").fisso
-	_ok(audio.voci.attive() == 0 and mare.stream_paused, "effetti e cicli fermi")
+	_ok(audio.voci.attive() == 0 and not mare.playing, "effetti e cicli fermi")
 	_ok(AudioServer.is_bus_effect_enabled(bus, 0) and m.taglio() < 950.0, "passa-basso acceso (%.0f Hz)" % m.taglio())
 	_ok(m.attenuazione_db() < -7.5, "musica abbassata, anche con l'albero in pausa")
 	audio.suona(&"esplosione_media", _centro())
@@ -572,7 +572,7 @@ func _pausa_pericolo_sospensione() -> void:
 	paused = false
 	audio.pausa(false)
 	await _aspetta(0.8)
-	_ok(audio.voci.attive(&"esplosione_boss") == 1 and not mare.stream_paused, "alla ripresa tutto riparte")
+	_ok(audio.voci.attive(&"esplosione_boss") == 1 and mare.playing, "alla ripresa tutto riparte")
 	_ok(absf(m.taglio() - 2200.0) < 60.0 and audio.cicli.ciclo(&"_pericolo") != null
 			and audio.cicli.ciclo(&"_pericolo").fisso.playing,
 			"pericolo: passa-basso leggero e ciclo vita bassa (%.0f Hz)" % m.taglio())

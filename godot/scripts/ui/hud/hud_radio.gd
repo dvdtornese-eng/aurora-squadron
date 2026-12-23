@@ -71,6 +71,10 @@ func _moment(which: String) -> void:
 func _process(delta: float) -> void:
 	if sim == null or not is_visible_in_tree():
 		return
+	# L'interfaccia continua a girare anche in pausa: chi parla invece aspetta la ripresa, a bocca chiusa.
+	if Game.state == Game.State.PAUSE:
+		face.talking = false
+		return
 	if _stage != sim.stage:
 		_enter(sim.stage)
 	_follow_road()

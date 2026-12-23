@@ -3,13 +3,15 @@ extends RefCounted
 ## I personaggi che parlano al giocatore, in volo (`HudRadio`) e tra un capitolo e l'altro (`StoryScreen`). Chi sono: docs/CAMPAGNA.md.
 
 ## `art` quando il volto non porta il nome di chi parla; `tint` colora cornice e nome.
+## `moves` sono le sole zone del ritratto (da 0 a 1) che cambiano mentre parla: bocca e mento, per la piovra tentacoli e occhi.
 const CAST := {
-	&"nova": {"name": "NOVA", "tint": Color("f8bd3d")},
-	&"doc": {"name": "DOC FIZZ", "tint": Color("93d18a")},
-	&"bolt": {"name": "BOLT", "tint": Color("86d3ea")},
-	&"octopus": {"name": "OCTOPUS", "tint": Color("b58cff")},
+	&"nova": {"name": "NOVA", "tint": Color("f8bd3d"), "moves": [Rect2(0.39, 0.46, 0.24, 0.23)]},
+	&"doc": {"name": "DOC FIZZ", "tint": Color("93d18a"), "moves": [Rect2(0.37, 0.50, 0.27, 0.24)]},
+	&"bolt": {"name": "BOLT", "tint": Color("86d3ea"), "moves": [Rect2(0.34, 0.49, 0.34, 0.24)]},
+	&"octopus": {"name": "OCTOPUS", "tint": Color("b58cff"), "moves": [Rect2(0.09, 0.49, 0.24, 0.18), Rect2(0.65, 0.41, 0.28, 0.26),
+			Rect2(0.32, 0.31, 0.14, 0.10), Rect2(0.55, 0.31, 0.14, 0.10)]},
 	# Octopus prima che si faccia vedere: una voce che entra nella radio.
-	&"shadow": {"name": "UNKNOWN SIGNAL", "tint": Color("b58cff"), "art": &"ombra"},
+	&"shadow": {"name": "UNKNOWN SIGNAL", "tint": Color("b58cff"), "art": &"ombra", "moves": []},
 }
 const ART := "res://assets/ui/art/radio/%s.webp"
 
