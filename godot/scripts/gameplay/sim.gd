@@ -254,6 +254,8 @@ var special_hit: Dictionary = {}
 
 # ---- punteggio ----
 var score := 0
+## Quanti dei punti di questo quadro vengono dai bersagli dello scenario.
+var scenery_points := 0
 var points := 0
 var kills := 0
 var coin_count := 0
@@ -495,6 +497,7 @@ func _enter_stage(number: int) -> void:
 	waiting_cues.clear()
 	_retry_at = 0.0
 	_stage_points = points
+	scenery_points = 0
 	checkpoint = _checkpoint_at(number, _distance_before) if survival == null and sortie == null else {}
 	set_phase(Phase.RUN)
 	if survival == null:
@@ -807,6 +810,13 @@ func add_points(base: float) -> int:
 
 
 ## Punti fatti dall'inizio di questo quadro.
+## Punti presi dai bersagli dello scenario (LivingTargets). Valgono nel punteggio ma non per le stelle: vedi `Sortie.worth`.
+func scenery_bonus(base: float) -> int:
+	var v := add_points(base)
+	scenery_points += v
+	return v
+
+
 func stage_points() -> int:
 	return points - _stage_points
 
