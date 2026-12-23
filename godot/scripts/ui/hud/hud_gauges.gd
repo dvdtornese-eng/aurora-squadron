@@ -102,6 +102,8 @@ func _draw_lives() -> void:
 	var src := Rect2(e.level * fw, 0, fw, e.texture.get_height())
 	var step := minf(LIFE + 4.0, (centre - SCORE_HALF - left) / sim.max_lives)
 	var s := Vector2(1.0, src.size.y / src.size.x) * (step - 4.0) * 1.06
+	# L'aereo è scuro come il mare e la giungla: dietro alle vite ci vuole un fondo.
+	UiStyle.band(self, Rect2(left - 14.0, top - 2.0, sim.max_lives * step + 24.0, s.y + 16.0), Color(UiStyle.NAVY, 0.7))
 	for i in sim.max_lives:
 		var on := i < sim.lives
 		var at := Vector2(left + i * step, top + 6.0)

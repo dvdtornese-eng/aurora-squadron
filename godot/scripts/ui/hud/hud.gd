@@ -83,7 +83,9 @@ func arrange() -> void:
 	radio.left = left - 6.0
 	radio.top = top + 286.0
 	radio.margin = c - field / 2.0 - radio.left - 20.0
-	tutorial.centre = c
+	# Di lato c'è posto: il cartello dell'addestramento sta fuori dal campo, dove non copre gli aerei che entrano.
+	var beside := area.end.x - (c + field / 2.0) >= HudTutorial.WIDTH + 60.0
+	tutorial.centre = c + field / 2.0 + 30.0 + HudTutorial.WIDTH / 2.0 if beside else c
 	tutorial.y = top + 170.0
 	pause_button.size = Vector2(124, 124)
 	pause_button.position = Vector2(right - 116.0, top - 8.0)

@@ -4,6 +4,7 @@ extends Control
 
 signal skipped
 
+const WIDTH := 920.0
 const TITLES := {
 	&"move": "FLY", &"shoot": "OPEN FIRE", &"power": "POWER UP", &"missiles": "MISSILES", &"bomb": "BOMB", &"ready": "READY FOR ACTION",
 }
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 	visible = _in > 0.0
 	if visible:
 		skip.size.x = 176.0 + (Glyph.width(skip.hint, 46.0) + 16.0 if skip.hint != null else 0.0)
-		skip.position = Vector2(centre + 460.0 - skip.size.x, y + 238.0)
+		skip.position = Vector2(centre + WIDTH / 2.0 - skip.size.x, y + 238.0)
 		skip.visible = can_skip()
 		queue_redraw()
 
@@ -68,7 +69,7 @@ func _draw() -> void:
 	if _step == &"":
 		return
 	var k := 1.0 - pow(1.0 - _in, 3.0)
-	var r := Rect2(centre - 460.0, y - 40.0 * (1.0 - k), 920.0, 214.0)
+	var r := Rect2(centre - WIDTH / 2.0, y - 40.0 * (1.0 - k), WIDTH, 214.0)
 	_plate.modulate_color.a = 0.95 * k
 	draw_style_box(_plate, r)
 	var swing := clampf(_t * 4.0, 0.0, 1.0)
