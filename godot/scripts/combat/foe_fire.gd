@@ -233,8 +233,12 @@ func step_rays(s: Sim, dt: float) -> void:
 		m.angle += m.turn * dt
 		if m.live <= 0.0:
 			rays.remove_at(i)
-		elif s.playing and s.inv <= 0.0 and m.distance(Vector2(s.player.x, s.player.y)) < RAY_WIDTH * 0.5 + s.pilot.hit_radius:
-			Combat.hurt_player(s)
+		elif s.playing:
+			var reach := RAY_WIDTH * 0.5 + s.pilot.hit_radius
+			if s.inv <= 0.0 and m.distance(Vector2(s.player.x, s.player.y)) < reach:
+				Combat.hurt_player(s)
+			if Wingman.flying(s) and m.distance(Vector2(s.mate.x, s.mate.y)) < reach:
+				Wingman.hurt(s)
 	if not s.enemies_may_fire or s.boss != null or s.tutorial != null or _grade(s) < RAY_FROM:
 		return
 	_ray_wait -= dt

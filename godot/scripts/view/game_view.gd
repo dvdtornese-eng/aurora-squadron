@@ -44,6 +44,9 @@ var arsenal := ArsenalView.new()
 var sim: Sim
 var scenery: WorldScenery
 var player: PlayerView
+## L'aereo del secondo giocatore e il collegamento col suo telefono (in prova).
+var mate: AircraftView
+var pad := RemotePad.new()
 var boss: BossView
 ## Arrivo, pericoli e fine dei boss.
 var boss_show := BossShow.new()
@@ -89,6 +92,7 @@ func _ready() -> void:
 	foes.z_index = 2
 	Vfx.tracers.add_sibling(foes)
 	input.to_field = screen_to_field
+	add_child(pad)
 	get_viewport().size_changed.connect(_fit)
 	Settings.changed.connect(_on_setting)
 	auto_quality.level_changed.connect(_apply_settings)
@@ -212,6 +216,9 @@ func _on_run_started() -> void:
 	sim.pickup_taken.connect(func(it: Pickup) -> void: Vfx.play(&"pickup", Vector2(it.x, it.y)))
 	sim.bomb_dropped.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_bomb", at + Vector2(0.0, -80.0)))
 	sim.tutorial_changed.connect(func(step: StringName) -> void: if step == &"": _open_sea())
+	sim.mate_fired.connect(_on_mate_fired)
+	sim.mate_hurt.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_small", at, 1.0))
+	sim.mate_downed.connect(func(at: Vector2) -> void: Vfx.play(&"explosion_player", at))
 	sound.bind(sim)
 
 
@@ -425,6 +432,7 @@ func _clear_actors() -> void:
 		player.remove()
 		player.queue_free()
 	player = null
+	_drop_mate()
 	wrecks.clear()
 	falling.clear()
 	items.clear()
@@ -441,6 +449,7 @@ func _process(delta: float) -> void:
 	if sim.fade_dir > 0 and sim.fade > 0.95 and not _next_is_ready():
 		_blacken(1.0)
 		return
+	pad.feed(sim)
 	var dt := minf(delta, 0.1) * Vfx.time_scale
 	var steps := maxi(1, ceili(dt / MAX_STEP))
 	for i in steps:
@@ -478,6 +487,7 @@ func _draw_world(dt: float) -> void:
 	if player != null and player.plane != null and sim.playing:
 		player.update(dt)
 		scenery.clear_around(player.plane.global_position)
+	_update_mate(dt)
 	if boss != null and sim.boss != null:
 		boss.update(dt)
 	boss_show.update(dt, boss if sim.boss != null else null)
@@ -714,6 +724,35 @@ func _on_boss_dying(b: Boss) -> void:
 func _on_boss_destroyed(_b: Boss) -> void:
 	boss.sink(wrecks, falling)
 	boss = null
+
+
+## Lo stesso aereo del primo giocatore, con un'altra tinta: le immagini ci sono già di sicuro.
+func _update_mate(dt: float) -> void:
+	if sim.mate == null:
+		_drop_mate()
+		return
+	if mate == null:
+		mate = AircraftView.new().setup(sim.pilot.sprite, shadows)
+		mate.z_index = 1
+		air_actors.add_child(mate)
+	var up := Wingman.flying(sim)
+	mate.visible = up
+	mate.shadow.visible = up
+	mate.place(Vector2(sim.mate.x, sim.mate.y), sim.mate.bank * 0.12, sim.mate.bank * 36.0, dt)
+	var blink := sim.mate_inv > 0.0 and int(sim.mate_inv * 12.0) % 2 == 0
+	mate.sprite.self_modulate = Color(1.0, 0.86, 0.58, 0.45 if blink else 1.0)
+
+
+func _on_mate_fired() -> void:
+	if mate != null:
+		for tip in mate.entry.points("guns"):
+			Vfx.play(&"muzzle_flash", mate.point(tip), 0.8, mate.rotation)
+
+
+func _drop_mate() -> void:
+	if is_instance_valid(mate):
+		mate.remove()
+	mate = null
 
 
 func _on_lightning(_x: float) -> void:

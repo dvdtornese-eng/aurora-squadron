@@ -160,6 +160,11 @@ static func before(id: int) -> int:
 	return 0 if number(id) == 1 else at(number(id) - 1)
 
 
+## Avanti o indietro di `by` quadri, in tondo: dopo l'ultimo c'è il primo.
+static func beside(id: int, by: int) -> int:
+	return ORDER[posmod(number(id) - 1 + by, COUNT)]
+
+
 static func first() -> int:
 	return ORDER[0]
 

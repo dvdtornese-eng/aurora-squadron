@@ -237,6 +237,7 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	_play_music(id)
 	_blink()
 	_focus(s)
+	_tell_page.call_deferred()
 	return s
 
 
@@ -271,6 +272,7 @@ func back() -> void:
 func _drop() -> void:
 	(_stack.pop_back() as UiScreen).queue_free()
 	hints.refresh()
+	_tell_page.call_deferred()
 	var t := top()
 	if t == null:
 		return
@@ -294,6 +296,15 @@ func _clear() -> void:
 		s.queue_free()
 	_stack.clear()
 	hints.refresh()
+	_tell_page.call_deferred()
+
+
+## Sul web il pulsante del secondo giocatore (platforms/web/due.js) sta solo nel menu principale e nella pausa.
+func _tell_page() -> void:
+	var page: JavaScriptObject = JavaScriptBridge.get_interface("auroraDue") if OS.has_feature("web") else null
+	if page != null:
+		var t := top()
+		page.screen(t != null and t.id in [&"main", &"pause"])
 
 
 func _focus(s: UiScreen) -> void:

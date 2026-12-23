@@ -37,19 +37,31 @@ def _ingranaggio(k, mat, x, y, z, r, denti, alto=2.4):
     k.piastra(pts, z, z + alto, mat, .3)
 
 
-@soggetto('octopus_arm', DIR, 142, 28, pxu=3, verso=1, detriti=False)
+@soggetto('octopus_arm', DIR, 30, 36, pxu=4, verso=1, detriti=False, voce=dict(anello=9.0, gomito='octopus_elbow'))
 def octopus_arm(k):
-    """Un braccio a segmenti: radice a sinistra. Blu notte, giunti d'ottone, una luce per segmento e le ventose sul bordo."""
+    """Un segmento del braccio (macchina a sinistra): tamburo blu notte, collare d'ottone, una luce e le ventose ai lati."""
     m = Polpo(k, seme=3)
-    x, r = [-66, -30, 10, 44, 65], [10.2, 8.8, 7.0, 5.2, 4.2]
-    k.tubo([(a, 0, -2) for a in x], [q * .72 for q in r], m.nero)
-    for i, a in enumerate(np.arange(-60, 66, 13.2)):
-        t = float(np.interp(a, x, r))
-        k.cil((a - 5.6, 0, 0), (a + 4.2, 0, 0), t, m.notte_liscia, r2=t * .92)
-        k.anello(a + 5.4, 0, 0, t * .82, t * .26, m.ottone, asse='x')
-        k.palla(a - .6, 0, t * .86, t * .26, m.viola, (1.9, 1, .7))
-        for q in (-1, 1):
-            k.palla(a - .6, q * t * .92, t * .12, t * .34, m.ottone, (1, .8, .9), seg=16)
+    k.cil((-7, 0, -2), (6, 0, -2), 9.2, m.nero, r2=8.4)
+    k.cil((-6, 0, 0), (5, 0, 0), 9.6, m.notte, r2=8.6)
+    k.anello(6.2, 0, 0, 7.8, 2.4, m.ottone, asse='x')
+    k.anello(-5.6, 0, 0, 9.4, 1.2, m.bronzo, asse='x')
+    k.palla(-.4, 0, 8.6, 2.6, m.viola, (1.8, 1, .7))
+    for x in (-3.4, 2.6):
+        k.palla(x, 0, 9.2, 1.0, m.ottone, seg=12)
+    for q in (-1, 1):
+        k.palla(-.4, q * 9.2, 1.4, 3.2, m.ottone, (1.1, .8, .9), seg=16)
+        k.palla(-.4, q * 10.8, 2.6, 1.5, m.ventosa, (1, 1, .8), seg=14)
+
+
+@soggetto('octopus_elbow', DIR, 34, 34, pxu=4, verso=1, detriti=False)
+def octopus_elbow(k):
+    """Il giunto a meta' braccio: un ingranaggio d'ottone con il perno acceso."""
+    m = Polpo(k, seme=9)
+    _ingranaggio(k, m.bronzo, 0, 0, 7, 13, 12, 3.0)
+    k.palla(0, 0, 9, 8.6, m.notte, (1, 1, .7))
+    k.anello(0, 0, 13.4, 5.6, 1.5, m.ottone)
+    k.palla(0, 0, 13, 4.0, m.viola, (1, 1, .7))
+    _chiodi(k, m, 7.4, 6, 12.6, 0, 0, .9)
 
 
 @soggetto('octopus_claw', DIR, 46, 50, pxu=3, verso=1, perno=(0, 17), detriti=False, relitto=True)
@@ -96,6 +108,23 @@ def octopus_visor(k):
         k.palla(np.cos(a) * 22.6 - 14, np.sin(a) * 22.6, 4.8, 1.2, m.bronzo, (1, 1, .7), seg=14)
 
 
+@soggetto('octopus_ink', DIR, 30, 34, pxu=4, verso=1, detriti=False, relitto=True)
+def octopus_ink(k):
+    """Bocchettone dell'inchiostro: ampolla viola in gabbia d'ottone e l'ugello verso +y."""
+    m = Polpo(k, seme=11)
+    k.cil((0, -4, 0), (0, -4, 4), 11, m.bronzo, r2=10, lati=28)
+    k.palla(0, -4, 7, 7.6, k.velo('#c06cff', .5, .25))
+    k.palla(0, -4, 6, 4.2, m.viola, (1, 1, .8))
+    for a in (0, 60, 120):
+        t = np.radians(a)
+        c, s = np.cos(t), np.sin(t)
+        k.tubo([(c * 9, -4 + s * 9, 4), (0, -4, 15.4), (-c * 9, -4 - s * 9, 4)], .9, m.ottone)
+    k.cil((0, 3, 5), (0, 11, 5), 4.4, m.ottone, r2=3.6)
+    k.anello(0, 11, 5, 4.6, 1.5, m.bronzo, asse='y')
+    k.cil((0, 11, 5), (0, 12.6, 5), 2.8, m.nero)
+    _chiodi(k, m, 10, 6, 3.4, 0, -4, 1.1)
+
+
 SPALLE = [(np.cos(np.radians(a)) * 56, np.sin(np.radians(a)) * 50) for a in (-22, -62, 22, 62)]
 CORTI = ((40, -34, -34, 0), (54, -10, -4, .25), (54, 12, 24, .5), (38, 38, 52, .75))
 
@@ -109,7 +138,9 @@ CORTI = ((40, -34, -34, 0), (54, -10, -4, .25), (54, 12, 24, .5), (38, 38, 52, .
                dict(sprite='octopus_gear', x=0, y=-56, z=4, scala=.72, moto='gira', ritmo=-.22),
                dict(sprite='glow_violet', x=0, y=-4, z=-6, scala=8.5, moto='pulsa', ritmo=.5, ampiezza=.08, somma=True, sotto=True),
                dict(sprite='octopus_visor', x=1.2, y=10, z=20, moto='fermo', porta=True),
-               dict(sprite='octopus_visor', x=-1.2, y=10, z=20, moto='fermo', porta=True, specchio=True)])
+               dict(sprite='octopus_visor', x=-1.2, y=10, z=20, moto='fermo', porta=True, specchio=True),
+               dict(sprite='octopus_ink', x=-14, y=62, z=30, parte=4, morto='octopus_ink_dead'),
+               dict(sprite='octopus_ink', x=14, y=62, z=30, parte=5, morto='octopus_ink_dead')])
 def octopus(k):
     m = Polpo(k, seme=2)
     # scafo: disco blu notte a otto lobi, bordo d'ottone

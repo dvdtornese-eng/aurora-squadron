@@ -138,5 +138,31 @@ func _prova() -> void:
 		piu = maxi(piu, s.foe.rays.size())
 	_regola(piu >= 1 and piu <= 2, "mai più di due raggi insieme (%d)" % piu)
 
+	# secondo giocatore: le stesse regole del primo
+	s = _nuova()
+	Wingman.join(s)
+	s.mate_inv = 0.0
+	s.mate.x = 60.0
+	s.mate.y = 500.0
+	var f := Shot.new(s.mate.x, s.mate.y, 0.0, 0.0)
+	f.phases = true
+	f.age = FoeFire.PHASE_SOLID + 0.1
+	s.enemy_shots.append(f)
+	Combat.resolve_enemy_shots(s)
+	f.age = 0.0
+	Combat.resolve_enemy_shots(s)
+	_regola(s.mate_lives == Wingman.LIVES, "un colpo svanito non ferisce il secondo giocatore")
+	s.enemy_shots.clear()
+	var largo := _nemico(s, &"raptor")
+	s.player.x = 300.0
+	s.mate_lives = Wingman.LIVES
+	s.mate_inv = 0.0
+	var p2 := s.foe.add_ray(s, largo)
+	p2.angle = atan2(s.mate.y - largo.y, s.mate.x - largo.x)
+	p2.turn = 0.0
+	for i in 80:
+		s.foe.step_rays(s, 0.02)
+	_regola(s.mate_lives == Wingman.LIVES - 1, "il raggio brucia anche il secondo giocatore")
+
 	print("TUTTO BENE" if _difetti == 0 else "ERRORI", ": %d difetti su %d regole" % [_difetti, _regole])
 	quit(1 if _difetti > 0 else 0)

@@ -154,11 +154,13 @@
     "morto": "arachne_joint_dead"
    },
    {
-    "sprite": "arachne_gun",
+    "sprite": "arachne_tail",
     "x": 0,
     "y": -34,
-    "z": 10,
-    "moto": "mira"
+    "z": 12,
+    "moto": "mira",
+    "parte": 4,
+    "morto": "arachne_tail_dead"
    },
    {
     "sprite": "glow_red",
@@ -248,6 +250,24 @@
    0
   ],
   "piatto": 0.228
+ },
+ "arachne_tail": {
+  "file": "arachne_tail.webp",
+  "w": 36,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 30.0,
+  "length": 32.8,
+  "piatto": 0.014
+ },
+ "arachne_tail_dead": {
+  "file": "arachne_tail_dead.webp",
+  "w": 36,
+  "h": 40,
+  "scale": 4,
+  "frames": 1
  },
  "drone": {
   "file": "drone.webp",
@@ -985,6 +1005,14 @@
     "ampiezza": 0.22,
     "somma": true,
     "fase": 0.5
+   },
+   {
+    "sprite": "overseer_hatch",
+    "x": 0,
+    "y": 70,
+    "z": 30,
+    "parte": 4,
+    "morto": "overseer_hatch_dead"
    }
   ],
   "parti": [
@@ -1026,6 +1054,24 @@
   "span": 60.7,
   "length": 63.3,
   "piatto": 0.972
+ },
+ "overseer_hatch": {
+  "file": "overseer_hatch.webp",
+  "w": 48,
+  "h": 40,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 44.0,
+  "length": 30.0,
+  "piatto": 0.0
+ },
+ "overseer_hatch_dead": {
+  "file": "overseer_hatch_dead.webp",
+  "w": 48,
+  "h": 40,
+  "scale": 4,
+  "frames": 1
  },
  "overseer_ring": {
   "file": "overseer_ring.webp",

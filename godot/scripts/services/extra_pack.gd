@@ -17,7 +17,8 @@ enum Status { LOADING, READY, OFFLINE, LOST }
 
 ## Musica del menu e i disegni degli aerei degli altri piloti: il menu si apre senza, ed entrano appena arrivano.
 const MENU := &"menu"
-## La mappa della campagna lunga, con i posti del capitolo 1: è il primo pulsante del menu. Gli altri posti stanno nei pacchi dei capitoli.
+## La campagna, con l'illustrazione del capitolo 1: è il primo pulsante del menu. Le altre illustrazioni stanno in `CHARTS`, e finché non
+## arrivano la schermata mostra il cielo del menu.
 const SAGA := &"saga"
 const HANGAR := &"hangar"
 ## Tutto il quadro 1 con l'aereo del primo pilota: serve per qualunque volo.
@@ -29,7 +30,7 @@ const GALLERY := &"gallery"
 const MUSIC := &"music"
 const SONGS: Array[StringName] = [&"music_1", &"music_2", &"music_3", &"music_4"]
 const WAVE_SONGS := &"music_zombies"
-## Mappa del volo lungo, storia ed esiti.
+## Illustrazioni degli altri capitoli, storia ed esiti.
 const CHARTS := &"charts"
 ## Un pacco per capitolo: scenari, nemici e boss. Il quadro 1 sta nel pacco del volo, e ogni capitolo usa anche i nemici di quelli prima.
 const CHAPTERS: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4"]
