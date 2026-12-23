@@ -1,31 +1,58 @@
-# Le sortite: voli brevi con un obiettivo solo
+# La campagna lunga: 200 voli brevi
 
-Davide, 22/12/2026: adattare Candy Crush Saga «come filosofia di gioco», senza caramelle. Il gioco resta uno sparatutto verticale: cambia il giro.
-Si vola circa un minuto, con un obiettivo detto prima di decollare; si torna sulla mappa con le stelle; si riprova o si va avanti.
-Questa è la **prova sul capitolo 1** (15 sortite). La campagna di prima, un volo lungo di fila, resta nel menu e non cambia.
+Davide, 22/12/2026: adattare Candy Crush Saga «come filosofia di gioco», senza caramelle. 23/12: «una campagna lunghissima di quadri (modello
+candy crush saga e metal slug)». Il gioco resta uno sparatutto verticale: cambia il giro. Il quadro completo è in `SPECIFICA.md`.
+Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La campagna di prima resta nel menu come **LONG FLIGHT**.
 
 ## Come si gioca
-- **Un obiettivo.** Squadriglie intere, monete, un nemico preciso, abbattimenti, gabbie o un boss. Il contatore sta sotto la rotta.
+- **200 voli = 4 capitoli × 5 posti × 10.** Ognuno dura circa un minuto e dice l'obiettivo prima di decollare.
 - **Raggiunto l'obiettivo il volo finisce subito.** La strada e la corazza risparmiate diventano punti; poi il **gran finale**: bombe e missili
   rimasti scoppiano da soli, uno dopo l'altro, e i punti salgono.
-- **Stelle.** La prima è l'obiettivo, la seconda e la terza sono soglie di punti. Non si perdono mai e non bloccano la storia: per aprire
-  la sortita dopo ne basta una. Le soglie si leggono senza il moltiplicatore della difficoltà, così in facile valgono uguale.
-- **Finita la strada senza obiettivo** l'aereo torna a casa e si legge quanto mancava. Si rifà subito, senza attese, vite a tempo o acquisti.
-- **Cinque per posto**, l'ultima è il boss. Dopo una difficile ne viene una facile, e ognuna presenta al massimo un nemico nuovo.
-- Le monete e i potenziamenti dell'hangar valgono come sempre. Primati, registro, «Continue» e classifica del sito non si toccano.
+- **Stelle.** La prima è l'obiettivo, la seconda e la terza sono soglie di punti. Non si perdono mai: per aprire il volo dopo ne basta una.
+  Le soglie si leggono senza il moltiplicatore della difficoltà, così in facile valgono uguale.
+- **Finita la strada senza obiettivo** l'aereo torna a casa e si legge quanto mancava. Si rifà subito: niente attese, vite a tempo o acquisti.
+- **La decina di ogni posto** ha sempre lo stesso respiro (`SPECIFICA.md`, 6.3): si comincia facile, un mezzo boss al quinto, il volo più duro al
+  nono, il boss del posto al decimo. Dopo uno difficile ne viene uno facile, e ognuno presenta al massimo un nemico nuovo.
+- **Due voli dello stesso posto** non hanno mai insieme lo stesso tratto di mappa, la stessa luce e lo stesso obiettivo.
+- Il primo volo di un capitolo comincia con la storia, finché non lo si vince. Il volo 200 finisce con il telegramma del comando.
+- Monete e potenziamenti valgono come sempre. Primati, registro, ripresa e classifica del sito del volo lungo non si toccano.
 
 ## Dove sta
 | Cosa | Dove |
 |---|---|
-| Elenco: obiettivi, quantità, durata, difficoltà, soglie, copioni | `scripts/sorties/sorties.gd` (`INFO`) |
-| Volo: contatore, vittoria, gran finale, stelle | `scripts/sorties/sortie.gd` (`sim.sortie`, nullo altrove) |
-| Scheda di volo | `Sorties.card(id)`: la scheda del quadro del posto (1, 2 o 3) con copione, durata e grado suoi; `number` resta quello del posto |
-| Salvataggio | `Profile.sortie_stars` e `sortie_best`, con chiave il numero della sortita: i numeri non si cambiano |
-| Mappa, risultato, contatore in volo | `scripts/ui/sorties_screen.gd` e `sortie_map.gd`, `sortie_result_screen.gd`, `hud/hud_sortie.gd` |
+| I voli, scritti a mano: obiettivo, impegno, luce, regola speciale, copione | `scripts/sorties/sortie_book.gd` |
+| Quantità, soglie delle stelle, punto di partenza e grado, misurati | `scripts/sorties/sortie_tuning.gd`, **scritto da `tools/tara_voli.py`** |
+| Regole comuni, obiettivi, scheda di volo (`Sorties.card`) | `scripts/sorties/sorties.gd` |
+| Volo: contatori, regola speciale, vittoria, gran finale, stelle | `scripts/sorties/sortie.gd` (`sim.sortie`, nullo altrove) |
+| Ordine dei posti | `places` nelle schede di `data/chapters/` |
+| I cinque posti che il volo lungo non ha | `data/stages/stage_21.tres` … `stage_25.tres` |
+| Le luci: alba, giorno, tramonto, notte, tempesta | `scripts/environments/scenery_light.gd` |
+| Salvataggio | `Profile.sortie_stars` e `sortie_best`, con chiave il numero del volo: i numeri non si cambiano |
+| Mappa, risultato, contatori in volo | `scripts/ui/sorties_screen.gd` e `sortie_map.gd`, `sortie_result_screen.gd`, `hud/hud_sortie.gd` |
+| I quadretti della mappa | `assets/ui/saga/`, fotografati dal terreno vero con `tools/mappa_luoghi.gd` |
 
-Non servono immagini nuove né altri pacchi per il web.
+## Scrivere un volo
+Una riga di `SortieBook.PLACES`: `[obiettivo, impegno, luce, regola, copione]`.
+- **Obiettivo**: `squads`, `coins`, `any`, `rocks`, `combo`, `cages`, `escort`, `defend`, `end`, `down:nemico`, `boss` (quello del posto),
+  `boss:nome` (uno che ritorna con meno vita), `duel` (i due del posto uno dopo l'altro). Due parole separate da uno spazio: servono tutt'e due.
+- **Impegno**: `E`, `M`, `H`. **Luce**: una di `SceneryLight.ALL`. **Regola**: `guns`, `bombs`, `missiles` o niente.
+- **Copione**: le azioni di `Screenplay`, come nelle schede dei quadri. `debut:nome` presenta un nemico, `foe:nome:3` ne chiede uno preciso.
+Poi si tara e si lancia la prova.
 
-## Regolare
-`res://tests/collaudo/prova_sortite.gd` controlla le regole. Con `-- misura=16 livello=medio solo=4,9` fa volare un giocatore simulato e dice
-quante ne vince, in quanto, con quali punti e quanto gli manca. La seconda stella sta poco sotto la mediana del giocatore medio, la terza vicino
-al suo quarto migliore. Il giocatore simulato mira meglio di una persona: gli obiettivi vanno confermati da chi gioca davvero.
+## Tarare
+Le quantità non si scrivono a occhio. Su una **copia** del progetto già importata:
+
+```bash
+GODOT=~/godot/godot python3 tools/tara_voli.py /percorso/copia tratti conta prova prova --voli 31-40
+```
+`tratti` cerca da dove far partire ogni volo, `conta` misura quante cose si riescono a fare, `prova` fa volare un principiante e un giocatore medio,
+scrive le soglie delle stelle e corregge di un gradino chi è fuori misura. Alla fine si riporta nel repository `sortie_tuning.gd`.
+Bersagli: un volo facile lo vince un principiante almeno 9 volte su 10; uno difficile un giocatore medio da 5 a 8; la terza stella 1 volta su 4 circa.
+Il giocatore simulato mira meglio di una persona: gli obiettivi vanno confermati da chi gioca davvero.
+
+`res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` vola tutti i 200, senza un campione.
+
+## Il web
+La mappa e i posti del capitolo 1 stanno nel pacco `saga`, che arriva subito dopo quello del menu; gli altri posti nei pacchi dei capitoli. Se un
+posto non è ancora arrivato al suo posto si vedono il colore del capitolo e le nuvole. `tests/platforms/prova_pacchi.sh` vola tutti i 200 con i soli
+pacchi del loro capitolo.

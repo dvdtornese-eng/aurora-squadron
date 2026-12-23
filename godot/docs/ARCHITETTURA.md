@@ -164,7 +164,7 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 | Missioni | `mission` in `data/stages`, regole in `scripts/campaign/mission.gd`, disegno in `scripts/view/ally_view.gd` e `scripts/ui/hud/hud_objective.gd` |
 | Facile, normale, asso | `scripts/campaign/difficulty.gd` |
 | Modalità zombie a ondate | `scripts/survival/`, spiegata in `ZOMBIE.md` |
-| Sortite: voli brevi con un obiettivo | `scripts/sorties/`, spiegate in `SORTITE.md` |
+| Campagna lunga: 200 voli brevi con un obiettivo | `scripts/sorties/`, spiegata in `SORTITE.md` |
 | Potenziamenti: prezzi ed effetti | `scripts/campaign/upgrades.gd`; nomi e testi in `scripts/ui/upgrades_screen.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |

@@ -46,7 +46,7 @@ const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"credits": &"finale", &
 ## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
 const PACKS: Dictionary[StringName, StringName] = {
 	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
-	&"sorties": ExtraPack.CHARTS, &"sortie_result": ExtraPack.CHARTS,
+	&"sorties": ExtraPack.SAGA, &"sortie_result": ExtraPack.CHARTS,
 }
 const FADE := 0.16
 ## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.

@@ -457,7 +457,7 @@ func next_checkpoint() -> Dictionary:
 
 func _introduce() -> void:
 	if sortie != null:
-		show_banner(sortie.goal.title, "%s · %s" % [stage.heading(), stage.place()], 2.4)
+		show_banner(sortie.goal.title, "%s · %s" % [stage.heading(), Sorties.RULES.get(sortie.goal.rule, stage.place())], 2.4)
 		return
 	show_banner(stage.place(), stage.heading(), 2.4)
 

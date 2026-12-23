@@ -10,11 +10,11 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Base di ogni schermata | `scripts/ui/ui_screen.gd` |
 | Schermate | `scripts/ui/*_screen.gd`, `main_menu.gd`, scene in `scenes/menus/` |
 | Pagina della modalità zombie (vedi `ZOMBIE.md`) | `scripts/ui/survival_screen.gd` |
-| Mappa e risultato delle sortite (vedi `SORTITE.md`) | `scripts/ui/sorties_screen.gd`, `sortie_result_screen.gd` |
+| Campagna lunga: mappa che sale e risultato (vedi `SORTITE.md`) | `scripts/ui/sorties_screen.gd`, `sortie_map.gd`, `sortie_result_screen.gd` |
 | Scelta della difficoltà e il pulsante che la apre (menu, rapporto) | `scripts/ui/difficulty_screen.gd`, `mode_button.gd` |
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd` |
-| Mappa della campagna, una pagina per capitolo | `campaign_screen.gd`, `chapter_view.gd` |
+| Mappa del volo lungo, una pagina per capitolo | `campaign_screen.gd`, `chapter_view.gd` |
 | Storia tra un capitolo e l'altro | `story_screen.gd`, aperta da `Game.story_began` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |

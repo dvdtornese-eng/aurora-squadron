@@ -17,6 +17,8 @@ enum Status { LOADING, READY, OFFLINE, LOST }
 
 ## Musica del menu e i disegni degli aerei degli altri piloti: il menu si apre senza, ed entrano appena arrivano.
 const MENU := &"menu"
+## La mappa della campagna lunga, con i posti del capitolo 1: è il primo pulsante del menu. Gli altri posti stanno nei pacchi dei capitoli.
+const SAGA := &"saga"
 const HANGAR := &"hangar"
 ## Tutto il quadro 1 con l'aereo del primo pilota: serve per qualunque volo.
 const FLIGHT := &"flight"
@@ -27,14 +29,14 @@ const GALLERY := &"gallery"
 const MUSIC := &"music"
 const SONGS: Array[StringName] = [&"music_1", &"music_2", &"music_3", &"music_4"]
 const WAVE_SONGS := &"music_zombies"
-## Mappa della campagna, storia ed esiti.
+## Mappa del volo lungo, storia ed esiti.
 const CHARTS := &"charts"
 ## Un pacco per capitolo: scenari, nemici e boss. Il quadro 1 sta nel pacco del volo, e ogni capitolo usa anche i nemici di quelli prima.
 const CHAPTERS: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4"]
 ## Zombie e boss della modalità a ondate, e la sua locandina.
 const ZOMBIES := &"zombies"
 ## Nell'ordine in cui si scaricano.
-const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, CHARTS, CHAPTERS[0], SONGS[0],
+const PACKS: Array[StringName] = [MENU, SAGA, FLIGHT, HANGAR, MUSIC, CHARTS, PLANES, GALLERY, CHAPTERS[0], SONGS[0],
 	CHAPTERS[1], SONGS[1], CHAPTERS[2], SONGS[2], CHAPTERS[3], SONGS[3], ZOMBIES, WAVE_SONGS]
 ## Un aereo per pacco, con tutte le sue immagini e il ritratto del pilota: si scaricano solo se il giocatore lo guarda o lo sceglie.
 ## Il nome è quello dello sprite.

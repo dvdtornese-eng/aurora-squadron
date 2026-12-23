@@ -97,12 +97,12 @@ modellato e illuminato (`strumenti/bestiario`, `strumenti/sprite`), non ridiping
 ### 6.1 I luoghi
 | Capitolo | Voli | Luoghi, in ordine |
 |---|---|---|
-| 1 Pacific | 1-50 | Coral Sea, Port Moresby, isola della giungla (`guadalcanal`), Midway, Ring of Fire |
-| 2 Mutation | 51-100 | Toxic Bay, Mutant Jungle, stretto dei relitti (`ironbottom_sound`), Dead Fleet, Glacier |
-| 3 Machines | 101-150 | Scrap Desert, isole gelate (`aleutians`), Ruined City, Machine Core, The Moon |
-| 4 Invasion | 151-200 | Alien Shore, arcipelago in fiamme (`santa_cruz`), capo della notte (`cape_esperance`), Hive World, Deep Space |
+| 1 Pacific | 1-50 | Coral Sea, Port Moresby, isola della giungla (`guadalcanal`), Ring of Fire, Midway |
+| 2 Mutation | 51-100 | Toxic Bay, Mutant Jungle, Glacier, stretto dei relitti (`ironbottom_sound`), Dead Fleet |
+| 3 Machines | 101-150 | Scrap Desert, isole gelate (`aleutians`), Ruined City, The Moon, Machine Core |
+| 4 Invasion | 151-200 | Alien Shore, arcipelago in fiamme (`santa_cruz`), capo della notte (`cape_esperance`), Deep Space, Hive World |
 
-I cinque luoghi in più usano scenari già disegnati e finora fermi nel progetto: nuova varietà senza immagini nuove da inventare.
+Ogni capitolo finisce con il boss della sua storia. I cinque luoghi in più usano scenari già disegnati e finora fermi nel progetto: nuova varietà senza immagini nuove da inventare.
 
 ### 6.2 Perché due voli non si somigliano
 Ogni volo combina: **tratto di mappa** diverso, **luce** (alba, giorno, tramonto, notte, tempesta), **obiettivo**, **nemici**, **regola speciale**.

@@ -1,13 +1,8 @@
 {
 	"never": [
-		"assets/environments/levels/aleutians/*",
-		"assets/environments/levels/guadalcanal/*",
 		"assets/environments/levels/eastern_solomons/*",
 		"assets/environments/levels/henderson_field/*",
-		"assets/environments/levels/santa_cruz/*",
-		"assets/environments/levels/cape_esperance/*",
 		"assets/environments/levels/buna_gona/*",
-		"assets/environments/levels/ironbottom_sound/*",
 		"assets/ui/icons/icon_1024.png",
 		"assets/audio/musica/*",
 		"assets/audio/effetti/*.ogg"
@@ -77,6 +72,13 @@
 		"assets/ui/art/flight/folgore.*",
 		"assets/ui/art/flight/lightning.*"
 	],
+	"saga": [
+		"assets/ui/saga/place_01.*",
+		"assets/ui/saga/place_02.*",
+		"assets/ui/saga/place_03.*",
+		"assets/ui/saga/place_12.*",
+		"assets/ui/saga/place_21.*"
+	],
 	"gallery": [
 		"assets/hangar/airacobra_*",
 		"assets/hangar/dauntless_*",
@@ -113,6 +115,8 @@
 		"assets/ui/art/radio/octopus*"
 	],
 	"chapter_1": [
+		"assets/environments/levels/guadalcanal/*",
+		"assets/bosses/transport*.png",
 		"assets/audio/effetti/impatto_roccia_*",
 		"assets/audio/effetti_web/roccia_*",
 		"assets/audio/effetti_web/lava_*",
@@ -157,6 +161,12 @@
 		"assets/audio/musica_web/teatro_12_*"
 	],
 	"chapter_2": [
+		"assets/environments/levels/ironbottom_sound/*",
+		"assets/ui/saga/place_04.*",
+		"assets/ui/saga/place_05.*",
+		"assets/ui/saga/place_06.*",
+		"assets/ui/saga/place_13.*",
+		"assets/ui/saga/place_22.*",
 		"assets/audio/effetti_web/raggio_*",
 		"assets/audio/effetti_web/sferzata_*",
 		"assets/audio/effetti/*_mutante_*",
@@ -174,7 +184,6 @@
 		"assets/environments/ground/snow.*",
 		"assets/environments/props/mutation/*",
 		"assets/environments/props/mutation_bonus/*",
-		"assets/bosses/transport*.png",
 		"~assets/enemies/mutation/*.webp",
 		"~assets/enemies/mutation/*.png",
 		"assets/enemies/rocks/rock_ice.webp"
@@ -187,6 +196,12 @@
 		"assets/audio/musica_web/boss_mutanti_*"
 	],
 	"chapter_3": [
+		"assets/environments/levels/aleutians/*",
+		"assets/ui/saga/place_07.*",
+		"assets/ui/saga/place_08.*",
+		"assets/ui/saga/place_09.*",
+		"assets/ui/saga/place_14.*",
+		"assets/ui/saga/place_23.*",
 		"assets/audio/effetti/*_macchina_*",
 		"assets/audio/effetti_web/*_macchina_*",
 		"assets/audio/effetti_web/fabbrica_*",
@@ -217,6 +232,13 @@
 		"assets/audio/musica_web/boss_macchine_*"
 	],
 	"chapter_4": [
+		"assets/environments/levels/santa_cruz/*",
+		"assets/environments/levels/cape_esperance/*",
+		"assets/ui/saga/place_10.*",
+		"assets/ui/saga/place_11.*",
+		"assets/ui/saga/place_15.*",
+		"assets/ui/saga/place_24.*",
+		"assets/ui/saga/place_25.*",
 		"assets/audio/effetti/impatto_scudo_*",
 		"assets/audio/effetti/*_alieno_*",
 		"assets/audio/effetti_web/*_alieno_*",
