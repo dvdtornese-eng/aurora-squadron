@@ -23,6 +23,7 @@ fi
 # Pesano quasi solo le immagini: sul web si mandano più leggere
 "${PYTHON:-python3}" "$qui/tools/alleggerisci_web.py" "$out"
 cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$qui/platforms/web/musica.js" "$qui/platforms/web/xz.js" "$out/"
+cp "$qui"/platforms/web/due.js "$qui"/platforms/web/due.css "$qui"/platforms/web/joy.* "$qui"/platforms/web/incontro.php "$out/"
 mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
 python3 - "$out" "$qui" <<'PY'
@@ -78,9 +79,15 @@ except (OSError, subprocess.CalledProcessError):
 	config["version"] = time.strftime("%d/%m %H:%M")
 text = text[:found.start(2)] + json.dumps(config, separators=(",", ":")) + text[found.end(2):]
 text = re.sub(r'<link[^>]*href="index\.icon\.png"[^>]*>\n?', "", text)    # icona doppia, da 700 kB
-for name in ("index.js", "musica.js", "xz.js", "shell.js", "shell.css"):
+for name in ("index.js", "musica.js", "xz.js", "shell.js", "shell.css", "due.js", "due.css"):
 	text, n = re.subn(r'(src|href)="%s"' % re.escape(name), r'\1="%s?v=%s"' % (name, mark(read(name))), text)
 	assert n == 1, name
 open(page, "w", encoding="utf-8").write(text)
+# La pagina della levetta del secondo giocatore: stessa regola, l'impronta nel nome di ciò che carica.
+joy = open(os.path.join(out, "joy.html"), encoding="utf-8").read()
+for name in ("joy.js", "joy.css"):
+	joy, n = re.subn(r'(src|href)="%s"' % re.escape(name), r'\1="%s?v=%s"' % (name, mark(read(name))), joy)
+	assert n == 1, name
+open(os.path.join(out, "joy.html"), "w", encoding="utf-8").write(joy)
 print("Prima del menu si scaricano %.1f MB" % ((packs["index.wasm"]["size"] + packs["index.pck"]["size"]) / 1e6))
 PY

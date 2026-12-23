@@ -191,6 +191,18 @@ def manta(k):
         k.palla(x, y, 1.4, r, m.acido, (1, 1, .55), spec=True)
     for y in (7.5, 3.5, -.5, -4.5, -8.5):
         k.spina(0, y, 3.8, 3.4, 1.15, m.osso, (0, -1, .55))
+    # muscoli a raggiera sotto la pelle, piastre cornee in fila e spine sui nervi: l'ala ha un dorso, non e' un telo
+    for q in (1, -1):
+        for (x1, y1), (x2, y2), r in (((11, 7.2), (20.6, 2.6), 1.5), ((11.5, 1.0), (19.0, -.6), 1.35), ((10, -4.4), (15.4, -5.6), 1.15)):
+            mx, my = (4 + x2) / 2, (y1 + y2) / 2 + 1.2
+            k.tubo([(q * 4, y1 - 2.4, 2.4), (q * mx, my, 2.5), (q * x1, (my + y2) / 2, 2.0), (q * x2, y2, .9)], [r * 1.25, r, r * .7, .25], m.viola)
+            for t in (.35, .58, .8):
+                px, py = 4 + (x2 - 4) * t, y1 - 2.4 + (y2 - y1 + 2.4) * t + 1.0 * np.sin(np.pi * t)
+                k.spina(q * px, py, 2.6 - t, 1.8, .55, m.osso, (q * .5, -1, .6))
+        for i in range(6):
+            x, y = 6.6 + i * .25, 7.6 - i * 2.7
+            k.palla(q * x, y, 3.2 - i * .12, 1.5 - i * .1, m.viola_liscio, (1.15, .8, .55))
+            k.palla(q * x, y - .5, 3.8 - i * .12, .55 - i * .03, m.osso, (1, 1.2, .8), seg=10)
     # rottame: una deriva strappata, piantata di sbieco
     k.piastra([(-10.5, -1), (-3.4, -4.6), (-2.6, -9.4), (-5, -8), (-6.4, -10), (-11, -5.6)], 2.2, 3.0, m.latta, .3)
     k.piastra([(-9.6, -2.4), (-7.8, -3.3), (-8.4, -7.6), (-10, -6.2)], 3.0, 3.12, m.ruggine, .1)
@@ -497,45 +509,95 @@ def _palma(k, m, x, y, z, r, giro):
     k.palla(tx, ty, z + 13, r * .14, m.tronco)
 
 
-@soggetto('magnatoll_arm', M_, 130, 40, pxu=3, verso=1, detriti=False)
+def _scudo(k, m, x0, x1, largo, z, alto, mat):
+    """Placca a goccia bombata, punta verso +x, con la costa chiara in mezzo."""
+    l = x1 - x0
+    pts = [(x0 + l * u, v * largo) for u, v in ((0, -.62), (.3, -1.0), (.68, -.66), (1, 0), (.68, .66), (.3, 1.0), (0, .62), (.14, 0))]
+    k.piastra(pts, z, z + alto, mat, 1.2, gonfio=1.0)
+    k.tubo([(x0 + l * .2, 0, z + alto + 1.6), (x0 + l * .6, 0, z + alto + 2.2), (x1 - l * .06, 0, z + alto * .5)], [1.3, 1.1, .2], m.mare_liscio)
+
+
+@soggetto('magnatoll_arm', M_, 36, 48, pxu=4, verso=1, detriti=False, voce=dict(anello=10.5, gomito='magnatoll_elbow'))
 def magnatoll_arm(k):
-    """Il braccio teso fra la spalla e la mano: radice a sinistra."""
+    """Un anello del braccio (spalla a sinistra): il gioco ne infila tanti, sovrapposti, lungo la curva."""
     m = Atollo(k, seme=3)
-    x, r = [-60, -36, -8, 22, 46, 59], [15.5, 14.4, 12, 9.4, 7.6, 7]
-    k.tubo([(a, 0, 0) for a in x], r, m.mare)
-    for i, a in enumerate(range(-52, 56, 15)):
-        t = float(np.interp(a, x, r))
-        k.tubo([(a - 2, -t * .72, t * .62), (a + 2, 0, t * 1.02), (a - 2, t * .72, t * .62)], [.6, 2.2, .6], m.mare_liscio)
-    for a, q in ((-46, .4), (-20, -.5), (10, .45), (34, -.3)):
-        t = float(np.interp(a, x, r))
-        _cirripedi(k, m, [(a, q * t, t * .86, 2.6), (a + 5, q * t * .7, t * .94, 1.7)])
-    _squarcio(k, m, [(-50, -3, 15), (-34, 2, 14.6), (-22, -2, 13.6), (-6, 3, 12), (8, 0, 11), (22, 3, 9.4)], 1.2)
+    k.carne([(-4, 0, -2, 14.5, (1, 1, .72)), (4, 0, -2, 13.5, (1, 1, .72))], m.mare, passo=.8, rilievo=1.0, scala=6)
+    _scudo(k, m, -11, 13, 11.5, 6.5, 3.0, m.mare)
+    for v in (-1, 1):
+        # fascio di muscolo lungo il fianco e, sotto, il ventre chiaro che fa capire che il braccio e' tondo
+        k.tubo([(-10, 10.5 * v, 1), (0, 12.6 * v, 2.5), (10, 10 * v, 1)], [1.4, 3.6, 1.0], m.mare_liscio)
+        k.spina(-3, 12.5 * v, 1, 6.0, 2.2, m.osso, (-.7, v, .1))
+    _cirripedi(k, m, [(-7, 4, 10.5, 1.6)])
 
 
-@soggetto('magnatoll_hand', M_, 66, 70, pxu=3, verso=1, perno=(0, 26), detriti=False)
+@soggetto('magnatoll_elbow', M_, 48, 50, pxu=4, verso=1, detriti=False)
+def magnatoll_elbow(k):
+    """Il gomito: un nodo di roccia e muscolo con lo sperone all'indietro."""
+    m = Atollo(k, seme=5)
+    k.carne([(0, 0, -1, 14, (1.05, 1.0, .8))], m.mare, passo=.8, rilievo=1.4, scala=5)
+    for x, y, r in ((0, 0, 8.2), (-5, 4, 4.8), (4, -5, 4.4), (5, 4, 3.6)):
+        k.bozzi(k.palla(x, y, 8, r, m.roccia, (1, 1, .7), seg=24)[0], 1.2, 2.6)
+    _squarcio(k, m, [(-6, -4, 13), (-1, 1, 15), (6, 2, 12)], .9)
+    for v in (-1, 1):
+        k.spina(-6, 9 * v, 6, 14, 3.8, m.osso, (-.6, .75 * v, .2))
+        k.spina(5, 10 * v, 4, 8, 2.6, m.osso, (.2, v, .2))
+    _corallo(k, m.corallo, -9, 2, 8, 9, 172, 1.3)
+
+
+@soggetto('magnatoll_hand', M_, 78, 84, pxu=4, verso=1, perno=(0, 26), detriti=False, relitto=True)
 def magnatoll_hand(k):
-    """La mano palmata, la parte da colpire: polso in basso (y -26), dita verso +y."""
+    """La mano palmata, la parte da colpire: polso in basso (y -26), dita verso +y, tre falangi e artiglio per dito."""
     m = Atollo(k, seme=7)
-    dita = [(-27, 4), (-15, 25), (2, 31), (18, 25), (29, 5)]
-    pts = [(-9, -14)]
-    for (ax, ay), (bx, by) in zip(dita, dita[1:]):
-        pts += [(ax, ay), ((ax + bx) * .37, (ay + by) * .37)]
-    k.piastra(pts + [dita[-1], (9, -14)], -1, .6, m.velo_mare, .2, gonfio=-.6)
-    k.tubo([(0, -33, -1), (0, -24, 0), (0, -14, 0)], [7.6, 8.8, 11], m.mare)
-    k.carne([(0, -8, 0, 13, (1.15, .95, .6))], m.mare, passo=.9, rilievo=1.2, scala=6)
-    for i, (x, y) in enumerate(dita):
-        k.tubo([(x * .22, -6 + i % 2, 2), (x * .62, y * .55, 5), (x, y, 1)], [5.0, 4.0, 2.4], m.mare_liscio)
-        k.palla(x * .62, y * .55, 6, 3.6, m.mare)
-        dx, dy = x, y + 8
+    # (nocca, mezzo, punta, grosso)
+    dita = [((-10, -4), (-21, 3), (-27, 11), 4.2), ((-8, 2), (-13, 16), (-14, 27), 4.6), ((0, 4), (1, 19), (0, 31), 5.0),
+            ((8, 2), (14, 16), (15, 27), 4.6), ((10, -4), (22, 3), (28, 11), 4.2)]
+    # membrana fra le dita, a smerlo, con le stecche
+    pts = [(-8, -14)]
+    for i, (_a, _b, (cx, cy), _g) in enumerate(dita):
+        pts.append((cx, cy))
+        if i < 4:
+            nx, ny = dita[i + 1][2]
+            pts.append(((cx + nx) * .34, (cy + ny) * .34))
+    k.piastra(pts + [(8, -14)], -3, -1.6, m.velo_mare, .2, gonfio=-.6)
+    for _a, _b, (cx, cy), _g in dita:
+        for d in (-5, 5):
+            k.tubo([(0, -8, -1), (cx * .55 + d * .6, cy * .55, -.6), (cx * .82 + d * .3, cy * .82, -1)], [.9, .6, .2], m.corallo)
+    for i, (a, b, c, g) in enumerate(dita):
+        z = 3 + (2 - abs(i - 2))
+        k.tubo([(a[0] * .4, -9, z - 1), (a[0], a[1], z + 2), (b[0], b[1], z + 3), (c[0], c[1], z)],
+               [g * 1.15, g, g * .8, g * .52], m.mare)
+        for (x, y), r, su in ((a, g * 1.22, 2), (b, g * .98, 3)):      # nocche gonfie con la placca sopra
+            k.palla(x, y, z + su, r, m.mare_liscio, (1, 1, .85))
+            k.palla(x, y, z + su + r * .62, r * .55, m.roccia, (1.1, .9, .6))
+        dx, dy = c[0] - b[0], c[1] - b[1]
         n = np.hypot(dx, dy)
-        k.spina(x - dx / n * 2, y - dy / n * 2, 1.6, 10, 3.0, m.osso, (dx / n, dy / n, -.05))
-    k.anello(0, -6, 7, 6.4, 1.9, m.ventre)
-    k.palla(0, -6, 6, 5.6, m.acido, (1, 1, .6))
-    _cirripedi(k, m, [(-9, -15, 6, 2.6), (-5, -19, 7, 1.8), (9, -12, 7, 2.0)])
-    _corallo(k, m.corallo, 9, -19, 5, 7, 20, 1.2)
+        dx, dy = dx / n, dy / n
+        k.anello(c[0], c[1], z + .5, g * .55, g * .22, m.ventre)
+        # artiglio a uncino, in tre punti
+        k.tubo([(c[0], c[1], z + .5), (c[0] + dx * 5, c[1] + dy * 5, z + 2), (c[0] + dx * 9 - dy * 2.2 * np.sign(c[0] or 1) * -1, c[1] + dy * 9, z - 1)],
+               [g * .56, g * .36, .15], m.osso)
+    # dorso: placche, gemma nel collare, polso corazzato
+    k.carne([(0, -8, 0, 13.5, (1.15, .95, .62)), (0, -19, -1, 9.5, (1, 1, .7))], m.mare, passo=.8, rilievo=1.2, scala=6)
+    for x, y, r, a in ((-10, -7, 6.4, 150), (10, -7, 6.4, 30), (0, 2, 6.0, 90)):
+        t = np.radians(a)
+        c, s = np.cos(t), np.sin(t)
+        k.piastra([(x + c * u * r - s * v * r, y + s * u * r + c * v * r) for u, v in ((-.8, -.8), (.2, -.9), (1.2, 0), (.2, .9), (-.8, .8))],
+                  5, 8, m.mare, 1.4, gonfio=1.0)
+    k.anello(0, -8, 10, 7.2, 2.2, m.ventre)
+    for a in range(0, 360, 45):
+        t = np.radians(a)
+        k.palla(np.cos(t) * 7.2, -8 + np.sin(t) * 7.2, 12, 1.1, m.roccia)
+    k.palla(0, -8, 9, 5.8, m.acido, (1, 1, .7))
+    k.palla(0, -8, 12.6, 2.4, k.lucido('#123018', .05), (.5, 1.35, .5))      # la pupilla: la mano guarda
+    for y, r in ((-18, 10.4), (-24, 9.2)):
+        k.tubo([(-r, y + 2.5, 2), (-r * .5, y - 1, 7.5), (0, y - 2.2, 8.8), (r * .5, y - 1, 7.5), (r, y + 2.5, 2)], [1.2, 2.3, 2.5, 2.3, 1.2], m.mare_liscio)
+    for v in (-1, 1):
+        k.spina(9 * v, -18, 4, 9, 2.8, m.osso, (v, -.6, .2))
+    _cirripedi(k, m, [(-6, -16, 9, 2.0), (6, -20, 8, 1.6)])
+    _corallo(k, m.corallo, 10, -14, 6, 8, 10, 1.2)
 
 
-@soggetto('magnatoll_lure', M_, 50, 92, pxu=3, verso=1, perno=(-14, -32), detriti=False)
+@soggetto('magnatoll_lure', M_, 50, 92, pxu=3, verso=1, perno=(-14, -32), detriti=False, relitto=True)
 def magnatoll_lure(k):
     """La lanterna che pende dalla fronte: attacco in alto a sinistra, sfera in basso."""
     m = Atollo(k, seme=9)
@@ -551,11 +613,34 @@ def magnatoll_lure(k):
         k.tubo([(x, -31, 8), (x + 1.5, -31 - l * .5, 7), (x - .5, -31 - l, 6)], [1.2, .8, .2], m.corallo)
 
 
+@soggetto('magnatoll_volcano', M_, 54, 54, pxu=4, verso=1, detriti=False, relitto=True)
+def magnatoll_volcano(k):
+    """Il vulcano che cresce nella laguna: cono di roccia a gradoni, colate e cratere acceso. E' una parte che si rompe."""
+    m = Atollo(k, seme=13)
+    q = np.random.default_rng(17)
+    for raggio, z0, z1 in ((20, 0, 8), (16, 8, 15), (12, 15, 21), (9, 21, 26)):
+        orlo = q.uniform(.86, 1.14, 18)
+        k.piastra([(np.cos(t) * raggio * o, np.sin(t) * raggio * o) for t, o in zip(np.linspace(0, 2 * np.pi, 18, endpoint=False), orlo)],
+                  z0, z1, m.roccia, 1.6, alto=.82)
+    k.anello(0, 0, 27, 6.6, 2.6, m.roccia)
+    k.palla(0, 0, 25.5, 5.6, m.acido, (1, 1, .45))
+    for a, l in ((20, 1.0), (105, .8), (170, .95), (235, .7), (315, .9)):
+        t = np.radians(a)
+        c, d = np.cos(t), np.sin(t)
+        k.tubo([(c * 6, d * 6, 28), (c * 11 - d * 2, d * 11 + c * 2, 22), (c * 15, d * 15, 16), (c * 21 * l + d * 2, d * 21 * l - c * 2, 8)], [2.2, 1.9, 1.4, .4], m.acido)
+        b = t + .55
+        k.spina(np.cos(b) * 14, np.sin(b) * 14, 10, 11, 3.4, m.roccia, (np.cos(b) * .5, np.sin(b) * .5, .8))
+    for a, mat in ((60, m.corallo), (205, m.rosa), (280, m.giallo)):
+        t = np.radians(a)
+        _corallo(k, mat, np.cos(t) * 18, np.sin(t) * 18, 5, 7, a, 1.2)
+
+
 @soggetto('magnatoll', M_, 226, 244, pxu=3, verso=1, detriti=False,
           voce=dict(parti=[[42, 75, 14]], nucleo=[0, 72, 20]),
           rig=[dict(sprite='glow_green', x=0, y=-44, z=6, scala=3.0, moto='pulsa', ritmo=.32, ampiezza=.10, somma=True),
                dict(sprite='glow_green', x=0, y=72, z=6, scala=3.0, moto='pulsa', ritmo=.7, ampiezza=.14, somma=True),
-               dict(sprite='magnatoll_lure', x=22, y=22, z=14, moto='ondeggia', ritmo=.22, ampiezza=5, parte=4)])
+               dict(sprite='magnatoll_lure', x=22, y=22, z=14, moto='ondeggia', ritmo=.22, ampiezza=5, parte=4, morto='magnatoll_lure_dead'),
+               dict(sprite='magnatoll_volcano', x=0, y=-50, z=34, parte=5, morto='magnatoll_volcano_dead')])
 def magnatoll(k):
     """Una bestia d'abisso che porta un atollo sulla schiena: l'isola che dormiva li' da sempre era lei. Quattro braccia palmate,
     fauci larghe da pescatrice, una lanterna sulla fronte. Niente dinosauri in piedi e niente creste a foglia: deve essere solo nostra."""
@@ -720,13 +805,30 @@ def _ali_regina():
     return out
 
 
+@soggetto('queen_sac', M_, 44, 44, pxu=4, verso=1, detriti=False, relitto=True)
+def queen_sac(k):
+    """La sacca delle uova sul dorso: grappolo lucido con l'embrione acceso dentro, legato da filamenti."""
+    m = Mut(k, seme=21)
+    k.carne([(0, 0, -2, 13, (1.1, 1.15, .6))], m.viola, passo=.7, rilievo=1.4, scala=4)
+    for x, y, r in ((0, 0, 8), (-10, 6, 5.6), (10, 5, 5.8), (-8, -9, 5.2), (9, -9, 5.4), (0, 12.6, 4.6), (0, -13.4, 4.4)):
+        z = 8 if r > 6 else 5
+        k.palla(x, y, z + r * .5, r * .5, k.acceso('#8dff34', .9, '#f4ffc0'), (1, 1.3, 1))
+        k.palla(x, y, z + r * .2, r, k.velo('#d8ff9a', .38, .12))
+        k.anello(x, y, z - 1.2, r * .95, .9, m.viola_liscio)
+    for a in range(20, 380, 60):
+        t = np.radians(a)
+        c, s = np.cos(t), np.sin(t)
+        k.tubo([(c * 8, s * 8, 12), (c * 15 - s * 3, s * 15 + c * 3, 8), (c * 20, s * 20, 1)], [1.6, 1.0, .3], m.bile_liscia)
+
+
 @soggetto('queen', M_, 96, 150, pxu=3, verso=1, detriti=True,
           voce=dict(parti=[[-40, -14, 14], [40, -14, 14], [-34, 22, 13], [34, 22, 13]], nucleo=[0, 44, 17]),
           rig=[dict(sprite='queen_abdomen', x=0, y=-19, moto='ondeggia', ritmo=.45, ampiezza=7, sotto=True)]
           + coppia('queen_leg', 17, -4, angolo=-30, sfasa=.5, scala=.95, moto='ondeggia', ritmo=.8, ampiezza=8, sotto=True)
           + coppia('queen_leg', 17, 9, angolo=8, fase=.3, sfasa=.5, moto='ondeggia', ritmo=.8, ampiezza=8, sotto=True)
           + coppia('queen_leg', 13, 22, angolo=52, fase=.6, sfasa=.5, scala=.85, moto='ondeggia', ritmo=.8, ampiezza=8, sotto=True)
-          + _ali_regina())
+          + _ali_regina()
+          + [dict(sprite='queen_sac', x=0, y=-45, z=30, parte=4, morto='queen_sac_dead')])
 def queen(k):
     """La regina dell'alveare: testa incoronata e torace corazzato di rottami. Le ali sono le parti da abbattere."""
     m = Mut(k, seme=4)
@@ -805,18 +907,30 @@ def king_claw(k):
     _cirripedi(k, m, [(8, -16, 7, 2.2), (11.4, -12.6, 6.6, 1.4), (-13, 2, 7, 1.7)])
 
 
-@soggetto('king_arm', M_, 90, 20, pxu=3, verso=1, detriti=False)
+@soggetto('king_arm', M_, 32, 38, pxu=4, verso=1, detriti=False, voce=dict(anello=9.0, gomito='king_elbow'))
 def king_arm(k):
-    """Il braccio corazzato teso fra lo scafo e la chela: radice a sinistra."""
+    """Un anello del braccio corazzato (scafo a sinistra): il gioco ne infila tanti fino alla chela."""
     m = Mut(k, seme=10)
-    k.tubo([(-40, 0, 0), (0, 0, 0), (40, 0, 0)], [4.8, 4.4, 3.8], m.viola_liscio)
-    for x, lungo, r, mat in ((-27, 25, 7.6, m.viola), (0, 25, 7.0, m.bile), (26, 23, 6.4, m.viola)):
-        k.palla(x, 0, 1, 1.0, mat, (lungo / 2 + 1, r, r * .8))
-        for q in (1, -1):
-            k.spina(x, q * r * .72, 3, 4.6, 1.7, m.osso, (.7, q, .1))
-        k.palla(x, 0, r * .8 + .6, 1.7, m.acido, (1.8, 1, .5))
-    for x in (-13.5, 13.5):
-        k.anello(x, 0, 0, 5.0, 1.5, m.osso, asse='x')
+    k.carne([(-4, 0, -2, 9.5, (1, 1, .75)), (3, 0, -2, 9, (1, 1, .75))], m.viola, passo=.7, rilievo=1.0, scala=5)
+    pts = [(-8, -7.6), (-1, -9.4), (5, -6.4), (10, 0), (5, 6.4), (-1, 9.4), (-8, 7.6), (-5, 0)]
+    k.piastra(pts, 4, 7.4, m.bile, 1.2, gonfio=1.0)
+    k.tubo([(-6, 0, 9.6), (1, 0, 10.4), (8, 0, 7.6)], [1.1, 1.0, .2], m.osso)
+    for q in (-1, 1):
+        k.tubo([(-8, 8 * q, 1), (0, 9.6 * q, 2.4), (8, 7.6 * q, 1)], [1.2, 2.8, .9], m.viola_liscio)
+        k.spina(-2, 9.6 * q, 2, 6.4, 2.0, m.osso, (-.6, q, .1))
+    k.palla(1.5, 4.6, 8.4, 1.5, m.acido)
+
+
+@soggetto('king_elbow', M_, 36, 38, pxu=4, verso=1, detriti=False)
+def king_elbow(k):
+    """Il gomito del Re Annegato: un nodo d'osso con la lamiera inchiodata sopra."""
+    m = Mut(k, seme=14)
+    k.carne([(0, 0, -1, 10.5, (1.05, 1, .8))], m.viola, passo=.7, rilievo=1.2, scala=5)
+    k.anello(0, 0, 5.4, 7.2, 2.0, m.osso)
+    _lamiera(k, m, [(-6, -4.6), (3.6, -6), (6.4, 3), (-3.6, 6)], 7, 9.6, m.ruggine)
+    for q in (-1, 1):
+        k.spina(-4, 7.6 * q, 5, 10, 2.8, m.osso, (-.6, .75 * q, .2))
+    _cirripedi(k, m, [(3, 4, 10, 1.6)])
 
 
 @soggetto('king_leg', M_, 52, 28, pxu=3, verso=1, perno=(-21, 0), detriti=False)
