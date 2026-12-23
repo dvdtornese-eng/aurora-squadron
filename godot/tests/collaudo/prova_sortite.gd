@@ -39,6 +39,7 @@ func _vai() -> void:
 	_boss()
 	_stelle()
 	_profilo()
+	_prova()
 	await _partita()
 	print("%s: %d difetti" % ["ERRORI" if _difetti else "TUTTO BENE", _difetti])
 	quit(1 if _difetti else 0)
@@ -447,6 +448,27 @@ func _profilo() -> void:
 	for id in range(1, Sorties.COUNT + 1):
 		p.record_sortie(id, 1, 10)
 	_regola(p.next_sortie() == Sorties.last(), "Finite tutte, si resta sull'ultima", p.next_sortie())
+
+
+## Il modo di prova delle impostazioni: tutto aperto, niente scritto, e spegnendolo torna tutto com'era.
+func _prova() -> void:
+	var p := root.get_node("Profile")
+	var imp := root.get_node("Settings")
+	var prima: bool = imp.unlock_all
+	_pulisci()
+	p.load_from(SAVE)
+	imp.unlock_all = true
+	_regola(p.sortie_open(Sorties.last()) and Campaign.ORDER.all(func(n: int) -> bool: return p.is_open(n)), "In prova è aperto tutto", p.next_sortie())
+	p.record_sortie(5, 3, 5000)
+	p.reach_stage(7, {"stage": 7, "points": 1})
+	p.add_coins(50)
+	p.add_career(50)
+	_regola(p.sortie_stars.is_empty() and p.stage_reached == 1 and p.checkpoint.is_empty() and p.total_coins == 0 and p.career == 0,
+			"In prova non si scrive niente", [p.sortie_stars, p.stage_reached, p.total_coins])
+	imp.unlock_all = false
+	_regola(not p.sortie_open(Sorties.last()) and not p.is_open(Campaign.STAGE_COUNT), "Spenta la prova si torna com'era", p.stage_reached)
+	imp.unlock_all = prima
+	_pulisci()
 
 
 func _partita() -> void:

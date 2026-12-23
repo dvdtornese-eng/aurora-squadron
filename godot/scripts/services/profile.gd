@@ -182,6 +182,8 @@ func grade() -> int:
 
 ## Aggiunge punti alla carriera. Il salvataggio lo fa chi chiama, insieme alle monete.
 func add_career(points: int) -> void:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return
 	career += maxi(0, points)
 
 
@@ -229,6 +231,8 @@ func select_difficulty(id: StringName) -> void:
 ## Registra una partita finita. Restituisce true se è un nuovo primato di punti. Le monete le conta `add_coins`.
 ## `line` è la riga dello stesso volo, se questa partita è ripartita dal boss: delle due resta la migliore.
 func record_run(run: Dictionary, line: Dictionary = {}) -> bool:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return false
 	var record: bool = run.score > best_score
 	best_score = maxi(best_score, run.score)
 	best_distance = maxi(best_distance, run.distance)
@@ -250,6 +254,8 @@ func record_run(run: Dictionary, line: Dictionary = {}) -> bool:
 
 ## Registra una partita a ondate. Vero se è un nuovo primato di ondate o di punti. Non tocca i primati della campagna.
 func record_survival(run: Dictionary) -> bool:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return false
 	var record: bool = run.wave > survival.wave or run.score > survival.score
 	survival.wave = maxi(survival.wave, run.wave)
 	survival.score = maxi(survival.score, run.score)
@@ -261,6 +267,8 @@ func record_survival(run: Dictionary) -> bool:
 
 ## Registra una sortita; `stars` è 0 se è persa. Restituisce quante stelle sono nuove. Della campagna non tocca niente.
 func record_sortie(id: int, stars: int, points: int) -> int:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return 0
 	var had: int = sortie_stars.get(id, 0)
 	if stars > 0:
 		sortie_stars[id] = maxi(had, stars)
@@ -271,6 +279,8 @@ func record_sortie(id: int, stars: int, points: int) -> int:
 
 ## La prima è sempre aperta, ogni altra si apre vincendo quella prima sulla mappa. Una già vinta non si richiude mai.
 func sortie_open(id: int) -> bool:
+	if Settings.unlock_all:
+		return true
 	var prior := Sorties.before(id)
 	return prior == 0 or sortie_stars.get(prior, 0) > 0 or sortie_stars.get(id, 0) > 0
 
@@ -295,6 +305,8 @@ func missions_cleared() -> int:
 ## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti,
 ## né, a parità di punti, il boss già raggiunto.
 func reach_stage(n: int, state: Dictionary) -> void:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return
 	stage_reached = maxi(stage_reached, n)
 	var kept: int = checkpoint.get("stage", 0)
 	var more := int(state.points) - int(checkpoint.get("points", 0))
@@ -310,10 +322,14 @@ func chapter_done(n: int) -> bool:
 
 ## Si può scegliere dalla mappa: i quadri raggiunti e i bonus dei capitoli finiti.
 func is_open(stage: int) -> bool:
+	if Settings.unlock_all:
+		return true
 	return chapter_done(Campaign.chapter_of(stage)) if Campaign.is_bonus(stage) else stage <= stage_reached
 
 
 func add_coins(n: int) -> void:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return
 	total_coins += n
 
 
@@ -342,12 +358,16 @@ func buy_upgrade(id: StringName) -> bool:
 
 
 func record_stage(n: int, points: int) -> void:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return
 	if points > stage_best.get(n, 0):
 		stage_best[n] = points
 		save()
 
 
 func record_mission(n: int, saved: int) -> void:
+	if Settings.unlock_all:      # in prova non si scrive niente nei progressi
+		return
 	if saved > mission_best.get(n, 0):
 		mission_best[n] = saved
 		save()
