@@ -15,6 +15,7 @@ enum Rule {
 	MOST,        ## il numero più alto
 	MOST_EACH,   ## il più alto, voce per voce
 	EVER,        ## vero se lo è stato una volta
+	UNION,       ## l'elenco di tutti e due
 	SUM,         ## somma delle parti di ogni dispositivo
 	LAST,        ## l'ultima scelta
 	LAST_EACH,   ## l'ultima scelta, voce per voce e dentro ogni voce
@@ -25,6 +26,7 @@ const RULES: Dictionary[String, Rule] = {
 	"version": Rule.MOST, "stage_reached": Rule.MOST, "best_score": Rule.MOST, "best_distance": Rule.MOST, "best_combo": Rule.MOST,
 	"stage_best": Rule.MOST_EACH, "mission_best": Rule.MOST_EACH, "sortie_stars": Rule.MOST_EACH, "sortie_best": Rule.MOST_EACH, "upgrades": Rule.MOST_EACH,
 	"tutorial_done": Rule.EVER, "campaign_won": Rule.EVER,
+	"scenes_seen": Rule.UNION,
 	"runs_played": Rule.SUM, "total_coins": Rule.SUM, "career": Rule.SUM,
 	"pilot": Rule.LAST, "difficulty": Rule.LAST, "garage": Rule.LAST_EACH,
 	"coins_spent": Rule.OWN, "survival": Rule.OWN, "top_runs": Rule.OWN, "checkpoint": Rule.OWN, "pace": Rule.OWN, "fleet": Rule.OWN,
@@ -69,6 +71,8 @@ static func merge(base: Dictionary, mine: Dictionary, theirs: Dictionary) -> Dic
 				out[key] = _most_each(m[key], t.get(key, {}))
 			Rule.EVER:
 				out[key] = m[key] or t.get(key, false)
+			Rule.UNION:
+				out[key] = m[key] + t.get(key, []).filter(func(one: Variant) -> bool: return one not in m[key])
 			Rule.LAST:
 				out[key] = _last(b.get(key), m[key], t.get(key))
 			Rule.LAST_EACH:

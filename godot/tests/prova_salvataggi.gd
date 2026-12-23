@@ -48,7 +48,7 @@ func _run() -> void:
 		_check(false, "manca il collegamento all'account")
 		quit(1)
 		return
-	for one: Callable in [_every_field_has_a_rule, _first_meeting, _choices, _spending, _offline, _lost_answer, _both_at_once, _in_flight,
+	for one: Callable in [_every_field_has_a_rule, _first_meeting, _choices, _scenes, _spending, _offline, _lost_answer, _both_at_once, _in_flight,
 			_resume_point, _erase, _erase_alone, _two_people, _signed_out, _newer_game, _spoiled, _settings_shared, _quiet]:
 		_clean()
 		_site = load("res://tests/sito_finto.gd").new()
@@ -157,6 +157,18 @@ func _choices() -> void:
 	await _mac.sync()
 	_check(_mac.profile.garage.is_empty(), "tornare all'aereo di serie vale anche sull'altro")
 	_check(_mac.profile.difficulty == &"ace", "la difficoltà cambia anche sull'altro")
+
+
+## Una scena vista sul Mac non riparte sull'iPhone.
+func _scenes() -> void:
+	await _pair()
+	var all: Array = SceneBook.all()
+	_mac.profile.see_scene(all[1])
+	_phone.profile.see_scene(all[0])
+	await _mac.sync()
+	await _phone.sync()
+	await _mac.sync()
+	_check(_mac.profile.scenes_seen.size() == 2 and _phone.profile.scenes_seen.size() == 2, "le scene viste sono quelle di tutti e due: %s" % [_mac.profile.scenes_seen])
 
 
 func _spending() -> void:

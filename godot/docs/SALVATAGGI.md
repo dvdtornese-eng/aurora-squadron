@@ -20,6 +20,7 @@ di ripresa, pilota, difficoltà, aerei dipinti e le preferenze che riguardano la
 | monete spese | il prezzo dei potenziamenti che si hanno: lo stesso acquisto fatto su due dispositivi si paga una volta |
 | pilota, difficoltà, ogni pezzo dell'allestimento, preferenze | vince chi ha cambiato dall'ultima unione; se hanno cambiato tutti e due, il dispositivo che unisce |
 | punto di ripresa | come sopra, ma se hanno giocato tutti e due resta il più lontano |
+| scene della storia già viste | quelle viste su uno qualsiasi dei due |
 | migliori partite | le dieci migliori di tutti |
 
 - **Azzerare** vale su ogni dispositivo collegato («era»), anche per ciò che uno di loro aveva fatto senza rete. Un dispositivo mai collegato, se si
