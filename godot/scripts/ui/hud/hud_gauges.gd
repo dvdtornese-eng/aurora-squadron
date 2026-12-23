@@ -1,7 +1,7 @@
 class_name HudGauges
 extends Control
 ## Strumenti in alto: aerei rimasti, scudo, mitragliatrici, punteggio, rotta verso il boss, barra del boss, combo.
-## Tutto disegnato qui, in un solo nodo: poche istruzioni alla scheda grafica.
+## Fondo, cartucce e rotta cambiano di rado e hanno molte forme: stanno in nodi loro, che si ridisegnano solo quando serve.
 
 const LIFE := 58.0
 ## Spazio per metà del punteggio più lungo («1,234,567»): lì le icone degli aerei non arrivano.
@@ -29,11 +29,25 @@ var _life_t := 0.0
 var _last_lives := 0
 var _t := 0.0
 var _digits: Font
+var _shade := Control.new()
+var _guns := Control.new()
+var _route := Control.new()
+## Che cosa mostrano adesso: se non cambia, non si ridisegnano.
+var _guns_shown := []
+var _route_shown := []
+var _shaded := Vector2.INF
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_digits = UiStyle.spaced(UiStyle.DIGITS, 1)
+	for part: Control in [_shade, _guns, _route]:
+		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(part)
+	_shade.show_behind_parent = true
+	_shade.draw.connect(func() -> void: UiStyle.shade(_shade, Rect2(centre - 540.0, 0, 1080.0, top + 210.0), Color(UiStyle.NAVY, 0.55), Color(UiStyle.NAVY, 0.0)))
+	_guns.draw.connect(_draw_cartridges)
+	_route.draw.connect(_draw_route)
 
 
 func bind(s: Sim) -> void:
@@ -73,13 +87,27 @@ func _process(delta: float) -> void:
 		_boss_ghost = 1.0
 		_last_hp = 1.0
 	queue_redraw()
+	_refresh()
+
+
+func _refresh() -> void:
+	var guns := [sim.gun_level(), left, top]
+	if guns != _guns_shown:
+		_guns_shown = guns
+		_guns.queue_redraw()
+	_route.visible = sim.boss == null and sim.survival == null and sim.phase != Sim.Phase.TUTORIAL
+	if _shaded != Vector2(centre, top):
+		_shaded = Vector2(centre, top)
+		_shade.queue_redraw()
+	var route := [roundi(_along()), _target_color(), centre, top]
+	if route != _route_shown:
+		_route_shown = route
+		_route.queue_redraw()
 
 
 func _draw() -> void:
 	if sim == null:
 		return
-	var field := Rect2(centre - 540.0, 0, 1080.0, top + 210.0)
-	UiStyle.shade(self, field, Color(UiStyle.NAVY, 0.55), Color(UiStyle.NAVY, 0.0))
 	_draw_lives()
 	_draw_guns()
 	_draw_score()
@@ -87,8 +115,6 @@ func _draw() -> void:
 		_draw_boss()
 	elif sim.survival != null:
 		_draw_wave()
-	elif sim.phase != Sim.Phase.TUTORIAL:
-		_draw_route()
 	if sim.survival != null and sim.survival.state != Survival.State.BREAK:
 		_draw_powers()
 	if _combo_shown():
@@ -126,30 +152,37 @@ func _draw_lives() -> void:
 		draw_rect(Rect2(left + 2.0, top + 64.0, (w - 4.0) * k, 6.0), Color.WHITE if low else UiStyle.SKY)
 
 
-## Sei cartucce: quante mitragliatrici sparano adesso. La riga sotto è il tempo del potenziamento.
+## La riga sotto le cartucce è il tempo del potenziamento.
 func _draw_guns() -> void:
-	var y := top + 86.0
-	var gun := sim.gun_level()
-	for i in K.MAX_GUN:
-		_cartridge(Vector2(left + 4.0 + i * 27.0, y), i < gun)
 	if sim.boost > 0:
+		var y := top + 86.0
 		var k := clampf(sim.boost_t / sim.boost_time, 0.0, 1.0)
 		var low := sim.boost_t < 4.0 and fposmod(_t * 4.0, 1.0) > 0.5
 		draw_rect(Rect2(left, y + 58.0, 162.0, 9.0), Color(UiStyle.NAVY, 0.6))
 		draw_rect(Rect2(left + 2.0, y + 60.0, 158.0 * k, 5.0), UiStyle.RED if low else UiStyle.YELLOW)
 
 
-func _cartridge(at: Vector2, on: bool) -> void:
+## Sei cartucce: quante mitragliatrici sparano adesso.
+func _draw_cartridges() -> void:
+	if sim == null:
+		return
+	var shapes := Shapes.new()
+	for i in K.MAX_GUN:
+		_cartridge(shapes, Vector2(left + 4.0 + i * 27.0, top + 86.0), i < sim.gun_level())
+	shapes.flush(_guns)
+
+
+func _cartridge(shapes: Shapes, at: Vector2, on: bool) -> void:
 	var tip := PackedVector2Array([at + Vector2(3, 18), at + Vector2(5, 7), at + Vector2(9, 0), at + Vector2(13, 7), at + Vector2(15, 18)])
 	if on:
-		draw_rect(Rect2(at + Vector2(2, 3), Vector2(18, 50)), Color(UiStyle.NAVY, 0.45))
-		draw_colored_polygon(tip, Color("c0683c"))
-		draw_rect(Rect2(at + Vector2(1, 18), Vector2(16, 27)), Color("d9a83f"))
-		draw_rect(Rect2(at + Vector2(4, 18), Vector2(4, 27)), Color("ffe9a6"))
-		draw_rect(Rect2(at + Vector2(0, 46), Vector2(18, 5)), Color("a97a26"))
+		shapes.rect(Rect2(at + Vector2(2, 3), Vector2(18, 50)), Color(UiStyle.NAVY, 0.45))
+		shapes.polygon(tip, Color("c0683c"))
+		shapes.rect(Rect2(at + Vector2(1, 18), Vector2(16, 27)), Color("d9a83f"))
+		shapes.rect(Rect2(at + Vector2(4, 18), Vector2(4, 27)), Color("ffe9a6"))
+		shapes.rect(Rect2(at + Vector2(0, 46), Vector2(18, 5)), Color("a97a26"))
 	else:
-		draw_colored_polygon(tip, Color(UiStyle.NAVY, 0.5))
-		draw_rect(Rect2(at + Vector2(1, 18), Vector2(16, 33)), Color(UiStyle.NAVY, 0.5))
+		shapes.polygon(tip, Color(UiStyle.NAVY, 0.5))
+		shapes.rect(Rect2(at + Vector2(1, 18), Vector2(16, 33)), Color(UiStyle.NAVY, 0.5))
 
 
 func _draw_score() -> void:
@@ -163,24 +196,40 @@ func _draw_score() -> void:
 	UiStyle.text(self, _digits, Vector2(centre + 56.0, top + 116.0), str(sim.coin_count), 38, UiStyle.YELLOW, HORIZONTAL_ALIGNMENT_LEFT, 12)
 
 
+## Quanta rotta è già fatta, nella misura del disegno.
+func _along() -> float:
+	return ROUTE_W * clampf(sim.progress(), 0.0, 1.0)
+
+
+func _target_color() -> Color:
+	return UiStyle.RED if sim.phase != Sim.Phase.WARN or fposmod(_t * 3.0, 1.0) > 0.5 else UiStyle.YELLOW
+
+
 func _draw_route() -> void:
+	if sim == null:
+		return
 	var y := top + 146.0
 	var a := centre - ROUTE_W / 2.0
-	var k := clampf(sim.progress(), 0.0, 1.0)
-	draw_line(Vector2(a, y), Vector2(a + ROUTE_W, y), Color(UiStyle.NAVY, 0.6), 12.0, true)
+	var done := _along()
+	var shapes := Shapes.new()
+	shapes.strip([Vector2(a, y), Vector2(a + ROUTE_W, y)], Color(UiStyle.NAVY, 0.6), 12.0)
 	for i in 24:
-		if (i + 0.5) / 24.0 > k:
+		if (i + 0.5) / 24.0 > done / ROUTE_W:
 			var x := a + (i + 0.25) * ROUTE_W / 24.0
-			draw_line(Vector2(x, y), Vector2(x + ROUTE_W / 48.0, y), Color(UiStyle.CREAM, 0.55), 4.0)
-	draw_line(Vector2(a, y), Vector2(a + ROUTE_W * k, y), UiStyle.BRASS, 6.0, true)
+			shapes.rect(Rect2(x, y - 2.0, ROUTE_W / 48.0, 4.0), Color(UiStyle.CREAM, 0.55))
+	if done > 0.0:
+		shapes.strip([Vector2(a, y), Vector2(a + done, y)], UiStyle.BRASS, 6.0)
 	# Il bersaglio in fondo alla rotta.
 	var e := Vector2(a + ROUTE_W + 24.0, y)
-	var hot := UiStyle.RED if sim.phase != Sim.Phase.WARN or fposmod(_t * 3.0, 1.0) > 0.5 else UiStyle.YELLOW
-	draw_circle(e, 15.0, Color(UiStyle.NAVY, 0.6), true, -1.0, true)
-	draw_arc(e, 11.0, 0, TAU, 24, hot, 4.0, true)
-	draw_circle(e, 4.0, hot, true, -1.0, true)
-	var p := Vector2(a + ROUTE_W * k, y)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(20, 0), p + Vector2(-10, -13), p + Vector2(-4, 0), p + Vector2(-10, 13)]), UiStyle.YELLOW)
+	var hot := _target_color()
+	shapes.disc(e, 15.0, Color(UiStyle.NAVY, 0.6))
+	shapes.arc(e, 11.0, 0.0, TAU, 24, hot, 4.0)
+	shapes.disc(e, 4.0, hot)
+	var p := Vector2(a + done, y)
+	# La freccia ha la coda rientrante: due triangoli.
+	for side: float in [-13.0, 13.0]:
+		shapes.polygon([p + Vector2(20, 0), p + Vector2(-10, side), p + Vector2(-4, 0)], UiStyle.YELLOW)
+	shapes.flush(_route)
 
 
 ## Al posto della rotta: a che ondata si è, quanti zombie mancano, e in pausa quanto manca alla prossima.

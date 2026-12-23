@@ -76,6 +76,7 @@ func _ready() -> void:
 	move_child(scenery, 0)
 	air_actors.add_sibling(rags)
 	rags.get_parent().move_child(rags, air_actors.get_index())
+	rags.z_index = falling.z_index
 	boss_show.setup(shadows, air, air_actors)
 	twists.view = func() -> Rect2: return Rect2(camera.position - visible_field() / 2.0, visible_field()).grow(8.0)
 	air_actors.add_sibling(twists)
@@ -309,7 +310,7 @@ func _on_stage_started(_n: int) -> void:
 	boss_show.prepare(sim.stage)
 	_loader = null
 	player = PlayerView.new().setup(sim, shadows)
-	player.z_index = 1      # il giocatore si vede sempre, anche dentro al fumo
+	player.z_index = 1 - air_actors.z_index      # il giocatore si vede sempre, anche dentro al fumo
 	air_actors.add_child(player)
 	_weather = &""
 	auto_quality.restart()
@@ -567,7 +568,7 @@ func _on_enemy_added(e: Enemy) -> void:
 		air_actors.add_child(v)
 	else:
 		v = AircraftView.new().setup(e.id, shadows, 1.35 if e.kind == Enemy.Kind.BOMBER else 1.0)
-		air_actors.add_child(v)
+		(v as AircraftView).join(air_actors)
 	v.position = Vector2(e.x, e.y)
 	_views[e.uid] = v
 	if e.under and v is AircraftView:      # uno zombie che risale

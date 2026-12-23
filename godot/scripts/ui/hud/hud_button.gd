@@ -106,24 +106,27 @@ func _draw() -> void:
 	if symbol != null:
 		var s := r * (1.16 if count >= 0 else 0.86)
 		draw_texture_rect(symbol, Rect2(-s / 2.0, -s / 2.0 - (r * 0.1 if count >= 0 else 0.0), s, s), false, Color(0.5, 0.55, 0.6, 0.55) if off else (Color.WHITE if count >= 0 else UiStyle.CREAM))
+	var shapes := Shapes.new()
 	if maximum > 0:
 		# Tacche attorno alla ghiera: quante se ne possono portare e quante ce ne sono.
 		var span := deg_to_rad(214.0)
 		var one := span / maximum
 		for i in maximum:
 			var a := PI / 2.0 + (TAU - span) / 2.0 + one * i + 0.05
-			draw_arc(Vector2.ZERO, r * 0.82, a, a + one - 0.10, 12, Color(UiStyle.NAVY, 0.8), 15.0, true)
+			shapes.arc(Vector2.ZERO, r * 0.82, a, a + one - 0.10, 12, Color(UiStyle.NAVY, 0.8), 15.0)
 			if i < count:
-				draw_arc(Vector2.ZERO, r * 0.82, a + 0.015, a + one - 0.115, 12, UiStyle.YELLOW, 9.0, true)
+				shapes.arc(Vector2.ZERO, r * 0.82, a + 0.015, a + one - 0.115, 12, UiStyle.YELLOW, 9.0)
 	if charge >= 0.0:
-		draw_arc(Vector2.ZERO, r * 0.82, 0.0, TAU, 56, Color(UiStyle.NAVY, 0.8), 15.0, true)
+		shapes.arc(Vector2.ZERO, r * 0.82, 0.0, TAU, 56, Color(UiStyle.NAVY, 0.8), 15.0)
 		if charge > 0.0:
-			draw_arc(Vector2.ZERO, r * 0.82, -PI / 2.0, -PI / 2.0 + TAU * minf(charge, 1.0), 56, tint if charge < 1.0 else UiStyle.YELLOW, 11.0, true)
+			shapes.arc(Vector2.ZERO, r * 0.82, -PI / 2.0, -PI / 2.0 + TAU * minf(charge, 1.0), 56, tint if charge < 1.0 else UiStyle.YELLOW, 11.0)
 	if count >= 0:
 		var at := Vector2(0, r * 0.74)
-		draw_circle(at, 34.0, Color(UiStyle.NAVY, 0.92), true, -1.0, true)
-		draw_arc(at, 34.0, 0, TAU, 32, Color("7c919f"), 4.0, true)
+		shapes.disc(at, 34.0, Color(UiStyle.NAVY, 0.92))
+		shapes.arc(at, 34.0, 0, TAU, 32, Color("7c919f"), 4.0)
+		shapes.flush(self)
 		UiStyle.text(self, UiStyle.BOLD, at + Vector2(0, 17), str(count), 50, UiStyle.RED if off else UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
+	shapes.flush(self)
 	draw_set_transform(Vector2.ZERO)
 	if hint != null:
 		Glyph.draw(self, Vector2(c.x, -30.0), hint, 50.0)

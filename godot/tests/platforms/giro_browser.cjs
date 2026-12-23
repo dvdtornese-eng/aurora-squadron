@@ -71,7 +71,7 @@ gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
 	requestAnimationFrame(draw);
 })();`;
 
-const run = (...command) => execFileSync(command[0], command.slice(1), { encoding: 'utf8', maxBuffer: 64 << 20 });
+const run = (...command) => execFileSync(command[0], command.slice(1), { encoding: 'utf8' });
 // La foto al telefono simulato può durare un minuto: intanto il sito deve continuare a rispondere.
 const later = (...command) => new Promise((resolve, reject) => { execFile(command[0], command.slice(1), (error) => (error ? reject(error) : resolve())); });
 const errors = [];
@@ -138,15 +138,8 @@ function faults() {
 		const report = JSON.parse(text.slice(text.indexOf('\n')));
 		const thread = (report.threads || []).find((t) => t.triggered) || { frames: [] };
 		console.log('guasto: ' + [name, JSON.stringify(report.exception), JSON.stringify(report.termination), JSON.stringify(report.asi)].join(' '));
-		console.log(thread.frames.slice(0, 25).map((f) => '    ' + (f.symbol || f.imageOffset)).join('\n'));
+		console.log(thread.frames.slice(0, 25).map((f) => `    ${report.usedImages[f.imageIndex].name} ${f.symbol || f.imageOffset}`).join('\n'));
 	}
-	if (!losses) return;
-	// Senza un processo caduto, il perché sta nel registro del Mac: scheda grafica ripartita, comando troppo lungo, memoria finita.
-	const words = ['GPU', 'Metal', 'context', 'jetsam', 'memorystatus'].map((w) => `eventMessage CONTAINS[c] "${w}"`).join(' OR ');
-	const text = run('log', 'show', '--style', 'compact', '--last', '12m', '--predicate',
-		`(process CONTAINS "WebKit" OR process == "kernel" OR process == "Playwright") AND messageType IN {error, fault} AND (${words})`);
-	const lines = text.split('\n').map((l) => l.slice(0, 260));
-	console.log(lines.length > 80 ? lines.slice(0, 40).concat('…', lines.slice(-40)).join('\n') : lines.join('\n'));
 }
 
 // Quanta memoria (MB) tengono i processi del motore di Safari: la pagina e chi disegna per lei. Se cresce di quadro in quadro, prima o poi cade.
@@ -169,6 +162,7 @@ const OPEN = {
 	},
 	// Il motore di Safari con lo schermo, il tocco e il nome di un iPhone: il gioco si crede sul telefono.
 	async telefono(url) {
+		process.env.DEBUG = 'pw:browser';      // le proteste dei processi di Safari, comprese quelle di chi disegna quando cade
 		const { webkit, devices } = require('playwright');
 		const app = await webkit.launch();
 		const page = await (await app.newContext(devices['iPhone 15'])).newPage();
