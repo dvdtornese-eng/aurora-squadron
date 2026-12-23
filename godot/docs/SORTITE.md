@@ -1,73 +1,87 @@
-# La campagna lunga: i voli brevi
+# La campagna
 
-Davide, 22/12/2026: adattare Candy Crush Saga «come filosofia di gioco», senza caramelle. 23/12: «una campagna lunghissima di quadri (modello
-candy crush saga e metal slug)». Il gioco resta uno sparatutto verticale: cambia il giro. Il quadro completo è in `SPECIFICA.md`.
-Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. Nel menu i modi sono due, **CAMPAIGN** (questi voli) e **ZOMBIE**; la campagna di prima si apre da dentro CAMPAIGN, pulsante **CHAPTERS**.
+Davide, 22/12/2026: Candy Crush Saga «come filosofia di gioco», senza caramelle. 23/12, dopo averla provata con 220 voli da un minuto: «bisogna
+fare i quadri un po' più difficili», «più varietà all'interno della stessa campagna», «tanti tipi di stage diversi» e «pochi quadri per ogni stage
+che però abbiano un loro significato nel gioco e nella storia», «non è detto che devi esserci un mostro in ogni quadro», «un crescendo lento e
+delicato» deciso da un algoritmo «autonomo per il gioco». I quadri che finiscono appena cominciati «non hanno molto senso».
+
+Nel codice un quadro si chiama ancora `sortie`; chi gioca legge **MISSION**. Nel menu i modi sono **CAMPAIGN** e **ZOMBIE**; la campagna a capitoli si
+apre da dentro CAMPAIGN, pulsante **CHAPTERS**.
 
 ## Come si gioca
-- **Ogni posto ha dieci voli**, e ogni capitolo almeno cinque posti (220 voli, 22 posti). Ognuno dura circa un minuto e dice l'obiettivo prima di
-  decollare. I posti aggiunti stanno in coda a `Sorties.NUMBERING` (Sakura Castle, voli 201-210; Black Sail Reef, pirati e Kraken, 211-220): in
-  mappa stanno dove dice il loro capitolo.
-- **Raggiunto l'obiettivo il volo finisce subito.** La strada e la corazza risparmiate diventano punti; poi il **gran finale**: bombe e missili
-  rimasti scoppiano da soli, uno dopo l'altro, e i punti salgono.
-- **Stelle.** La prima è l'obiettivo, la seconda e la terza sono soglie di punti. Non si perdono mai: per aprire il volo dopo ne basta una.
-  Le soglie si leggono senza il moltiplicatore della difficoltà, così in facile valgono uguale.
-- **Finita la strada senza obiettivo** l'aereo torna a casa e si legge quanto mancava. Si rifà subito: niente attese, vite a tempo o acquisti.
-- **La decina di ogni posto** ha sempre lo stesso respiro (`SPECIFICA.md`, 6.3): si comincia facile, un mezzo boss al quinto, il volo più duro al
-  nono, il boss del posto al decimo. Dopo uno difficile ne viene uno facile, e ognuno presenta al massimo un nemico nuovo.
-- **Due voli dello stesso posto** non hanno mai insieme lo stesso tratto di mappa, la stessa luce e lo stesso obiettivo.
-- Il primo volo di un capitolo comincia con la storia, finché non lo si vince. L'ultimo volo della mappa finisce con il telegramma del comando.
-- **Aerei.** Dodici voli portano un aereo nuovo (`Garage.FLEET_AT`): la mappa mostra il ritratto del pilota accanto al volo, la scheda e il
-  risultato dicono quale aereo è. Chi giocava già prima dell'officina li ha tutti e non vede premi.
-- Monete e potenziamenti valgono come sempre. Primati, registro, ripresa e classifica del sito del volo lungo non si toccano.
-- **Tutto aperto finché il gioco è in prova** (`game/everything_open` in `project.godot`): ogni volo, quadro, bonus, aereo e pezzo d'officina si apre dall'avvio, senza lucchetti, e la mappa ha i salti di dieci. I progressi si salvano lo stesso. Si mette a falso quando Davide dice che il gioco è pubblicabile (insieme alla prima regola di `_prova` in `tests/collaudo/prova_sortite.gd`).
-  Finché è acceso nei progressi non si scrive niente. **Prima di aprire il gioco a tutti va tolto**: oggi entrano solo gli amministratori.
+- **50 quadri in 22 posti**, due o tre per posto, ognuno di due minuti e mezzo circa. Ogni quadro ha un nome, un tipo e un pezzo di storia; quelli
+  di un posto si leggono di seguito. Il boss c'è in 13 quadri su 50, solo dove la storia lo porta.
+- **Un quadro non si interrompe mai prima della fine**: l'obiettivo è arrivare in fondo (o abbattere il boss, o salvare qualcuno).
+- **Tre stelle**, ognuna con il suo perché, lette prima del decollo e seguite in volo: il quadro finito, gli ordini compiuti, pochi colpi presi.
+  Non si perdono mai: per aprire il quadro dopo basta la prima.
+- **Tipi** (`SortieBook.TYPES`): pattuglia, incursione, salvataggio, corsa al tesoro, scorta, difesa, tempesta di massi, tutta manetta, incursione al
+  buio, armi mute, temporale, caccia all'asso, il percorso di guerra, resa dei conti. Due quadri vicini non hanno mai lo stesso tipo.
+- **Svolte** (`Twist`): per un tratto cambia una regola del volo. La strada corre, si spengono le luci, le mitragliatrici tacciono, cadono fulmini.
+- **L'asso** arriva una volta sola, resta mezzo minuto e se ne va: ha nome, vita e una sua voce. Prenderlo vale l'ordine.
+- **Aerei.** Dodici quadri portano un aereo nuovo (`Garage.FLEET_AT`). Monete e potenziamenti valgono come sempre.
+- **Tutto aperto finché il gioco è in prova** (`game/everything_open` in `project.godot`): ogni quadro, bonus, aereo e pezzo d'officina si apre
+  dall'avvio, e i progressi si salvano lo stesso. Si mette a falso quando Davide dice che il gioco è pubblicabile, insieme alla prima regola di
+  `_prova` in `tests/collaudo/prova_sortite.gd`.
+
+## La difficoltà
+La decide il gioco, in gradi da 1 a 11 (`Pacer`). Tre pezzi che si sommano:
+
+| Pezzo | Che cosa fa | Dove |
+|---|---|---|
+| Il disegno | una curva che sale piano dal primo all'ultimo quadro, con un respiro all'inizio di ogni posto | `Pacer.authored` |
+| Il taglio | corregge ogni quadro finché un giocatore medio simulato fa la fatica prevista in quel punto | `SortieTuning.TRIM`, scritto da `tools/tara_voli.py` |
+| Il passo | si sposta con chi gioca, dopo ogni volo, e resta nel profilo (uno per facile, normale e asso) | `Pacer.learn`, `Profile.pace` |
+
+**Il voto.** Ogni volo prende un voto da 0 a 1: 1 senza un graffio, 0,55 vinto per un soffio, sotto 0,45 perso, secondo la strada fatta
+(`Pacer.read`). A ogni punto della campagna se ne aspetta uno (`Pacer.target`): da 0,90 all'inizio a 0,72 alla fine. È lo stesso metro per il taglio
+e per il passo: voto più alto, il gioco si fa più duro; più basso, più dolce. Mai più di 0,8 gradi in un volo, e dal disegno al massimo 3,5 in su e 5 in giù.
+Le prime volte impara in fretta, poi si muove piano; chi perde di fila lo stesso quadro trova sollievo in più.
+
+**Che cosa cambia con il grado.** Cadenza dei colpi (`HEAT`), quanto reggono i nemici (`HIDE`), quante riserve entrano a dare man forte (`CROWD`), più
+velocità e andatura come nei capitoli. Contro i boss: vita e furia. Copione, ordini e posto dei nemici non cambiano: chi riprova ritrova il suo quadro.
+Le riserve (`Screenplay`, azione `reserve`) sono sempre le stesse e non contano negli ordini.
+
+**Facile, normale, asso** si applicano sopra a tutto questo.
 
 ## Dove sta
 | Cosa | Dove |
 |---|---|
-| I voli, scritti a mano: obiettivo, impegno, luce, regola speciale, copione | `scripts/sorties/sortie_book.gd` |
-| Quantità, soglie delle stelle, punto di partenza e grado, misurati | `scripts/sorties/sortie_tuning.gd`, **scritto da `tools/tara_voli.py`** |
-| Regole comuni, obiettivi, scheda di volo (`Sorties.card`) | `scripts/sorties/sorties.gd` |
-| Volo: contatori, regola speciale, vittoria, gran finale, stelle | `scripts/sorties/sortie.gd` (`sim.sortie`, nullo altrove) |
+| I quadri, scritti a mano: nome, tipo, storia, ordini, luce, copione | `scripts/sorties/sortie_book.gd` |
+| Taglio e punto di partenza sulla mappa, misurati | `scripts/sorties/sortie_tuning.gd`, **scritto da `tools/tara_voli.py`** |
+| Quantità degli ordini, contate sul copione; scheda di volo (`Sorties.card`) | `scripts/sorties/sorties.gd` |
+| Volo: contatori, asso, vittoria, stelle | `scripts/sorties/sortie.gd` (`sim.sortie`, nullo altrove) |
+| Difficoltà | `scripts/campaign/pacer.gd` |
+| Svolte: regole e disegno | `Twist`, `TwistLayer` |
 | Ordine dei posti | `places` nelle schede di `data/chapters/` |
-| I posti che il volo lungo non ha | `data/stages/stage_21.tres` … `stage_26.tres` |
 | Le luci: alba, giorno, tramonto, notte, tempesta | `scripts/environments/scenery_light.gd` |
-| Salvataggio | `Profile.sortie_stars` e `sortie_best`, con chiave il numero del volo: i numeri non si cambiano |
+| Salvataggio | `Profile.sortie_stars` e `sortie_best`, con chiave il numero del quadro |
 | Mappa, risultato, contatori in volo | `scripts/ui/sorties_screen.gd` e `sortie_map.gd`, `sortie_result_screen.gd`, `hud/hud_sortie.gd` |
 | I quadretti della mappa | `assets/ui/saga/`, fotografati dal terreno vero con `tools/mappa_luoghi.gd` |
 
-## Aggiungere un posto
-Il numero di un volo è la chiave dei salvataggi; la sua posizione sulla mappa è un'altra cosa.
-- `Sorties.NUMBERING` elenca i posti nell'ordine degli id, dieci per riga: un posto nuovo si aggiunge **in fondo** (i suoi voli prendono gli id dopo).
-- Dove sta sulla mappa lo dice `places` nel capitolo. `number(id)` è il «MISSION n» che si legge; `at`, `before`, `after` e `last` camminano sulla mappa.
-  Chi scorre i voli in ordine di gioco usa questi, non `id + 1`.
-- La riga in `SortieBook.PLACES` va in fondo anche lì, la miniatura `place_NN` nel pacco `saga`, poi `tara_voli.py --voli`.
-- Un posto aggiunto in mezzo non toglie niente a chi era già più avanti: non pesa sui gradi né sugli aerei, che si contano sui posti di prima.
-
-## Scrivere un volo
-Una riga di `SortieBook.PLACES`: `[obiettivo, impegno, luce, regola, copione]`.
-- **Obiettivo**: `squads`, `coins`, `any`, `rocks`, `combo`, `cages`, `escort`, `defend`, `end`, `down:nemico`, `boss` (quello del posto),
-  `boss:nome` (uno che ritorna con meno vita), `duel` (i due del posto uno dopo l'altro). Due parole separate da uno spazio: servono tutt'e due.
-- **Impegno**: `E`, `M`, `H`. **Luce**: una di `SceneryLight.ALL`. **Regola**: `guns`, `bombs`, `missiles` o niente.
-- **Copione**: le azioni di `Screenplay`, come nelle schede dei quadri. `debut:nome` presenta un nemico, `foe:nome:3` ne chiede uno preciso.
-Poi si tara e si lancia la prova.
-
-## Tarare
-Le quantità non si scrivono a occhio. Su una **copia** del progetto già importata:
+## Scrivere un quadro
+Il numero è **posto × 10 + posizione nella lista** (21, 22, 23) ed è la chiave dei salvataggi: un quadro nuovo va in coda al suo posto. La posizione
+sulla mappa è un'altra cosa: `number(id)` è il «MISSION n» che si legge, `at`, `before`, `after` e `last` camminano sulla mappa.
+Campi in `SortieBook.PLACES`: `name`, `type`, `brief`, `calls` (chi parla e quando), `orders` (uno o due), `main` se non è «arriva in fondo», `script`.
+Le parole ammesse sono in testa al file; `debut:nome` presenta un nemico, `foe:nome:3` ne chiede tre, `@dark … @clear` è una svolta, `@ace` l'asso.
+Poi, su una **copia** del progetto già importata:
 
 ```bash
-GODOT=~/godot/godot python3 tools/tara_voli.py /percorso/copia tratti conta prova prova --voli 31-40
+export GODOT=~/godot/godot
+python3 tools/tara_voli.py /percorso/copia tratti --voli 21,22,23     # da dove far partire ognuno: strade per i camion, mare per le navi
+python3 tools/tara_voli.py /percorso/copia taglio                     # la fatica giusta per tutti, una quindicina di minuti
+python3 tools/tara_voli.py /percorso/copia misura --voli 21,22,23     # com'è: vittorie, colpi presi, ordini finiti
+python3 tools/tara_voli.py /percorso/copia campagna --partite 4       # la campagna intera, con il passo che impara
 ```
-`tratti` cerca da dove far partire ogni volo, `conta` misura quante cose si riescono a fare, `prova` fa volare un principiante e un giocatore medio,
-scrive le soglie delle stelle e corregge chi è fuori misura: quantità, gradino di difficoltà o vita del boss, che deve cadere in un volo breve.
-Ogni `prova` in più rifà solo i voli corretti; `--solo-stelle` misura senza correggere. Alla fine si riporta nel repository `sortie_tuning.gd`.
-Bersagli: un volo facile lo vince un principiante almeno 9 volte su 10; uno difficile un giocatore medio da 5 a 8; la terza stella 1 volta su 4 circa.
-Il giocatore simulato mira meglio di una persona: gli obiettivi vanno confermati da chi gioca davvero.
+`tratti` e `taglio` scrivono `sortie_tuning.gd` nella copia: si riporta nel repository. Il taglio si rifà anche quando cambiano nemici, armi o comandi.
+Un **posto** nuovo vuole anche `places` nel suo capitolo e la miniatura `place_NN` nel pacco `saga`.
 
-`res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` li vola tutti, senza un campione.
+`res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` vola tutti i quadri.
+
+## Quello che le misure non dicono
+Il giocatore simulato schiva e mira in modo regolare: serve a mettere i quadri in fila e a scoprire gli scalini, non a sapere se ci si diverte. Il
+giudizio è di chi gioca; il passo serve proprio a correggere la differenza.
 
 ## Il web
-La mappa e i posti del capitolo 1 stanno nel pacco `saga`, che arriva subito dopo quello del menu; gli altri posti nei pacchi dei capitoli. Se un
-posto non è ancora arrivato al suo posto si vedono il colore del capitolo e le nuvole. `tests/platforms/prova_pacchi.sh` li vola tutti con i soli
-pacchi del loro capitolo.
+La mappa e i posti del capitolo 1 stanno nel pacco `saga`, che arriva subito dopo quello del menu; gli altri nei pacchi dei capitoli. I quadri del
+primo posto partono prima che `chapter_1` arrivi: quello che usano sta nel pacco comune. `tests/platforms/prova_pacchi.sh` vola tutti i quadri con i
+soli pacchi del loro capitolo.

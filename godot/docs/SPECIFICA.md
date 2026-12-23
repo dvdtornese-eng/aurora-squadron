@@ -92,6 +92,9 @@ modellato e illuminato (`strumenti/bestiario`, `strumenti/sprite`), non ridiping
 
 ## 6. Lavoro B: la campagna lunghissima
 
+> **Superato il 23/12/2026.** Provati i voli brevi, Davide ha chiesto pochi quadri per posto, più lunghi, di tipi diversi e con un senso nella storia.
+> Vale `SORTITE.md`: 50 quadri. Numeri, durate, soglie e la decina di questa sezione restano solo come storia del progetto.
+
 **Compito.** Portare le sortite dal solo capitolo 1 a tutta la campagna: **200 voli = 4 capitoli × 5 luoghi × 10 voli**.
 
 ### 6.1 I luoghi

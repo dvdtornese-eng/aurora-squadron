@@ -65,33 +65,34 @@ static func pilot(id: StringName) -> PilotData:
 
 
 # ================= curva di difficoltà =================
-# `n` è il grado di difficoltà, da 1 a 11 (`StageData.rank`, `Sim.level`): nella storia è il numero del quadro.
+# `n` è il grado di difficoltà, da 1 a 11 (`StageData.rank`, `Sim.level`): nella storia è il numero del quadro. Nella campagna ha la virgola
+# e si sposta un po' con chi gioca (`Pacer`, `Sim.grade`).
 
 ## Posto nella campagna, da 0 (il primo) a 1 (l'ultimo).
-static func ramp(n: int) -> float:
+static func ramp(n: float) -> float:
 	return (n - 1) / float(STAGE_COUNT - 1)
 
 
 ## Scorrimento all'inizio e alla fine del quadro. Il primo ha già un passo vivace; l'andatura piena arriva solo negli ultimi.
-static func speed_min(n: int) -> float:
+static func speed_min(n: float) -> float:
 	return 40.0 + 23.0 * ramp(n)
 
 
-static func speed_max(n: int) -> float:
+static func speed_max(n: float) -> float:
 	return 59.0 + 67.0 * ramp(n)
 
 
 ## Quanto vanno più in fretta gli aerei nemici rispetto alla loro andatura di base: si sente soprattutto all'inizio.
-static func briskness(n: int) -> float:
+static func briskness(n: float) -> float:
 	return 1.14 - 0.10 * ramp(n)
 
 
 ## Da 0 a 1: velocità e fuoco dei nemici, aerei per squadriglia. Ogni quadro riparte un po' sotto la fine del precedente.
-static func difficulty_min(n: int) -> float:
+static func difficulty_min(n: float) -> float:
 	return 0.45 * ramp(n)
 
 
-static func difficulty_max(n: int) -> float:
+static func difficulty_max(n: float) -> float:
 	return 0.14 + 0.86 * ramp(n)
 
 

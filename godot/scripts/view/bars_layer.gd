@@ -10,6 +10,7 @@ const THREAT := Color("ff4a3a")
 const HOPE := Color("8dffb0")
 ## Raggio del cerchio e altezza della scritta sopra la gabbia.
 const DIAL := 27.0
+const ACE_RING := 30.0
 
 var sim: Sim
 ## Fin dove arriva, in punti dello schermo, la barra del boss: lì sopra le linee si confonderebbero con quella. Lo dice l'HUD.
@@ -25,6 +26,9 @@ func _draw() -> void:
 	_end = strip_end.call()
 	for list: Array[Enemy] in [sim.air, sim.ground]:
 		for e in list:
+			if e.ace:
+				_ace(e)
+				continue
 			if e.max_hp >= 6.0 and e.hp < e.max_hp and not e.under and (e.kind != Enemy.Kind.ZOMBIE or e.heavy):
 				_bar(Vector2(e.x, e.y - e.r - 9.0), minf(44.0, e.r * 2.0), e.hp / e.max_hp)
 			if e.kind == Enemy.Kind.TORPEDO or e.payload > 0 and e.prey != null:
@@ -58,6 +62,19 @@ func _cage(c: Captive) -> void:
 		return
 	draw_arc(at, DIAL, 0.0, TAU, 48, Color(0.02, 0.04, 0.06, 0.7), 6.5, true)
 	draw_arc(at, DIAL, -PI / 2.0, -PI / 2.0 + TAU * c.charge, 48, HOPE if c.near else Color(HOPE, 0.55), 4.0, true)
+
+
+## L'asso ha il suo nome e la vita in cerchio attorno; nell'arco di fuori, il tempo prima che se ne vada.
+func _ace(e: Enemy) -> void:
+	if e.dead or e.y < -20.0:
+		return
+	var at := Vector2(e.x, e.y)
+	draw_arc(at, ACE_RING, 0.0, TAU, 56, Color(0.02, 0.04, 0.06, 0.6), 5.0, true)
+	draw_arc(at, ACE_RING, -PI / 2.0, -PI / 2.0 + TAU * clampf(e.hp / e.max_hp, 0.0, 1.0), 56, THREAT.lerp(Color("ffd36b"), e.hp / e.max_hp), 3.0, true)
+	draw_arc(at, ACE_RING + 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(1.0 - e.t / e.stay, 0.0, 1.0), 56, Color(1.0, 1.0, 1.0, 0.45), 1.2, true)
+	draw_set_transform(at + Vector2(0.0, -ACE_RING - 11.0), 0.0, Vector2.ONE / 3.0)
+	UiStyle.text(self, UiStyle.BOLD, Vector2.ZERO, sim.sortie.ace_name() if sim.sortie != null else "ACE", 34, Color("ffd36b"), HORIZONTAL_ALIGNMENT_CENTER, 12)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _brackets(at: Vector2, r: float) -> void:
