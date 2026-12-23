@@ -420,7 +420,7 @@ func _music(track: StringName) -> bool:
 
 func _back() -> void:
 	print("Indietro e pausa")
-	for id: StringName in [&"pause_requested", &"resume_requested", &"bomb_pressed", &"missiles_pressed", &"tutorial_skipped"]:
+	for id: StringName in [&"pause_requested", &"resume_requested", &"bomb_pressed", &"missiles_pressed", &"special_pressed", &"tutorial_skipped"]:
 		_listen(id)
 	ui.show_menu()
 	ui.open(&"campaign")
@@ -499,6 +499,43 @@ func _drag(finger: int, at: Vector2, by: Vector2) -> void:
 	root.push_input(e, true)
 
 
+## La mossa speciale parte dal suo pulsante e da ogni comando, senza spostare l'aereo.
+func _special(s: Sim) -> void:
+	_check(ui.hud.special_button.is_visible_in_tree(), "in volo c'è il pulsante della mossa speciale")
+	var before := s.input_target
+	s.charge = 1.0
+	_touch(3, _rect(ui.hud.special_button).get_center(), true)
+	_touch(3, Vector2.ZERO, false)
+	_check(_heard.has(&"special_pressed") and s.special_t > 0.0, "un tocco lancia la mossa speciale")
+	_check(s.input_target == before, "e l'aereo non si sposta")
+	var events: Array[InputEvent] = []
+	for code: Key in [KEY_C, KEY_V]:
+		var key := InputEventKey.new()
+		key.physical_keycode = code
+		key.keycode = code
+		events.append(key)
+	var middle := InputEventMouseButton.new()
+	middle.button_index = MOUSE_BUTTON_MIDDLE
+	events.append(middle)
+	for button: JoyButton in [JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER]:
+		var pad := InputEventJoypadButton.new()
+		pad.button_index = button
+		events.append(pad)
+	var worked: Array[String] = []
+	for e in events:
+		Specials.stop(s)
+		s.charge = 1.0
+		for down in [true, false]:
+			var one: InputEvent = e.duplicate()
+			one.set("pressed", down)
+			Input.parse_input_event(one)
+			await _wait(1)
+		if s.special_t > 0.0:
+			worked.append(e.as_text())
+	_check(worked.size() == events.size(), "C, V, tasto centrale, triangolo e R1 lanciano la mossa (%d su %d)" % [worked.size(), events.size()])
+	Specials.stop(s)
+
+
 func _fingers() -> void:
 	print("Più dita")
 	_heard.clear()
@@ -523,6 +560,7 @@ func _fingers() -> void:
 		await process_frame
 	_check(_heard.count(&"bomb_pressed") == 1 and _heard.count(&"missiles_pressed") == 1, "un tocco, un lancio")
 	_check(x > 0.0, "l'aereo risponde ancora al primo dito")
+	await _special(s)
 	_touch(0, at, false)
 	game.to_menu()
 	await _wait(40)
