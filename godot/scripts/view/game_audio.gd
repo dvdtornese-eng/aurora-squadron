@@ -66,6 +66,8 @@ var _kin_of: Dictionary[StringName, StringName] = {}
 var _kin: StringName
 ## Raggi, raggi che bruciano e sferzate del boss al fotogramma di prima: quando crescono, si sente.
 var _beams := 0
+## Raggi dei nemici comuni, in avviso e accesi, al fotogramma prima.
+var _foe_rays := Vector2i.ZERO
 var _burning := 0
 var _lashes := 0
 ## I cicli di questo quadro, per chiave.
@@ -168,6 +170,7 @@ func update(_delta: float) -> void:
 		Audio.musica(_boss_song(), &"battuta", BOSS_MUSIC[_kin])
 	if sim.boss != null:
 		_boss_attacks()
+	_foe_beams()
 	_weapon_pulse()
 	_weapon_left = sim.weapon_t
 	_special_left = sim.special_t
@@ -247,6 +250,23 @@ func _process(delta: float) -> void:
 		else:
 			Audio.ferma_ciclo(id, 2.0 if flying else 0.6)
 	Audio.pericolo(flying and sim.lives <= 1)
+
+
+## Anche i raggi dei nemici comuni si sentono: la carica quando compare l'avviso, il colpo quando si accendono. Niente di continuo.
+func _foe_beams() -> void:
+	var now := Vector2i.ZERO
+	var at := Vector2.ZERO
+	for m in sim.foe.rays:
+		if m.warn > 0.0:
+			now.x += 1
+		else:
+			now.y += 1
+		at = m.origin()
+	if now.y > _foe_rays.y:
+		Audio.suona(&"raggio_fuoco", at, 0.6)
+	elif now.x > _foe_rays.x:
+		Audio.suona(&"raggio_carica", at, 0.6)
+	_foe_rays = now
 
 
 ## Raggi e tentacoli si sentono prima che colpiscano. La raffica si riconosce dal colpo appena nato in fondo alla lista.
