@@ -102,6 +102,7 @@ class Nodi:
 
 
 def perno():
+    BOMBATE.clear()
     e = bpy.data.objects.new('perno', None)
     bpy.context.collection.objects.link(e)
     return e
@@ -126,7 +127,7 @@ def vernice(colore, chiaro=None, usura=.6, pannelli=None, sporco=.6, ruvido=.45,
         for asse, passo in enumerate(pannelli):
             if passo:
                 q = s.mat('PINGPONG', s.mat('ADD', sep.outputs[asse], passo * .5), passo * .5)      # simmetrico rispetto all'asse
-                base = s.mesci(base, '#0b0d0f', s.rampa(q, .20, .08, 0, .62))
+                base = s.mesci(base, '#0b0d0f', s.rampa(q, .14, .05, 0, .3))      # giunti appena accennati: fitti e scuri sembrano carta a quadretti
     ao = s.rampa(s.occlusione(2.6), .35, .95)
     base = s.mesci(base, s.mesci(base, '#0d0b09', sporco), s.mat('SUBTRACT', 1.0, ao))
     graffio = s.mat('MULTIPLY', s.rampa(s.spigolo(spigoli), .02, .12), s.rampa(s.rum(1.6, 3, seme=seme + 2), .62 - usura * .4, .72 - usura * .3), limita=True)
@@ -246,29 +247,111 @@ def _coppia(fn, spec):
     return [fn(q) for q in ((1, -1) if spec else (1,))]
 
 
-def piastra(pts, z0, z1, mat, smusso=.35, spec=False, alto=1.0):
-    """Lastra con pianta qualsiasi (x, y). alto = quanto si stringe in cima."""
+# Le lastre non sono mai piatte: in cima sono bombate e hanno l'orlo tondo, cosi' il sole le modella (ART-BIBLE, «Volume»).
+BOMBATE = []                     # le lastre gia' fatte nella scena: chi ci si appoggia ne segue la curva
+RAGGIO, GONFIO = 3.2, .5         # larghezza del raccordo dall'orlo (unita') e altezza della pancia rispetto al raccordo
+
+
+def _bordo(P, q):
+    """Distanza di ogni punto di q dall'orlo del poligono P, e se ci sta dentro."""
+    a, b = P, np.roll(P, -1, 0)
+    ab, aq = b - a, q[:, None, :] - a[None]
+    t = np.clip((aq * ab).sum(-1) / np.maximum((ab * ab).sum(-1), 1e-9), 0, 1)
+    d = np.linalg.norm(aq - t[..., None] * ab, axis=-1).min(1)
+    sale = (a[None, :, 1] > q[:, 1:2]) != (b[None, :, 1] > q[:, 1:2])
+    x = a[:, 0] + (q[:, 1:2] - a[:, 1]) * ab[:, 0] / np.where(ab[:, 1] == 0, 1e-9, ab[:, 1])
+    return d, ((sale & (q[:, 0:1] < x)).sum(1) % 2).astype(bool)
+
+
+def _pancia(d, raggio):
+    k = np.clip(d / max(raggio, 1e-6), 0, 1)
+    return np.sqrt(1 - (1 - k) ** 2)
+
+
+def appoggio(q, z):
+    """Di quanto va alzato, punto per punto, qualcosa che sta a quota z sopra le lastre gia' fatte."""
+    q = np.asarray(q, float)
+    su = np.zeros(len(q))
+    for b in BOMBATE:
+        if b['z1'] <= z + .3:
+            d, dentro = _bordo(b['P'], q)
+            su = np.where(dentro, np.maximum(su, b['H'] * _pancia(d, b['R']) + b['su']), su)
+    return su
+
+
+def alza(p):
+    """Lo stesso punto (x, y, z), salito quanto la pancia della lastra che ha sotto: occhi, luci e canne restano in vista."""
+    return (p[0], p[1], p[2] + float(appoggio([p[:2]], p[2])[0]))
+
+
+def bombata(pts, z0, z1, mat, gonfio=None, nome='lastra'):
+    """Lastra di pianta qualsiasi con la cima a cuscino. gonfio < 0 = a conca (membrane tese fra le ossa)."""
+    from mathutils.geometry import delaunay_2d_cdt
+    P = np.array(pts, float)
+    lati = np.linalg.norm(np.roll(P, -1, 0) - P, axis=1)
+    area = .5 * abs((P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum())
+    largo = 2 * area / max(lati.sum(), 1e-6)
+    passo = float(np.clip(largo / 7, .25, .7))
+    orlo = []
+    for i, L in enumerate(lati):
+        n = max(1, int(L / passo))
+        orlo += [P[i] + (P[(i + 1) % len(P)] - P[i]) * t / n for t in range(n)]
+    orlo = np.array(orlo)
+    lo, hi = P.min(0), P.max(0)
+    gx, gy = np.meshgrid(np.arange(lo[0] + passo / 2, hi[0], passo), np.arange(lo[1] + passo / 2, hi[1], passo))
+    dentro_q = np.column_stack([gx.ravel(), gy.ravel()])
+    d, in_ = _bordo(P, dentro_q)
+    dentro_q = dentro_q[in_ & (d > passo * .45)]
+    v = [Vector(p) for p in np.concatenate([orlo, dentro_q])]
+    n0 = len(orlo)
+    v2, _e, tri, *_ = delaunay_2d_cdt(v, [(i, (i + 1) % n0) for i in range(n0)], [list(range(n0))], 1, 1e-5)
+    q = np.array([tuple(p) for p in v2], float)
+    d, _ = _bordo(P, q)
+    raggio = min(RAGGIO, max(float(d.max()), .15))
+    liscia = z1 - z0 <= .2                                   # una decalcomania: segue la forma sotto e basta
+    k = 0 if liscia else (GONFIO if gonfio is None else gonfio)
+    H = k * raggio
+    su = appoggio(q, z0)
+    f = _pancia(d, raggio)
+    N = len(q)
+    vert = [(x, y, z1 + H * a + s) for (x, y), a, s in zip(q, f, su)] + [(x, y, z0 - max(H, 0) * .3 * a + min(H, 0) * a + s) for (x, y), a, s in zip(q, f, su)]
+    facce, spigoli = [], {}
+    for t in tri:
+        a, b, c = (q[i] for i in t)
+        t = list(t) if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0 else list(t)[::-1]
+        facce += [tuple(t), tuple(i + N for i in t[::-1])]
+        for i in range(3):
+            spigoli[(t[i], t[(i + 1) % 3])] = True
+    facce += [(b, a, a + N, b + N) for a, b in spigoli if (b, a) not in spigoli]
+    o = F._maglia(nome, vert, facce, mat)
+    me = o.data
+    me.set_sharp_from_angle(angle=np.radians(55))
+    if not liscia:
+        BOMBATE.append(dict(P=P, z1=z1, H=max(H, 0), R=raggio, su=float(np.median(su))))
+    return o
+
+
+def piastra(pts, z0, z1, mat, smusso=.35, spec=False, alto=1.0, gonfio=None):
+    """Lastra bombata con pianta qualsiasi (x, y). gonfio < 0 = a conca."""
     def fa(q):
-        p = [(q * x, y) for x, y in pts]
-        area = sum(p[i - 1][0] * p[i][1] - p[i][0] * p[i - 1][1] for i in range(len(p)))
-        return F.prisma(p if area > 0 else p[::-1], z0, z1, mat, smusso, scala_alto=alto)
+        return bombata([(q * x, y) for x, y in pts], z0, z1, mat, gonfio)
     return _coppia(fa, spec)
 
 
 def scatola(x, y, z, dx, dy, dz, mat, smusso=.3, rot=0.0, spec=False, stringi=(1, 1)):
-    return _coppia(lambda q: F.scatola(q * x, y, z, dx, dy, dz, mat, smusso, q * np.radians(rot), rastrema=stringi), spec)
+    return _coppia(lambda q: F.scatola(*alza((q * x, y, z)), dx, dy, dz, mat, smusso, q * np.radians(rot), rastrema=stringi), spec)
 
 
 def cil(a, b, r, mat, r2=None, spec=False, lati=24):
-    return _coppia(lambda q: F.cilindro((q * a[0], *a[1:]), (q * b[0], *b[1:]), r, mat, r2, lati), spec)
+    return _coppia(lambda q: F.cilindro(alza((q * a[0], *a[1:])), alza((q * b[0], *b[1:])), r, mat, r2, lati), spec)
 
 
 def palla(x, y, z, r, mat, scala=(1, 1, 1), spec=False, seg=28):
-    return _coppia(lambda q: F.sfera(q * x, y, z, r, mat, scala, seg=seg), spec)
+    return _coppia(lambda q: F.sfera(*alza((q * x, y, z)), r, mat, scala, seg=seg), spec)
 
 
 def anello(x, y, z, r, sezione, mat, spec=False, asse='z'):
-    return _coppia(lambda q: F.anello(q * x, y, z, r, sezione, mat, asse), spec)
+    return _coppia(lambda q: F.anello(*alza((q * x, y, z)), r, sezione, mat, asse), spec)
 
 
 def scafo(stazioni, mat, x=0.0, spec=False, giri=40, passi=60):
@@ -286,18 +369,19 @@ def tubo(punti, raggi, mat, spec=False, morbido=True):
     r = [raggi] * len(punti) if np.isscalar(raggi) else raggi
 
     def fa(q):
+        su = [alza((q * c[0], c[1], c[2]))[2] for c in punti]
         cu = bpy.data.curves.new('tubo', 'CURVE')
         cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.resolution_u, cu.use_fill_caps = '3D', 1.0, 5, 10, True
         if morbido:
             sp = cu.splines.new('BEZIER')
             sp.bezier_points.add(len(punti) - 1)
-            for p, c, k in zip(sp.bezier_points, punti, r):
-                p.co, p.radius, p.handle_left_type, p.handle_right_type = (q * c[0], c[1], c[2]), k, 'AUTO', 'AUTO'
+            for p, c, k, z in zip(sp.bezier_points, punti, r, su):
+                p.co, p.radius, p.handle_left_type, p.handle_right_type = (q * c[0], c[1], z), k, 'AUTO', 'AUTO'
         else:
             sp = cu.splines.new('POLY')
             sp.points.add(len(punti) - 1)
-            for p, c, k in zip(sp.points, punti, r):
-                p.co, p.radius = (q * c[0], c[1], c[2], 1), k
+            for p, c, k, z in zip(sp.points, punti, r, su):
+                p.co, p.radius = (q * c[0], c[1], z, 1), k
         o = bpy.data.objects.new('tubo', cu)
         cu.materials.append(mat)
         bpy.context.collection.objects.link(o)
@@ -360,6 +444,8 @@ def ruota_pezzi(obs, centro, gradi, asse='Z'):
 def ventola(x, y, z, r, M, alta=2.0, spec=False, guscio=None, dentro=None):
     """Rotore intubato: anello di lamiera, pozzo scuro, croce e mozzo. Le pale girano nel gioco (rig)."""
     g = guscio or M.scocca
+    z = alza((x, y, z))[2]                 # tutto il rotore insieme sulla pancia della lastra, non pezzo per pezzo
+    sotto, BOMBATE[:] = BOMBATE[:], []
     cil((x, y, z - alta * .5), (x, y, z - alta * .45), r * .96, dentro or M.nero, spec=spec, lati=36)
     F_ = lambda q: F._griglia([[(q * x + np.cos(a) * R, y + np.sin(a) * R, z + h) for a in np.linspace(0, 2 * np.pi, 48, endpoint=False)]
                               for R, h in ((r * .97, -alta * .5), (r * .97, alta * .35), (r * 1.03, alta * .5), (r * 1.14, alta * .42), (r * 1.18, 0), (r * 1.10, -alta * .5))])
@@ -369,6 +455,7 @@ def ventola(x, y, z, r, M, alta=2.0, spec=False, guscio=None, dentro=None):
         c, s = np.cos(np.radians(a)) * r, np.sin(np.radians(a)) * r
         cil((x - c, y - s, z - alta * .3), (x + c, y + s, z - alta * .3), .16 * max(1, r / 6), M.ferro, spec=spec, lati=8)
     cil((x, y, z - alta * .4), (x, y, z), r * .18, M.ferro, spec=spec)
+    BOMBATE[:] = sotto
 
 
 def emblema(x, y, z, r, spec=False, ruota=0):
@@ -397,11 +484,22 @@ def emblema(x, y, z, r, spec=False, ruota=0):
 
     def fa(q):
         giro = [(np.cos(v), np.sin(v)) for v in np.linspace(0, 2 * np.pi, 48, endpoint=False)]      # tondo: un quadrato farebbe ombra anche agli angoli
-        o = F._maglia('emblema', [(r * c, r * d, 0) for c, d in giro], [tuple(range(48))], s.m)
+        anelli = [j / 6 for j in range(1, 7)]
+        pianta = [(0.0, 0.0)] + [(c * a, d * a) for a in anelli for c, d in giro]
+        facce = [(0, 1 + i, 1 + (i + 1) % 48) for i in range(48)]
+        for j in range(5):
+            p, n = 1 + j * 48, 1 + (j + 1) * 48
+            facce += [(p + i, n + i, n + (i + 1) % 48, p + (i + 1) % 48) for i in range(48)]
+        g = np.radians(ruota)
+        cg, sg = np.cos(g), np.sin(g)
+        posti = np.array([(q * x + r * (c * cg - d * sg), y + r * (c * sg + d * cg)) for c, d in pianta])
+        su = appoggio(posti, z)
+        o = F._maglia('emblema', [(px, py, z + h) for (px, py), h in zip(posti, su)], facce, s.m)
         u = o.data.uv_layers.new()
-        for i, (c, d) in enumerate(giro):
-            u.data[i].uv = (.5 + c / 2, .5 + d / 2)
-        o.location, o.rotation_euler = (q * x, y, z), (0, 0, np.radians(ruota))
+        for poli in o.data.polygons:
+            for li in poli.loop_indices:
+                c, d = pianta[o.data.loops[li].vertex_index]
+                u.data[li].uv = (.5 + c / 2, .5 + d / 2)
         return o
     return _coppia(fa, spec)
 

@@ -325,7 +325,8 @@ def skimmer(k):
 def skimmer_gun(k):
     """Cannoncino dell'hovercraft (canna verso +y)."""
     M = vernici(k, None)
-    k.cil((0, 0, -1), (0, 0, 1.4), 5.2, M.brunito)
+    k.cil((0, 0, -1), (0, 0, 1.4), 4.4, M.brunito)
+    k.anello(0, 0, .5, 4.3, 1.2, M.brunito)          # orlo tondo del basamento
     k.piastra([(-2.6, 3.8), (2.6, 3.8), (4.6, .4), (3.4, -4.4), (-3.4, -4.4), (-4.6, .4)], 1, 3.6, M.avorio, .7, alto=.8)
     k.cil((0, 2.5, 2.2), (0, 11.4, 2.2), 1.05, M.grafite)
     k.cil((0, 9.4, 2.2), (0, 11.8, 2.2), 1.55, M.brunito)
@@ -548,7 +549,8 @@ def arachne_leg(k):
 def arachne_joint(k):
     """Ginocchiera corazzata con lo stantuffo e un punto rosso: si vede che si puo' colpire."""
     M = vernici(k, None)
-    k.cil((0, 0, -2), (0, 0, 2), 12.4, M.brunito)
+    k.cil((0, 0, -2), (0, 0, 2), 11.0, M.brunito)
+    k.anello(0, 0, 0, 10.6, 2.2, M.brunito)          # orlo tondo del basamento
     for a in (45, 135, 225, 315):
         arco = [(11.8 * np.cos(np.radians(q)), 11.8 * np.sin(np.radians(q))) for q in np.linspace(a - 39, a + 39, 8)]
         dentro = [(6.4 * np.cos(np.radians(q)), 6.4 * np.sin(np.radians(q))) for q in np.linspace(a + 36, a - 36, 6)]
