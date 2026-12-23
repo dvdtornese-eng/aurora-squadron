@@ -13,6 +13,9 @@ const SAMPLES := 9
 ## Quanto la vista segue l'aereo di lato, in unità del campo, e in quanto tempo ci arriva.
 const SWAY := 11.0
 const SWAY_RATE := 2.6
+## Punti di resistenza da cui un abbattimento si fa sentire, e da cui pesa.
+const MEDIUM_HP := 5.0
+const HEAVY_HP := 16.0
 
 @onready var camera: Camera2D = $Camera
 @onready var ground: Node2D = $Ground
@@ -25,6 +28,9 @@ const SWAY_RATE := 2.6
 var rags := RagsLayer.new()
 ## Buio, fulmini e corsa dei quadri che cambiano regola a metà.
 var twists := TwistLayer.new()
+## Le mosse speciali e le armi raccolte, sopra i nemici e sotto l'aereo.
+var specials := SpecialsView.new()
+var arsenal := ArsenalView.new()
 @onready var falling: FallingLayer = $Air/Falling
 @onready var items: ItemsLayer = $Air/Items
 @onready var bars: BarsLayer = $Air/Bars
@@ -69,6 +75,8 @@ func _ready() -> void:
 	rags.get_parent().move_child(rags, air_actors.get_index())
 	twists.view = func() -> Rect2: return Rect2(camera.position - visible_field() / 2.0, visible_field()).grow(8.0)
 	air_actors.add_sibling(twists)
+	twists.add_sibling(specials)
+	specials.add_sibling(arsenal)
 	Vfx.bind(ground, air, camera)
 	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
@@ -136,6 +144,8 @@ func show_menu() -> void:
 	input.sim = null
 	items.sim = null
 	bars.sim = null
+	specials.sim = null
+	arsenal.sim = null
 	rags.sim = null
 	twists.sim = null
 	rags.queue_redraw()
@@ -162,6 +172,8 @@ func _on_run_started() -> void:
 	bars.sim = sim
 	rags.sim = sim
 	twists.sim = sim
+	arsenal.bind(sim, shadows)
+	specials.bind(sim, shadows)
 	sim.stage_started.connect(_on_stage_started)
 	sim.enemy_added.connect(_on_enemy_added)
 	sim.enemy_removed.connect(_on_enemy_removed)
@@ -404,6 +416,8 @@ func _clear_actors() -> void:
 	wrecks.clear()
 	falling.clear()
 	items.clear()
+	arsenal.clear()
+	specials.clear()
 
 
 func _process(delta: float) -> void:
@@ -456,6 +470,9 @@ func _draw_world(dt: float) -> void:
 	wrecks.update(sim.scroll, sim.field_h, dt)
 	falling.update(dt, sim.speed)
 	items.update()
+	if player != null:
+		specials.update(dt, air_actors.modulate)
+		arsenal.update(dt, air_actors.modulate)
 	rags.update()
 	bars.queue_redraw()
 	_draw_shots()
@@ -586,6 +603,18 @@ func _on_enemy_destroyed(e: Enemy) -> void:
 		_:
 			Vfx.play(&"explosion_ground" if e.heavy or e.kind == Enemy.Kind.RAIL else &"explosion_ground_small", at)
 			wrecks.add(e)
+	_kill_punch(e, at, v)
+
+
+## Abbattere un mezzo medio o grosso si sente: anello, schegge e scossa in proporzione; il fermo immagine solo per i grossi.
+func _kill_punch(e: Enemy, at: Vector2, velocity: Vector2) -> void:
+	if e.kind == Enemy.Kind.TORPEDO or e.kind == Enemy.Kind.TENTACLE:
+		return
+	if e.max_hp >= HEAVY_HP or e.kind == Enemy.Kind.BOMBER or e.kind == Enemy.Kind.SHIP:
+		Vfx.play(&"kill_heavy", at, clampf(e.r / 22.0, 0.8, 1.5), 0.0, velocity)
+	elif e.max_hp >= MEDIUM_HP or e.r >= 17.0:
+		Vfx.play(&"kill_medium", at, clampf(e.r / 15.0, 0.8, 1.5), 0.0, velocity)
+		Vfx.shake(0.1)
 
 
 func _on_enemy_fired(at: Vector2, angle: float, e: Enemy) -> void:
@@ -599,7 +628,7 @@ func _on_impact(at: Vector2, e: Enemy) -> void:
 		if v != null:
 			v.flash()
 		if e.hp > 0.0:
-			Vfx.play(&"impact_metal", at, 1.0, PI)
+			Vfx.play(&"impact_metal", at, 1.45 if e.max_hp >= MEDIUM_HP else 1.15, PI)
 	elif _hit_t <= 0.0:
 		_hit_t = 0.03
 		Vfx.play(&"impact_metal", at, 1.5, PI)

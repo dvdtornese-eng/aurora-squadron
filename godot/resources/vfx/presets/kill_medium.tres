@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2"]
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("1")
+field = 4
+life = Vector2(0.22, 0.25)
+can_thin = false
+size = Vector2(7, 8)
+growth = 4.4
+color = Color(1, 0.93, 0.76, 0.85)
+param = 0.16
+color_b = Color(1, 0.93, 0.76, 0.85)
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("1")
+field = 3
+kind = 1
+life = Vector2(0.07, 0.09)
+can_thin = false
+size = Vector2(20, 23)
+growth = 1.5
+color = Color(1, 0.82, 0.5, 1)
+spin = 3.1
+color_b = Color(1, 0.82, 0.5, 1)
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("1")
+field = 1
+count = 14
+life = Vector2(0.2, 0.45)
+size = Vector2(0.8, 1.5)
+speed = Vector2(170, 330)
+drag = 5.5
+even = true
+color = Color(1, 0.95, 0.75, 1)
+color_b = Color(1, 0.6, 0.2, 1)
+param = 0.05
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("1")
+field = 2
+count = 8
+life = Vector2(0.45, 0.9)
+min_quality = 1
+size = Vector2(1.6, 3)
+speed = Vector2(70, 170)
+drag = 2.2
+color = Color(0.34, 0.36, 0.38, 1)
+color_b = Color(0.16, 0.17, 0.16, 1)
+param = 3.2
+
+[resource]
+script = ExtResource("2")
+id = &"kill_medium"
+layers = Array[ExtResource("1")]([SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3")])
+priority = 0.55
