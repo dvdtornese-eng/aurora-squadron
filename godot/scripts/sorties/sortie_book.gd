@@ -195,7 +195,7 @@ const PLACES: Dictionary[int, Array] = {
 			"brief": "The signal bounces off the Moon. So that is where we go. Mind the rocks.",
 			"calls": ["start bolt The Moon! No air, big rocks, many coins. Beep!"],
 			"script": "rocks rocks:big coins:arc jets rocks air:spiral rocks:big coins:wave rocks heli rocks:big coins:wall rocks rocks:big"},
-		{"name": "MIRROR", "type": &"ace", "orders": "ace down:gyro_heavy", "light": &"dusk", "ace": "MIRROR",
+		{"name": "MIRROR", "type": &"ace", "orders": "ace squads", "light": &"dusk", "ace": "MIRROR",
 			"brief": "It has studied every flight you ever made. Tonight it wants to show you what it learned.",
 			"calls": ["start shadow I have watched all your flights. I built something from them.", "ace bolt It flies like you! Do something you never do!",
 				"aced shadow Interesting. You still have a surprise or two.", "away shadow See? Even you cannot catch you."],
@@ -230,7 +230,7 @@ const PLACES: Dictionary[int, Array] = {
 		{"name": "SKY ON FIRE", "type": &"bolts", "orders": "down:saucer down:submarine", "light": &"storm",
 			"brief": "They have learned to throw the weather at us. Let the lightning hit them instead.",
 			"calls": ["start octopus Do you like my storm? I made it myself.", "bolts nova Lead them under the bolts. It burns them too!", "clear nova Quiet for a moment. Reload."],
-			"script": "jets subs @bolts air:twin foe:saucer:4 darts @clear fleet foe:submarine:3 coins:arc @bolts fighters air:spiral foe:submarine:3 @clear flotilla heli"},
+			"script": "jets foe:submarine:3 @bolts air:twin foe:saucer:4 @clear coins:wave foe:submarine:3 jets coins:arc @bolts foe:saucer:3 air:spiral @clear foe:submarine:3 heli"},
 	],
 	25: [      # Night Cape
 		{"name": "LIGHTS OUT", "type": &"dark", "orders": "down:lance squads", "light": &"night",

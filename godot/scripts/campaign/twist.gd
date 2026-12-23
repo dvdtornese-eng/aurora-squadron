@@ -34,7 +34,7 @@ const HALF := 18.0
 ## Danno di un fulmine a un nemico.
 const BURN := 8.0
 ## Secondi tra un fulmine e l'altro: a inizio campagna e alla fine.
-const EVERY := Vector2(2.3, 1.15)
+const EVERY := Vector2(2.3, 1.5)
 
 
 class Bolt extends RefCounted:

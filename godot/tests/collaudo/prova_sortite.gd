@@ -153,6 +153,11 @@ func _schede() -> void:
 ## La difficoltà disegnata: sale piano, con un respiro all'inizio di ogni posto, e mai un salto.
 func _crescendo() -> void:
 	var gradi := range(1, Sorties.COUNT + 1).map(Pacer.authored)
+	_regola(Sorties.ORDER.all(func(id: int) -> bool: return SortieTuning.TRIM.has(id)), "Ogni quadro ha la sua correzione misurata", SortieTuning.TRIM.size())
+	_regola(Sorties.ORDER.all(func(id: int) -> bool:
+		var c := Sorties.card(id)
+		return is_equal_approx(c.grade, Pacer.authored(Sorties.number(id)) + (0.0 if c.has_boss() else SortieTuning.TRIM[id]))),
+		"e arriva in volo: sulla strada, o sul boss dove c'è", 0)
 	var salto := 0.0
 	var medie: Array[float] = []
 	for i in range(1, gradi.size()):
@@ -178,7 +183,7 @@ func _passo() -> void:
 		bravo = vola.call(bravo, n, true, 0)
 		piu_lungo = maxf(piu_lungo, absf(bravo.offset - prima))
 		normale = vola.call(normale, n, true, 1)
-	_regola(bravo.offset > 1.0 and bravo.offset <= Pacer.REACH and piu_lungo <= Pacer.STRIDE, "Chi vola senza un graffio trova più filo da torcere, un poco alla volta", [snappedf(bravo.offset, 0.01), snappedf(piu_lungo, 0.01)])
+	_regola(bravo.offset > 1.0 and bravo.offset <= Pacer.MOST and piu_lungo <= Pacer.STRIDE, "Chi vola senza un graffio trova più filo da torcere, un poco alla volta", [snappedf(bravo.offset, 0.01), snappedf(piu_lungo, 0.01)])
 	_regola(absf(normale.offset) < 1.0, "Chi prende un colpo a volo resta vicino al disegno", snappedf(normale.offset, 0.01))
 	var fermo := vola.call({}, 9, false, 3) as Dictionary
 	var primo: float = fermo.offset
@@ -186,7 +191,7 @@ func _passo() -> void:
 	_regola(primo < 0.0 and secondo - primo < primo, "Chi perde due volte lo stesso quadro trova più respiro la seconda", [snappedf(primo, 0.01), snappedf(secondo, 0.01)])
 	for i in 30:
 		fermo = vola.call(fermo, 9, false, 3)
-	_regola(fermo.offset == -Pacer.REACH and vola.call(fermo, 9, true, 0).offset > -Pacer.REACH, "fino a un limite, e poi si risale", fermo.offset)
+	_regola(fermo.offset == Pacer.LEAST and vola.call(fermo, 9, true, 0).offset > Pacer.LEAST, "fino a un limite, e poi si risale", fermo.offset)
 	_regola(vola.call({"offset": 1.0, "flights": 9}, 9, false, 0).offset < 1.0, "Perdere non fa mai salire", 1.0)
 	# che cosa cambia in volo
 	var prova := {}
@@ -550,7 +555,7 @@ func _profilo() -> void:
 	_regola(p.stage_reached == 1 and p.stage_best.is_empty() and p.checkpoint.is_empty(), "I capitoli non si sono mossi", p.stage_reached)
 	_scrivi('{"version": 3, "stage_reached": 3, "sortie_stars": {"11": 9, "12": "x", "999": 3, "21": -2, "1": 2}, "sortie_best": 7, "pace": {"normal": {"offset": 99, "lost": "x"}, "ace": 4}}')
 	p.load_from(SAVE)
-	_regola(p.sortie_stars == ({11: 3} as Dictionary[int, int]) and p.sortie_best.is_empty() and p.stage_reached == 3 and p.pace_offset() == Pacer.REACH, "Un salvataggio rovinato si aggiusta", [p.sortie_stars, p.pace])
+	_regola(p.sortie_stars == ({11: 3} as Dictionary[int, int]) and p.sortie_best.is_empty() and p.stage_reached == 3 and p.pace_offset() == Pacer.MOST, "Un salvataggio rovinato si aggiusta", [p.sortie_stars, p.pace])
 	for id in Sorties.ORDER:
 		p.record_sortie(id, 1, 10)
 	_regola(p.next_sortie() == Sorties.last(), "Finiti tutti, si resta sull'ultimo", p.next_sortie())

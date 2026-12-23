@@ -16,7 +16,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 FILE = "scripts/sorties/sortie_tuning.gd"
-TETTO = {True: (-7.0, 3.0), False: (-2.5, 4.0)}      # gradi di taglio al massimo, coi boss e senza
+TETTO = {True: (-7.0, 3.0), False: (-5.0, 4.0)}      # gradi di taglio al massimo, coi boss e senza
 PRIMI = 0.5                                           # quelli in più al primo quadro: chi comincia deve trovare strada libera
 SCALA = {True: 9.0, False: 6.0}                       # gradi per ogni punto di voto che manca o avanza
 
