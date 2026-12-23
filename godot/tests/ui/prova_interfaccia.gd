@@ -905,9 +905,10 @@ func _finger(c: Control, at: Vector2, down: bool) -> void:
 
 ## Il primo volo di un capitolo racconta la storia, una volta sola. L'ultimo di tutti porta il telegramma.
 func _chapter_turn() -> void:
-	var first := Sorties.PER_PLACE * Campaign.chapter(1).places.size() + 1
-	for id in range(1, first):
-		profile.sortie_stars[id] = 1
+	var closed := Sorties.PER_PLACE * Campaign.chapter(1).places.size()      # i voli del capitolo 1, nell'ordine della mappa
+	var first := Sorties.at(closed + 1)
+	for n in range(1, closed + 1):
+		profile.sortie_stars[Sorties.at(n)] = 1
 	var reached: int = profile.stage_reached
 	var sim: Sim = game.sim
 	ui.sortie_requested.emit(first)
@@ -924,7 +925,7 @@ func _chapter_turn() -> void:
 	await _until_new(sim)
 	_check(game.sim != sim and game.sim.sortie.id == first, "rifacendolo la storia non torna")
 	sim = game.sim
-	ui.sortie_requested.emit(Sorties.COUNT)
+	ui.sortie_requested.emit(Sorties.last())
 	await _until_new(sim)
 	game.sim.sortie.win(game.sim)
 	for i in 1200:

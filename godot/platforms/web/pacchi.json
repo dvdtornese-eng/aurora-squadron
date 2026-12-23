@@ -138,7 +138,8 @@
 		"assets/ui/saga/place_02.*",
 		"assets/ui/saga/place_03.*",
 		"assets/ui/saga/place_12.*",
-		"assets/ui/saga/place_21.*"
+		"assets/ui/saga/place_21.*",
+		"assets/ui/saga/place_26.*"
 	],
 	"gallery": [
 		"assets/hangar/airacobra_*",
@@ -180,6 +181,8 @@
 	],
 	"chapter_1": [
 		"assets/environments/levels/guadalcanal/*",
+		"assets/environments/levels/castle/*",
+		"assets/environments/props/japan/*",
 		"assets/bosses/transport*.png",
 		"assets/audio/effetti/impatto_roccia_*",
 		"assets/audio/effetti_web/roccia_*",

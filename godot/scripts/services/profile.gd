@@ -269,17 +269,18 @@ func record_sortie(id: int, stars: int, points: int) -> int:
 	return maxi(0, stars - had)
 
 
-## La prima è sempre aperta, ogni altra si apre vincendo quella prima.
+## La prima è sempre aperta, ogni altra si apre vincendo quella prima sulla mappa. Una già vinta non si richiude mai.
 func sortie_open(id: int) -> bool:
-	return id == 1 or sortie_stars.get(id - 1, 0) > 0
+	var prior := Sorties.before(id)
+	return prior == 0 or sortie_stars.get(prior, 0) > 0 or sortie_stars.get(id, 0) > 0
 
 
 ## La prima ancora da vincere; finite tutte, l'ultima.
 func next_sortie() -> int:
-	for id in range(1, Sorties.COUNT):
-		if sortie_stars.get(id, 0) == 0:
-			return id
-	return Sorties.COUNT
+	for n in range(1, Sorties.COUNT):
+		if sortie_stars.get(Sorties.at(n), 0) == 0:
+			return Sorties.at(n)
+	return Sorties.last()
 
 
 func sortie_total() -> int:

@@ -1,6 +1,6 @@
 """Ricette degli undici teatri. Ogni funzione descrive un viaggio lungo 8192 unita': apertura, luoghi riconoscibili, respiro in mare."""
 import math, numpy as np
-from terrain import ombra, CELLA, SOLE
+from terrain import ombra, CELLA, SOLE, dy
 ss = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 sen = lambda a, p, f=0., b=0.: (lambda y: b + a * np.sin(y / p + f))
 
@@ -280,10 +280,74 @@ def spazio(M):
     m.semina(['asteroide_04', 'asteroide_06', 'asteroide_06'], ss(-.05, .3, m.n2) * .5 + .04, 40, (.4, 1.1), .8); m.metti('stazione_01', 60, 1250, 1.2, True); m.metti('stazione_02', -90, 3050, 1.2, True); [m.metti(m.r.choice(['cometa_01', 'cometa_03']), x, y, m.r.uniform(.6, 1.)) for x, y in _punti(m, 8, 300)]
     _luci(m, 90, 1, 'stazione_01'); _luci(m, 70, 0, 'asteroide_05', 'cometa_01'); _luci(m, 90, 2, 'asteroide_03', 'cometa_03'); return m
 
+def _fossato(m, x, y, a, b, largo):
+    """fossato rettangolare ad angoli smussati attorno a un cortile: semilati a, b alla mezzeria dell'acqua"""
+    u, v = np.abs(m.X - x), np.abs(dy(m.Y, y)); qx, qy = u - (a - 24), v - (b - 24); d = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - 24
+    m.F = np.minimum(m.F, (np.abs(d) - largo / 2 + m.n1 * 2).astype(np.float32))
+def _castello(m, x, y, a, b, torre, saloni):
+    """un recinto: mura sul bordo del fossato, torri agli angoli, porta a sud col ponte rosso, torre maestra in fondo al cortile.
+    a, b = semilati delle mura; il fossato sta 42 unita' fuori."""
+    for s in (-1, 1):                                                            # le mura, a tratti, con il varco della porta a sud
+        for u in np.arange(-a + 34, a - 30, 66): m.metti('mura_01', x + u, y + b, 1, True) if s > 0 or abs(u) > 52 else None
+        for v in np.arange(-b + 34, b - 30, 66): m.metti('mura_02', x + s * a, y + v, 1, True)
+    m.metti('porta_01', x, y - b, 1, True, solido=True); m.metti('ponterosso_02', x, y - b - 46, 1.05, True); m.metti('porta_01', x, y + b, .85, True, solido=True)
+    for sx in (-1, 1):
+        for sy in (-1, 1): m.metti('yagura_01', x + sx * a, y + sy * b, 1, True, solido=True)
+    m.metti(torre, x, y + b * .30, 1, True, solido=True)
+    for n, u, v in saloni: m.metti(n, x + u, y + v, 1, True, solido=True)
+    for u in (-34, 34):
+        for v in np.arange(-b + 56, -b * .16, 44): m.metti('lanterna_01', x + u, y + v, 1, True)
+    for u in (-a + 34, a - 34):                                                  # il giardino lungo le mura
+        for v in np.arange(-b + 56, b - 40, 50):
+            m.metti(m.r.choice(['sakura_01', 'sakura_02', 'sakura_03', 'pino_02', 'pino_03', 'sakura_01']), x + u + m.r.uniform(-7, 7), y + v + m.r.uniform(-10, 10), m.r.uniform(.8, 1.05))
+def _borgo(m, x0, x1, y0, y1):
+    """le case del paese in fila lungo le vie, con qualche albero negli orti"""
+    for k, y in enumerate(np.arange(y0, y1, 70)):
+        for x in np.arange(x0 + (k % 2) * 24, x1, 56):
+            q = m.r.random(); u, v = x + m.r.uniform(-10, 10), y + m.r.uniform(-12, 12)
+            if q < .66: m.metti(m.r.choice(['minka_01', 'minka_02', 'minka_03', 'minka_04', 'minka_01', 'minka_04']), u, v, m.r.uniform(.92, 1.1), solido=True)
+            elif q < .86: m.metti(m.r.choice(['sakura_02', 'pino_03', 'sakura_03', 'pino_02']), u, v, m.r.uniform(.7, .95))
+def castello(M):
+    """26. Il castello: fossati, mura bianche su pietra, torri a piu' tetti, ponti rossi, borgo, giardini e ciliegi fra colline di pini.
+    Il campo inquadra x da -70 a 290 (specchiato nei giri dispari): i recinti stanno li'."""
+    m = M(2626, spiaggia=4, barriera=0, freddo=True, foresta=.56, frastaglio=.45, cucita=True, grana_foresta=256.)
+    m.terra(-4096, 8192, 46, valle=(lambda y: 70 + 0 * y, 260))
+    _fossato(m, 96, 960, 176, 396, 46); _fossato(m, 92, 2930, 166, 330, 44)
+    for x, y, r, ry in ((-20, 1930, 62, 90), (200, 2140, 74, 100), (10, 2330, 46, 60), (-260, 3600, 60, 90)): m.lago(x, y, r, ry)
+    m.componi()
+    # sgombro: niente bosco dentro i recinti, nel borgo e nei giardini
+    for x, y, w, h in ((96, 960, 480, 900), (92, 2930, 440, 760), (60, 2140, 520, 620), (60, 260, 560, 380), (40, 3660, 480, 460)):
+        t = ss(40, -10, np.maximum(np.abs(m.X - x + m.n1 * 30) - w / 2, np.abs(dy(m.Y, y) + m.n2 * 30) - h / 2)); m.fo *= 1 - t
+    for x, y, w, h in ((96, 960, 260, 660), (92, 2930, 240, 540)):
+        t = ss(10, -10, np.maximum(np.abs(m.X - x) - w / 2, np.abs(dy(m.Y, y)) - h / 2)); m.dirt = np.maximum(m.dirt, t * (.62 + .2 * m.n1) * (m.d > 4))
+    via_ = via((250, 96), (560, 96), (1340, 96), (1750, 84), (2150, 92), (2500, 92), (3350, 92), (3720, 40))
+    for y0, y1 in ((0, 500), (1420, 2560), (3290, 4096)):                          # la via si ferma ai ponti dei castelli
+        m.striscia('road', [(float(via_(y)), float(y)) for y in np.arange(y0, y1 + 1, 32)], 30)
+    _castello(m, 96, 960, 130, 350, 'tenshu_01', (('goten_01', -54, -60), ('goten_03', 62, -130), ('goten_02', -58, 16), ('goten_03', 66, 40), ('goten_01', -52, -176), ('minka_04', 66, -240), ('minka_01', -58, -250), ('santuario_01', 56, 270)))
+    _castello(m, 92, 2930, 122, 286, 'tenshu_02', (('goten_03', -58, -60), ('goten_01', 46, -110), ('santuario_01', 58, 0), ('goten_02', -50, -180), ('minka_03', 52, -200)))
+    for v in (400, 470, 540): m.metti('torii_01', 96, v, 1, True)
+    _borgo(m, -200, 40, 110, 380); _borgo(m, 160, 330, 110, 380); _borgo(m, -200, 40, 3400, 3900); _borgo(m, 150, 320, 3720, 3960)
+    for y in (232, 3586): m.striscia('road', [(float(x), float(y)) for x in np.arange(-220, 345, 40)], 18)
+    m.metti('pagoda_01', -40, 2120, 1, True, solido=True); m.metti('santuario_01', 200, 1780, 1, True, solido=True); m.metti('torii_01', 200, 1700, .9, True)
+    m.metti('pagoda_01', 210, 3490, .9, True, solido=True); m.metti('santuario_01', -30, 2540, 1, True, solido=True); m.metti('torii_01', -30, 2462, .9, True)
+    m.metti('ponterosso_01', 200, 2140, 1.55, True); m.metti('ponterosso_01', -20, 1930, 1.3, True)
+    for x, y in ((150, 2030), (252, 2250), (-70, 2000), (48, 2380), (-60, 2290), (146, 2380), (30, 1880), (-240, 3520)): m.metti(m.r.choice(['sasso_01', 'sasso_02']), x, y, m.r.uniform(.8, 1.3))
+    d = m.d; asciutto = (d > 7) * (1 - .9 * np.clip(m.dirt * 1.6, 0, 1))
+    riva = asciutto * ss(34, 16, d); colli = asciutto * ss(8, 40, m.H)
+    m.semina(['sakura_01', 'sakura_02', 'sakura_03'], riva * .62, 40, (.8, 1.15), .6)
+    for x, y in ((150, 440), (44, 440), (150, 520), (44, 520), (150, 600), (44, 600), (30, 1500), (168, 1500), (30, 2680), (160, 2680)):
+        m.metti(m.r.choice(['sakura_01', 'sakura_03']), x, y, m.r.uniform(.9, 1.15), True)
+    for x, y in ((14, 820), (176, 790), (18, 700), (172, 1080), (30, 1200), (160, 2800), (20, 3010), (154, 3060)):
+        m.metti(m.r.choice(['pino_02', 'pino_03', 'sakura_02']), x, y, m.r.uniform(.8, 1.0))
+    m.semina(['pino_01', 'pino_02', 'pino_03'], colli * .55 + m.roc * .3, 30, (.8, 1.25), .6)
+    m.semina(['pino_01', 'pino_02', 'pino_03', 'pino_03', 'sakura_02'], asciutto * (m.n2 > .02) * .30, 36, (.75, 1.05), .75)
+    m.semina(['sasso_02'], asciutto * .03, 44, (.7, 1.1))
+    return m
+
 MONDI = {'volcano': vulcano, 'toxic_bay': tossica, 'mutant_jungle': giunglamut, 'dead_fleet': flottamorta, 'glacier': ghiacciaio, 'scrap_desert': rottamaio, 'ruined_city': citta, 'machine_core': nucleom, 'moon': luna,
-         'alien_shore': costaaliena, 'hive_world': alveare, 'deep_space': spazio}
+         'alien_shore': costaaliena, 'hive_world': alveare, 'deep_space': spazio, 'castle': castello}
 LIVELLI |= MONDI
 CORTI = set(MONDI)                       # mappa lunga la meta'
 # quale atlante di oggetti usa ogni mondo (assets/environments/props/<nome>, vedi MONDI in atlas.py); chi manca usa quello del Pacifico
 ATLANTI = {'volcano': 'pacific_bonus', 'toxic_bay': 'mutation', 'mutant_jungle': 'mutation', 'dead_fleet': 'mutation', 'glacier': 'mutation_bonus', 'scrap_desert': 'machines', 'ruined_city': 'machines', 'machine_core': 'machines',
-           'moon': 'machines_bonus', 'alien_shore': 'invasion', 'hive_world': 'invasion', 'deep_space': 'invasion_bonus'}
+           'moon': 'machines_bonus', 'alien_shore': 'invasion', 'hive_world': 'invasion', 'deep_space': 'invasion_bonus', 'castle': 'japan'}

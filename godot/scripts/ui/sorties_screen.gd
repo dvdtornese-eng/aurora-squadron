@@ -134,7 +134,7 @@ func _show(at_once: bool) -> void:
 	var goal := Sorties.goal(sortie)
 	var stars: int = Profile.sortie_stars.get(sortie, 0)
 	var best: int = Profile.sortie_best.get(sortie, 0)
-	_eyebrow.text = "MISSION %d · %s" % [sortie, Campaign.stage(Sorties.place_of(sortie)).place()]
+	_eyebrow.text = "MISSION %d · %s" % [Sorties.number(sortie), Campaign.stage(Sorties.place_of(sortie)).place()]
 	_tier.text = Sorties.TIER_NAMES[goal.tier]
 	_tier.add_theme_color_override(&"font_color", TIER_COLORS[goal.tier])
 	_title.text = goal.title
@@ -160,6 +160,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Tenendo premuto si scorre la mappa.
 	if event.is_action_pressed(&"ui_page_up", true):
-		_select(maxi(1, sortie - 1))
+		_select(Sorties.at(Sorties.number(sortie) - 1))
 	elif event.is_action_pressed(&"ui_page_down", true):
-		_select(mini(Sorties.COUNT, sortie + 1))
+		_select(Sorties.after(sortie))

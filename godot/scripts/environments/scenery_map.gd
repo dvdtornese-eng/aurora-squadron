@@ -10,7 +10,7 @@ const FOLDER := "res://assets/environments/levels/%s/"
 const LEVELS: Array[StringName] = [&"coral_sea", &"port_moresby", &"midway", &"aleutians", &"guadalcanal", &"eastern_solomons",
 	&"henderson_field", &"santa_cruz", &"cape_esperance", &"buna_gona", &"ironbottom_sound",
 	&"volcano", &"toxic_bay", &"mutant_jungle", &"dead_fleet", &"glacier", &"scrap_desert", &"ruined_city", &"machine_core", &"moon",
-	&"alien_shore", &"hive_world", &"deep_space"]
+	&"alien_shore", &"hive_world", &"deep_space", &"castle"]
 ## Teatri con la mappa di un altro e colori loro: cambia solo resources/environments/<nome>.tres.
 const SAME_MAP: Dictionary[StringName, StringName] = {&"rotten_skies": &"coral_sea"}
 const FIELD := 360.0

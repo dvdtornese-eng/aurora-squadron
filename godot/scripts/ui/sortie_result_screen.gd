@@ -28,7 +28,7 @@ func build() -> void:
 	_head = column(2)
 	_head.draw.connect(func() -> void: UiStyle.band(_head, Rect2(Vector2(-60.0, 0.0), _head.size + Vector2(120.0, 0.0)), Color(UiStyle.NAVY, 0.62)))
 	add_child(_head)
-	var over := label("MISSION %d · %s · %s" % [args.sortie, Campaign.stage(args.stage).place(), Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var over := label("MISSION %d · %s · %s" % [Sorties.number(args.sortie), Campaign.stage(args.stage).place(), Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	over.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	_head.add_child(over)
 	# Chi ci è andato vicino deve saperlo: è la voglia di riprovare.
@@ -95,14 +95,14 @@ func _build_menu() -> void:
 	add_child(_menu)
 	var again := func() -> void: ui.retry_requested.emit()
 	var to_map := func() -> void: ui.map_requested.emit(args.sortie)
-	var last: bool = args.sortie == Sorties.COUNT
+	var last: bool = args.sortie == Sorties.last()
 	if not args.won:
 		_main = UiButton.create("FLY AGAIN", again, true, &"ui_retry", 166)
 	elif last:
 		_main = UiButton.create("MAP", to_map, true, &"", 166)
 	else:
-		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(args.sortie + 1), true, &"", 166)
-		_main.two_lines("NEXT MISSION", Sorties.goal(args.sortie + 1).title)
+		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(Sorties.after(args.sortie)), true, &"", 166)
+		_main.two_lines("NEXT MISSION", Sorties.goal(Sorties.after(args.sortie)).title)
 	_main.sound = &"ui_avvia"
 	_menu.add_child(_main)
 	var r := row(18)

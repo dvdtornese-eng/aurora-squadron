@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_place"]
+
+[resource]
+script = ExtResource("1_place")
+number = 26
+title = "SAKURA CASTLE · THE SIEGE"
+brief = "An old castle in the hills, moats, white towers and blossom. The Black Tide wants it. Send them packing."
+world = 0
+scenery = &"castle"
+music = &"teatro_02"
+boss_type = &"land_cruiser"
+boss_name = "THE SIEGE ENGINE"
+calls = PackedStringArray("boss nova That crawler is knocking at the castle gate. Stop it!", "rage nova It is coming apart. Keep hitting!")
