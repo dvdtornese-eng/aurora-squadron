@@ -11,6 +11,9 @@ const SHADE_AT := Vector2(1.6, 2.4)
 const BAND_PAD := 1.5
 const ROPE_PAD := 1.8
 const MURK := Color(0.02, 0.07, 0.04, 0.5)
+## Acqua scura sotto ogni zombie: le bende chiare sulla schiuma e sulle alghe si perdono, e si vedevano solo quando era tardi.
+const POOL := Color(0.0, 0.05, 0.03, 0.8)
+const POOL_SIZE := 2.0
 const FOAM := Color(0.66, 0.95, 0.40)
 ## Segmenti di una striscia.
 const STEPS := 6
@@ -48,6 +51,9 @@ func _draw() -> void:
 	for e in sim.air:
 		if e.kind == Enemy.Kind.ZOMBIE and e.under and not e.dead and not e.gone:
 			_murk(e)
+		elif e.kind == Enemy.Kind.ZOMBIE and not e.dead and not e.gone:
+			_disc(Vector2(e.x, e.y), e.r * POOL_SIZE, POOL, Color(POOL, 0.0))
+			_disc(Vector2(e.x, e.y), e.r * POOL_SIZE * 0.72, POOL, Color(POOL, 0.12))
 	_flush()
 	for e in sim.air:
 		if e.kind == Enemy.Kind.ZOMBIE and not e.under and not e.dead and not e.gone:
@@ -152,13 +158,14 @@ func _strip(line: PackedVector2Array, width: PackedFloat32Array, from: Color, to
 			_indices.append_array(PackedInt32Array([v - 2, v - 1, v, v - 1, v + 1, v]))
 
 
-func _disc(at: Vector2, radius: float, color: Color) -> void:
+## Un disco pieno, o sfumato verso `rim`.
+func _disc(at: Vector2, radius: float, color: Color, rim := color) -> void:
 	var centre := _points.size()
 	_points.append(at)
 	_colors.append(color)
 	for i in 10:
 		_points.append(at + Vector2.from_angle(i / 10.0 * TAU) * radius)
-		_colors.append(color)
+		_colors.append(rim)
 	for i in 10:
 		_indices.append_array(PackedInt32Array([centre, centre + 1 + i, centre + 1 + (i + 1) % 10]))
 

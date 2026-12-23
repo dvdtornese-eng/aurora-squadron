@@ -34,7 +34,7 @@ func build() -> void:
 	g.add_theme_constant_override(&"v_separation", 22)
 	c.add_child(g)
 	for s: Array in [["BEST SCORE", K.fmt_int(Profile.best_score)], ["LONGEST FLIGHT", K.fmt_km(Profile.best_distance)], ["BEST COMBO", str(Profile.best_combo)],
-			["STAGE REACHED", "%d / %d" % [Profile.stage_reached, Campaign.STAGE_COUNT]], ["SORTIES", str(Profile.runs_played)], ["COINS", K.fmt_int(Profile.total_coins)]]:
+			["CAMPAIGN STARS", "%d / %d" % [Profile.sortie_total(), Sorties.COUNT * 3]], ["FLIGHTS", str(Profile.runs_played)], ["COINS", K.fmt_int(Profile.total_coins)]]:
 		var v := column(-4)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var small := label(s[0], &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)

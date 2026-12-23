@@ -106,7 +106,8 @@ func arrange() -> void:
 	var logo_h := Logo.HEIGHT
 	if wide:
 		var w := minf(1080.0, area.size.x * 0.40)
-		var x := area.end.x - w - area.size.x * 0.055
+		# Il titolo non finisce sotto i pulsanti d'angolo.
+		var x := minf(area.end.x - w - area.size.x * 0.055, _quick.position.x - 480.0 - w / 2.0)
 		var y := area.position.y + (area.size.y - logo_h - menu_h - 90.0) / 2.0
 		place(_logo, Rect2(x, y, w, logo_h))
 		place_big(_menu, Rect2(x, y + logo_h + 90.0, w, menu_h))

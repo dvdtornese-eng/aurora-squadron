@@ -8,7 +8,7 @@ const SICK := Color(0.42, 0.66, 0.4)
 const RULES: Array = [
 	[&"ui_retry", "Let one slip past and it comes back, faster."],
 	[&"power", "Between waves grab one crate of three. It lasts the whole run."],
-	[&"ui_trophy", "Every fifth wave something big wakes up."],
+	[&"ui_trophy", "Every fifth wave is a dead tide. Outlast it and supplies drop."],
 ]
 
 var _head: HBoxContainer
