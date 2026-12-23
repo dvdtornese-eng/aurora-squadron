@@ -9,6 +9,7 @@ var sim: Sim
 ## Fin dove arrivano gli strumenti in alto: le scritte si fermano sotto. Con un boss ci sono anche la sua barra e i suggerimenti.
 var top := 0.0
 var gauges: HudGauges
+var radio: HudRadio
 ## Quante ne stanno in pila sotto gli strumenti: oltre, le più vecchie si saltano.
 const PILE := 3
 
@@ -27,6 +28,7 @@ func _draw() -> void:
 	var highest := top + gauges.middle_end() + 46.0
 	var wide := get_viewport_rect().size.x / get_global_transform_with_canvas().get_scale().x
 	var combo := gauges.combo_box()
+	var talk := radio.box()
 	var stack: Array[Rect2] = []
 	var late := sim.pops.reduce(func(n: int, q: Sim.Pop) -> int: return n + int((world * Vector2(q.x, q.y)).y < highest), 0) as int
 	for q in sim.pops:
@@ -54,6 +56,8 @@ func _draw() -> void:
 			at.y = place.end.y
 		if combo.has_area() and combo.intersects(Rect2(at.x - half, at.y - body, half * 2.0, body)):
 			at.x = combo.position.x - half
+		if talk.has_area() and talk.intersects(Rect2(at.x - half, at.y - body, half * 2.0, body)):
+			continue      # sotto la radio si leggerebbe a metà
 		draw_set_transform(at, 0.0, Vector2.ONE * grow * zoom / ZOOM)
 		UiStyle.text(self, UiStyle.BOLD, Vector2.ZERO, q.text, body, c, HORIZONTAL_ALIGNMENT_CENTER, 11)
 	draw_set_transform(Vector2.ZERO)

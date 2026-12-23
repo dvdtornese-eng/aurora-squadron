@@ -394,10 +394,8 @@ static func step_coins(s: Sim, dt: float) -> void:
 		if s.playing and d < 16.0:
 			c.taken = true
 			s.coin_count += 1
-			var v := s.add_points(10.0 * s.level * s.multiplier)
+			s.pop_coins(s.add_points(10.0 * s.level * s.multiplier))
 			s.coin_picked.emit(Vector2(c.x, c.y))
-			if s.rng.randf() < 0.35:
-				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)
 		if not c.taken and c.t < c.life and c.y < s.field_h + 20.0:
 			s.coins[kept] = c
 			kept += 1

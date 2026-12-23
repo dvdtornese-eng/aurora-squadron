@@ -73,6 +73,7 @@ func arrange() -> void:
 	gauges.top = top
 	pops.top = top
 	pops.gauges = gauges
+	pops.radio = radio
 	objective.centre = c
 	objective.top = top
 	sortie.centre = c

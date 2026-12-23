@@ -216,6 +216,8 @@ var _stage_points := 0
 
 # ---- testi e lampi per l'interfaccia ----
 var pops: Array[Pop] = []
+var _purse: Pop
+var _purse_sum := 0
 var banner := ""
 var banner_sub := ""
 var banner_t := 0.0
@@ -816,6 +818,19 @@ func pop(x: float, y: float, text: String, color := Color.WHITE, size := 13, lif
 	pops.append(q)
 	if pops.size() > 28:
 		pops.remove_at(0)
+
+
+## Le monete prese di fila fanno una scritta sola, di fianco all'aereo, che somma: una per moneta si ammucchiavano.
+func pop_coins(points: int) -> void:
+	if not pops.has(_purse) or _purse.t > 0.45:
+		pop(player.x, player.y, "", Color("ffd84a"), 12, 0.8)
+		_purse = pops[-1]
+		_purse_sum = 0
+	_purse_sum += points
+	_purse.text = "+" + K.fmt_int(_purse_sum)
+	_purse.x = clampf(player.x + 34.0, 24.0, K.W - 24.0)
+	_purse.y = player.y - 6.0
+	_purse.t = minf(_purse.t, 0.12)      # ogni moneta la tiene accesa
 
 
 func say(text: String, seconds: float) -> void:
