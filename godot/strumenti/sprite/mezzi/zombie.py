@@ -44,7 +44,7 @@ class Pelle(Tela):
         self.poligono(fuori, NERO, .75, r * .12)
         self.poligono(fuori, CARNE, .85, r * .05)
         self.poligono(dentro, NERO)
-        ImageDraw.Draw(self.brilla).line(self.pp(dentro + dentro[:1]), fill=70, width=max(2, int(r * .16 * self.ppm)), joint='curve')
+        ImageDraw.Draw(self.brilla).line(self.pp(dentro + dentro[:1]), fill=34, width=max(2, int(r * .10 * self.ppm)), joint='curve')
         ImageDraw.Draw(self.pieno).polygon(self.pp(dentro), fill=0)
 
     def morsi(self, bordo, passo, fondo, seme, verso=1):
@@ -155,7 +155,11 @@ class Corpo(A.Materiali):
         s.benda_scura = vernice_ossa('benda_scura', '#70623f', '#2a2214', 6.0)
         s.luce = B.materiale('luce', luce, .3, luce_propria=2.6 if luce == ROSSO else 5.5)
         s.alone = B.materiale('alone', luce, .3, luce_propria=1.6)
-        s.sacca = B.materiale('sacca', '#7f9a2c', .16, 0, 1.0, luce_propria=.16)
+        s.sacca = vernice_ossa('sacca', '#7c8c38', '#242c12', 1.5)
+        b = s.sacca.node_tree.nodes['Principled BSDF']
+        b.inputs['Roughness'].default_value, b.inputs['Coat Weight'].default_value = .2, 1.0
+        b.inputs['Emission Color'].default_value, b.inputs['Emission Strength'].default_value = _lin('#a8c832'), .10
+        s.vena = B.materiale('vena', '#5a2430', .3, 0, .8)
         s.sacca_viva = B.materiale('sacca_viva', luce, .16, 0, 1.0, luce_propria=.8)
 
 
@@ -208,7 +212,7 @@ def occhi(M, x, y, z, r, mat=None):
         F.sfera(s * x, y, z, r, mat or M.luce, (1, 1.15, 1), 'occhio', 14)
 
 
-def centine(M, stazioni, xs, r=.055, mat=None, k=(.06, .97)):
+def centine(M, stazioni, xs, r=.07, mat=None, k=(.06, .97)):
     """Ossa dentro l'ala, una per ogni x: si vedono dai buchi e sporgono dal bordo strappato. Piu' un longherone."""
     q = np.array([s[:4] for s in stazioni], float)
     p = lambda x: [np.interp(x, q[:, 0], q[:, i]) for i in (1, 2, 3)]
@@ -220,7 +224,7 @@ def centine(M, stazioni, xs, r=.055, mat=None, k=(.06, .97)):
             A._nastro([(s * x, p(x)[0] - (p(x)[0] - p(x)[1]) * f, p(x)[2] + .03) for x in np.linspace(xs[0] * .5, xs[-1] * 1.04, 10)], r * 2 * rr, mat or M.osso)
 
 
-def dorso(M, stazioni, xs, grosso=.2):
+def dorso(M, stazioni, xs, grosso=.24):
     """Le ossa cresciute sopra la lamiera: il bordo d'entrata e delle nervature in rilievo, che all'ala danno un dorso."""
     q = np.array([s[:5] for s in stazioni], float)
 
@@ -293,6 +297,91 @@ def avvolgi(M, sezione, y0, y1, giri, largo, seme=0, x0=0.0):
     striscia(pts, largo, M.benda, seme)
 
 
+# ---------- volumi: sacche, toppe, motore scoperto ----------
+def _bozza(x, y, z, r, alto, mat, seme, quanto=.16):
+    """Palla bitorzoluta: la buccia e' mossa da un rumore, cosi' la luce ci trova gobbe e pieghe."""
+    from mathutils import Vector, noise
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=r, location=(x, y, z))
+    o = bpy.context.object
+    for v in o.data.vertices:
+        v.co *= 1 + quanto * noise.noise(v.co * (2.3 / r) + Vector((seme * 3.7, 1.3, 0)))
+    o.scale = (1, 1, alto)
+    o.data.materials.append(mat)
+    o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
+    return o
+
+
+def sacca(M, x, y, z, r, alto, seme=0):
+    """Sacca gonfia: buccia a gobbe, strozzata da un collare di carne irregolare, vene che la scavalcano e pustole accese."""
+    rng = np.random.default_rng(seme)
+    _bozza(x, y, z, r, alto, M.sacca, seme)
+    su = lambda k: z + r * alto * np.sqrt(max(0, 1 - k * k)) * 1.04
+    giro = 7 + int(r * 4)
+    for i in range(giro):      # collare: rotoli di carne che si toccano, mezzi sotto la sacca
+        a = 2 * np.pi * (i + rng.uniform(-.2, .2)) / giro
+        q = r * rng.uniform(.3, .4)
+        _bozza(x + np.cos(a) * r * .86, y + np.sin(a) * r * .86, z - r * alto * .3, q, .7, M.carne, seme + i + 1, .2)
+    a0 = rng.uniform(0, 6.28)
+    for i in range(4):
+        a = a0 + 2 * np.pi * i / 4 + rng.uniform(-.35, .35)
+        piega = rng.uniform(-.8, .8)
+        pts = [(x + np.cos(a + piega * (1 - k) ** 1.5) * r * k, y + np.sin(a + piega * (1 - k) ** 1.5) * r * k, su(k)) for k in np.linspace(1.04, .3, 14)]
+        A._nastro(pts[:7], r * .15, M.vena)
+        A._nastro(pts[6:11], r * .10, M.vena)
+        A._nastro(pts[10:], r * .05, M.vena)
+        m = pts[6]
+        A._nastro([m, (x + np.cos(a + piega * .4 + .5) * r * .55, y + np.sin(a + piega * .4 + .5) * r * .55, su(.55))], r * .06, M.vena)
+    for i in range(1 + int(r > .9)):
+        a, k = a0 + .8 + 2.6 * i, rng.uniform(.2, .45)
+        px, py, q = x + np.cos(a) * r * k, y + np.sin(a) * r * k, r * rng.uniform(.17, .22)
+        _bozza(px, py, su(k) - q * .55, q * 1.25, .6, M.sacca, seme + 50 + i, .2)
+        F.sfera(px, py, su(k) - q * .25, q * .8, M.sacca_viva, (1, 1, .8), 'pustola', 14)
+
+
+def toppe(M, stazioni, posti, seme=0):
+    """Lamiere storte bullonate sopra l'ala: fanno spessore e ombra dove prima c'era solo vernice."""
+    q = np.array([s[:5] for s in stazioni], float)
+    rng = np.random.default_rng(seme)
+    mats = [B.materiale('toppa_ruggine', '#6a4a30', .65, .45), B.materiale('toppa_oliva', '#56604a', .55, .45),
+            B.materiale('toppa_ferro', '#565c58', .42, .7)]
+    for i, (x, y, dx, dy) in enumerate(posti):
+        le, te, z, tc = (np.interp(abs(x), q[:, 0], q[:, k]) for k in (1, 2, 3, 4))
+        pts = [(sx * dx / 2 * rng.uniform(.6, 1.15), sy * dy / 2 * rng.uniform(.6, 1.15)) for sx, sy in ((-1, -1), (.1, -1), (1, -1), (1, 1), (-1, 1))]
+        o = F.prisma(pts, 0, .11, mats[(i + seme) % 3], smusso=.035, scala_alto=.93, nome='toppa')
+        o.location = (x, y, z + tc * (le - te) * .5 + .02)
+        o.rotation_euler = (rng.uniform(-.16, .16), rng.uniform(-.16, .16), rng.uniform(-.25, .25))
+        for px, py in (pts[0], pts[2], pts[3], pts[4]):
+            F.sfera(x + px * .7, y + py * .7, o.location.z + .12, .065, M.bruciato, seg=8)
+
+
+def motore_scoperto(M, y, r, z=0.0, x=0.0, cilindri=9):
+    """La stella dei cilindri rimasta senza cofano: teste alettate che sporgono tutt'intorno al muso."""
+    F.cilindro((x, y + .2, z), (x, y - .45, z), r * .42, M.brunito)
+    for i in range(cilindri):
+        a = 2 * np.pi * i / cilindri + .25
+        c, s = np.cos(a), np.sin(a)
+        p = lambda k, dy=0.0: (x + c * r * k, y + dy, z + s * r * k)
+        F.cilindro(p(.3), p(1.0), r * .14, M.brunito, lati=12, nome='canna')
+        for k in (.58, .70, .82, .94):
+            F.cilindro(p(k), p(k + .055), r * .22, M.acciaio, lati=14, nome='aletta')
+        F.sfera(*p(1.08), r * .17, M.bruciato, (1, 1.2, 1), 'testa', 10)
+        A._nastro([p(.35, .22), p(.8, .34), p(1.04, .06)], r * .07, M.acciaio)
+
+
+def pale_piegate(M, x, y, z, lunghe, giro=0.0):
+    """Elica rotta: ogni pala e' storta in avanti a meta', cosi' anche da sopra si vede che e' una pala."""
+    F.sfera(x, y, z, .3, M.brunito, (1, 1.3, 1), 'mozzo', 14)
+    for i, q in enumerate(lunghe):
+        a = giro + i * 2.1
+        punti = [(x + np.cos(a) * .2, y, z + np.sin(a) * .2), (x + np.cos(a) * q * .65, y + .08, z + np.sin(a) * q * .65),
+                 (x + np.cos(a + .25) * (q + .1), y + .42, z + np.sin(a + .25) * (q + .1)), (x + np.cos(a + .5) * (q + .35), y + .8, z + np.sin(a + .5) * (q + .35))]
+        v = []
+        for (px, py, pz), w in zip(punti, (.2, .42, .36, .12)):
+            v += [(px, py - w / 2, pz), (px, py + w / 2, pz), (px, py + w / 2, pz + .07), (px, py - w / 2, pz + .07)]
+        f = [(k + j, k + (j + 1) % 4, k + 4 + (j + 1) % 4, k + 4 + j) for k in (0, 4, 8) for j in range(4)]
+        F._maglia('pala', v, f + [(3, 2, 1, 0), (12, 13, 14, 15)], M.brunito if i else M.acciaio, liscio=False)
+
+
 # ---------- husk e wraith ----------
 META = dict(id='husk', cartella='zombies', nome='HUSK', apertura_m=11.6, apertura_u=40, riquadro_u=(46, 42), verso=-1, tonneau=True, pxu=5,
             eliche=[], bocche=[(0, 4.6)], punte_ala=[(-5.5, .4), (5.5, .4)], scarichi=[(0, -4.4, .1)], fumo=[(.6, 1.4)])
@@ -319,18 +408,18 @@ def pelle_husk(ossa=False):
     t.buco(1.75, -.05, .24, 76)
     ImageDraw.Draw(t.pieno).polygon(t.pp([(4.75, 3), (5.0, 1.3), (4.65, .9), (5.05, .5), (4.5, -.2), (4.7, -2), (7, -2), (7, 3)]), fill=0)
     t.vene(18, 77)
-    t.vene(16, 770, '#101a08', .07, 1.5, brilla=230)
+    t.vene(9, 770, '#101a08', .05, 1.3, brilla=130)
     for y in (2.6, 1.6, -1.1, -2.2, -3.2):
         t.pannello([(-.6, y), (.6, y)], forza=.6)
     t.buco(.1, -2.35, .30, 79, .62)
     if ossa:                      # torna la seconda volta: della lamiera restano brandelli carbonizzati
         n = rumore(t.h, t.w, .9 * t.ppm, 991, 3)
         a = np.asarray(t.pieno).copy()
-        a[n < .74] = 0
+        a[n < .40] = 0
         t.pieno = Image.fromarray(a)
-        t.rettangolo(-6, -5.4, 6, 5, '#1d1512', .82)
-        bordo = np.clip(1 - np.abs(n - .76) / .035, 0, 1)
-        t.brilla = Image.fromarray((bordo * 255).astype(np.uint8))
+        t.rettangolo(-6, -5.4, 6, 5, '#3a2a22', .72)
+        bordo = np.clip(1 - np.abs(n - .42) / .025, 0, 1)
+        t.brilla = Image.fromarray((bordo * 120).astype(np.uint8))
     t.invecchia(1.2)
     l = Pelle(-5.4, 5, -1.4, 2, 90, LAMIERA, seme=75)
     l.marcio(730, .8)
@@ -347,9 +436,8 @@ def caccia(ossa=False, stato=None):
         M.carne = B.materiale('brace', '#5a1a0c', .5, luce_propria=.5)
     t, g, l = pelle_husk(ossa)
     v = pelle('pelle', t, g, None if ossa else l, luce, 7.0 if ossa else 5.0)
-    if not ossa:
-        F.fusoliera([(3.7, .56, .52, -.50, 2.0), (2.6, .62, .62, -.62, 2.2), (1.4, .60, .60, -.66, 2.2), (.2, .52, .50, -.6, 2.2), (-1.0, .42, .44, -.5, 2.0),
-                     (-2.2, .30, .40, -.34, 2.0), (-3.4, .18, .34, -.12, 2.0), (-4.6, .05, .2, .02, 2.0)], v)
+    F.fusoliera([(3.7, .56, .52, -.50, 2.0), (2.6, .62, .62, -.62, 2.2), (1.4, .60, .60, -.66, 2.2), (.2, .56, .52, -.6, 2.2), (-1.0, .52, .48, -.5, 2.2),
+                 (-2.2, .44, .44, -.34, 2.2), (-3.4, .32, .38, -.12, 2.0), (-4.6, .08, .22, .02, 2.0)], v)
     F.ala(ALA_HUSK, v, camber=.07)
     dorso(M, ALA_HUSK, (1.1, 2.0, 2.9, 3.8, 4.7))
     F.ala(F.pianta_trapezia(2.5, 1.45, .7, -3.05, freccia=.6, diedro=5, z0=.18, spess=(.22, .15), punta=.3), v, camber=.07)
@@ -359,10 +447,18 @@ def caccia(ossa=False, stato=None):
         for x in (.8, 1.5, 2.1):
             osso(M, (s * x, -3.3 - .18 * x, .2), (s * x, -4.5 - .02 * x, .2), .04)
     osso(M, (4.6, .95, .12), (5.75, .55, .3), .07)         # il moncone dell'ala rotta
-    spina(M, 1.0 if ossa else -.9, -4.6, 13 if ossa else 9, .46 if not ossa else .2, .17)
+    spina(M, 1.0 if ossa else -.9, -4.6, 13 if ossa else 9, .5 if not ossa else .25, .2)
     if ossa:
-        costole(M, 2.9, -1.4, 8, .62, .5, 0, .055)
-        F.sfera(0, 1.2, 0, .42, M.luce, (.8, 1.6, .7), 'cuore')
+        costole(M, 2.9, -1.4, 7, .80, .66, 0, .085)
+        F.sfera(0, 1.2, .35, .42, M.luce, (.8, 1.6, .7), 'cuore')
+    else:
+        toppe(M, ALA_HUSK, ((1.55, .95, 1.15, 1.2), (-2.5, .5, 1.3, 1.15), (3.55, .2, .9, .9), (-4.4, .75, .9, .8), (2.4, 1.45, .8, .6)), 5)
+        for s in (-1, 1):      # armi all'attacco dell'ala
+            for x, q in ((1.05, 1.0), (1.75, .7)):
+                F.cilindro((s * x, 1.5, .02), (s * x, 2.25 + q, .02), .13, M.brunito, r2=.10, lati=10)
+                F.cilindro((s * x, 2.2 + q, .02), (s * x, 2.45 + q, .02), .17, M.acciaio, lati=10)
+    motore_scoperto(M, 2.85, 1.18 if not ossa else .95, .0)
+    pale_piegate(M, 0, 3.95, 0, (1.75, 1.3, 1.0), .35)
     # muso: il cofano e' diventato una bocca
     F.fusoliera([(4.15, .66, .62, -.60, 2.0), (3.7, .78, .74, -.70, 2.1), (3.1, .74, .70, -.68, 2.2), (2.6, .62, .60, -.6, 2.2)], v if not ossa else M.osso, nome='muso', chiudi=False)
     fauci(M, 4.12, 0, .60, 10, .72)
@@ -373,9 +469,9 @@ def caccia(ossa=False, stato=None):
     A.abitacolo(M, 1.75, -.55, .40, .60)
     F.sfera(0, .72, .74, .26, M.osso, (1, 1.15, .9), 'teschio', 18)
     occhi(M, .15, 1.0, .86, .17)
-    corpo = [(4.2, .70, .66, 0), (2.6, .66, .66, 0), (1.4, .62, .64, -.02), (-1.0, .44, .46, -.02), (-2.2, .32, .38, .03), (-4.6, .10, .15, .1)]
+    corpo = [(4.2, .70, .66, 0), (2.6, .66, .66, 0), (1.4, .62, .64, -.02), (-1.0, .53, .50, -.02), (-2.2, .46, .44, .03), (-4.6, .12, .18, .1)]
     avvolgi(M, corpo, 3.45, 2.75, 1.6, .34, 3)
-    avvolgi(M, corpo, -.9, -3.6, 3.2, .30, 5)
+    avvolgi(M, corpo, -1.1, -3.4, 1.3, .34, 5)
     for i, (a, b) in enumerate((((-4.3, 1.9), (-3.0, -.2)), ((1.6, 2.0), (2.7, -.3)))):
         fascia_ala(M, ALA_HUSK, a, b, .46, 11 + i)
     tel = B.materiale('telaio', '#4a4638', .7, .4)
@@ -491,7 +587,7 @@ def bloater(stato=None):
     t.buco(-7.3, .8, .65, 96, .8)
     t.buco(-3.2, -.2, .5, 97, .6)
     t.vene(34, 98, '#33141a', .08, 2.6)
-    t.vene(16, 980, '#101a08', .10, 2.4, brilla=200)
+    t.vene(10, 980, '#101a08', .08, 2.2, brilla=110)
     t.invecchia(1.2)
     l = Pelle(-8.4, 8.4, -2.6, 3.2, 60, '#6d7458', seme=99)
     l.marcio(990, 1.4)
@@ -506,21 +602,13 @@ def bloater(stato=None):
     F.ala(F.pianta_trapezia(3.7, 2.0, 1.0, -5.1, freccia=.8, diedro=6, z0=.35, spess=(.22, .15), punta=.3), v, camber=.07)
     F.ala([(z, le, te, 0, .10) for z, le, te in ((.3, -4.7, -7.2), (1.0, -5.3, -7.5), (1.8, -6.1, -7.6), (2.2, -6.7, -7.4))], v, specchia=False, verticale=True, nome='deriva')
     for s in (-1, 1):
-        A.motore_radiale(M, 4.3, .85, 2.3, v, x=s * 4.6, z=.15, ogiva=None, cilindri=7)
-        F.fusoliera([(2.1, .82, .95, -.6, 2), (.4, .6, .75, -.45, 2), (-1.4, .1, .3, 0, 2)], v, x0=s * 4.6, nome='gondola')
-        for i in range(3):      # pale spezzate
-            a = .5 + i * 2.1 + (.4 if s > 0 else 0)
-            q = (1.75, 1.05, 1.5)[i]
-            F.cilindro((s * 4.6, 4.45, .15), (s * 4.6 + np.cos(a) * q, 4.4, .15 + np.sin(a) * q), .11, M.brunito, r2=.05, lati=8)
-    rng = np.random.default_rng(9)
-    for x, y, r, h in SACCHE:
-        z = 1.35 if abs(x) < 2.2 else .35
-        F.sfera(x, y, z, r * 1.06, M.carne, (1, 1, h * .62), 'bordo_sacca', 24)
-        F.sfera(x, y, z + .16, r * .93, M.sacca, (1, 1, h * .72), 'sacca', 24)
-        F.sfera(x - r * .12, y - r * .05, z + .30 + r * .1, r * .5, M.sacca_viva, (1, 1, h * .95), 'cuore_sacca', 18)
-        for _ in range(5):
-            a = rng.uniform(0, 6.28)
-            A._nastro([(x + np.cos(a) * r * k, y + np.sin(a) * r * k, z + .16 + r * h * .74 * np.sqrt(max(0, 1 - (k * .98) ** 2))) for k in np.linspace(.25, 1.0, 7)], .07, M.carne)
+        motore_scoperto(M, 3.55, 1.05, .15, s * 4.6, 9)
+        F.fusoliera([(3.6, .62, .75, -.45, 2), (2.1, .82, .95, -.6, 2), (.4, .6, .75, -.45, 2), (-1.4, .1, .3, 0, 2)], v, x0=s * 4.6, nome='gondola')
+        pale_piegate(M, s * 4.6, 3.95, .15, (1.75, 1.15, 1.45), .5 + (.4 if s > 0 else 0))
+    for i, (x, y, r, h) in enumerate(SACCHE):
+        sacca(M, x, y, 1.45 if abs(x) < 2.2 else .4, r * 1.02, h * .74, 20 + i)
+    toppe(M, ALA_BLOATER, ((3.2, -.35, 1.4, 1.5), (-3.55, .25, 1.5, 1.6), (5.6, .5, 1.2, 1.5), (-5.7, -.1, 1.3, 1.2), (7.6, .5, 1.0, 1.1), (-7.9, .2, .9, 1.0)), 9)
+    spina(M, -3.6, -6.8, 9, 1.0, .38)
     corpo = [(6.6, 1.10, 1.0, 0), (4.2, 2.0, 1.56, 0), (2.2, 2.5, 1.8, 0), (0, 2.55, 1.75, 0), (-2.2, 2.05, 1.45, 0), (-4.0, 1.15, 1.05, .1), (-7.4, .2, .3, .35)]
     avvolgi(M, corpo, 6.0, 4.6, 1.3, .55, 2)
     avvolgi(M, corpo, -3.7, -6.4, 2.4, .50, 6)
@@ -552,7 +640,7 @@ def spitter(stato=None):
     t.buco(-5.6, .3, .35, 67, .4)
     t.buco(2.7, -2.7, .22, 68, .6)
     t.vene(22, 69, '#2a1412', .055, 1.8)
-    t.vene(14, 690, '#1a1206', .07, 1.8, brilla=210)
+    t.vene(9, 690, '#1a1206', .05, 1.6, brilla=120)
     t.invecchia(1.2)
     l = Pelle(-6.2, 5.8, -1.6, 2.2, 80, '#615a4a', seme=60)
     l.marcio(600, .9)
@@ -563,20 +651,24 @@ def spitter(stato=None):
     centine(M, ALA_SPITTER, (1.4, 3.5, 4.3, 5.1, 5.9), .065)
     for s in (-1, 1):      # due travi: davanti carlinga, dietro vertebre
         F.fusoliera([(2.9, .34, .42, -.30, 2), (2.2, .46, .56, -.42, 2.1), (.6, .44, .52, -.42, 2.1), (-1.0, .30, .42, -.24, 2), (-2.2, .18, .34, -.06, 2)], v, x0=s * 2.7, nome='trave')
-        for i in range(8):
-            y = -2.2 - i * .38
-            F.sfera(s * 2.7, y, .16, .22 - i * .008, M.osso, (1.15, .85, 1), 'vertebra', 12)
+        F.fusoliera([(-1.9, .26, .36, -.14, 2), (-3.4, .22, .32, -.08, 2), (-4.9, .14, .28, .04, 2)], v, x0=s * 2.7, nome='trave')
+        for i in range(7):
+            F.sfera(s * 2.7, -2.2 - i * .4, .36, .2 - i * .008, M.osso, (1.0, .7, .8), 'vertebra', 12)
         for i in range(4):
             a = .4 + i * np.pi / 2
             F.cilindro((s * 2.7, 2.92, .06), (s * 2.7 + np.cos(a) * (.95 if i % 2 else 1.25), 2.86, .06 + np.sin(a)), .08, M.brunito, r2=.04, lati=8)
         F.ala([(z, le, te, 0, .10) for z, le, te in ((-.4, -4.4, -5.6), (.3, -4.2, -5.7), (.9, -4.7, -5.75), (1.2, -5.1, -5.6))], v, specchia=False, verticale=True, nome='deriva')[0].location.x = s * 2.7
-    F.ala([(x, -4.6, -5.4, .22, .08) for x in np.linspace(0, 2.8, 6)], v, camber=0, nome='coda')
+    F.ala([(x, -4.4, -5.55, .22, .11) for x in np.linspace(0, 2.8, 6)], v, camber=0, nome='coda')
+    for s in (-1, 1):
+        for x in (.45, 1.15, 1.85):
+            osso(M, (s * x, -4.5, .34), (s * x, -5.45, .3), .05)
     # corpo: una gola gonfia di acido
     F.fusoliera([(3.6, .92, .80, -.8, 2.0), (2.8, 1.18, 1.0, -1.0, 2.1), (1.6, 1.12, 1.0, -.95, 2.1), (.2, .85, .8, -.7, 2.1), (-1.2, .45, .5, -.3, 2), (-2.2, .1, .2, 0, 2)], v, nome='gola')
-    for x, y, r in ((0, 1.9, .78), (.62, 2.75, .45), (-.66, 2.6, .5), (-.35, .75, .5), (.45, .6, .42)):
-        F.sfera(x, y, .72, r * 1.08, M.carne, (1, 1, .72), 'bordo_sacca', 22)
-        F.sfera(x, y, .80, r * .95, M.sacca, (1, 1, .80), 'sacca', 22)
-        F.sfera(x, y, .92, r * .60, M.sacca_viva, (1, 1, .85), 'cuore_sacca', 16)
+    for i, (x, y, r) in enumerate(((0, 1.9, .82), (.62, 2.8, .46), (-.66, 2.65, .52), (-.35, .65, .54), (.5, .5, .44))):
+        sacca(M, x, y, .82, r, .82, 60 + i)
+    toppe(M, ALA_SPITTER, ((1.6, -.1, .9, 1.2), (-2.0, .7, 1.0, .9), (3.6, .1, 1.0, 1.0), (-3.9, -.15, .9, .9), (5.6, .6, .8, .7)), 3)
+    for s in (-1, 1):
+        motore_scoperto(M, 2.45, .72, .06, s * 2.7, 7)
     for i, (a, b) in enumerate((((-5.9, 1.0), (-4.4, -.4)), ((3.6, 1.3), (4.0, -.3)))):
         fascia_ala(M, ALA_SPITTER, a, b, .52, 41 + i)
     for s in (-1, 1):
