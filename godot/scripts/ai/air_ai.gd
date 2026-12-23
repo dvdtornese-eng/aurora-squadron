@@ -39,6 +39,11 @@ static func step(s: Sim, dt: float) -> void:
 				e.dead = true
 				s.enemy_destroyed.emit(e)
 			Combat.hurt_player(s)
+		if s.mate != null and s.playing and not e.dead and not e.under and Wingman.touched(s, Vector2(e.x, e.y), e.r + s.pilot.hit_radius + 3.0):
+			if e.kind != Kind.BOMBER and e.kind != Kind.HELI:
+				e.dead = true
+				s.enemy_destroyed.emit(e)
+			Wingman.hurt(s)
 
 
 ## Aereo di squadriglia. Falso se non è ancora entrato in campo o è uscito.

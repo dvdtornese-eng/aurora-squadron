@@ -54,6 +54,10 @@ signal bomb_dropped(at: Vector2)
 signal missiles_launched
 ## Bomba o missili chiesti quando sono finiti.
 signal weapon_empty
+# ---- secondo giocatore (in prova, vedi Wingman) ----
+signal mate_fired
+signal mate_hurt(at: Vector2)
+signal mate_downed(at: Vector2)
 # ---- effetti ----
 ## Un colpo del giocatore a segno su un nemico, o sul boss se `e` è nullo.
 signal impact(at: Vector2, e: Enemy)
@@ -149,6 +153,15 @@ var boss_brain: BossBrain
 ## Vero da quando, caduto il primo boss, tocca al secondo (`StageData.boss_after`).
 var second_boss := false
 var director := Director.new()
+
+# ---- secondo giocatore: nullo quando si vola da soli ----
+var mate: Player
+var mate_axis := Vector2.ZERO
+var mate_lives := 0
+## Secondi di invulnerabilità rimasti, e fra quanto rientra chi è caduto.
+var mate_inv := 0.0
+var mate_back_t := 0.0
+var mate_gun_cd := 0.0
 
 # ---- giocatore ----
 var lives := 3
@@ -400,6 +413,7 @@ func _enter_stage(number: int) -> void:
 	player.y = field_h - 120.0
 	player.bank = 0.0
 	input_target = Vector2.INF
+	Wingman.new_stage(self)
 	inv = 2.5
 	supply_cd = 8.0
 	fade = 1.0
@@ -505,6 +519,7 @@ func step(dt: float) -> void:
 		score = points + int((_distance_before + scroll) / 10.0)
 		player.move(dt, input_axis.clamp(-Vector2.ONE, Vector2.ONE), input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
+		Wingman.step(self, dt)
 		Perks.step(self, dt)
 		director.step(self, dt)
 		_run_script()

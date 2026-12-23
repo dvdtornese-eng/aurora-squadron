@@ -347,6 +347,12 @@ static func resolve_enemy_shots(s: Sim) -> void:
 			hurt_player(s)
 			if s.enemy_shots.size() < i:
 				return
+	if s.mate != null:
+		for i in range(s.enemy_shots.size() - 1, -1, -1):
+			var b := s.enemy_shots[i]
+			if Wingman.touched(s, Vector2(b.x, b.y), b.r + reach):
+				s.enemy_shots.remove_at(i)
+				Wingman.hurt(s)
 
 
 # ================= monete e bonus =================

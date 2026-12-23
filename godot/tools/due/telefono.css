@@ -1,0 +1,11 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { background: #07131f; color: #f3e9cf; font-family: system-ui, sans-serif; text-align: center; }
+header { padding: calc(env(safe-area-inset-top) + 24px) 16px 0; }
+h1 { font-size: 30px; letter-spacing: 6px; color: #ffb86b; }
+#status { margin-top: 10px; font-size: 18px; }
+#status.on { color: #8dffb0; }
+#hint { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 40px); left: 0; right: 0; padding: 0 24px; opacity: 0.7; font-size: 16px; line-height: 1.5; }
+#base { position: fixed; width: 150px; height: 150px; margin: -75px 0 0 -75px; border: 3px solid #b8934a; border-radius: 50%; background: rgba(184, 147, 74, 0.12); pointer-events: none; }
+#base[hidden] { display: none; }
+#knob { position: absolute; left: 41px; top: 41px; width: 62px; height: 62px; border-radius: 50%; background: #ffd84a; }
