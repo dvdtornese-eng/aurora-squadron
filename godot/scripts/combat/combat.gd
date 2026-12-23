@@ -171,6 +171,7 @@ static func blast(s: Sim, at: Vector2, force: float) -> void:
 	s.bomb_t = 1.4
 	s.flash_t = 0.45
 	s.enemy_shots.clear()
+	s.foe.clear()
 	if s.mission != null:
 		s.mission.falling.clear()
 	s.bomb_dropped.emit(at)
@@ -383,7 +384,12 @@ static func resolve_enemy_shots(s: Sim) -> void:
 	for i in range(s.enemy_shots.size() - 1, -1, -1):
 		var b := s.enemy_shots[i]
 		var gap := Vector2(b.x - s.player.x, b.y - s.player.y).length() - b.r - reach
-		if gap >= 0.0:
+		# svanito non ferisce; e se in quel momento era addosso, non ferirà più
+		if b.through:
+			continue
+		if not FoeFire.solid(b):
+			b.through = gap < 0.0
+		elif gap >= 0.0:
 			Perks.brush(s, b, gap)
 		else:
 			s.enemy_shots.remove_at(i)

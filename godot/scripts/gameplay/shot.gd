@@ -20,6 +20,14 @@ var passed: Array[Enemy] = []
 var sway := 0.0
 var beat := 0.0
 var age := 0.0
+## Solo per i colpi nemici (vedi `FoeFire`): aspetto, se svanisce e ricompare, se ci è passato attraverso da svanito, secondi in cui
+## accelera, quanto piega (radianti al secondo), a che età si spacca.
+var look := 0
+var phases := false
+var through := false
+var boost := 0.0
+var turn := 0.0
+var split := 0.0
 
 
 func _init(px: float, py: float, pvx: float, pvy: float, radius := 4.0) -> void:

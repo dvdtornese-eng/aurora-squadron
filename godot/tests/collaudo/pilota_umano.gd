@@ -17,6 +17,7 @@ var o: Dictionary
 var rng := RandomNumberGenerator.new()
 var _visto: Dictionary[Shot, float] = {}
 var _raggi: Dictionary[Boss.Beam, float] = {}
+var _raggi_nemici: Dictionary[FoeFire.Ray, float] = {}
 var _pericoli: Dictionary[RefCounted, float] = {}
 var _prossima := 0.0
 var _meta := Vector2(180, 510)
@@ -43,6 +44,9 @@ func muovi(s: Sim, dt: float) -> void:
 		for m in s.boss.beams:
 			if not _raggi.has(m):
 				_raggi[m] = s.time
+	for r in s.foe.rays:
+		if not _raggi_nemici.has(r):
+			_raggi_nemici[r] = s.time
 	if s.boss == null or s.boss.zones.is_empty() and s.boss.waves.is_empty():
 		_pericoli.clear()
 	else:
@@ -78,6 +82,30 @@ func _bruciature(s: Sim, qui: Vector2, va: Vector2, ta: float) -> float:
 			var verso := Vector2.from_angle(m.angle + m.turn * (t - acceso))
 			var largo: float = m.width * (0.3 if m.pull else 0.5) + s.pilot.hit_radius + (40.0 if m.pull else 6.0)
 			var lato := me.cross(verso)
+			if me.dot(verso) > 0.0 and (absf(lato) < largo or not is_nan(prima) and prima * lato < 0.0):
+				peggio = maxf(peggio, 900.0 * (1.2 - t / fino))
+			prima = lato
+	return peggio
+
+
+## Come sopra, per i raggi dei nemici comuni.
+func _bruciature_nemiche(s: Sim, qui: Vector2, va: Vector2, ta: float) -> float:
+	var peggio := 0.0
+	var fino: float = o.avanti + 0.5
+	for m: FoeFire.Ray in _raggi_nemici.keys():
+		if m not in s.foe.rays:
+			_raggi_nemici.erase(m)
+			continue
+		var acceso := maxf(m.warn, 0.0)
+		if s.time - _raggi_nemici[m] < o.ritardo or acceso > fino:
+			continue
+		var prima := NAN
+		for k in 8:
+			var t := lerpf(acceso, minf(acceso + m.live, fino), k / 7.0)
+			var me := qui + va * minf(t, ta) - m.origin()
+			var verso := Vector2.from_angle(m.angle + m.turn * (t - acceso))
+			var lato := me.cross(verso)
+			var largo := FoeFire.RAY_WIDTH * 0.5 + s.pilot.hit_radius + 6.0
 			if me.dot(verso) > 0.0 and (absf(lato) < largo or not is_nan(prima) and prima * lato < 0.0):
 				peggio = maxf(peggio, 900.0 * (1.2 - t / fino))
 			prima = lato
@@ -249,7 +277,7 @@ func _decidi(s: Sim) -> void:
 					costo += 900.0 * (1.2 - g.y / o.avanti)
 				elif gap < 14.0:
 					costo += (14.0 - gap) * 9.0
-		costo += _bruciature(s, qui, va, ta) + _minacce(s, qui, va, ta) + _fulmini(s, c)
+		costo += _bruciature(s, qui, va, ta) + _bruciature_nemiche(s, qui, va, ta) + _minacce(s, qui, va, ta) + _fulmini(s, c)
 		if costo < meglio:
 			meglio = costo
 			scelta = c

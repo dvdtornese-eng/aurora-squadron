@@ -214,6 +214,7 @@ func _start_wave(s: Sim) -> void:
 func _clear_wave(s: Sim, bonus: int) -> void:
 	var v := s.add_points(bonus)
 	s.enemy_shots.clear()
+	s.foe.clear()
 	s.show_banner("WAVE %d CLEARED" % wave, "+%s POINTS · PICK ONE CRATE" % K.fmt_int(v), 1.9)
 	if swarm:
 		s.add_pickup(&"racks", K.W / 2.0, -20.0, true)
@@ -468,6 +469,7 @@ func revive(s: Sim) -> bool:
 	s.bomb_t = 1.4
 	s.flash_t = 0.45
 	s.enemy_shots.clear()
+	s.foe.clear()
 	purge(s)
 	s.bomb_dropped.emit(Vector2(s.player.x, s.player.y - 30.0))
 	s.show_banner("DEAD MAN'S SWITCH", "NOT TODAY", 2.0)

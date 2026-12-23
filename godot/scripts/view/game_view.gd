@@ -50,6 +50,8 @@ var _views: Dictionary[int, ActorView] = {}
 var _allies: Dictionary[Ally, AllyView] = {}
 var _cages: Dictionary[Captive, CaptiveView] = {}
 var _style := {}
+## Colpi e raggi dei nemici.
+var foes := FoeView.new()
 var _weather: StringName
 var _hit_t := 0.0
 var _sway := 0.0
@@ -83,6 +85,8 @@ func _ready() -> void:
 	Vfx.bind(ground, air, camera)
 	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
 		_style[id] = Vfx.tracers.style(id)
+	foes.z_index = 2
+	Vfx.tracers.add_sibling(foes)
 	input.to_field = screen_to_field
 	get_viewport().size_changed.connect(_fit)
 	Settings.changed.connect(_on_setting)
@@ -177,6 +181,7 @@ func _on_run_started() -> void:
 	twists.sim = sim
 	arsenal.bind(sim, shadows)
 	specials.bind(sim, shadows)
+	foes.sim = sim
 	sim.stage_started.connect(_on_stage_started)
 	sim.enemy_added.connect(_on_enemy_added)
 	sim.enemy_removed.connect(_on_enemy_removed)
@@ -424,6 +429,7 @@ func _clear_actors() -> void:
 	items.clear()
 	arsenal.clear()
 	specials.clear()
+	foes.clear()
 
 
 func _process(delta: float) -> void:
@@ -543,10 +549,8 @@ func _draw_shots() -> void:
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
 		t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
-	var foe: int = _style[&"enemy"] if sim.survival == null else _style[&"toxic"]
-	for b in sim.enemy_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.vx, b.vy), _style[&"boss"] if b.boss else foe, b.r / 4.0 if not b.boss else b.r / 5.0)
 	t.commit(sim.time)
+	foes.update()
 
 
 # ================= segnali della simulazione =================

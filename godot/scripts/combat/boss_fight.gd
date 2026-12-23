@@ -107,6 +107,7 @@ static func _shift(s: Sim, b: Boss, stage: int) -> void:
 	b.special_in = 0.8
 	b.clear_hazards()
 	s.enemy_shots.clear()
+	s.foe.clear()
 	s.boss_phase.emit(b, stage)
 	if stage == 2:
 		b.enraged = true
@@ -200,6 +201,7 @@ static func _reward(s: Sim) -> void:
 	# Il premio è per chi vola il quadro intero: ripartire dal boss non deve valere quanto farcela al primo colpo.
 	var bonus := 0 if s.from_boss else s.add_points(5000 * s.level)
 	s.enemy_shots.clear()
+	s.foe.clear()
 	s.set_phase(Sim.Phase.CLEAR)
 	s.show_banner("STAGE %d CLEAR" % s.stage.number, "BOSS DESTROYED" if s.from_boss else "+%s POINTS" % K.fmt_int(bonus), 4.2)
 	if s.lives < s.max_lives:
@@ -215,6 +217,7 @@ static func kill(s: Sim, b: Boss) -> void:
 	b.death_t = 0.0
 	b.clear_hazards()
 	s.enemy_shots.clear()
+	s.foe.clear()
 	var v := s.add_points(2000 * s.level)
 	s.pop(b.x, b.y, "+" + K.fmt_int(v), Color("ffd36b"), 20, 1.2)
 	s.boss_dying.emit(b)

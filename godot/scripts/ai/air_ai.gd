@@ -12,6 +12,7 @@ const BOMB_RANGE := 78.0
 
 static func step(s: Sim, dt: float) -> void:
 	for e in s.air:
+		s.shooter = e
 		if e.kind == Kind.TENTACLE:      # si muove e colpisce da sé: il suo contatto è tutto il braccio
 			TentacleAI.step(s, e, dt)
 			continue
@@ -41,6 +42,7 @@ static func step(s: Sim, dt: float) -> void:
 				e.dead = true
 				s.enemy_destroyed.emit(e)
 			Combat.hurt_player(s)
+	s.shooter = null
 
 
 ## Aereo di squadriglia. Falso se non è ancora entrato in campo o è uscito.

@@ -181,6 +181,10 @@ var ground: Array[Enemy] = []
 var trains: Array[Enemy.Train] = []
 var player_shots: Array[Shot] = []
 var enemy_shots: Array[Shot] = []
+## Aspetto, modi di fare e raggi del fuoco nemico.
+var foe := FoeFire.new()
+## Il nemico che sta pensando in questo momento: i colpi che nascono sono suoi.
+var shooter: Enemy
 var missiles: Array[Missile] = []
 var pickups: Array[Pickup] = []
 var coins: Array[Coin] = []
@@ -383,6 +387,7 @@ func _meet_boss() -> void:
 func next_boss() -> void:
 	second_boss = true
 	enemy_shots.clear()
+	foe.clear()
 	if lives < max_lives:
 		add_pickup(&"med", K.W / 2.0 - 30.0, -10.0)
 	add_pickup(&"bomb", K.W / 2.0 + 30.0, -30.0)
@@ -405,6 +410,7 @@ func _reach_end() -> void:
 		sortie.reach_end(self)
 		return
 	enemy_shots.clear()
+	foe.clear()
 	set_phase(Phase.CLEAR)
 	show_banner("%s CLEAR" % stage.place(), "+%s POINTS" % K.fmt_int(add_points(END_BONUS * level)), 4.2)
 	stage_cleared.emit(stage.number)
@@ -536,6 +542,7 @@ func _clear_field() -> void:
 	trains.clear()
 	player_shots.clear()
 	enemy_shots.clear()
+	foe.clear()
 	missiles.clear()
 	pickups.clear()
 	coins.clear()
@@ -591,14 +598,17 @@ func step(dt: float) -> void:
 	Combat.bend_shots(self, dt)
 	_step_shots(player_shots, dt)
 	_step_shots(enemy_shots, foe_dt)
+	foe.step_shots(self, foe_dt)
 	AirAI.step(self, foe_dt)
 	GroundAI.step(self, foe_dt)
+	foe.step_rays(self, foe_dt)
 	Combat.resolve_player_shots(self)
 	if playing:
 		Combat.step_missiles(self, dt)
 	Combat.step_coins(self, dt)
 	if bomb_t > 0.7:
 		enemy_shots.clear()
+		foe.clear()
 	_sweep()
 	Combat.resolve_enemy_shots(self)
 	Combat.step_pickups(self, dt)
@@ -820,6 +830,7 @@ func _add_enemy(e: Enemy, list: Array[Enemy]) -> void:
 func add_enemy_shot(x: float, y: float, vx: float, vy: float, r := 4.0, from_boss := false) -> void:
 	var b := Shot.new(x, y, vx, vy, r)
 	b.boss = from_boss
+	foe.dress(self, b, shooter)
 	enemy_shots.append(b)
 
 

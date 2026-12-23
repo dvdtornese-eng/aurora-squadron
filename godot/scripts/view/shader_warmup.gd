@@ -8,7 +8,7 @@ extends Node2D
 
 const SPRITES: Array[Shader] = [ActorView.FX, ActorView.SHADOW, ShipWake.SHADER, SinkingShip.HULL_SHADER, SinkingShip.WATER_SHADER, PlayerView.SHIELD,
 		PaintJob.FLIGHT_SHADER, preload("res://shaders/ui/vignette.gdshader"),
-		ArsenalView.BEAM, ArsenalView.FLAME, SpecialsView.VEIL, SpecialsView.NOVA]
+		ArsenalView.BEAM, ArsenalView.FLAME, SpecialsView.VEIL, SpecialsView.NOVA, SpecialsView.BEAM]
 const TRAIL := preload("res://shaders/vfx/trail.gdshader")
 const TRACER := preload("res://shaders/vfx/tracer.gdshader")
 const SIDE := 4.0
@@ -51,6 +51,7 @@ func _everything(scenery: WorldScenery) -> void:
 		_mesh(scenery.shader(id))
 	_mesh(TRAIL)
 	_multimesh(TRACER)
+	_multimesh(FoeView.SHADER)
 	_frame()
 	_shapes()
 
