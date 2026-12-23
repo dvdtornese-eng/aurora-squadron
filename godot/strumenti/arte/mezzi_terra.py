@@ -2,6 +2,8 @@
 import math
 import numpy as np
 from mezzi_kit import *
+import bmesh                  # dopo mezzi_kit: esiste solo una volta caricato Blender
+from mathutils import Matrix
 
 GIALLO, VERDE, BRUNO, CACHI = '#cfb257', '#5a6c3d', '#70513a', '#b09c62'
 POLVERE = '#8d7a58'
@@ -47,7 +49,7 @@ def hago(k, ombra=True):
     f = mimetica(k.w, k.h, 21).salva('mim_hago')
     v = k.vernice('camo', CACHI, img=f, usura=.65, sporco=.7, ruggine=.10)
     sc = k.vernice('scuro', '#2b2c27', usura=.5); fe = k.vernice('ferro', '#5c5a52', metal=.5, rough=.45, usura=.8, ruggine=.3)
-    for q in (-1, 1): cingolo(k, q * 6.35, -11.6, 11.8, 3.2)
+    for q in (-1, 1): cingolo(k, q * 6.35, -11.6, 11.8, 3.2); k.tubo((q * 7.35, -10.4, 2.6), (q * 7.35, 10.6, 2.6), .85, v, seg=20, bev=.6)
     k.scatola((0, -.3, .8), (10.4, 20.6, 3.0), v, .5)                                    # vasca
     k.prisma([(-5.0, 9.8), (5.0, 9.8), (5.4, 6.0), (7.3, 4.2), (7.3, -5.2), (5.6, -7.2), (5.2, -10.6), (-5.2, -10.6), (-5.6, -7.2), (-7.3, -5.2), (-7.3, 4.2), (-5.4, 6.0)], 3.0, 4.6, v, .55)
     k.scatola((0, 8.6, 1.6), (9.6, 4.6, 2.0), v, .4, rx=-24)                             # piastra frontale
@@ -138,6 +140,7 @@ def camion(k, relitto=False, carico='telo'):
     else:
         k.scatola((0, 1.2, 4.6), (9.0, .6, 2.0), v, .15); k.scatola((-2, 2.8, 4.6), (2.4, 2.0, .8), sc, .3); k.scatola((2, 2.8, 4.6), (2.4, 2.0, .8), sc, .3)
     k.scatola((0, -5.5, 2.6), (11.0, 13.0, 1.6), k.vernice('legno', '#7d6847', ruggine=0, usura=.4), .2)
+    if carico == 'botte': k.cordone([(-5.0, -11.5), (5.0, -11.5), (5.0, .5), (-5.0, .5)], 4.0, .7, fe)
     if carico != 'telo':
         (cisterna if carico == 'botte' else cassone)(k, relitto, v, fe, sc)
     elif not relitto:
@@ -170,6 +173,7 @@ def cassone(k, relitto, v, fe, sc):
     le = k.vernice('sponda', '#8a724c', ruggine=0, usura=.7, sporco=.6)
     for q in (-1, 1): k.scatola((q * 5.35, -5.5, 4.0), (.6, 13.0, 2.0), le, .12)
     for y in (.75, -11.8): k.scatola((0, y, 4.0), (11.2, .6, 2.0), le, .12)
+    k.cordone([(-5.2, -11.7), (5.2, -11.7), (5.2, .65), (-5.2, .65)], 6.0, .62, le)
     for i in range(10): k.scatola((-4.7 + i * 1.045, -5.5, 4.15), (.16, 12.4, .12), sc, .02)
     ro = k.vernice('fusto', '#8c3f31', usura=.8, ruggine=.35); vr = k.vernice('fusto2', '#5f7048', usura=.8, ruggine=.3)
     for i, (x, y) in enumerate(((-3.2, -1.4), (0, -1.3), (3.2, -1.5), (-1.7, -4.3), (1.6, -4.2))):
@@ -313,7 +317,7 @@ def locomotiva(k, relitto=False):
     ferrovia_telaio(k, -12.4, 12.4, 11)
     v = k.vernice('blinda', '#6b7560', usura=.8, sporco=.65, ruggine=.22, strisce=.06); v2 = k.vernice('blinda2', '#59634f', usura=.8, sporco=.65, ruggine=.22)
     sc = k.vernice('scuro', '#2a2b29', usura=.7, metal=.3, rough=.45); fe = k.vernice('ferro', '#6a685e'); ot = k.vernice('ottone', '#c39a48', metal=.7, rough=.3, usura=0, ruggine=0)
-    k.prisma([(-4.6, 12.6), (4.6, 12.6), (6.6, 9.8), (6.6, -12.0), (-6.6, -12.0), (-6.6, 9.8)], 2.2, 5.0, v2, .35)
+    k.prisma([(-4.6, 12.6), (4.6, 12.6), (6.6, 9.8), (6.6, -12.0), (-6.6, -12.0), (-6.6, 9.8)], 2.2, 5.0, v2, .9, seg=4)
     for q in (-1, 1):
         k.scatola((q * 5.5, 1.2, 4.8), (2.6, 14.8, 2.0), v, .4, cima=.8, cimay=.96); corazza_chiodata(k, q * 5.5 - 1.1, q * 5.5 + 1.1, -5.9, 8.3, 6.75, 1.5, fe)
         for y in (-3.0, 1.2, 5.4): k.scatola((q * 5.5, y, 6.75), (1.0, 2.2, .3), sc, .08)
@@ -343,7 +347,7 @@ def vagone(k):
     ferrovia_telaio(k, -12.4, 12.4, 11)
     t = Tela(k.w, k.h, 12, '#8f7b58'); t.assi(1.4, 14, 12, .18, .5, 'x'); f = t.salva('vag')
     le = k.vernice('assito', '#8f7b58', img=f, ruggine=0, usura=0, sporco=.8); v = k.vernice('carro', '#5d6a55', usura=.8, ruggine=.25, sporco=.6); fe = k.vernice('ferro', '#6a685e')
-    k.scatola((0, 0, 2.2), (12.6, 24.6, .8), le, .1); sponde(k, v)
+    k.scatola((0, 0, 2.2), (12.6, 24.6, .8), le, .1); sponde(k, v); k.cordone([(-6.1, -12.1), (6.1, -12.1), (6.1, 12.1), (-6.1, 12.1)], 5.4, .8, v)
     for y in np.arange(-10, 11, 4.0):
         for q in (-1, 1): k.scatola((q * 6.5, y, 2.2), (.6, .7, 3.6), fe, .12)
     ro = k.vernice('fusto', '#8c3f31', usura=.8, ruggine=.3); vr = k.vernice('fusto2', '#6d7a50', usura=.8, ruggine=.25)
@@ -395,6 +399,13 @@ def cisterna_fs(k, relitto=False):
         buco_nero(k, .5, 4.6, 11.9, 3.8, 4.4); buco_nero(k, -1.0, -6.4, 11.8, 2.6, 2.6)
 
 
+def centina(k, rx, rz, mezza, z, mat, y=0.):
+    """botte per il lungo (tetto di un carro merci): mezza larghezza, freccia, mezza lunghezza"""
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=1, radius2=1, depth=2)
+    bm.transform(Matrix.Translation((0, y, z)) @ Matrix.Diagonal((rx, mezza, rz, 1)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    return k._ogg(bm, mat, ang=40)
+
+
 def coperto_fs(k, relitto=False):
     """carro merci coperto in legno: tetto a due falde di tavole di traverso, passerella e catene"""
     ferrovia_telaio(k, -12.4, 12.4, 11)
@@ -404,13 +415,12 @@ def coperto_fs(k, relitto=False):
     te = k.vernice('tetto', '#8d5b3f', img=t.salva('tetto'), usura=.3, ruggine=.08, sporco=.6, rough=.8)
     fe = k.vernice('ferro', '#6a685e'); sc = k.vernice('scuro', '#2a2b29'); pa = k.vernice('passerella', '#b9a37a', ruggine=0, usura=.6)
     k.scatola((0, 0, 1.8), (12.4, 24.4, 5.0), le, .15)
-    for q in (-1, 1):
-        k.scatola((q * 3.25, 0, 6.7), (6.7, 25.2, .6), te, .12, ry=q * 17)
-        k.scatola((q * 6.55, 0, 5.3), (.35, 25.4, .7), sc, .08)                        # gronda
-        for y in np.arange(-12.3, 13, 6.15): k.scatola((q * 3.25, y, 7.25), (6.7, .42, .25), sc, .06, ry=q * 17)
-    k.scatola((0, 0, 7.6), (2.3, 24.6, .5), pa, .1)
-    for y in np.arange(-10.5, 11, 3.0): k.scatola((0, y, 8.1), (2.3, .18, .12), sc, .02)
-    k.cil((0, 10.0, 8.1), 1.1, .5, fe, seg=16); k.anello((0, 10.0, 8.6), .9, .18, sc, 20)        # volantino del freno
+    centina(k, 6.9, 4.2, 12.6, 4.6, te)                                               # tetto a botte: la luce lo gira da un fianco all'altro
+    for y in np.arange(-12.3, 13, 6.15): centina(k, 7.0, 4.35, .22, 4.6, sc, y)        # centine
+    for q in (-1, 1): k.tubo((q * 6.7, -12.7, 5.5), (q * 6.7, 12.7, 5.5), .45, sc, seg=12)   # gronda
+    k.scatola((0, 0, 8.6), (2.3, 24.6, .5), pa, .1)
+    for y in np.arange(-10.5, 11, 3.0): k.scatola((0, y, 9.1), (2.3, .18, .12), sc, .02)
+    k.cil((0, 10.0, 9.1), 1.1, .5, fe, seg=16); k.anello((0, 10.0, 9.6), .9, .18, sc, 20)        # volantino del freno
     if relitto:
         buco_nero(k, -1.8, 4.6, 8.3, 4.0, 4.6); buco_nero(k, 2.4, -7.2, 8.0, 2.8, 3.2)
         for _ in range(16): k.scatola((k.r.uniform(-8.5, 8.5), k.r.uniform(-12, 12), 8.6), (k.r.uniform(.6, 1.3), k.r.uniform(2, 5), .35), pa if k.r.random() < .4 else te, .08, rot=k.r.uniform(0, 180), rx=k.r.uniform(-25, 25))
@@ -423,7 +433,7 @@ def pianale_fs(k, relitto=False):
     le = k.vernice('assito', '#8f7b58', img=t.salva('pia'), ruggine=0, usura=0, sporco=.8)
     fe = k.vernice('ferro', '#6a685e'); sc = k.vernice('scuro', '#2a2b29'); v = k.vernice('carro', '#5d6a55', usura=.8, ruggine=.25, sporco=.6)
     co = k.vernice('corda', '#d3c69a', usura=0, ruggine=0); gi = k.vernice('cing', '#4c4842', metal=.5, usura=.9, ruggine=.3)
-    k.scatola((0, 0, 2.2), (13.0, 24.8, .9), le, .1)
+    k.scatola((0, 0, 2.2), (13.0, 24.8, .9), le, .1); k.cordone([(-6.2, -12.1), (6.2, -12.1), (6.2, 12.1), (-6.2, 12.1)], 3.0, .85, v)
     for q in (-1, 1):
         k.scatola((q * 6.45, 0, 2.4), (.55, 24.8, 1.1), v, .1)
         for y in (-11.6, -5.8, 0, 5.8, 11.6): k.scatola((q * 6.6, y, 2.4), (.7, .8, 2.0), fe, .1)

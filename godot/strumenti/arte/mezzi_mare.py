@@ -53,7 +53,7 @@ def motosilurante(k, tinta='#7f8c84', scura='#5f6c68', ponte='#8c9a88'):
     """motosilurante: 9 x 28 unita, due siluri, mitragliera in caccia"""
     base_navale(k, tinta, scura)
     S = scafo([(14.2, .15), (11.5, 2.0), (6.5, 3.8), (-1, 4.6), (-8, 4.5), (-13.6, 3.9)])
-    k.prisma(S, 0, 2.6, k.v2, .25, .74); k.prisma(restringi(S, .08), 2.5, 3.1, k.v, .22)
+    k.prisma(S, 0, 2.6, k.v2, .25, .74); k.prisma(restringi(S, .08), 2.5, 3.1, k.v, .22); k.cordone(restringi(S, .55), 2.75, .62, k.v)
     t = coperta(k, 'm', ponte, 8, .8); m = k.vernice('coperta', ponte, img=t.salva('mot'), usura=0, ruggine=0, sporco=.6); k.prisma(restringi(S, .55), 3.0, 3.25, m, .05); Z = 3.25
     k.scatola((0, 9.6, Z), (1.8, 2.2, .45), k.v2, .15); k.cil((0, 12.0, Z), .35, .6, k.sc, seg=12)
     k.cil((0, 6.2, Z), 1.75, .5, k.v2, seg=26); k.anello((0, 6.2, Z + .4), 1.6, 0, k.v, 26, sq=(.25, .7)); mitra25(k, 0, 6.2, Z + .3, 0, .85)
@@ -78,7 +78,7 @@ def fubuki(k, relitto=False):
     """cacciatorpediniere classe Fubuki: 14 x 86 unita; basi libere per small_turret a prua e a poppa, la terza torre e nel disegno"""
     base_navale(k, '#87949a', '#69767c')
     S = scafo([(43, .15), (39.5, 2.1), (33, 4.2), (24, 5.9), (10, 7), (-14, 7), (-28, 6.2), (-38, 4.4), (-42.6, 2.4)])
-    k.prisma(S, 0, 3.8, k.v2, .3, .78); k.prisma(restringi(S, .08), 3.7, 4.5, k.v, .2)
+    k.prisma(S, 0, 3.8, k.v2, .3, .78); k.prisma(restringi(S, .08), 3.7, 4.5, k.v, .2); k.cordone(restringi(S, .7), 4.1, .8, k.v)
     t = coperta(k, 'f', '#8d7a66', 11)                                                    # linoleum bruno smorto coi listelli d'ottone
     for y in np.arange(-40, 14, 2.4): t.mesci('#5a4d40', .5 * t.rett(-8, y - .1, 8, y + .1)); t.mesci('#c9ab6e', .28 * t.rett(-8, y + .1, 8, y + .24))
     for x in (-2.4, 2.4): t.mesci('#5a4d40', .35 * t.rett(x - .08, -40, x + .08, 13))

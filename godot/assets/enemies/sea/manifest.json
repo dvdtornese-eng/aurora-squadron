@@ -15,7 +15,8 @@
     -4
    ]
   ],
-  "note": "motosilurante circa 9x28; siluri a (-3.3,-4) e (3.3,-4)"
+  "note": "motosilurante circa 9x28; siluri a (-3.3,-4) e (3.3,-4)",
+  "piatto": 0.255
  },
  "destroyer": {
   "file": "destroyer.png",
@@ -33,7 +34,8 @@
     26
    ]
   ],
-  "note": "cacciatorpediniere, circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno"
+  "note": "cacciatorpediniere, circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno",
+  "piatto": 0.301
  },
  "small_turret": {
   "file": "small_turret.png",
@@ -51,7 +53,8 @@
     -10.5
    ]
   ],
-  "note": "torre binata da 127: perno al centro, bocche a (-1.55,-10.5) e (1.55,-10.5)"
+  "note": "torre binata da 127: perno al centro, bocche a (-1.55,-10.5) e (1.55,-10.5)",
+  "piatto": 0.199
  },
  "submarine": {
   "file": "submarine.png",
@@ -59,7 +62,8 @@
   "h": 60,
   "scale": 4,
   "frames": 1,
-  "note": "sommergibile in superficie, circa 8x54"
+  "note": "sommergibile in superficie, circa 8x54",
+  "piatto": 0.092
  },
  "submarine_under": {
   "file": "submarine_under.png",
@@ -112,7 +116,8 @@
     10.6
    ]
   ],
-  "note": "cacciasommergibili circa 11x35, prua in su; la torretta indicata nei punti turrets"
+  "note": "cacciasommergibili circa 11x35, prua in su; la torretta indicata nei punti turrets",
+  "piatto": 0.302
  },
  "gunboat_dead": {
   "file": "gunboat_dead.png",
@@ -135,7 +140,8 @@
     -10.4
    ]
   ],
-  "note": "peschereccio armato circa 12x34: stesso nemico, altro aspetto"
+  "note": "peschereccio armato circa 12x34: stesso nemico, altro aspetto",
+  "piatto": 0.252
  },
  "gunboat_trawler_dead": {
   "file": "gunboat_trawler_dead.png",
@@ -161,7 +167,8 @@
     -4
    ]
   ],
-  "note": "motosilurante in verde, stesse misure"
+  "note": "motosilurante in verde, stesse misure",
+  "piatto": 0.255
  },
  "torpedo_boat_verde_dead": {
   "file": "torpedo_boat_verde_dead.png",
@@ -196,7 +203,8 @@
     21.6
    ]
   ],
-  "note": "cacciatorpediniere mimetico circa 13x88: quattro torrette, le piu alte per ultime"
+  "note": "cacciatorpediniere mimetico circa 13x88: quattro torrette, le piu alte per ultime",
+  "piatto": 0.349
  },
  "destroyer_akizuki_dead": {
   "file": "destroyer_akizuki_dead.png",
@@ -232,7 +240,8 @@
     -10.5
    ]
   ],
-  "note": "torre binata da 127 in verde"
+  "note": "torre binata da 127 in verde",
+  "piatto": 0.199
  },
  "small_gun": {
   "file": "small_gun.png",
@@ -246,6 +255,7 @@
     -7.7
    ]
   ],
-  "note": "pezzo singolo con scudo e serventi: perno al centro, bocca a (0,-7.7)"
+  "note": "pezzo singolo con scudo e serventi: perno al centro, bocca a (0,-7.7)",
+  "piatto": 0.296
  }
 }

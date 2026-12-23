@@ -45,7 +45,7 @@ def trasporto(k, relitto=False):
     """piroscafo da trasporto: circa 24 x 96 unita, prua in su"""
     base_navale(k, '#777d76', '#4a504e')
     S = scafo([(48, .2), (45, 3.0), (38, 7.4), (26, 11.0), (8, 12), (-24, 12), (-38, 10.4), (-45, 8), (-48, 4.0)])
-    k.prisma(S, 0, 4.6, k.vernice('carena', '#3f4444', usura=.6, sporco=.6, ruggine=.45, strisce=.08), .35, .76); k.prisma(restringi(S, .08), 4.5, 5.3, k.v, .2)
+    k.prisma(S, 0, 4.6, k.vernice('carena', '#3f4444', usura=.6, sporco=.6, ruggine=.45, strisce=.08), .35, .76); k.prisma(restringi(S, .08), 4.5, 5.3, k.v, .2); k.cordone(restringi(S, .9), 4.9, 1.0, k.v)
     t = Tela(k.w, k.h, 12, '#8f7458'); t.scala(.86 + .28 * t.n(9, 3)); t.assi(.95, 9, 5, .14, .38)
     t.scala(1 - .2 * sfuma(.55, .9, t.n((1, 12), 7))); t.scala(1 - .2 * sfuma(.65, .95, t.n(3, 8)))
     m = k.vernice('coperta', '#8f7458', img=t.salva('tra'), usura=0, ruggine=0, sporco=.7, rough=.8)

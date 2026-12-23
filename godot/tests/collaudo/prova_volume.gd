@@ -1,13 +1,15 @@
 extends SceneTree
-## Niente cartone (ART-BIBLE-2D.md, «Volume»): ogni attore che vola o si libera deve avere la misura di quanto è piatto,
+## Niente cartone (ART-BIBLE-2D.md, «Volume»): ogni attore che vola, si libera o sta a terra e in mare deve avere la misura di quanto è piatto,
 ## presa dalla geometria con strumenti/bestiario/rilievo.py, e restare sotto il tetto. Un disegno nuovo senza misura non passa.
 ##   godot --headless --path . --script res://tests/collaudo/prova_volume.gd
 
-const FOLDERS: Array[String] = ["enemies/raiders", "enemies/mutation", "enemies/machines", "enemies/invasion", "enemies/rescue", "zombies"]
+const FOLDERS: Array[String] = ["enemies/raiders", "enemies/mutation", "enemies/machines", "enemies/invasion", "enemies/rescue",
+	"enemies/ground", "enemies/sea", "enemies/rocks", "bosses", "zombies"]
 ## Parte del contorno che guarda dritta verso chi gioca: oltre, è un ritaglio di cartone.
 const TOP := 0.45
-## Non sono masse: relitti schiacciati, bagliori, pale sfocate, raggi, la striscia dei cingoli e la pelle dei tentacoli (il rilievo lo fa il gioco).
-const NOT_BODIES: Array[String] = ["_dead", "glow_", "rotor", "_beam", "tread", "_debris", "_skin"]
+## Non sono masse: relitti schiacciati, bagliori, pale sfocate, raggi, la striscia dei cingoli, le sagome sott'acqua
+## e la pelle dei tentacoli (il rilievo lo fa il gioco).
+const NOT_BODIES: Array[String] = ["_dead", "glow_", "rotor", "_beam", "tread", "_debris", "_under", "_skin"]
 
 var failures := 0
 

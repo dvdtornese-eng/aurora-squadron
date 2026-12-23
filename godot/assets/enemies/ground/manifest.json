@@ -9,7 +9,8 @@
    -0.6,
    1.2
   ],
-  "note": "carro leggero, scafo circa 16x24. Perno torretta in (-0.6, 1.2)"
+  "note": "carro leggero, scafo circa 16x24. Perno torretta in (-0.6, 1.2)",
+  "piatto": 0.374
  },
  "tank_turret": {
   "file": "tank_turret.png",
@@ -23,7 +24,8 @@
     -13.2
    ]
   ],
-  "note": "torretta del carro leggero: perno al centro, canna in su, bocca a (0,-13)"
+  "note": "torretta del carro leggero: perno al centro, canna in su, bocca a (0,-13)",
+  "piatto": 0.176
  },
  "truck": {
   "file": "truck.png",
@@ -31,7 +33,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "autocarro col telo, circa 12x24"
+  "note": "autocarro col telo, circa 12x24",
+  "piatto": 0.288
  },
  "aa_base": {
   "file": "aa_base.png",
@@ -39,7 +42,8 @@
   "h": 32,
   "scale": 4,
   "frames": 1,
-  "note": "postazione di sacchi; aa_top va al centro, apertura dietro (in basso)"
+  "note": "postazione di sacchi; aa_top va al centro, apertura dietro (in basso)",
+  "piatto": 0.072
  },
  "aa_top": {
   "file": "aa_top.png",
@@ -61,7 +65,8 @@
     -17.1
    ]
   ],
-  "note": "tre canne con serventi: perno al centro, bocche a y -17 (x -1.9, 0, 1.9)"
+  "note": "tre canne con serventi: perno al centro, bocche a y -17 (x -1.9, 0, 1.9)",
+  "piatto": 0.296
  },
  "loco": {
   "file": "loco.png",
@@ -73,7 +78,8 @@
    0,
    -8.4
   ],
-  "note": "locomotiva blindata, circa 14x27; fumaiolo in (0,-8.4)"
+  "note": "locomotiva blindata, circa 14x27; fumaiolo in (0,-8.4)",
+  "piatto": 0.313
  },
  "wagon": {
   "file": "wagon.png",
@@ -81,7 +87,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "carro con fusti e casse, circa 14x27"
+  "note": "carro con fusti e casse, circa 14x27",
+  "piatto": 0.284
  },
  "flak_car": {
   "file": "flak_car.png",
@@ -89,7 +96,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "pianale coi sacchi: aa_top al centro"
+  "note": "pianale coi sacchi: aa_top al centro",
+  "piatto": 0.252
  },
  "tank_dead": {
   "file": "tank_dead.png",
@@ -145,7 +153,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "carro cisterna, circa 13x27"
+  "note": "carro cisterna, circa 13x27",
+  "piatto": 0.326
  },
  "wagon_box": {
   "file": "wagon_box.png",
@@ -153,7 +162,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "carro merci coperto in legno, circa 14x27"
+  "note": "carro merci coperto in legno, circa 14x27",
+  "piatto": 0.33
  },
  "wagon_flat": {
   "file": "wagon_flat.png",
@@ -161,7 +171,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "pianale con un carro legato sotto il telo"
+  "note": "pianale con un carro legato sotto il telo",
+  "piatto": 0.355
  },
  "wagon_tank_dead": {
   "file": "wagon_tank_dead.png",
@@ -193,7 +204,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "autocisterna"
+  "note": "autocisterna",
+  "piatto": 0.362
  },
  "truck_open": {
   "file": "truck_open.png",
@@ -201,7 +213,8 @@
   "h": 30,
   "scale": 4,
   "frames": 1,
-  "note": "autocarro a cassone scoperto con fusti e fanti"
+  "note": "autocarro a cassone scoperto con fusti e fanti",
+  "piatto": 0.366
  },
  "truck_fuel_dead": {
   "file": "truck_fuel_dead.png",
