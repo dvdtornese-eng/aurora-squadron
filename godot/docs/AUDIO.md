@@ -158,6 +158,10 @@ Su iPhone e iPad il browser, da solo, tace con l'interruttore del silenzioso. La
 (`navigator.audioSession`, Safari 16.4 o successivo, in `platforms/web/musica.js`): si sente anche in silenzioso e ferma la musica
 delle altre app. Col gioco muto (tasto altoparlante o volume generale a zero) torna «ambiente» e non ferma niente. Lo controlla,
 insieme al fatto che il suono esca davvero nel menu e in volo, `tests/web/prova_suono.cjs` sull'esportazione.
+A pagina nascosta (telefono bloccato, altra app) l'uscita si sospende: il gioco è fermo e non può spegnere da sé i suoi rumori.
+
+L'altoparlante di un telefono non rende i bassi: il motore del giocatore deve essere cupo e stare al volume degli altri rumori
+continui, senza saturazione, altrimenti sembra una motosega. Lo misura `tests/audio/prova_motore.gd`.
 
 | Nativo | Web |
 |---|---|

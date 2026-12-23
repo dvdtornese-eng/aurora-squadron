@@ -91,6 +91,7 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
           timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_versi.gd
+          timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_motore.gd
           python3 godot/tests/audio/controlla_crediti.py
       - name: Prova ogni quadro con i soli pacchi della versione web
         run: godot/tests/platforms/prova_pacchi.sh

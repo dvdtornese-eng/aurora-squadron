@@ -104,6 +104,15 @@ server.listen(0, async () => {
 			}
 		})) return;
 		await aspetta('in volo la pagina non si ricarica', 5, (s) => s.occupato === true);
+		// Si esce dal gioco senza che la finestra perda il fuoco, come può succedere su iPhone: conta solo la pagina nascosta.
+		const nascosta = (si) => pagina.evaluate((si) => {
+			Object.defineProperty(document, 'hidden', { configurable: true, get: () => si });
+			document.dispatchEvent(new Event('visibilitychange'));
+		}, si);
+		await nascosta(true);
+		await aspetta('a pagina nascosta non suona niente', 10, (s) => s.stato === 'suspended');
+		await nascosta(false);
+		await aspetta('tornati alla pagina si risente', 10, (s) => s.stato === 'running' && s.volume > SILENZIO);
 	} finally {
 		await browser.close();
 		server.close();

@@ -39,8 +39,9 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente; parlando si muove solo la bocca, al passo di una voce (30 secondi) |
+| `res://tests/audio/prova_motore.gd` (con `--audio-driver Dummy`) | il motore del giocatore sull'altoparlante di un telefono: non più forte degli altri rumori continui, senza raschio (pochi secondi) |
 | `res://tests/audio/prova_silenzio.gd` (con `--audio-driver Dummy`) | motore, mare, nemici e allarme si sentono solo mentre si vola: mai in pausa, nella storia, nei caricamenti, sul rapporto (un minuto) |
-| `node tests/web/prova_suono.cjs <cartella esportata>` (Playwright) | nel browser il suono esce davvero, nel menu e in volo; la pagina suona anche con l'iPhone in silenzioso, e col gioco muto no (due minuti) |
+| `node tests/web/prova_suono.cjs <cartella esportata>` (Playwright) | nel browser il suono esce davvero, nel menu e in volo; la pagina suona anche con l'iPhone in silenzioso, e col gioco muto no; a pagina nascosta tace (due minuti) |
 | `node tests/web/prova_aggiornamento.cjs <cartella esportata>` (Playwright) | un telefono con la versione di prima prende da solo quella nuova, mai in volo, senza girare in tondo e senza perdere i salvataggi (due minuti) |
 | `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie, prigioniero, mezzi, navi e massi (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |

@@ -64,7 +64,7 @@ EVENTI = {
 }
 # ciclo: (sonorità bersaglio, stereo ammesso)
 CICLI = {
-    "motore_giocatore_ciclo": (-27, False), "motore_bimotore_ciclo": (-27, False),
+    "motore_giocatore_ciclo": (-31, False), "motore_bimotore_ciclo": (-27, False),
     "motore_nemici_ciclo": (-30, False), "vento_ciclo": (-30, True), "mare_ciclo": (-30, True),
     "giungla_ciclo": (-30, True), "pioggia_ciclo": (-30, True),
     "fuoco_ciclo": (-30, False),       # bersaglio non nel contratto

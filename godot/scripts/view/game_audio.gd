@@ -117,7 +117,7 @@ func update(_delta: float) -> void:
 	if sim == null:
 		return
 	var lean := absf(sim.player.bank)
-	Audio.regola_ciclo(&"motore", 1.0, 0.96 + 0.1 * lean + 0.06 * sim.intensity)
+	Audio.regola_ciclo(&"motore", 1.0, 0.96 + 0.03 * lean + 0.04 * sim.intensity)      # poco: di più è un motore che sgasa
 	Audio.regola_ciclo(&"nemici", _enemy_engines(), 0.94 + 0.1 * sim.intensity)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
