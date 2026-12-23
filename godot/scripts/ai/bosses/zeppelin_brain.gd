@@ -17,7 +17,8 @@ func setup(b: Boss) -> void:
 	b.half_w = 42.0
 	b.half_h = 112.0
 	for o: Vector2 in [Vector2(-52, -30), Vector2(52, -30), Vector2(-52, 40), Vector2(52, 40)]:
-		b.add_part(o.x, o.y, 13.0, 30 + b.level * 3)
+		b.add_part(o.x, o.y, 13.0, 30 + b.level * 3, "ENGINE")
+	b.add_part(0.0, -40.0, 14.0, 34 + b.level * 3, "BOMB BAY")
 
 
 func move(_s: Sim, b: Boss, _dt: float) -> void:
@@ -32,7 +33,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	b.aim = aim(s, gondola.x, gondola.y)
 	if ready(b.cooldowns, &"gun", 2.2 if b.enraged else 2.8, dt):
 		fan(s, gondola.x, gondola.y + 12.0, b.aim, 3, 0.16, sp * 0.85)
-	if ready(b.cooldowns, &"bombs", 4.2 if b.enraged else 5.6, dt):
+	if b.has(4) and ready(b.cooldowns, &"bombs", 4.2 if b.enraged else 5.6, dt):
 		b.launched += 1
 		var hole := (b.launched * 2) % 5
 		for i in 5:
@@ -48,6 +49,10 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 
 
 ## Tre file di bombe che scendono il campo: la corsia libera si sposta di fila in fila.
+func can_special(b: Boss) -> bool:
+	return b.beams.is_empty() and b.has(4)
+
+
 func special(s: Sim, b: Boss) -> float:
 	var from := Vector2(b.x, b.y + 40.0)
 	var lane := near_lane(s, b.launched)

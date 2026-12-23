@@ -21,11 +21,11 @@ func setup(b: Boss) -> void:
 	b.half_w = 34.0
 	b.half_h = 104.0
 	for i in REST.size():
-		var claw := b.add_part(REST[i].x, REST[i].y, 20.0, 50 + b.level * 7)
+		var claw := b.add_part(REST[i].x, REST[i].y, 20.0, 50 + b.level * 7, "CLAW")
 		claw.free = true
 		claw.root = ROOT[i]
-	b.add_part(0.0, -62.0, 14.0, 34 + b.level * 4)
-	b.add_part(0.0, -34.0, 14.0, 34 + b.level * 4)
+	b.add_part(0.0, -62.0, 14.0, 34 + b.level * 4, "TOWER")
+	b.add_part(0.0, -34.0, 14.0, 34 + b.level * 4, "TOWER")
 
 
 func move(s: Sim, b: Boss, dt: float) -> void:
