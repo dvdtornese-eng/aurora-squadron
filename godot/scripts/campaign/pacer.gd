@@ -19,32 +19,32 @@ const BEND := 1.12
 ## Il respiro: il primo quadro di un posto sta un po' sotto la curva, l'ultimo un po' sopra.
 const BREATH := 0.3
 ## Quanto più fitto si spara lungo la strada, all'inizio e alla fine della campagna. Contro i boss no: hanno già il loro ritmo.
-static var HEAT := Vector2(1.5, 2.3)
+static var HEAT := Vector2(1.5, 2.7)
 ## Quanti colpi in più regge ogni nemico: chi vola è armato meglio di quanto i nemici si aspettino.
-static var HIDE := Vector2(1.5, 3.0)
+static var HIDE := Vector2(1.5, 3.5)
 ## Voto che ci si aspetta all'inizio e alla fine della campagna.
-const EASY_GOING := 0.90
-const HARD_FOUGHT := 0.72
+const EASY_GOING := 0.88
+const HARD_FOUGHT := 0.64
 ## Voto di una vittoria senza un graffio e di una per un soffio; perdendo conta la strada fatta.
 const CLEAN := 1.0
 const NARROW := 0.55
 const LOST := 0.45
 ## Gradi di differenza per ogni punto di voto: alla prima lezione e a regime.
 const QUICK := 4.0
-const STEADY := 1.6
+const STEADY := 1.9
 ## Voli dopo i quali l'apprendimento è dimezzato.
 const SETTLE := 5.0
 ## Il passo più lungo in un volo solo, il sollievo in più per ogni sconfitta di fila dopo la prima, e fin dove può arrivare.
 const STRIDE := 0.8
 const RELIEF := 0.35
 const LEAST := -5.0
-const MOST := 3.5
+const MOST := 5.0
 ## Quanto cambiano la vita e la furia di un boss per ogni grado.
 const BOSS_HEALTH := 0.08
 const BOSS_FURY := 0.05
 ## Le riserve pronte per ogni azione del copione, e quante ne entrano al primo grado e all'undicesimo, da 0 a 1.
 const BENCH := 6
-static var CROWD := Vector2(0.55, 1.05)
+static var CROWD := Vector2(0.55, 1.10)
 
 
 ## Il grado disegnato di un quadro, dal suo posto sulla mappa.
