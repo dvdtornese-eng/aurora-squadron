@@ -229,7 +229,7 @@ func _record(won: bool) -> void:
 		last_run.merge({"sortie": sim.sortie.id, "stars": stars, "short": sim.sortie.missing(), "close": sim.sortie.is_close(), "stage_points": points,
 			"boss": false, "record": won and points > Profile.sortie_best.get(sim.sortie.id, 0), "new_stars": Profile.record_sortie(sim.sortie.id, stars, points)}, true)
 		# L'aereo conquistato proprio con questo volo.
-		var wings := Garage.unlocked_by(Profile.missions_cleared()) if Profile.missions_cleared() > flown and not Profile.fleet_all else &""
+		var wings := Garage.unlocked_by(Profile.missions_cleared()) if Profile.missions_cleared() > flown and not Profile.fleet_all and not Profile.everything_open else &""
 		last_run.wings = String(wings)
 		return
 	last_run.record = Profile.record_run(last_run, _log_line)

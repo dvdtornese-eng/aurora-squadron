@@ -44,9 +44,15 @@ func build() -> void:
 	var r := row(18)
 	_shop = UiButton.create("HANGAR", func() -> void: ui.open(&"hangar", {"stage": Sorties.place_of(sortie), "sortie": sortie}))
 	r.add_child(_shop)
+	# I quattro capitoli della storia, un quadro dietro l'altro: stanno qui dentro, sono l'altra faccia della campagna.
+	var story := UiButton.create("", ui.open.bind(&"campaign"), false, &"", 124)
+	story.two_lines("CHAPTERS", "THE STORY MAP")
+	story._main.add_theme_font_size_override(&"font_size", 42)
+	story._sub.add_theme_font_size_override(&"font_size", 24)
+	r.add_child(story)
 	r.add_child(ModeButton.new(ui))
 	_menu.add_child(r)
-	if Settings.unlock_all:      # in prova si salta di un posto alla volta, senza scorrere duecento voli
+	if Profile.everything_open:      # in prova si salta di un posto alla volta, senza scorrere duecento voli
 		var jumps := row(18)
 		jumps.add_child(UiButton.create("BACK 10", _jump.bind(-Sorties.PER_PLACE)))
 		jumps.add_child(UiButton.create("SKIP 10", _jump.bind(Sorties.PER_PLACE)))
@@ -56,7 +62,7 @@ func build() -> void:
 
 
 func _build_head() -> void:
-	_head = header("MISSIONS")
+	_head = header("CAMPAIGN")
 	add_child(_head)
 	_head.get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var star := TextureRect.new()

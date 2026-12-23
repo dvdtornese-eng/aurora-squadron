@@ -46,7 +46,6 @@ func two_lines(title: String, sub: String) -> void:
 		_sub = Label.new()
 		for l: Label in [_main, _sub]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.add_theme_color_override(&"font_color", get_theme_color(&"font_color") if is_inside_tree() else UiStyle.INK)
 			col.add_child(l)
 		_main.add_theme_font_override(&"font", UiStyle.spaced(UiStyle.TITLE, 3))
 		_main.add_theme_font_size_override(&"font_size", 64)
@@ -54,6 +53,20 @@ func two_lines(title: String, sub: String) -> void:
 		_sub.add_theme_font_size_override(&"font_size", 31)
 	_main.text = title
 	_sub.text = sub
+	_ink()
+
+
+## Le due righe hanno il colore del testo del pulsante, che si sa solo quando è in scena: chiamare `two_lines` prima
+## di aggiungerlo non deve lasciarle scure su scuro, come un pulsante spento.
+func _ink() -> void:
+	if _main != null and is_inside_tree():
+		for l: Label in [_main, _sub]:
+			l.add_theme_color_override(&"font_color", get_theme_color(&"font_color"))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_ENTER_TREE:
+		_ink()
 
 
 func _ready() -> void:

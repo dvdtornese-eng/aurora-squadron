@@ -14,7 +14,7 @@ var _name: Label
 var _tabs: Array[UiButton] = []
 var _tagline: Label
 var _card: PanelContainer
-var _bar: HBoxContainer
+var _bar: VBoxContainer
 var _go: UiButton
 var _eyebrow: Label
 var _title: Label
@@ -32,17 +32,29 @@ func build() -> void:
 	_map.stage_tapped.connect(_select)
 	_build_head()
 	_build_card()
-	_bar = row(18)
+	_bar = column(18)
 	add_child(_bar)
-	_bar.add_child(UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 140))
+	# Un volo lungo lasciato a metà si riprende da qui.
+	var held := _held_stage()
+	if held > 0:
+		_bar.add_child(UiButton.create("CONTINUE · STAGE %d%s" % [held, " BOSS" if Profile.checkpoint.has("boss") else ""], func() -> void: ui.continue_requested.emit()))
+	var steps := row(18)
+	_bar.add_child(steps)
+	steps.add_child(UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 140))
 	_go = UiButton.create("LAUNCH", _launch, true, &"", 140)
 	_go.sound = &"ui_avvia"
-	_bar.add_child(_go)
-	_bar.add_child(UiButton.symbol(&"ui_arrow_right", _step.bind(1), 140))
+	steps.add_child(_go)
+	steps.add_child(UiButton.symbol(&"ui_arrow_right", _step.bind(1), 140))
 	stage = int(args.get("stage", Profile.stage_reached))
 	if stage not in _all():
 		stage = Profile.stage_reached
 	_show(true)
+
+
+## Il quadro da cui riprende il volo lungo, o 0. Un salvataggio rovinato può non dirlo: allora non c'è niente da riprendere.
+func _held_stage() -> int:
+	var at := int(Profile.checkpoint.get("stage", 0))
+	return at if at >= 1 and at <= Campaign.STAGE_COUNT else 0
 
 
 func _build_head() -> void:

@@ -20,6 +20,7 @@ func _initialize() -> void:
 func _vai() -> void:
 	_game = root.get_node("Game")
 	_profile = root.get_node("Profile")
+	_profile.everything_open = false      # qui si provano i lucchetti: il gioco in prova li tiene aperti (vedi Profile.everything_open)
 	_struttura()
 	_bozze()
 	Campaign.drafts.clear()
