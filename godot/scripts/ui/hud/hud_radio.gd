@@ -50,6 +50,9 @@ func bind(s: Sim) -> void:
 	s.boss_enraged.connect(func(_b: Boss) -> void: _moment("rage"))
 	s.prisoners_seen.connect(func(_c: Captive) -> void: _moment("cage"))
 	s.prisoners_freed.connect(func(_c: Captive) -> void: _moment("freed"))
+	s.twist_changed.connect(func(kind: StringName) -> void: if s.phase == Sim.Phase.RUN: _moment(kind if kind != &"" else &"clear"))
+	s.ace_arrived.connect(func(_e: Enemy) -> void: _moment("ace"))
+	s.ace_left.connect(func(_e: Enemy, down: bool) -> void: _moment("aced" if down else "away"))
 
 
 ## Qualcuno sta parlando: le altre schede aspettano.

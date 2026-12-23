@@ -4,8 +4,8 @@ Richiesta di Davide del 22/12/2026: quattro capitoli, ognuno con un suo stile ch
 inventati al posto dei giapponesi. Questo documento è il punto d'incontro tra chi fa scenari, nemici, aerei e modalità zombie: **i nomi qui
 sotto sono quelli che la campagna usa**. Le regole della simulazione restano in `ARCHITETTURA.md`.
 
-Dal 23/12/2026 la campagna principale è quella lunga, voli brevi, dieci per posto (`SORTITE.md`). Quella descritta qui si apre da dentro CAMPAIGN,
-pulsante **CHAPTERS**: undici quadri lunghi di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
+Dal 23/12/2026 la campagna principale è quella della mappa, 50 quadri di tipi diversi (`SORTITE.md`). Quella descritta qui si apre da dentro CAMPAIGN,
+pulsante **CHAPTERS**: undici quadri di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
 
 ## La storia
 
@@ -68,7 +68,7 @@ La bocca si muove a sillabe (`TalkingFace`), e tra le due immagini cambiano solo
   la campagna (aerei, modalità) chiede a loro.
 - Dal 21 al 25 (Emerald Island, Wreck Strait, Frozen Isles, Burning Reef e Night Cape) sono i cinque posti che si volano solo nella campagna lunga: hanno la scheda e
   lo scenario, ma non stanno in `Campaign.ORDER`.
-- Il 26 è Sakura Castle, aggiunto il 23/12/2026 al capitolo 1: un castello assediato dalla Black Tide (voli 201-210, sulla mappa «MISSION 31-40»).
+- Il 26 è Sakura Castle, aggiunto il 23/12/2026 al capitolo 1: un castello assediato dalla Black Tide (quadri 261-263).
 - Un quadro a parte (la modalità zombie) usa la sua scheda e `Campaign.stage(n)`: dopo non viene niente, `Campaign.next_of` risponde 0.
 
 ## Come si aggancia ogni lavoro

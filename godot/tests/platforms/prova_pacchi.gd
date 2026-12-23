@@ -95,7 +95,7 @@ func _run() -> void:
 ## I voli della campagna lunga nei posti di un capitolo, o in uno solo: la strada, e poi il boss se c'è.
 func _flights(chapter: int, place := 0) -> void:
 	var sorties: GDScript = load("res://scripts/sorties/sorties.gd")
-	for id in range(1, sorties.COUNT + 1):
+	for id: int in sorties.ORDER:
 		if sorties.chapter_of(id) != chapter or (place > 0 and sorties.place_of(id) != place) or (place == 0 and sorties.place_of(id) == 1):
 			continue
 		print("volo ", id)

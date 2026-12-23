@@ -1,17 +1,20 @@
 class_name SortieMap
 extends Control
-## La mappa della campagna lunga: una striscia che sale, dieci voli per ogni posto, sopra al loro terreno vero visto
-## dall'alto (tools/mappa_luoghi.gd). Si trascina, si gira con la rotella, e un tocco sceglie un volo.
+## La mappa della campagna: una striscia che sale, due o tre quadri per ogni posto, sopra al loro terreno vero visto
+## dall'alto (tools/mappa_luoghi.gd). Si trascina, si gira con la rotella, e un tocco sceglie un quadro.
 ## I conti si fanno sul posto in mappa (`Sorties.number`): `_spot(3.5)` è a metà strada tra il terzo e il quarto. Fuori si parla di voli.
 
 signal flight_tapped(id: int)
 
 const ART := "res://assets/ui/saga/place_%02d.webp"
-## Altezza su larghezza dei quadretti.
-const TALL := 750.0 / 540.0
+## Altezza su larghezza dei quadretti, e quale parte se ne vede: con pochi quadri per posto intera farebbe scorrere troppo.
+const ART_TALL := 750.0 / 540.0
+const SHOWN := Vector2(0.16, 0.80)
+const TALL := ART_TALL * (SHOWN.y - SHOWN.x)
 ## Quanto un posto sfuma in quello sotto, in parte della sua altezza.
 const BLEND := 0.10
-const PIN := 47.0
+const PIN := 54.0
+const DASHES := 10
 const TOUCH := 96.0
 ## Oltre questo spostamento il dito sta trascinando, non scegliendo.
 const DRAG := 22.0
@@ -35,7 +38,9 @@ var _goal := NAN
 var _speed := 0.0
 var _held := false
 var _dragged := 0.0
-## Dove sta l'aereo, in voli.
+## Quota di ogni quadro in parti di posto, da quello prima del primo a quello dopo l'ultimo.
+var _rises := PackedFloat32Array()
+## Dove sta l'aereo, in quadri.
 var _plane_at := 0.5
 var _t := 0.0
 var _plane: SpriteLibrary.Entry
@@ -46,6 +51,12 @@ var _faces: Dictionary[StringName, Texture2D] = {}
 
 func _ready() -> void:
 	clip_contents = true
+	for s in Sorties.PLACES.size():
+		var many := Sorties.of_place(Sorties.PLACES[s]).size()
+		for i in many:
+			_rises.append(s + (i + 0.80) / (many + 0.30))      # sotto resta il posto per il nome
+	_rises.insert(0, _rises[0] - 0.4)
+	_rises.append(_rises[-1] + 0.4)
 	for c: String in ["a", "b", "c"]:
 		_clouds.append(load("res://assets/ui/art/cloud_%s.webp" % c))
 	_find_plane()
@@ -103,12 +114,13 @@ func _place_height() -> float:
 
 
 func _step() -> float:
-	return _place_height() / Sorties.PER_PLACE
+	return _place_height() * 0.36
 
 
 ## Quota di un volo.
 func _rise(at: float) -> float:
-	return (at - 0.5) * _step()
+	var i := clampi(floori(at), 0, _rises.size() - 2)
+	return lerpf(_rises[i], _rises[i + 1], at - i) * _place_height()
 
 
 func _y(rise: float) -> float:
@@ -180,9 +192,7 @@ func _tap(at: Vector2) -> void:
 
 ## I posti in mappa (da 1) che stanno sullo schermo, o appena fuori.
 func _spots() -> Array:
-	var low := ceili((_scroll - (size.y - _free().get_center().y) - 160.0) / _step() + 0.5)
-	var high := floori((_scroll + _free().get_center().y + 160.0) / _step() + 0.5)
-	return range(maxi(1, low), mini(Sorties.COUNT, high) + 1)
+	return range(1, Sorties.COUNT + 1).filter(func(n: int) -> bool: return _y(_rise(n)) > -160.0 and _y(_rise(n)) < size.y + 160.0)
 
 
 ## Gli stessi, come numeri di volo.
@@ -214,8 +224,9 @@ func _draw() -> void:
 		return
 	var spots := _spots()
 	var seen := _seen()
-	var first: int = (spots[0] - 1) / Sorties.PER_PLACE
-	var last := mini(Sorties.PLACES.size() - 1, (spots[-1] - 1) / Sorties.PER_PLACE + 1)
+	var top_place := Sorties.PLACES.size() - 1
+	var first := clampi(floori((_scroll - (size.y - _free().get_center().y)) / _place_height()), 0, top_place)
+	var last := clampi(floori((_scroll + _free().get_center().y) / _place_height()) + 1, 0, top_place)
 	for s in range(first, last + 1):
 		_draw_place(s)
 	_forget_far(first, last)
@@ -231,6 +242,7 @@ func _draw() -> void:
 	for s in range(first, last + 1):
 		_draw_name(s)
 	for id: int in seen:
+		_draw_label(id)
 		_draw_prize(id)
 	for id: int in seen:
 		if id != selected:
@@ -246,7 +258,11 @@ func _draw() -> void:
 
 
 func _open_place(s: int) -> bool:
-	return Profile.sortie_open(Sorties.at(s * Sorties.PER_PLACE + 1))
+	return Profile.sortie_open(_first(s))
+
+
+func _first(s: int) -> int:
+	return Sorties.of_place(Sorties.PLACES[s])[0]
 
 
 ## Un posto sfuma in quello sotto. Sotto al primo e sopra all'ultimo c'è lo stesso terreno, specchiato.
@@ -270,9 +286,11 @@ func _draw_place(s: int) -> void:
 func _slab(tex: Texture2D, y: float, h: float, v0: float, v1: float, above: Color, below: Color) -> void:
 	var a := _left()
 	var b := a + _width()
+	var a0 := lerpf(SHOWN.x, SHOWN.y, v0)
+	var a1 := lerpf(SHOWN.x, SHOWN.y, v1)
 	draw_polygon(PackedVector2Array([Vector2(a, y), Vector2(b, y), Vector2(b, y + h), Vector2(a, y + h)]),
 		PackedColorArray([above, above, below, below]),
-		PackedVector2Array([Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), Vector2(0, v1)]), tex)
+		PackedVector2Array([Vector2(0, a0), Vector2(1, a0), Vector2(1, a1), Vector2(0, a1)]), tex)
 
 
 func _back(place: int) -> Texture2D:
@@ -315,7 +333,7 @@ func _draw_clouds(s: int) -> void:
 
 ## Il nome del posto, sulle nuvole da cui si entra, dalla parte dove il sentiero non passa. Sotto, le stelle che ci si sono prese.
 func _draw_name(s: int) -> void:
-	var spot := s * Sorties.PER_PLACE + 1
+	var spot := Sorties.number(_first(s))
 	var side := -1.0 if _spot(spot - 0.5).x > _left() + _width() * 0.5 else 1.0
 	var room := _width() * 0.48
 	var x := _left() + _width() * (0.5 + 0.23 * side)
@@ -329,16 +347,36 @@ func _draw_name(s: int) -> void:
 	UiStyle.text(self, UiStyle.TITLE, Vector2(x, y), name_of, UiStyle.fit(UiStyle.TITLE, name_of, room, 58), UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 12)
 	if _open_place(s):
 		var won := 0
-		for other: int in Sorties.of_place(Sorties.PLACES[s]):
+		var here := Sorties.of_place(Sorties.PLACES[s])
+		for other: int in here:
 			won += Profile.sortie_stars.get(other, 0)
 		_icon(&"ui_star", Vector2(x - 56.0, y + 24.0), 32.0, UiStyle.YELLOW)
-		UiStyle.text(self, UiStyle.BOLD, Vector2(x - 32.0, y + 36.0), "%d / %d" % [won, Sorties.PER_PLACE * StarRow.MAX], 34, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_LEFT, 8)
+		UiStyle.text(self, UiStyle.BOLD, Vector2(x - 32.0, y + 36.0), "%d / %d" % [won, here.size() * StarRow.MAX], 34, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_LEFT, 8)
 
 
 ## Il tratto che arriva a un posto in mappa, a trattini.
 func _dash(n: int, color: Color, width: float, alpha: float) -> void:
-	for i in 5:
-		draw_line(_spot(n - 1 + (i + 0.12) / 5.0), _spot(n - 1 + (i + 0.72) / 5.0), Color(color, alpha), width, true)
+	for i in DASHES:
+		draw_line(_spot(n - 1 + (i + 0.12) / DASHES), _spot(n - 1 + (i + 0.72) / DASHES), Color(color, alpha), width, true)
+
+
+## Il nome del quadro e che tipo di volo è, accanto al suo numero, dalla parte dove c'è più posto.
+func _draw_label(id: int) -> void:
+	var p := pin_at(id)
+	var goal := Sorties.goal(id)
+	var side := _roomy_side(p)
+	var room := _width() * 0.42
+	var x := p.x + side * (PIN + 26.0)
+	var align := HORIZONTAL_ALIGNMENT_RIGHT if side < 0.0 else HORIZONTAL_ALIGNMENT_LEFT
+	var tone := 1.0 if Profile.sortie_open(id) else 0.6
+	var long := minf(room, maxf(UiStyle.BOLD.get_string_size(goal.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x, 210.0))
+	UiStyle.band(self, Rect2(x - 40.0 if side > 0.0 else x - long - 50.0, p.y - 42.0, long + 90.0, 84.0), Color(UiStyle.NAVY, 0.72))
+	UiStyle.text(self, UiStyle.BOLD, Vector2(x, p.y - 2.0), goal.name, UiStyle.fit(UiStyle.BOLD, goal.name, room, 36), Color(UiStyle.CREAM, tone), align, 8)
+	UiStyle.text(self, UiStyle.BOLD, Vector2(x, p.y + 30.0), goal.type_name(), 26, Color(UiStyle.BRASS.lightened(0.2), tone), align, 8)
+
+
+func _roomy_side(p: Vector2) -> float:
+	return -1.0 if p.x > _left() + _width() * 0.5 else 1.0
 
 
 func _pin(id: int, next: int) -> void:
@@ -357,7 +395,7 @@ func _pin(id: int, next: int) -> void:
 	draw_circle(p, r, rim, true, -1.0, true)
 	var inside := Color("3a4752")
 	if open:
-		inside = UiStyle.GREASE if goal.tier == Sorties.Tier.HARD else Color("2f6d8c") if stars > 0 else Color("1d4058")
+		inside = UiStyle.GREASE if boss else Color("2f6d8c") if stars > 0 else Color("1d4058")
 	draw_circle(p, r - 7.0, inside, true, -1.0, true)
 	# Un filo di luce in alto: il bottone è bombato, non un disco di carta.
 	draw_arc(p, r - 12.0, PI * 1.15, PI * 1.85, 20, Color(1.0, 1.0, 1.0, 0.32 if open else 0.12), 5.0, true)
@@ -376,18 +414,18 @@ func prize(id: int) -> StringName:
 	return &"" if who == &"" or Profile.can_fly(who) else who
 
 
-## Il premio accanto a un volo: il ritratto del pilota in una cornice d'ottone, dalla parte dove c'è più posto.
+## Il premio di un quadro, sopra al suo nome: il ritratto del pilota in una cornice d'ottone.
 func _draw_prize(id: int) -> void:
 	var who := prize(id)
 	if who == &"":
 		return
 	var p := pin_at(id)
-	var side := -1.0 if p.x > _left() + _width() * 0.5 else 1.0
+	var side := _roomy_side(p)
 	var box := Vector2(132.0, 99.0)
-	var at := p + Vector2(side * (PIN + 30.0 + box.x / 2.0), -8.0)
+	var at := p + Vector2(side * (PIN + 30.0 + box.x / 2.0), -112.0)
 	var r := Rect2(at - box / 2.0, box)
 	draw_rect(Rect2(r.position + Vector2(4.0, 9.0), box).grow(6.0), Color(UiStyle.NAVY, 0.5))
-	draw_line(p + Vector2(side * PIN, 0.0), Vector2(at.x, p.y), UiStyle.BRASS, 6.0)
+	draw_line(p + Vector2(side, -1.0).normalized() * PIN, r.get_center(), UiStyle.BRASS, 6.0)
 	draw_rect(r.grow(6.0), UiStyle.BRASS)
 	draw_rect(r.grow(2.0), UiStyle.NAVY)
 	if not _faces.has(who):

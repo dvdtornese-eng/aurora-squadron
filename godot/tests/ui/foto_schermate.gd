@@ -8,7 +8,7 @@ extends SceneTree
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7", "vinti": "6",
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "22", "vinti": "6",
 		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta"}
 var _main: Node
 
@@ -111,10 +111,12 @@ func _show(v: String) -> void:
 			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
 		"sorties", "starred", "short":      # la mappa, un volo vinto e uno perso per poco
 			profile_sorties(root.get_node("Profile"))
-			var goal := Sorties.goal(4)
-			goal.tasks[0].done = goal.tasks[0].amount - 2
-			run.merge({"sortie": 4, "stage": 1, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "close": true,
-				"short": "" if v == "starred" else goal.missing(), "stage_points": 8240, "boss": false}, true)
+			var goal := Sorties.goal(22)
+			goal.orders[0].done = goal.orders[0].amount
+			goal.orders[1].done = goal.orders[1].amount - 2
+			run.merge({"sortie": 22, "stage": 2, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "close": true,
+				"short": "" if v == "starred" else "SHOT DOWN", "marks": [v == "starred", false, true], "hits": 1,
+				"orders": goal.orders.map(func(t: Sorties.Task) -> Dictionary: return {"text": t.result(), "done": t.left() == 0}), "stage_points": 8240, "boss": false}, true)
 			if v == "sorties":
 				ui.show_menu()
 				ui.open(&"sorties", {"sortie": int(_opt.sortita)})
@@ -178,9 +180,9 @@ func _show(v: String) -> void:
 
 
 func profile_sorties(profile: Node) -> void:
-	for id in range(1, int(_opt.vinti) + 1):
-		profile.sortie_stars[id] = [3, 2, 3, 1, 2, 3][(id - 1) % 6]
-		profile.sortie_best[id] = 8240 + id * 310
+	for n in range(1, mini(int(_opt.vinti), Sorties.COUNT) + 1):
+		profile.sortie_stars[Sorties.at(n)] = [3, 2, 3, 1, 2, 3][(n - 1) % 6]
+		profile.sortie_best[Sorties.at(n)] = 8240 + n * 310
 
 
 ## Lascia andare avanti la partita senza disegnare: senza scheda grafica disegnare è lento.

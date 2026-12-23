@@ -16,11 +16,11 @@ static func begin(s: Sim) -> void:
 	b.hover_y = brain.hover_y
 	b.place = brain.place
 	b.shot_speed = s.mode.shot_speed * brain.haste
-	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health * s.stage.boss_share)
+	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health * Pacer.boss_health(s.boss_grade))
 	brain.setup(b)
 	var total := 0.0
 	for p in b.parts:
-		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health * s.stage.boss_share)
+		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health * Pacer.boss_health(s.boss_grade))
 		p.max_hp = p.hp
 		total += p.hp
 	if b.sum_parts:
@@ -70,7 +70,7 @@ static func _fight(s: Sim, b: Boss, dt: float) -> void:
 	s.boss_brain.move(s, b, dt)
 	_place_parts(b)
 	_burn(s, b, dt)
-	s.boss_brain.attack(s, b, dt * s.boss_brain.pace * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate)
+	s.boss_brain.attack(s, b, dt * s.boss_brain.pace * (1.0 + 0.01 * b.level) * (1.25 if b.enraged else 1.0) * s.mode.fire_rate * Pacer.boss_fury(s.boss_grade))
 	if not s.playing or s.inv > 0.0:
 		return
 	var p := Vector2(s.player.x, s.player.y)
@@ -121,7 +121,7 @@ static func _die(s: Sim, b: Boss, dt: float) -> void:
 		s.boss_destroyed.emit(b)
 		if s.survival == null and not s.second_boss and s.stage.boss_after != &"":
 			s.next_boss()
-		elif s.sortie == null:      # una sortita la chiude da sé, contando il boss
+		elif s.sortie == null:      # la campagna lo chiude da sé, contando il boss
 			_reward(s)
 
 
