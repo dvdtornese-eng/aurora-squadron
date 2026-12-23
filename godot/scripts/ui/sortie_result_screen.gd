@@ -36,7 +36,7 @@ func build() -> void:
 	_head.add_child(over)
 	# Chi ci è andato vicino deve saperlo: è la voglia di riprovare.
 	var title := label("MISSION COMPLETE" if args.won else "SO CLOSE" if args.close else "NOT THIS TIME", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_font_size_override(&"font_size", 104)
+	title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, title.text, 860.0, 104))
 	title.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.6))
 	title.add_theme_constant_override(&"shadow_outline_size", 12)
 	if args.won:
