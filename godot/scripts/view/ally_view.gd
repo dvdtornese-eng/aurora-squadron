@@ -1,6 +1,6 @@
 class_name AllyView
 extends ActorView
-## Una nave del convoglio o un edificio della base da proteggere. Gli edifici sono ritagli dell'atlante dello scenario, già in memoria.
+## Una nave del convoglio o un edificio della base da proteggere, con la bandiera del pilota. Gli edifici sono ritagli dell'atlante dello scenario, già in memoria.
 
 const PROPS := {&"hangar": "hangar_02_r000", &"fuel": "serbatoio_01", &"barracks": "baracca_02_r000"}
 const SHADOW_COLOR := Color(0.01, 0.03, 0.06, 0.36)
@@ -12,9 +12,11 @@ const STAR_BLUE := Color("23406e")
 const STAR_WHITE := Color("f1efe4")
 
 var ally: Ally
+var _flag: FlagView
 
 
-func setup(a: Ally) -> AllyView:
+## `nation` è quella del pilota scelto: sugli edifici sventola la sua bandiera.
+func setup(a: Ally, nation: StringName) -> AllyView:
 	ally = a
 	if a.is_ship():
 		sprite = make_sprite(SpriteLibrary.get_entry(a.id), self)
@@ -30,6 +32,12 @@ func setup(a: Ally) -> AllyView:
 		star.position = Vector2(STARS[a.id].x, STARS[a.id].y)
 		star.draw.connect(_draw_star.bind(star, STARS[a.id].z))
 		sprite.add_sibling(star)
+	if not a.is_ship():
+		_flag = FlagView.new().setup(nation, a.wy * 0.05)
+		# Verso il centro del campo, così ai bordi non esce dallo schermo.
+		var side := a.half.x + 2.0 if a.x < K.W / 2.0 else -a.half.x - FlagView.CLOTH.x - 2.0
+		_flag.position = Vector2(side, a.half.y * 0.6)
+		add_child(_flag)
 	update()
 	return self
 
@@ -60,6 +68,8 @@ func update() -> void:
 	modulate = Color.WHITE.lerp(GroundView.DARK, night())
 	if ally.dead:
 		modulate *= BURNT
+		if _flag != null:
+			_flag.lower()
 
 
 ## Fumo dopo il primo colpo, fiamme quando è perso.
