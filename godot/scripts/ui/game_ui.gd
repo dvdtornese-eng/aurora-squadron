@@ -18,6 +18,7 @@ signal menu_requested
 signal bomb_pressed
 signal missiles_pressed
 signal story_over
+signal scene_over
 ## Cambia quando il giocatore passa da dito a tastiera, mouse o controller: i suggerimenti si adeguano.
 signal device_changed(device: PlayerInput.Device)
 
@@ -34,6 +35,7 @@ const SCREENS := {
 	&"pause": "res://scenes/menus/pause.tscn",
 	&"finale": "res://scenes/menus/finale.tscn",
 	&"story": "res://scenes/menus/story.tscn",
+	&"scene": "res://scenes/menus/scene.tscn",
 	&"debrief": "res://scenes/menus/debrief.tscn",
 	&"confirm": "res://scenes/menus/confirm.tscn",
 	&"survival": "res://scenes/menus/survival.tscn",
@@ -67,6 +69,10 @@ var sortie := 0
 var board := SquadronBoard.new()
 var hints := HintBar.new()
 var haptics := Haptics.new(self)
+## Quanto sono ingrandite le pagine, e sotto quale altezza dello schermo (in punti) succede.
+const LENS := 1.25
+const SMALL := 520.0
+var lens := 1.0
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
 var _back_held := false
@@ -82,6 +88,8 @@ func _ready() -> void:
 	hints.ui = self
 	add_child(hints)
 	move_child(hints, curtain.get_index())
+	get_viewport().size_changed.connect(_magnify)
+	_magnify()
 	hud.ui = self
 	hud.hide()
 	device_changed.connect(_on_device)
@@ -168,6 +176,24 @@ func end_story() -> void:
 	story_over.emit()
 	if Game.state == Game.State.PAUSE:
 		show_pause()
+
+
+## La scena fra due luoghi della campagna, sopra a ciò che c'è: si aspetta che finisca o che la si salti. Sul web prima arrivano le
+## immagini del luogo, che poi servono al volo. Falso se il giocatore è tornato indietro mentre le aspettava.
+func play_scene(scene: StringName) -> bool:
+	var place := SceneBook.place_of(scene)
+	if not await ExtraPack.wait_for(place) or not await ExtraPack.wait([ExtraPack.SAGA, ExtraPack.CHARTS], place):
+		return false
+	hud.hide()
+	open(&"scene", {"scene": scene})
+	await scene_over
+	return true
+
+
+## Da `SceneScreen`, quando è già tutto nero.
+func end_scene() -> void:
+	_drop()
+	scene_over.emit()
 
 
 # ================= pila delle schermate =================
@@ -326,6 +352,7 @@ func _on_device(d: PlayerInput.Device) -> void:
 
 ## Controller scollegato o scarico mentre si vola: si va in pausa.
 func _on_pad(id: int, connected: bool) -> void:
+	Glyph.forget()
 	hud.update_hints()
 	hints.refresh()
 	if connected or id != Bindings.pad or device != PlayerInput.Device.GAMEPAD:
@@ -375,6 +402,9 @@ func _go_back(pause_key: bool) -> bool:
 			pause_requested.emit()
 			return true
 		return false
+	if t is SceneScreen:      # «indietro» la salta: il volo che la aspetta parte lo stesso
+		(t as SceneScreen).skip()
+		return true
 	if can_go_back():
 		Audio.suona(&"ui_indietro")
 		back()
@@ -402,6 +432,25 @@ func ask_quit() -> void:
 
 
 ## Quanto spazio tengono in basso i suggerimenti. Con il dito non servono; con il mouse lo spazio resta, così niente si sposta sotto la freccia.
+## Sul telefono in orizzontale menu e strumenti disegnati per il monitor diventano minuscoli: lì si ingrandiscono tutti insieme.
+func _magnify() -> void:
+	var view := get_viewport().get_visible_rect().size
+	lens = LENS if view.x > view.y * 1.05 and WebPage.tall() < SMALL else 1.0
+	for c: Control in [pages, hints, hud]:
+		c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		c.grow_horizontal = Control.GROW_DIRECTION_END
+		c.grow_vertical = Control.GROW_DIRECTION_END
+		c.scale = Vector2.ONE * lens
+		c.position = Vector2.ZERO
+		c.size = view / lens
+
+
+## La zona sicura nelle misure delle pagine, che possono essere ingrandite.
+func page_area() -> Rect2:
+	var r := safe_area()
+	return Rect2(r.position / lens, r.size / lens)
+
+
 func hint_height() -> float:
 	return 0.0 if device == PlayerInput.Device.TOUCH else HintBar.HEIGHT
 

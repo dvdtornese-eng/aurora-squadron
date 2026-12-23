@@ -145,6 +145,11 @@ func _plate() -> Rect2:
 	return Rect2(left + FACE - 34.0, top + 12.0, PLATE.x, PLATE.y)
 
 
+## Quanto occupa chi sta parlando: vuoto se la radio tace.
+func box() -> Rect2:
+	return _plate().merge(Rect2(left, top, FACE, FACE)) if visible and _in > 0.3 else Rect2()
+
+
 func _slide() -> float:
 	return 0.0 if Settings.reduced_motion else -90.0 * pow(1.0 - _in, 2.0)
 

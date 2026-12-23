@@ -47,6 +47,8 @@ var sortie_stars: Dictionary[int, int] = {}
 var sortie_best: Dictionary[int, int] = {}
 ## Che cosa ha imparato `Pacer` di chi gioca, per ogni difficoltà scelta.
 var pace: Dictionary[StringName, Dictionary] = {}
+## Le scene fra i luoghi già viste (`SceneBook`): ognuna parte da sola una volta.
+var scenes_seen: Array[StringName] = []
 ## Punti fatti in tutta la carriera, in ogni modalità: da qui il grado dell'officina.
 var career := 0
 ## Vero per chi aveva già un salvataggio quando gli aerei erano tutti aperti: li tiene.
@@ -109,6 +111,12 @@ func load_from(path: String) -> void:
 	var old_flights := _count(d, "version") < 3
 	sortie_stars = _stars_before_3(d.get("sortie_stars")) if old_flights else _per_sortie(d.get("sortie_stars"), 3)
 	sortie_best = _per_sortie(null if old_flights else d.get("sortie_best"))
+	scenes_seen.clear()
+	var seen: Variant = d.get("scenes_seen")
+	if seen is Array:
+		for scene in SceneBook.all():
+			if String(scene) in seen:
+				scenes_seen.append(scene)
 	pace.clear()
 	var learnt: Variant = d.get("pace")
 	if learnt is Dictionary:
@@ -157,7 +165,7 @@ func save() -> void:
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
 		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
-		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "pace": pace,
+		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "pace": pace, "scenes_seen": scenes_seen,
 		"career": career, "fleet": "all" if fleet_all else "earned", "garage": garage,
 	}, "\t")
 	var tmp := _path + ".tmp"
@@ -289,6 +297,12 @@ func record_sortie(id: int, stars: int, points: int) -> int:
 		sortie_best[id] = maxi(sortie_best.get(id, 0), points)
 	save()
 	return maxi(0, stars - had)
+
+
+func see_scene(scene: StringName) -> void:
+	if scene not in scenes_seen:
+		scenes_seen.append(scene)
+		save()
 
 
 ## Di quanti gradi spostare la campagna per chi gioca, alla difficoltà scelta.

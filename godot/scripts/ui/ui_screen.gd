@@ -34,7 +34,7 @@ func _relayout() -> void:
 		return
 	wide = size.x > size.y * 1.05
 	big = clampf(size.x / 2600.0, 1.0, 1.3) if wide else 1.0
-	area = ui.safe_area() if ui != null else Rect2(Vector2.ZERO, size)
+	area = ui.page_area() if ui != null else Rect2(Vector2.ZERO, size)
 	if ui != null and not overlay:
 		area.size.y -= ui.hint_height()
 	arrange()

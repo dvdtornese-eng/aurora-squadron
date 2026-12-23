@@ -4,17 +4,22 @@ extends Control
 ## Sul web può non essere ancora arrivata: entra quando c'è.
 
 const FOLDER := "res://assets/ui/art/flight/%s.webp"
+## La stessa immagine in piccolo, per i compagni che volano lontano: stanno tutti nel pacco della mappa.
+const SMALL := "res://assets/ui/saga/wing_%s.webp"
 const ENTRY := 1.6
 
 var _sprite: StringName
+var _file := FOLDER
 var _tex: Texture2D
 var _t := 0.0
 var _in := 0.0
 
 
-static func create(sprite: StringName) -> FlightView:
+static func create(sprite: StringName, small := false) -> FlightView:
 	var v := FlightView.new()
 	v._sprite = sprite
+	v._file = SMALL if small else FOLDER
+	v._t = 40.0 * randf() if small else 0.0
 	v._in = 1.0 if Settings.reduced_motion else 0.0
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return v
@@ -27,7 +32,7 @@ func _ready() -> void:
 		ExtraPack.hurry(PaintJob.pack_of(_sprite))
 	if not _find():
 		ExtraPack.mounted.connect(_find.unbind(1))
-		if ExtraPack.ON_DEMAND.has(_sprite):
+		if _file == FOLDER and ExtraPack.ON_DEMAND.has(_sprite):
 			ExtraPack.hurry(_sprite)
 
 
@@ -45,8 +50,8 @@ func _pilot() -> StringName:
 
 
 func _find() -> bool:
-	if _tex == null and ResourceLoader.exists(FOLDER % _sprite):
-		_tex = load(FOLDER % _sprite)
+	if _tex == null and ResourceLoader.exists(_file % _sprite):
+		_tex = load(_file % _sprite)
 		queue_redraw()
 	return _tex != null
 
