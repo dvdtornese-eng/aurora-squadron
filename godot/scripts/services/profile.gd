@@ -206,6 +206,11 @@ func sortie_total() -> int:
 	return sortie_stars.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
+## Quanti voli diversi della campagna lunga sono stati vinti: apre gli aerei e l'officina (docs/SPECIFICA.md, «Il contratto»).
+func missions_cleared() -> int:
+	return sortie_stars.size()
+
+
 ## Il punto di ripresa va solo avanti: rifare un quadro vecchio non cancella quello più lontano, né uno uguale con più punti,
 ## né, a parità di punti, il boss già raggiunto.
 func reach_stage(n: int, state: Dictionary) -> void:

@@ -227,6 +227,7 @@ func _profilo() -> void:
 	_regola(p.sortie_open(2) and p.next_sortie() == 2, "Con una stella si apre la seconda", p.next_sortie())
 	p.load_from(SAVE)
 	_regola(p.sortie_stars.get(1, 0) == 3 and p.sortie_total() == 3, "Le stelle si ritrovano al prossimo avvio", p.sortie_stars)
+	_regola(p.missions_cleared() == 1, "Un volo vinto più volte conta una volta sola", p.missions_cleared())
 	_regola(p.stage_reached == 1 and p.stage_best.is_empty() and p.checkpoint.is_empty(), "La campagna non si è mossa", p.stage_reached)
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	f.store_string('{"version": 2, "stage_reached": 3, "sortie_stars": {"1": 9, "2": "x", "99": 3, "3": -2}, "sortie_best": 7}')
