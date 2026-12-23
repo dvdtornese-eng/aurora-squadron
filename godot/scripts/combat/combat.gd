@@ -205,7 +205,7 @@ static func _find_target(s: Sim, m: Missile) -> void:
 	var best := INF
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:
-			if e.dead or e.gone or e.under or e.y < 14.0 or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
+			if e.dead or e.gone or e.under or e.y < maxf(14.0, reach(s) - 10.0) or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
 				continue
 			var d := from.distance_to(Vector2(e.x, e.y)) - (60.0 if e.kind == Kind.BOMBER or e.kind == Kind.HELI else 0.0)
 			if d < best:
@@ -351,8 +351,11 @@ static func resolve_player_shots(s: Sim) -> void:
 		for e in list:
 			if not e.dead and not e.gone and not e.under and e.y >= 8.0 and e.y < s.field_h + 40.0:
 				targets.append(e)
+	var end := reach(s)
 	var kept := 0
 	for b in s.player_shots:
+		if b.y <= end:
+			continue
 		for e in targets:
 			# un tentacolo si colpisce su tutto il braccio, gli altri nel loro riquadro
 			var on := TentacleAI.touches(e, Vector2(b.x, b.y), b.r) if e.kind == Kind.TENTACLE \
@@ -423,10 +426,8 @@ static func step_coins(s: Sim, dt: float) -> void:
 		if s.playing and d < 16.0:
 			c.taken = true
 			s.coin_count += 1
-			var v := s.add_points(10.0 * s.level * s.multiplier)
+			s.pop_coins(s.add_points(10.0 * s.level * s.multiplier))
 			s.coin_picked.emit(Vector2(c.x, c.y))
-			if s.rng.randf() < 0.35:
-				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)
 		if not c.taken and c.t < c.life and c.y < s.field_h + 20.0:
 			s.coins[kept] = c
 			kept += 1

@@ -12,6 +12,8 @@ const KEY_START := 0.4
 const KEY_RISE := 6.0
 ## Il puntatore vicino al bordo della finestra ha poca strada: per farla bastare l'aereo ne fa di più, ma non oltre questo.
 const EDGE_GAIN := 3.0
+## Un salto della vista più grande di così, in un fotogramma, è lo schermo che ha cambiato misura.
+const VIEW_JUMP := 12.0
 
 signal device_changed(device: Device)
 
@@ -23,6 +25,8 @@ var _finger := -1
 var _grab := Vector2.ZERO
 var _touch := Vector2.ZERO
 var _pointer := Vector2.INF
+## Punto del campo nell'angolo dello schermo: dice di quanto si è spostata la vista.
+var _corner := Vector2.INF
 var _keys := Vector2.ZERO
 
 
@@ -60,6 +64,7 @@ func _on_stage_started(_n: int) -> void:
 func _process(delta: float) -> void:
 	if sim == null:
 		return
+	_ride_view()
 	# Un asse alla volta: in diagonale si va veloci quanto in orizzontale e in verticale insieme.
 	var axis := Vector2(Input.get_axis(&"move_left", &"move_right"), Input.get_axis(&"move_up", &"move_down"))
 	# Una levetta gira in tondo e in diagonale si ferma a 0,7: la si riporta sul quadrato.
@@ -71,6 +76,15 @@ func _process(delta: float) -> void:
 	if axis != Vector2.ZERO:
 		_finger = -1
 		sim.input_target = Vector2.INF
+
+
+## La vista si sposta di lato con l'aereo: senza questo l'aereo resterebbe indietro rispetto al dito che lo tiene.
+func _ride_view() -> void:
+	var corner: Vector2 = to_field.call(Vector2.ZERO)
+	var step := corner - _corner
+	_corner = corner
+	if _finger >= 0 and sim.playing and not get_tree().paused and step != Vector2.ZERO and step.length() < VIEW_JUMP:
+		_drag_by(step)
 
 
 static func _rise(now: float, want: float, delta: float) -> float:
@@ -105,13 +119,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_touch(event)
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_use(Device.TOUCH)
-		_touch += (to_field.call(event.position) - to_field.call(event.position - event.relative)) * Settings.sensitivity
-		# Oltre il bordo il dito non accumula strada: tornando indietro l'aereo risponde subito.
-		var goal := (_touch + _grab).clamp(_low(), _high())
-		_touch = goal - _grab
-		sim.input_target = goal
+		_drag_by((to_field.call(event.position) - to_field.call(event.position - event.relative)) * Settings.sensitivity)
 	elif event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
 		_on_mouse(event)
+
+
+func _drag_by(step: Vector2) -> void:
+	_touch += step
+	# Oltre il bordo il dito non accumula strada: tornando indietro l'aereo risponde subito.
+	var goal := (_touch + _grab).clamp(_low(), _high())
+	_touch = goal - _grab
+	sim.input_target = goal
 
 
 func _on_touch(event: InputEventScreenTouch) -> void:

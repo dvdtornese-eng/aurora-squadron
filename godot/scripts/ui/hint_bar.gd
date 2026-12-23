@@ -13,7 +13,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(queue_redraw)
 
 
 func refresh() -> void:
@@ -35,7 +35,7 @@ func _draw() -> void:
 			w += Glyph.width(g, GLYPH) + 8.0
 		parts.append([h[0], signs, w])
 		total += w + 44.0
-	var area := ui.safe_area()
+	var area := ui.page_area()
 	var y := area.end.y - HEIGHT / 2.0
 	draw_rect(Rect2(0, area.end.y - HEIGHT, size.x, size.y - area.end.y + HEIGHT), Color(UiStyle.NAVY, 0.72))
 	draw_line(Vector2(0, area.end.y - HEIGHT), Vector2(size.x, area.end.y - HEIGHT), Color(UiStyle.BRASS, 0.5), 2.0)

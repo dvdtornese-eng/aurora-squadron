@@ -10,8 +10,9 @@ const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
 ## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
 const SAMPLES := 9
-## Quanto la vista segue l'aereo di lato, in unità del campo, e in quanto tempo ci arriva.
-const SWAY := 11.0
+## Quanto la vista segue l'aereo di lato, in unità del campo, e in quanto tempo ci arriva. Chi entra di fianco nasce a 36 unità dal bordo
+## e i colpi spariscono a 20: oltre si vedrebbero comparire e sparire.
+const SWAY := 16.0
 const SWAY_RATE := 2.6
 ## Punti di resistenza da cui un abbattimento si fa sentire, e da cui pesa.
 const MEDIUM_HP := 5.0

@@ -4,6 +4,8 @@ extends RefCounted
 ## Fuori dal browser non fa niente.
 
 static var _page: JavaScriptObject
+## Per le prove: l'altezza da credere al posto di quella vera.
+static var tall_as := 0.0
 
 
 static func _find() -> JavaScriptObject:
@@ -23,3 +25,12 @@ static func busy(value: bool) -> void:
 	var page := _find()
 	if page != null:
 		page.busy(value)
+
+
+## Altezza dello schermo in punti, come la vede chi guarda. Sul computer senza pagina non conta: la finestra piccola la sceglie chi gioca.
+static func tall() -> float:
+	if tall_as > 0.0:
+		return tall_as
+	if OS.has_feature("web"):
+		return float(JavaScriptBridge.get_interface("auroraDisplay").tall())
+	return DisplayServer.window_get_size().y / maxf(1.0, DisplayServer.screen_get_scale()) if OS.has_feature("mobile") else INF
