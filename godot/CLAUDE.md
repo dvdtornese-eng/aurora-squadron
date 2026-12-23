@@ -39,7 +39,6 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente; parlando si muove solo la bocca, al passo di una voce (30 secondi) |
 | `res://tests/audio/prova_silenzio.gd` (con `--audio-driver Dummy`) | motore, mare, nemici e allarme si sentono solo mentre si vola: mai in pausa, nella storia, nei caricamenti, sul rapporto (un minuto) |
-| `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente (pochi secondi) |
 | `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie e prigioniero (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
