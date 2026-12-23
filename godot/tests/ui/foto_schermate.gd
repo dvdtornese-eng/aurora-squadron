@@ -2,14 +2,16 @@ extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
+## punti=390 finge un telefono alto 390 punti (menu ingranditi in orizzontale).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
 ## Officina: vernice=paint:crimson,pattern:flames (allestimento del pilota), scheda=0…5, carriera=punti, flotta=chiusa.
-## Viste: cover main campaign hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio sorties starred short
+## Viste: cover main campaign hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio scene sorties starred short
+## scena=8 il luogo della vista scene (o end), battuta=2 quale delle sue battute.
 
 const SAVE := "user://foto_profilo.json"
 
 var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "22", "vinti": "6",
-		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta"}
+		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta", "punti": "0", "scena": "8", "battuta": "1"}
 var _main: Node
 
 
@@ -32,6 +34,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var m: PackedStringArray = _opt.misura.split("x")
 	root.size = Vector2i(int(m[0]), int(m[1]))
+	WebPage.tall_as = float(_opt.punti)
 	var profile := root.get_node("Profile")
 	for f in ["", ".bak"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + f))
@@ -98,6 +101,16 @@ func _show(v: String) -> void:
 			bench._open_tab(bench.TABS[int(_opt.scheda)][0])
 		"finale":
 			ui.show_victory(run)
+		"scene":
+			ui.open(&"scene", {"scene": StringName(_opt.scena)})
+			var page: Control = ui.top()
+			var said := 0
+			while said < int(_opt.battuta):
+				page._step()
+				if page._sky._cut != null: page._sky._cut.custom_step(1.0)
+				said += 1 if page._beats[page._at].kind in [&"say", &"card"] else 0
+			page._shown = INF
+			page._wait = INF
 		"story":      # la fine del capitolo del quadro scelto
 			ui.show_menu()
 			var from := Campaign.chapter(Campaign.chapter_of(int(_opt.quadro))).last()

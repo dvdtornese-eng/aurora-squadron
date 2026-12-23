@@ -17,6 +17,8 @@ var _card: PanelContainer
 var _eyebrow: Label
 var _type: Label
 var _title: Label
+## La scena che apre il luogo, da rivedere: c'è solo sul suo primo quadro.
+var _scene: UiButton
 var _stars: StarRow
 var _best: Label
 var _brief: Label
@@ -41,7 +43,12 @@ func build() -> void:
 	add_child(_menu)
 	_go = UiButton.create("LAUNCH", func() -> void: ui.sortie_requested.emit(sortie), true, &"", 150)
 	_go.sound = &"ui_avvia"
-	_menu.add_child(_go)
+	var fly := row(18)
+	fly.add_child(_go)
+	_scene = UiButton.symbol(&"ui_play", _watch_scene, 150)
+	_scene.tooltip_text = "Watch the scene"
+	fly.add_child(_scene)
+	_menu.add_child(fly)
 	var r := row(18)
 	_shop = UiButton.create("HANGAR", func() -> void: ui.open(&"hangar", {"stage": Sorties.place_of(sortie), "sortie": sortie}))
 	r.add_child(_shop)
@@ -144,6 +151,12 @@ func _select(id: int) -> void:
 	_show(false)
 
 
+func _watch_scene() -> void:
+	var scene := SceneBook.before(sortie)
+	if await ui.play_scene(scene):
+		Profile.see_scene(scene)
+
+
 ## Al primo quadro del posto dopo, o di quello prima.
 func _jump(by: int) -> void:
 	var at := Sorties.PLACES.find(Sorties.place_of(sortie)) + by
@@ -168,6 +181,7 @@ func _show(at_once: bool) -> void:
 	_eyebrow.text = "MISSION %d · %s" % [Sorties.number(sortie), Campaign.stage(Sorties.place_of(sortie)).place()]
 	_type.text = goal.type_name()
 	_title.text = goal.name
+	_scene.visible = SceneBook.before(sortie) != &""
 	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.name, 840.0 if not wide else 760.0, 72))
 	var who := _map.prize(sortie)
 	_prize.visible = who != &""

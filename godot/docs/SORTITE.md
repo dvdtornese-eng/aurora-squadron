@@ -41,6 +41,13 @@ Le prime volte impara in fretta, poi si muove piano; chi perde di fila lo stesso
 velocità e andatura come nei capitoli. Contro i boss: vita e furia. Copione, ordini e posto dei nemici non cambiano: chi riprova ritrova il suo quadro.
 Le riserve (`Screenplay`, azione `reserve`) sono sempre le stesse e non contano negli ordini.
 
+**Niente cielo vuoto** (`Filler`). Quando non c'è nessuno in campo e il copione non porta nessuno a breve entra una squadriglia leggera di aerei già
+conosciuti: arriva a chi ripulisce in fretta e, come le riserve, non conta nelle quantità degli ordini. I silenzi voluti restano: `lull`, le corse,
+il respiro dopo una svolta, gli ultimi secondi prima dell'allarme. Prima si arrivava a 15 secondi senza nessuno. Lo misura `tests/collaudo/prova_ritmo.gd`.
+
+**Si combatte dove si vede** (`Combat.REACH_TOP`). I colpi del giocatore si fermano sotto la striscia di punti e ordini: nei primi quadri metà dei
+nemici cadeva lì dietro, senza che nessuno li vedesse. Con un boss arrivano ovunque. Se la striscia cambia altezza si cambia quella riga.
+
 **Facile, normale, asso** si applicano sopra a tutto questo.
 
 ## Dove sta
@@ -73,7 +80,7 @@ python3 tools/tara_voli.py /percorso/copia misura --voli 21,22,23     # com'è: 
 python3 tools/tara_voli.py /percorso/copia campagna --partite 4       # la campagna intera, con il passo che impara
 ```
 `tratti` e `taglio` scrivono `sortie_tuning.gd` nella copia: si riporta nel repository. Il taglio si rifà anche quando cambiano nemici, armi o comandi.
-Un **posto** nuovo vuole anche `places` nel suo capitolo e la miniatura `place_NN` nel pacco `saga`.
+Un **posto** nuovo vuole anche la sua scena (`docs/CAMPAGNA.md`, «Le scene»), `places` nel suo capitolo e la miniatura `place_NN` nel pacco `saga`.
 
 `res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` vola tutti i quadri.
 

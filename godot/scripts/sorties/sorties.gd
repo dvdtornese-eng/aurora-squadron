@@ -172,15 +172,6 @@ static func chapter_of(id: int) -> int:
 	return Campaign.chapter_of(place_of(id))
 
 
-## La storia che si legge prima del primo quadro di un capitolo: la fine di quello prima e l'inizio di questo. Vuota per tutti gli altri.
-static func story(id: int) -> Array[Dictionary]:
-	var c := chapter_of(id)
-	var none: Array[Dictionary] = []
-	if before(id) == 0 or chapter_of(before(id)) == c:
-		return none
-	return [{"chapter": c - 1, "ending": true}, {"chapter": c, "ending": false}]
-
-
 ## A che punto della campagna si è, da 0 a 1.
 static func along(id: int) -> float:
 	return (number(id) - 1) / float(COUNT - 1)
