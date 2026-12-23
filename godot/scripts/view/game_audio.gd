@@ -112,7 +112,7 @@ func bind(s: Sim) -> void:
 	s.boss_phase.connect(func(b: Boss, _stage: int) -> void:
 		Audio.suona(&"esplosione_grande", Vector2(b.x, b.y))
 		Audio.suona(&"sirena_allarme", Vector2(b.x, b.y), 0.7))
-	s.boss_special.connect(func(b: Boss, _title: String) -> void: Audio.suona(&"raggio_carica", Vector2(b.x, b.y)))
+	s.boss_special.connect(func(b: Boss, _title: String) -> void: Audio.suona(&"picchiata_nemico", Vector2(b.x, b.y)))
 	s.boss_blast.connect(func(at: Vector2, _radius: float) -> void: Audio.suona(&"esplosione_media", at, 0.6))
 	s.boss_enraged.connect(func(b: Boss) -> void: Audio.suona(_of(&"verso", _kin) if _kin else &"sirena_allarme", Vector2(b.x, b.y)))
 	s.player_hurt.connect(func() -> void: Audio.suona(&"giocatore_colpito"))
