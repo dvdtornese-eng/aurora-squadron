@@ -76,14 +76,14 @@ var _canvases: Array[SmallCanvas] = []     ## le tele a parte; nessuna se si dis
 
 
 ## Prepara il teatro. Da chiamare durante la schermata di caricamento: costruisce tutte le maglie.
-## view: quanto campo si vede, in unità di gioco (360 x 640 o più).
-func setup(level_id: StringName, view: Vector2 = Vector2(360, 640), level_quality: Quality = Quality.HIGH) -> void:
+## view: quanto campo si vede, in unità di gioco (360 x 640 o più). light: l'ora del giorno (vedi SceneryLight).
+func setup(level_id: StringName, view: Vector2 = Vector2(360, 640), level_quality: Quality = Quality.HIGH, light := &"day") -> void:
 	var _kept := _mats.duplicate()      # le immagini comuni a due teatri restano in memoria fino in fondo, senza rileggerle
 	_clear()
 	view_size = view
 	quality = level_quality
 	map = SceneryMap.open(level_id)
-	_source = load(THEMES % map.level)
+	_source = SceneryLight.on(load(THEMES % map.level), light)
 	theme = _source.duplicate()
 	_chunks = SceneryChunks.new()
 	_chunks.build(map, quality, _source)

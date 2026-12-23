@@ -27,6 +27,9 @@ var _bars: Array[StatBar] = []
 var _weapon: Label
 var _perk: Label
 var _go: UiButton
+var _workshop: UiButton
+var _go_words := ""
+var _locked: Label
 var _roster: Control
 var _cells: Array[PilotCell] = []
 var _index := 0
@@ -94,12 +97,20 @@ func build() -> void:
 	add_child(_roster)
 	for i in Campaign.PILOT_IDS.size():
 		var c := PilotCell.create(Campaign.pilot(Campaign.PILOT_IDS[i]), func() -> void: _choose(i); _go.grab_focus())
+		c.need = 0 if Profile.can_fly(Campaign.PILOT_IDS[i]) else Garage.fleet_need(Campaign.PILOT_IDS[i])
 		c.focus_entered.connect(_choose.bind(i))
 		_roster.add_child(c)
 		_cells.append(c)
 	_go = UiButton.create("LAUNCH" if args.has("stage") else "SELECT", _done, true, &"", 140)
 	_go.sound = &"ui_avvia" if args.has("stage") else &"ui_conferma"
+	_go_words = _go.text
 	add_child(_go)
+	_workshop = UiButton.create("WORKSHOP", func() -> void: ui.open(&"workshop", {"pilot": pilot().id}), false, &"", 140)
+	add_child(_workshop)
+	# Tornando dall'officina l'aereo ha la vernice nuova.
+	visibility_changed.connect(func() -> void:
+		if is_visible_in_tree():
+			_plane.repaint(Profile.setup_of(pilot().id)))
 	_index = Campaign.PILOT_IDS.find(Profile.pilot)
 	ExtraPack.mounted.connect(func(_pack: StringName) -> void: _show_portrait())
 	_show()
@@ -177,7 +188,8 @@ func arrange() -> void:
 	if wide:
 		var side := minf(900.0 * big, area.size.x * 0.31)
 		var mid := area.size.x - side * 2.0 - 240.0
-		place_big(_go, Rect2(size.x / 2.0 - 340.0 * big, area.end.y - go_h - 40.0, 680.0 * big, go_h))
+		place_big(_go, Rect2(size.x / 2.0 - 140.0 * big, area.end.y - go_h - 40.0, 480.0 * big, go_h))
+		place_big(_workshop, Rect2(size.x / 2.0 - 480.0 * big, area.end.y - go_h - 40.0, 320.0 * big, go_h))
 		var cell := minf(236.0, (area.size.x - 160.0 + GAP) / _cells.size() - GAP)
 		_line_up(_cells.size(), Vector2(cell, clampf(cell * 0.75, 132.0, 168.0)), _go.position.y - 34.0)
 		var floor_y := _roster.position.y - 30.0
@@ -194,7 +206,8 @@ func arrange() -> void:
 	else:
 		var w := minf(1000.0, area.size.x - 50.0)
 		var x := size.x / 2.0 - w / 2.0
-		place_big(_go, Rect2(x, area.end.y - go_h - 30.0, w, go_h))
+		place_big(_workshop, Rect2(x, area.end.y - go_h - 30.0, w * 0.36, go_h))
+		place_big(_go, Rect2(x + w * 0.36 * big + 16.0, area.end.y - go_h - 30.0, w - w * 0.36 * big - 16.0, go_h))
 		_line_up(PER_ROW, Vector2((w + GAP) / PER_ROW - GAP, 124.0), _go.position.y - 26.0)
 		var sh := _stats_card.get_combined_minimum_size().y
 		place_big(_stats_card, Rect2(x, _roster.position.y - sh - 22.0, w, sh))
@@ -265,7 +278,12 @@ func _choose(index: int) -> void:
 
 func _show() -> void:
 	var p := pilot()
-	_plane.show_aircraft(p.sprite)
+	_plane.show_aircraft(p.sprite, true, Profile.setup_of(p.id))
+	# Un aereo ancora chiuso si guarda, ma non si prende.
+	var open := Profile.can_fly(p.id)
+	_go.disabled = not open
+	_go.text = _go_words if open else "WIN %d FLIGHTS" % Garage.fleet_need(p.id)
+	_workshop.disabled = not open
 	_plane_name.text = p.plane_name
 	_role.text = p.role.to_upper()
 	_show_portrait()
@@ -298,11 +316,15 @@ func _write_pilot(card_width: float) -> void:
 
 
 func _done() -> void:
+	if not Profile.can_fly(pilot().id):
+		return
 	Profile.select_pilot(pilot().id)
 	if args.get("boss", false):
 		ui.boss_retry_requested.emit()
 	elif args.get("retry", false):
 		ui.retry_requested.emit()
+	elif args.has("sortie"):
+		ui.sortie_requested.emit(int(args.sortie))
 	elif args.has("stage"):
 		ui.play_requested.emit(int(args.stage), pilot().id)
 	else:

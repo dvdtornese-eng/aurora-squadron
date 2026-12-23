@@ -138,7 +138,7 @@ static func use_bomb(s: Sim) -> bool:
 	s.inv = maxf(s.inv, 1.4)
 	s.echo_left = s.pilot.bomb_waves - 1
 	s.echo_t = ECHO_AFTER
-	_blast(s, Vector2(s.player.x, s.player.y - 30.0), 1.0)
+	blast(s, Vector2(s.player.x, s.player.y - 30.0), 1.0)
 	s.say("BOMB!", 0.6)
 	return true
 
@@ -152,10 +152,11 @@ static func step_echo(s: Sim, dt: float) -> void:
 		s.echo_left -= 1
 		s.echo_t = ECHO_AFTER
 		var side := K.W * 0.28 if s.player.x < K.W / 2.0 else K.W * -0.28
-		_blast(s, Vector2(s.player.x + side, s.player.y - 90.0), ECHO)
+		blast(s, Vector2(s.player.x + side, s.player.y - 90.0), ECHO)
 
 
-static func _blast(s: Sim, at: Vector2, force: float) -> void:
+## Una bomba scoppia in `at`: spegne i colpi in aria e ferisce tutto quello che si vede.
+static func blast(s: Sim, at: Vector2, force: float) -> void:
 	s.bomb_t = 1.4
 	s.flash_t = 0.45
 	s.enemy_shots.clear()

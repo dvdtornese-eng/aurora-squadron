@@ -9,6 +9,7 @@ title = "INVASION"
 tagline = "Octopus has opened the sky."
 stages = PackedInt32Array(10, 11)
 bonus = 15
+places = PackedInt32Array(10, 24, 25, 15, 11)
 tint = Color(0.62, 0.42, 0.9, 1)
 opening = "They hang over every sea on Earth, and Octopus gives the orders. Whatever you fly, wherever you come from, we are one squadron now."
 opening_by = &"nova"

@@ -86,6 +86,9 @@ func _game(stage: int, pilot := &"vega") -> Sim:
 		s.start_survival()
 	else:
 		s.start(stage)
+	# I rumori continui partono quando il mondo si muove: un fotogramma di volo.
+	s.time += 0.016
+	ear._process(0.016)
 	return s
 
 

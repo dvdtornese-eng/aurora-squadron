@@ -24,12 +24,8 @@ class Ciclo:
 	var sfumo: float = 0.0
 	var passo: float = 0.0  # variazione di "sfumo" al secondo (negativa = in uscita)
 	var attivo: bool = false
-	var da_avviare: bool = false
-	var avvio_ms: int = 0
 
 	func avvia() -> void:
-		da_avviare = false
-		avvio_ms = Time.get_ticks_msec()
 		if mobile != null:
 			mobile.play()
 		else:
@@ -37,8 +33,10 @@ class Ciclo:
 
 	func ferma() -> void:
 		attivo = false
-		da_avviare = false
 		nodo = null
+		zittisci()
+
+	func zittisci() -> void:
 		if mobile != null:
 			mobile.stop()
 		else:
@@ -118,9 +116,7 @@ func avvia(chiave: StringName, evento: StringName, flusso: AudioStream, bus: Str
 		c.fisso.bus = bus
 	c.applica()
 	_per_chiave[chiave] = c
-	if _sospesi:
-		c.da_avviare = true
-	else:
+	if not _sospesi:      # in pausa aspetta la ripresa
 		c.avvia()
 
 
@@ -173,25 +169,21 @@ func ferma_tutto() -> void:
 			c.fisso.stream = null
 
 
+## In pausa i cicli si fermano davvero e alla ripresa ripartono. La pausa del motore (`stream_paused`) non si usa: nel
+## browser porta la velocità a zero, e non tutti i browser smettono di suonare.
 func sospendi(si: bool) -> void:
+	if si == _sospesi:
+		return
 	_sospesi = si
-	var adesso: int = Time.get_ticks_msec()
 	for c: Ciclo in _tutti:
 		if not c.attivo:
 			continue
-		if si and c.passo < 0.0:
-			c.ferma()  # stava già sfumando via: alla ripresa non deve ricomparire
-			continue
-		if si and c.mobile != null and adesso - c.avvio_ms < 40:
-			# Appena avviato: il lettore 2D non è ancora partito e la pausa non lo raggiungerebbe.
-			c.mobile.stop()
-			c.da_avviare = true
-		elif c.mobile != null:
-			c.mobile.stream_paused = si
-		else:
-			c.fisso.stream_paused = si
-		if not si and c.da_avviare:
+		if not si:
 			c.avvia()
+		elif c.passo < 0.0:
+			c.ferma()  # stava già sfumando via: alla ripresa non deve ricomparire
+		else:
+			c.zittisci()
 
 
 func aggiorna(delta: float) -> void:
