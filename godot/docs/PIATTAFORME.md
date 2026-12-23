@@ -15,6 +15,29 @@ tools/piattaforme/esporta.sh <cartella> [Windows macOS Linux Android "Android Pl
 - `python3 tools/piattaforme/icone.py` rifà le icone di ogni piattaforma se cambia l'illustrazione.
 - `tests/platforms/prova_memoria.gd` misura la memoria, `prova_profili.gd` controlla le scelte per dispositivo.
 
+## Browser: computer e telefono
+Computer e iPhone aprono la stessa pagina e lo stesso gioco: quello che cambia fra i due è solo in questa tabella.
+`python3 tests/platforms/controlla_differenze.py` cerca nel codice i punti che riconoscono il telefono e fallisce se ne trova uno che qui
+non c'è, o se qui ne resta uno che non esiste più. Una riga nuova vuole un motivo: se non c'è, la differenza si toglie dal codice.
+
+| File | Segno | Che cosa cambia | Perché |
+|---|---|---|---|
+| `scripts/services/device_profile.gd` | `web_android` | riconosce il browser di un telefono | serve alle righe qui sotto |
+| `scripts/services/device_profile.gd` | `web_ios` | come sopra | come sopra |
+| `scripts/services/device_profile.gd` | `phone_browser` | come sopra | come sopra |
+| `scripts/view/auto_quality.gd` | `phone_browser` | con qualità AUTO il telefono parte senza luci e onde d'urto negli effetti | metà degli shader da preparare prima del decollo; con HIGH ci sono anche lì |
+| `scripts/ui/settings_screen.gd` | `web_ios` | su iPhone manca la voce «Full screen» | Safari su iPhone non lo permette alle pagine |
+| `scripts/ui/quick_bar.gd` | `web_ios` | come sopra, il pulsante rapido | come sopra |
+| `scripts/audio/audio.gd` | `web_android` | l'audio si ferma quando si esce dal gioco | un telefono in tasca non deve suonare |
+| `scripts/audio/audio.gd` | `web_ios` | come sopra | come sopra |
+| `scripts/gameplay/player_input.gd` | `is_touchscreen_available` | prima del primo comando i consigli parlano di dito e non di mouse | poi vale il comando usato davvero |
+| `platforms/web/musica.js` | `audioSession` | su iPhone suona anche in silenzioso | la funzione esiste solo lì |
+| `platforms/web/shell.css` | `pointer: coarse` | durante il caricamento il telefono non lascia lo spazio per la riga dei tasti | con il dito quella riga non c'è |
+| `scripts/ui/haptics.gd` | `vibrat` | la vibrazione parte solo se la pagina dice che si può | vedi la riga sotto |
+| `platforms/web/shell.js` | `vibrat` | si vibra solo dove il browser lo permette | dove manca, la voce «Vibration» non compare |
+
+Salvataggi e impostazioni stanno nel browser di ogni dispositivo: progressi, aerei e regolazioni fatti sul computer non passano al telefono.
+
 ## Che cosa cambia da un dispositivo all'altro
 Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e propria sta in `scripts/view/auto_quality.gd`.
 

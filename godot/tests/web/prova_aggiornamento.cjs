@@ -1,6 +1,6 @@
 // Un telefono che ha in mano la versione di prima prende da solo quella nuova? Si serve la versione esportata, poi il
 // «sito» ne pubblica un'altra (cambia la versione scritta nella pagina) e si guarda che la pagina si ricarichi: tornando al
-// gioco, e anche se l'aveva riaperta dalla sua memoria. Mai mentre si vola, mai in tondo, senza perdere i salvataggi.
+// gioco, finito un volo senza esserne mai usciti, e anche se l'aveva riaperta dalla sua memoria. Mai mentre si vola, mai in tondo, senza perdere i salvataggi.
 //   node godot/tests/web/prova_aggiornamento.cjs <cartella esportata>
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -69,6 +69,13 @@ server.listen(0, async () => {
 		await pagina.reload();
 		await avviato(); await ferma();
 		controlla('arrivata la pagina nuova resta ferma', aperture === 4 && await versione() === 'prova C');
+
+		// Il telefono sempre acceso sul televisore: chi gioca un volo dopo l'altro non esce mai dalla pagina.
+		sito.pagina = sito.domanda = 'prova D';
+		await pagina.evaluate(() => { window.auroraVersion.busy(true); window.auroraVersion.busy(false); });
+		await pagina.waitForTimeout(1000);
+		await avviato(); await ferma();
+		controlla('finito un volo cerca la versione nuova anche senza essere mai usciti dal gioco', aperture === 5 && await versione() === 'prova D');
 	} catch (errore) {
 		difetti.push(String(errore).slice(0, 300));
 	} finally {

@@ -208,9 +208,9 @@
 
 	// ---- versione ----
 	// Il telefono può tenere viva per ore la pagina aperta la mattina, o riaprirla dalla sua memoria senza chiedere al sito:
-	// chi gioca vedrebbe il gioco di prima. All'avvio e ogni volta che si torna al gioco si chiede al sito quale versione c'è;
-	// se è cambiata, appena non si sta volando (lo dice scripts/services/web_page.gd) la pagina si ricarica da sola. I
-	// salvataggi stanno nel telefono e restano.
+	// chi gioca vedrebbe il gioco di prima. All'avvio, ogni volta che si torna al gioco e quando dopo un volo si torna al menu
+	// (chi gioca sul televisore non esce mai dalla pagina) si chiede al sito quale versione c'è; se è cambiata, appena non si
+	// sta volando (lo dice scripts/services/web_page.gd) la pagina si ricarica da sola. I salvataggi stanno nel telefono e restano.
 	let newer = '';
 	let playing = false;
 	function update() {
@@ -234,7 +234,11 @@
 	}
 	window.auroraVersion = {
 		label: () => config.version || '',
-		busy(value) { playing = value; update(); },
+		busy(value) {
+			const landed = playing && !value;
+			playing = value;
+			if (landed) lookForNewer(); else update();
+		},
 		isBusy: () => playing,
 	};
 	document.addEventListener('visibilitychange', () => { if (!document.hidden) lookForNewer(); });
