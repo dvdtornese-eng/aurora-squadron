@@ -21,5 +21,5 @@ calls = PackedStringArray("mission nova Three ships, all survivors. Keep those t
 scenery = &"mutant_jungle"
 boss_type = &"queen"
 boss_name = "THE WASP QUEEN"
-screenplay = "air:swoop naval lull debut:manta darts naval mission lull debut:crawler ground air:twin lull debut:bloom ground fighters heli mix finale"
+screenplay = "air:swoop naval lull debut:manta darts naval mission lull debut:crawler ground air:twin lull lull debut:bloom ground fighters heli mix finale"
 mission = SubResource("mission")

@@ -20,6 +20,7 @@ var _note: Label
 var _tabs: HBoxContainer
 var _tab_buttons: Dictionary[StringName, UiButton] = {}
 var _scroll: ScrollContainer
+var _back: Backdrop
 ## Il fondo scuro della lista: sul portellone illuminato le scritte non si leggevano.
 var _well: PanelContainer
 var _list: VBoxContainer
@@ -50,19 +51,19 @@ class Chip extends Button:
 		draw_rect(r, UiStyle.YELLOW if chosen else Color(UiStyle.NAVY, 0.9))
 		var inside := r.grow(-6.0)
 		draw_rect(inside, Color("24384c"))
-		var ink := UiStyle.CREAM
 		if swatch.a > 0.0:
 			var tone := Color(swatch, 1.0)
 			draw_rect(inside, tone)
 			draw_rect(Rect2(inside.position, Vector2(inside.size.x, inside.size.y * 0.3)), Color(1, 1, 1, 0.14))
-			ink = UiStyle.INK if tone.get_luminance() > 0.55 else UiStyle.CREAM
 		if locked:
 			draw_rect(inside, Color(UiStyle.NAVY, 0.55))
-			ink = UiStyle.CREAM
 			draw_texture_rect(UiStyle.icon(&"ui_lock"), Rect2(Vector2(inside.end.x - 50.0, inside.position.y + 8.0), Vector2(40, 40)), false, UiStyle.BRASS)
 		var room := inside.size.x - 20.0
 		var line := size.y * (0.52 if locked else 0.6)
-		UiStyle.text(self, UiStyle.BOLD, Vector2(size.x / 2.0, line), words, UiStyle.fit(UiStyle.BOLD, words, room, 36), ink, HORIZONTAL_ALIGNMENT_CENTER, 5)
+		if swatch.a > 0.0 and not locked:
+			# Un'etichetta scura: sulle vernici chiare il nome non si leggeva.
+			draw_rect(Rect2(inside.position.x, line - 38.0, inside.size.x, 54.0), Color(UiStyle.NAVY, 0.72))
+		UiStyle.text(self, UiStyle.BOLD, Vector2(size.x / 2.0, line), words, UiStyle.fit(UiStyle.BOLD, words, room, 36), UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 5)
 		if locked:
 			UiStyle.text(self, UiStyle.SEMI, Vector2(size.x / 2.0, size.y - 22.0), "GRADE %d" % need, 28, UiStyle.BRASS, HORIZONTAL_ALIGNMENT_CENTER, 5)
 
@@ -104,15 +105,15 @@ class GradeBar extends Control:
 	func _draw() -> void:
 		draw_rect(Rect2(0, 0, size.x, 14), Color(UiStyle.NAVY, 0.8))
 		draw_rect(Rect2(2, 2, (size.x - 4.0) * clampf(share, 0.0, 1.0), 10), UiStyle.YELLOW)
-		UiStyle.text(self, UiStyle.SEMI, Vector2(size.x / 2.0, 52), words, UiStyle.fit(UiStyle.SEMI, words, size.x, 32), UiStyle.DIM, HORIZONTAL_ALIGNMENT_CENTER, 6)
+		UiStyle.text(self, UiStyle.SEMI, Vector2(size.x / 2.0, 52), words, UiStyle.fit(UiStyle.SEMI, words, size.x, 32), UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 14)
 
 
 func build() -> void:
 	_pilot = Campaign.pilot(args.get("pilot", Profile.pilot))
-	var back := Backdrop.create(&"hangar")
-	back.shade_top = 0.7
-	back.shade_bottom = 0.85
-	add_child(back)
+	_back = Backdrop.create(&"hangar")
+	_back.shade_top = 0.7
+	_back.shade_bottom = 0.85
+	add_child(_back)
 	_plane = AircraftSpin.new()
 	_plane.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	add_child(_plane)
@@ -122,6 +123,9 @@ func build() -> void:
 	_progress = GradeBar.new()
 	add_child(_progress)
 	_name = label(_pilot.plane_name, &"HeadLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	# Dietro può esserci il cielo chiaro del portellone.
+	_name.add_theme_color_override(&"font_outline_color", Color(UiStyle.NAVY, 0.85))
+	_name.add_theme_constant_override(&"outline_size", 20)
 	add_child(_name)
 	_note = label("", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	_note.add_theme_color_override(&"font_color", UiStyle.YELLOW)
@@ -322,12 +326,16 @@ func arrange() -> void:
 		_plane.zoom = clampf(left / 560.0, 1.2, 2.2)
 		place(_plane, Rect2(area.position.x + 60.0, top + 140.0, left, area.end.y - top - 220.0))
 		place(_note, Rect2(area.position.x + 60.0, area.end.y - 70.0, left, 48.0))
+		# La catena del capannone scende sull'aereo anche se qui non sta in mezzo allo schermo.
+		_back.pin = Vector2(0.503, 0.585)
+		_back.pin_to = _plane.position + _plane.size / 2.0 - Vector2(0.0, 84.0 * _plane.zoom)
 		var x := area.end.x - side - 40.0
 		place_big(_tabs, Rect2(x, top, side, 120.0 * big))
 		place_big(_well, Rect2(x - 20.0, top + 132.0 * big, side + 40.0, area.end.y - top - 134.0 * big))
 		place_big(_scroll, Rect2(x, top + 140.0 * big, side, area.end.y - top - 150.0 * big))
 		columns = 4
 	else:
+		_back.pin = Vector2.ZERO
 		var w := minf(1040.0, area.size.x - 40.0)
 		var x := size.x / 2.0 - w / 2.0
 		var rest := area.end.y - top
