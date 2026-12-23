@@ -1,4 +1,4 @@
-"""Gabbie e prigionieri: pedana, gabbia d'acciaio e la persona che chiama aiuto guardando in su. Tutto modellato e illuminato.
+"""Gabbie e prigionieri: pedana, gabbia d'acciaio e il soldato prigioniero che chiama aiuto guardando in su. Tutto modellato e illuminato.
 
 Si vedono dall'alto: chi e' dentro alza la testa verso l'aereo, per questo se ne vede il viso. La gabbia ha la cima spostata
 in su di poco, cosi' montanti e fianchi hanno spessore. Le monta scripts/view/captive_view.gd.
@@ -77,29 +77,55 @@ def cage(k):
 
 
 def _persona(k, braccio_s, braccio_d, gambe=0.0):
-    """La persona vista dall'alto. braccio_* = (gomito, mano) in (x, y, z) per il lato destro; il sinistro e' specchiato."""
-    camicia = k.vernice('#ff7a26', usura=.15, sporco=.45, ruvido=.85, metallo=0, scala=2, seme=21)
-    calzoni = k.vernice('#3f5a86', usura=.2, sporco=.5, ruvido=.9, metallo=0, scala=2, seme=23)
-    pelle = k.pelle('#eab089', '#a86a48', grana=.5, umido=.2, scala=3, seme=25)
+    """Il soldato prigioniero visto dall'alto: magro, divisa logora e rattoppata, senza mostrine ne' simboli di nessun paese.
+    braccio_* = (gomito, mano) in (x, y, z) per il lato destro; il sinistro e' specchiato."""
+    tela = k.vernice('#d9bd7e', usura=.5, sporco=.65, ruvido=.95, metallo=0, scala=2, seme=21)      # giubba cachi stinta, chiara perche' si veda dietro le sbarre
+    brache = k.vernice('#a8945c', usura=.5, sporco=.85, ruvido=.95, metallo=0, scala=2, seme=23)
+    toppa = k.vernice('#6b7244', usura=.4, sporco=.7, ruvido=.95, metallo=0, scala=2, seme=31)
+    bustina = k.vernice('#5f6a3e', usura=.6, sporco=.7, ruvido=.95, metallo=0, scala=2, seme=33)
+    cinta = k.pelle('#5a3f27', '#22150b', grana=.6, umido=.15, seme=35)
+    pelle = k.pelle('#e2a983', '#8f5a40', grana=.6, umido=.15, scala=3, seme=25)
+    barba = k.pelle('#9a7560', '#4e372a', grana=.9, umido=0, scala=5, seme=37)
     capelli = k.pelle('#5a3820', '#1f1208', grana=.35, umido=.2, scala=2, seme=27)
-    cuoio = k.pelle('#4a3424', '#20150d', grana=.5, umido=.2, seme=29)
+    cuoio = k.pelle('#4a3424', '#20150d', grana=.7, umido=.1, seme=29)
+    piastrina = k.metallo('#d9dee2', .25, .5, seme=39)
     buio = k.B.materiale('occhio', '#140c08', .4)
-    for q, piega in ((-1, gambe), (1, -gambe)):
-        k.tubo([(q * 1.8, -3.4, 3.4), (q * 2.6, -6.4 + piega, 2.2), (q * 2.8, -8.4 + piega, .8)], [1.7, 1.5, 1.15], calzoni)
-        k.palla(q * 2.9, -9.3 + piega, .7, 1.45, cuoio, (.95, 1.35, .7))
-    k.palla(0, -2.6, 4.0, 1.0, calzoni, (3.0, 2.0, 2.2))
-    k.palla(0, -.6, 5.6, 1.0, camicia, (3.9, 3.0, 2.8))
+    for q, piega in ((-1, gambe), (1, -gambe)):                       # gambe secche, calzoni larghi stretti in fondo
+        ginocchio, caviglia = (q * 2.5, -6.4 + piega, 2.2), (q * 2.7, -8.5 + piega, .8)
+        k.tubo([(q * 1.5, -3.4, 3.4), ginocchio, caviglia], [1.25, .95, .7], brache)
+        k.tubo([(q * 2.66, -7.9 + piega, 1.15), caviglia], [1.0, .95], cuoio)          # gambaletto dello scarpone
+        k.palla(q * 2.8, -9.4 + piega, .7, 1.3, cuoio, (.9, 1.35, .7))
+    k.palla(-2.4, -5.8 + gambe * .8, 3.05, .75, toppa, (1, 1.1, .45))                  # toppa al ginocchio
+    k.palla(0, -2.7, 3.9, 1.0, brache, (2.3, 1.7, 1.9))
+    k.palla(0, -.7, 5.4, 1.0, tela, (2.85, 2.7, 2.3))                                  # busto stretto
+    k.tubo([(-2.3, -2.5, 6.2), (0, -2.75, 6.9), (2.3, -2.5, 6.2)], [.55, .55, .55], cinta)
+    k.scatola(0, -2.8, 6.9, 1.3, .9, .7, piastrina, .2)                                # fibbia
+    k.scatola(-1.45, -.9, 7.15, 1.5, 1.7, .5, toppa, .2, rot=14)                       # rattoppo e taschino
+    k.scatola(1.4, .0, 7.45, 1.4, 1.1, .45, brache, .2, rot=-6)
+    for q in (-1, 1):                                                                  # spalle ossute, colletto aperto
+        k.palla(q * 2.6, .5, 6.3, .95, tela, (1.1, 1, .9))
+        k.cil((q * .35, .9, 7.9), (q * 1.9, 1.5, 7.6), .42, tela)
+    for dx, y in ((-.35, -.35), (.45, -.55)):                                          # piastrine al collo
+        k.tubo([(0, 1.2, 8.1), (dx, y, 7.9)], [.12, .12], piastrina)
+        k.scatola(dx, y, 7.75, .7, .95, .3, piastrina, .25)
     for q, (gomito, mano) in ((-1, braccio_s), (1, braccio_d)):
-        k.tubo([(q * 3.0, .4, 6.4), (q * gomito[0], gomito[1], gomito[2]), (q * mano[0], mano[1], mano[2])], [1.45, 1.1, .8], camicia)
-        k.tubo([(q * gomito[0], gomito[1], gomito[2]), (q * mano[0], mano[1], mano[2])], [1.0, .75], pelle)
-        k.palla(q * mano[0], mano[1], mano[2], 1.3, pelle, (1, 1.15, .8))
-    k.palla(0, 3.2, 8.4, 3.2, pelle, (1, 1.05, 1))
-    k.palla(0, 4.4, 8.9, 3.35, capelli, (1.04, .92, .98))
+        spalla, g, m = (q * 2.6, .5, 6.3), (q * gomito[0], gomito[1], gomito[2]), (q * mano[0], mano[1], mano[2])
+        meta = tuple(g[i] + (m[i] - g[i]) * .38 for i in range(3))
+        k.tubo([spalla, g], [1.05, .8], tela)
+        k.tubo([g, meta], [.95, .85], tela)                                            # manica rimboccata, strappata
+        k.tubo([g, m], [.68, .46], pelle)                                              # avambraccio e polso sottili
+        k.palla(*m, 1.05, pelle, (1, 1.15, .8))
+    k.palla(0, 3.2, 8.4, 3.0, pelle, (.93, 1.08, 1))                                   # viso scavato
+    k.palla(0, 1.35, 9.3, 1.7, barba, (1.15, .8, .8))                                  # barba di giorni
+    k.palla(0, 4.4, 8.9, 3.1, capelli, (1.04, .92, .98))
+    k.palla(.25, 4.6, 10.4, 2.5, bustina, (1.05, .85, .75))                            # bustina di traverso
+    k.tubo([(-2.2, 4.0, 11.5), (.3, 3.7, 12.2), (2.6, 4.3, 11.3)], [.5, .6, .5], bustina)
     for q in (-1, 1):
-        k.palla(q * 1.15, 1.9, 11.0, .48, buio)
-        k.palla(q * 3.15, 3.0, 8.4, .75, pelle)
-    k.palla(0, 1.1, 11.45, .55, pelle)
-    k.palla(0, .25, 10.6, .7, buio, (1.3, .75, .6))      # la bocca aperta che chiama
+        k.palla(q * 1.1, 2.05, 11.05, .46, buio)
+        k.palla(q * 1.75, 1.35, 10.5, .55, barba, (1, .8, .5))                         # guance infossate
+        k.palla(q * 2.9, 3.0, 8.4, .7, pelle)
+    k.palla(0, 1.2, 11.5, .5, pelle)
+    k.palla(0, .3, 10.75, .65, buio, (1.3, .75, .6))     # la bocca aperta che chiama
 
 
 def _posa(nome, sinistro, destro, gambe=0.0):
