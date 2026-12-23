@@ -3,6 +3,15 @@
 // scripts/audio/musica_browser.gd; se questo browser non legge gli Ogg, le musiche tornano al motore.
 (function () {
 	'use strict';
+	// iPhone e iPad: con l'interruttore del silenzioso l'audio di una pagina tace, anche quello di un gioco. Da Safari 16.4 la
+	// pagina può dichiararsi «riproduzione» e suonare comunque. Col gioco muto torna «ambiente», così non ferma la musica
+	// che chi gioca sta ascoltando. La chiama scripts/audio/audio.gd.
+	window.auroraSessione = (muto) => {
+		if (!navigator.audioSession) return;
+		try { navigator.audioSession.type = muto ? 'ambient' : 'playback'; } catch (e) { /* resta com'era */ }
+	};
+	window.auroraSessione(false);
+
 	const Contesto = window.AudioContext || window.webkitAudioContext;
 	if (!Contesto) return;
 
