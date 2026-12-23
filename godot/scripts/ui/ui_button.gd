@@ -2,6 +2,7 @@ class_name UiButton
 extends Button
 ## Pulsante dei menu: lamiera verniciata, un leggero movimento e il suo suono. Seconda riga facoltativa.
 
+## Vuoto: il suono lo fa già quello che succede dopo.
 var sound: StringName = &"ui_conferma"
 var _sub: Label
 var _main: Label
@@ -72,7 +73,9 @@ func _notification(what: int) -> void:
 func _ready() -> void:
 	offset_transform_enabled = true
 	offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-	pressed.connect(func() -> void: Audio.suona(sound))
+	pressed.connect(func() -> void:
+		if sound != &"":
+			Audio.suona(sound))
 	focus_entered.connect(func() -> void:
 		if not quiet_focus:
 			Audio.suona(&"ui_sposta")

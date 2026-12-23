@@ -50,8 +50,12 @@ func build() -> void:
 			"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.",
 			"yes": "RESTART", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	c.add_child(UiButton.create("SETTINGS", ui.open.bind(&"settings"), false, &"ui_settings"))
-	if sim.sortie != null:
-		c.add_child(UiButton.create("MAP", func() -> void: ui.map_requested.emit(sim.sortie.id), false, &"ui_home"))
+	if sim.sortie != null:      # con le frecce si vola subito il quadro prima o quello dopo, senza passare dalla mappa
+		var r := row(18)
+		r.add_child(fly_beside(sim.sortie.id, -1))
+		r.add_child(UiButton.create("MAP", func() -> void: ui.map_requested.emit(sim.sortie.id), false, &"ui_home"))
+		r.add_child(fly_beside(sim.sortie.id, 1))
+		c.add_child(r)
 	else:
 		c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
 			"title": "LEAVE THE FLIGHT?", "text": "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
