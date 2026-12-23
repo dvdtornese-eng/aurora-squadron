@@ -116,15 +116,30 @@ func _fight(type: StringName) -> void:
 	var jump := 0.0
 	var fired := 0
 	var before := Vector2.ZERO
+	var specials := [0]
+	var stages := [0]
+	var hazards := INF        # avviso più breve di bombe e fronti
+	s.boss_special.connect(func(_bb: Boss, _n: String) -> void: specials[0] += 1)
+	s.boss_phase.connect(func(_bb: Boss, _n: int) -> void: stages[0] += 1)
 	var known := {}
 	var counted := {}
 	for i in 60 * 63:
 		s.lives = s.max_lives
 		s.inv = 1.0
 		s.player.x = K.W / 2.0 + 120.0 * sin(i * DT * 0.8)
+		if i == 60 * 20:
+			b.hp = b.max_hp * 0.6
 		if i == 60 * 35:
 			b.hp = b.max_hp * 0.4
 		BossFight.step(s, DT)
+		for z in b.zones:
+			if not known.has(z):
+				known[z] = true
+				hazards = minf(hazards, z.warn)
+		for w in b.waves:
+			if not known.has(w):
+				known[w] = true
+				hazards = minf(hazards, w.warn + (0.2 if w.delay > 0.0 else 0.0))
 		for shot in s.enemy_shots:
 			if not counted.has(shot):
 				counted[shot] = true
@@ -153,6 +168,9 @@ func _fight(type: StringName) -> void:
 	_check(stillest < 3.5, "%s: non resta mai fermo a mezz'aria" % type, "%.1f s" % stillest)
 	_check(jump < 9.0, "%s: si muove senza salti" % type, "%.1f per fotogramma" % jump)
 	_check(out <= 0.0, "%s: resta in campo" % type, "%.0f" % out)
+	_check(specials[0] >= 4 and BossBrain.for_type(type).special_name != "", "%s: ha il suo attacco speciale e lo usa" % type, specials[0])
+	_check(stages[0] == 2, "%s: cambia fase due volte" % type, stages[0])
+	_check(hazards >= WARNING, "%s: bombe e onde si annunciano" % type, hazards)
 	var rate := fired / 60.0
 	# gli ultimi quattro sono il culmine del crescendo: in partita fanno al più un'ottantina di colpi in campo, quanti ne aveva la campagna di prima
 	var most := 11.0 if _home(type) < 8 else 19.0

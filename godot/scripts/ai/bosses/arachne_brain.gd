@@ -11,6 +11,7 @@ func _init() -> void:
 	crowd = 1
 	hover_y = 148.0
 	hint = "WATCH THE RED LINE!"
+	special_name = "SEISMIC STOMP"
 
 
 func setup(b: Boss) -> void:
@@ -48,3 +49,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		var p := b.parts[i]
 		if p.alive and ready(p.cooldowns, &"spark", 2.7 + i * 0.2, dt):
 			fan(s, p.x, p.y, PI / 2.0 + (0.35 if p.ox < 0.0 else -0.35), 2, 0.5, sp * 0.7)
+
+
+## Pesta il terreno: scosse rapide, ognuna col varco un passo più in là.
+func special(s: Sim, b: Boss) -> float:
+	rings(s, b, Vector2(b.x, b.y + 20.0), 2 + b.stage_n, 165.0, 0.62, 0.17, 0.22)
+	return 1.9 + b.stage_n * 0.6

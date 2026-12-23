@@ -22,6 +22,9 @@ var sim: Sim
 @onready var special_button: HudButton = $Special
 @onready var fps: Label = $Fps
 
+## I cartellini dei boss (nome, fase, attacco speciale, distrutto).
+var boss_card := HudBoss.new()
+
 var _edge := 0.0
 var _t := 0.0
 
@@ -33,6 +36,7 @@ func _ready() -> void:
 	Settings.changed.connect(_on_setting)
 	cards.radio = radio
 	radio.cards = cards
+	banner.add_sibling(boss_card)
 	arrange()
 
 
@@ -43,6 +47,7 @@ func bind(s: Sim) -> void:
 	objective.sim = s
 	sortie.sim = s
 	banner.sim = s
+	boss_card.bind(s)
 	cards.bind(s)
 	radio.bind(s)
 	tutorial.sim = s
@@ -81,6 +86,9 @@ func arrange() -> void:
 	sortie.top = top
 	banner.centre = c
 	banner.y = size.y * 0.36
+	boss_card.centre = c
+	boss_card.top = top
+	boss_card.middle = size.y * 0.42
 	cards.card_at = Vector2(left - 6.0, top + 290.0)
 	radio.left = left - 6.0
 	radio.top = top + 286.0
@@ -133,6 +141,9 @@ func _process(delta: float) -> void:
 	var step := tutorial.step()
 	bomb_button.pulse = step == &"bomb"
 	missile_button.pulse = step == &"missiles"
+	gauges.hush = boss_card.busy()
+	boss_card.make_room(radio.visible and radio.face.visible)
+	pops.top = gauges.top + (110.0 if boss_card.busy() else 0.0)
 	_uncover_plane(delta)
 	if fps.visible:
 		fps.text = "%d FPS" % Engine.get_frames_per_second()
