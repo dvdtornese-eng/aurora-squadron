@@ -121,6 +121,7 @@ static func set_of(id: StringName) -> Array[StringName]:
 		for other in ids_in(_entries[id].folder()):
 			if other.begins_with(id + "_") and Roster.roles(other).is_empty():
 				out.append(other)
+	out.append_array(Roster.PARTS.get(id, []))
 	return with_pieces(out)
 
 

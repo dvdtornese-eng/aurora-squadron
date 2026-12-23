@@ -66,6 +66,8 @@ static var drafts: Array[StringName] = []
 
 ## Stanno solo nel loro posto: le loro immagini si preparano solo se il copione li chiama.
 const LOCALS: Array[StringName] = [&"sloop", &"galleon", &"tentacle"]
+## Gli altri disegni che servono con loro: si caricano insieme, prima del decollo.
+const PARTS: Dictionary[StringName, Array] = {&"sloop": [&"sloop_dead"], &"galleon": [&"galleon_dead"], &"tentacle": [&"tentacle_skin", &"sucker"]}
 
 
 static func display_name(id: StringName) -> String:

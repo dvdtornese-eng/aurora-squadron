@@ -6,6 +6,8 @@ Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La ca
 
 ## Come si gioca
 - **200 voli = 4 capitoli × 5 posti × 10.** Ognuno dura circa un minuto e dice l'obiettivo prima di decollare.
+- **Posti aggiunti** (`Sorties.NUMBERING`, in coda per non spostare i numeri di prima): Sakura Castle, voli 201-210, e Black Sail Reef, voli
+  211-220 (pirati e Kraken). In mappa stanno dove dice il loro capitolo.
 - **Raggiunto l'obiettivo il volo finisce subito.** La strada e la corazza risparmiate diventano punti; poi il **gran finale**: bombe e missili
   rimasti scoppiano da soli, uno dopo l'altro, e i punti salgono.
 - **Stelle.** La prima è l'obiettivo, la seconda e la terza sono soglie di punti. Non si perdono mai: per aprire il volo dopo ne basta una.

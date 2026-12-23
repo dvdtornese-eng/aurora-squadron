@@ -257,6 +257,19 @@ const PLACES: Dictionary[int, Dictionary] = {
 		["any", H, &"night", &"", "fleet bomber darts air:twin heli subs finale"],
 		["boss", M, &"storm", &"", "fighters fleet"],
 	]},
+	# ================= posti aggiunti: in coda, così i numeri di prima non cambiano (in mappa stanno dove dice il capitolo) =================
+	26: {"start": "nova Look at that castle! The Black Tide is camped all around it. Careful with the roofs.", "flights": [      # Sakura Castle
+		["squads", E, &"day", &"", "air:snake air:zig jets air:split air:swoop"],
+		["coins", E, &"dawn", &"", "coins:line air:snake coins:arc column coins:wave coins:wall air:zig coins:arc coins:line"],
+		["down:flak", M, &"day", &"", "foe:flak:4 air:split foe:flak:4 jets foe:flak:3"],
+		["any", E, &"dusk", &"guns", "air:swoop jets air:snake column air:zig jets"],
+		["boss:zeppelin", M, &"storm", &"", "jets air:split"],
+		["combo", E, &"day", &"", "air:zig jets air:snake air:split jets air:swoop"],
+		["cages", M, &"dawn", &"", "air:snake column jets air:zig ground"],
+		["down:tank squads", M, &"dusk", &"", "foe:tank:3 air:zig column air:split foe:tank:3 air:snake"],
+		["any", H, &"night", &"", "ground air:split jets column air:zig convoy air:swoop column air:snake jets finale"],
+		["boss", M, &"dusk", &"", "column jets"],
+	]},
 	27: {"start": "nova Black sails ahead! And watch the water: bubbles mean a tentacle.", "flights": [      # Black Sail Reef
 		["down:sloop", E, &"day", &"", "debut:sloop air:snake foe:sloop:3 air:zig foe:sloop:3"],
 		["coins", E, &"dawn", &"", "coins:line corsairs coins:wave coins:arc air:zig coins:wall coins:line"],

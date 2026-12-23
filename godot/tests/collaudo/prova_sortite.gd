@@ -73,14 +73,18 @@ func _fino_a(s: Sim, basta: Callable, massimo := 120.0) -> float:
 
 func _schede() -> void:
 	var per_posto := Sorties.PLACES.map(func(p: int) -> int: return Sorties.of_place(p).size())
-	_regola(Sorties.PLACES.size() == 20 and per_posto.all(func(n: int) -> bool: return n == 10) and Sorties.COUNT == 200, "Venti posti, dieci voli per posto", [Sorties.PLACES.size(), Sorties.COUNT])
+	_regola(Sorties.PLACES.size() == Sorties.NUMBERING.size() and per_posto.all(func(n: int) -> bool: return n == 10) and Sorties.COUNT == 10 * Sorties.PLACES.size(), "Ogni posto ha i suoi dieci voli", [Sorties.PLACES.size(), Sorties.COUNT])
+	# I numeri sono la chiave dei salvataggi: i primi duecento restano ai loro posti, qualunque cosa si aggiunga sulla mappa.
+	_regola(Sorties.place_of(31) == 12 and Sorties.place_of(200) == 11 and Sorties.place_of(201) == 26, "I voli tengono il loro numero", [Sorties.place_of(31), Sorties.place_of(200), Sorties.place_of(201)])
+	_regola(Sorties.after(30) == 201 and Sorties.before(31) == 210 and Sorties.number(201) == 31 and Sorties.at(41) == 31 and Sorties.last() == 200, "Il castello sta sulla mappa dopo l'isola di smeraldo", [Sorties.after(30), Sorties.before(31), Sorties.number(201), Sorties.last()])
 	for c in range(1, Campaign.CHAPTER_COUNT + 1):
 		var suoi := Campaign.chapter(c).places
-		_regola(suoi.size() == 5 and Array(suoi).all(func(p: int) -> bool: return Campaign.chapter_of(p) == c), "Capitolo %d: cinque posti, e il gioco sa che sono suoi" % c, suoi)
+		_regola(suoi.size() >= 5 and Array(suoi).all(func(p: int) -> bool: return Campaign.chapter_of(p) == c), "Capitolo %d: almeno cinque posti, e il gioco sa che sono suoi" % c, suoi)
 	var visti: Dictionary[StringName, int] = {}
 	var combinazioni: Dictionary[String, bool] = {}
 	var prima := Sorties.Tier.EASY
-	for id in range(1, Sorties.COUNT + 1):
+	for posizione in range(1, Sorties.COUNT + 1):      # nell'ordine della mappa: i nemici si presentano lì
+		var id := Sorties.at(posizione)
 		var c := Sorties.card(id)
 		var g := Sorties.goal(id)
 		var problemi: Array[String] = []
@@ -114,7 +118,7 @@ func _schede() -> void:
 		prima = g.tier
 		if not problemi.is_empty():
 			_regola(false, "Volo %d" % id, problemi)
-	_regola(combinazioni.size() == 200, "Le schede dei voli sono tutte diverse", combinazioni.size())
+	_regola(combinazioni.size() == Sorties.COUNT, "Le schede dei voli sono tutte diverse", combinazioni.size())
 	for posto: int in Sorties.PLACES:
 		var tratti: Dictionary[float, bool] = {}
 		var luci: Dictionary[StringName, bool] = {}
@@ -442,7 +446,7 @@ func _profilo() -> void:
 	_regola(p.sortie_stars.get(1, 0) == 3 and p.sortie_total() == 3 and p.sortie_best.is_empty() and p.stage_reached == 3, "Un salvataggio rovinato si aggiusta", p.sortie_stars)
 	for id in range(1, Sorties.COUNT + 1):
 		p.record_sortie(id, 1, 10)
-	_regola(p.next_sortie() == Sorties.COUNT, "Finite tutte, si resta sull'ultima", p.next_sortie())
+	_regola(p.next_sortie() == Sorties.last(), "Finite tutte, si resta sull'ultima", p.next_sortie())
 
 
 func _partita() -> void:

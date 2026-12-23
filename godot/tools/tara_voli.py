@@ -62,20 +62,20 @@ def tonda(n):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("prog"); a.add_argument("fasi", nargs="+"); a.add_argument("--voli", default="1-200")
+    a.add_argument("prog"); a.add_argument("fasi", nargs="+"); a.add_argument("--voli", default="")
     a.add_argument("--partite", type=int, default=12); a.add_argument("--processi", type=int, default=os.cpu_count())
     a.add_argument("--solo-stelle", action="store_true", help="misura le stelle e non corregge altro")
     o = a.parse_args()
-    voli = []
-    for p in o.voli.split(","):
-        x = [int(n) for n in p.split("-")]
-        voli += range(x[0], x[-1] + 1)
     libro = open(os.path.join(o.prog, "scripts/sorties/sortie_book.gd")).read()
     righe = re.findall(r'^\t\t\["([^"]+)", ([EMH]),', libro, re.M)
-    assert len(righe) == 200, len(righe)
+    assert len(righe) % 10 == 0, len(righe)
+    voli = []
+    for p in (o.voli or "1-%d" % len(righe)).split(","):
+        x = [int(n) for n in p.split("-")]
+        voli += range(x[0], x[-1] + 1)
     for fase in o.fasi:
         testo, dati = leggi(o.prog)
-        for v in range(1, 201):
+        for v in range(1, len(righe) + 1):
             dati.setdefault(v, [((v - 1) % 10) * 2048.0, [], [8000, 12000], 0])
         esiti = lancia(o.prog, fase, voli, o.partite, o.processi)
         if fase == "tratti":

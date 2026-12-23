@@ -43,6 +43,7 @@ func _run() -> void:
 	await _fly(1.0)
 	_game.to_menu()
 	await process_frame
+	await _flights(1, 1)      # e anche i voli del primo posto, che non aspettano il capitolo
 	_open("zombies")
 	_open("music_zombies")
 	await _waves()
@@ -91,11 +92,11 @@ func _run() -> void:
 	quit()
 
 
-## I voli della campagna lunga nei posti di un capitolo: la strada, e poi il boss se c'è.
-func _flights(chapter: int) -> void:
+## I voli della campagna lunga nei posti di un capitolo, o in uno solo: la strada, e poi il boss se c'è.
+func _flights(chapter: int, place := 0) -> void:
 	var sorties: GDScript = load("res://scripts/sorties/sorties.gd")
 	for id in range(1, sorties.COUNT + 1):
-		if sorties.chapter_of(id) != chapter:
+		if sorties.chapter_of(id) != chapter or (place > 0 and sorties.place_of(id) != place) or (place == 0 and sorties.place_of(id) == 1):
 			continue
 		print("volo ", id)
 		_game.start_sortie(id)
@@ -107,6 +108,10 @@ func _flights(chapter: int) -> void:
 			await _fly(BOSS_SECONDS / 4.0)
 			if sim.boss == null:
 				printerr("ERROR: volo %d, il boss non è arrivato" % id)
+		var late: Array = load("res://scripts/view/sprite_library.gd").late
+		if not late.is_empty():
+			printerr("ERROR: volo %d, immagini lette mentre si vola: %s" % [id, late])
+			late.clear()
 		_game.to_menu()
 		await process_frame
 

@@ -137,7 +137,9 @@
 		"assets/ui/saga/place_02.*",
 		"assets/ui/saga/place_03.*",
 		"assets/ui/saga/place_12.*",
-		"assets/ui/saga/place_21.*"
+		"assets/ui/saga/place_21.*",
+		"assets/ui/saga/place_26.*",
+		"assets/ui/saga/place_27.*"
 	],
 	"gallery": [
 		"assets/hangar/airacobra_*",
@@ -179,6 +181,8 @@
 	],
 	"chapter_1": [
 		"assets/environments/levels/guadalcanal/*",
+		"assets/environments/levels/castle/*",
+		"assets/environments/props/japan/*",
 		"assets/bosses/transport*.png",
 		"assets/audio/effetti/impatto_roccia_*",
 		"assets/audio/effetti_web/roccia_*",
@@ -192,8 +196,6 @@
 		"assets/environments/props/pacific_bonus/*",
 		"assets/audio/effetti_web/arma_siluro_*",
 		"assets/audio/effetti_web/bomba_sgancio_*",
-		"assets/audio/effetti_web/pioggia_*",
-		"assets/audio/effetti_web/vento_*",
 		"assets/audio/effetti_web/giungla_*",
 		"assets/audio/effetti_web/esplosione_grande_4*",
 		"assets/audio/effetti_web/esplosione_grande_5*",
@@ -209,7 +211,6 @@
 		"assets/environments/ground/mud.webp",
 		"assets/environments/ground/grass_dry.webp",
 		"assets/environments/ground/coral.webp",
-		"assets/enemies/rescue/*",
 		"assets/enemies/raiders/land_cruiser*",
 		"assets/enemies/raiders/cruiser_gun*",
 		"assets/enemies/raiders/tread*",
@@ -227,7 +228,6 @@
 	"chapter_2": [
 		"assets/environments/levels/ironbottom_sound/*",
 		"assets/environments/levels/eastern_solomons/*",
-		"assets/ui/saga/place_27.*",
 		"assets/enemies/raiders/sloop*",
 		"assets/enemies/raiders/galleon*",
 		"assets/enemies/raiders/sucker*",

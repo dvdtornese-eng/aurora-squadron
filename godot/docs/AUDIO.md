@@ -139,7 +139,7 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
   `musica_web/musica.json` deve stare nel primo pacco. Che ogni quadro abbia la sua musica lo controlla `prova_pacchi.sh`.
 - Le musiche stanno nel pacco `music` (quadro 1, boss dei predoni, hangar, esiti) e in uno per capitolo, `music_1` … `music_4` e
   `music_zombies`: per decollare non si aspettano. Li apre `ExtraPack.open_songs()` a schermo nero, prima di caricare il quadro.
-- I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
+- I suoni che il quadro 1 non usa (fuoco, giungla, tuoni; pioggia e vento no: servono già ai voli della campagna lunga) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
   quelli di una famiglia nel pacco del suo capitolo (o `zombies`), quelli di un aereo nel pacco dell'aereo.
 
 ## iPhone e iPad

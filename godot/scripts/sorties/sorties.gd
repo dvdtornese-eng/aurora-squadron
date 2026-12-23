@@ -1,16 +1,20 @@
 class_name Sorties
 extends RefCounted
-## La campagna lunga: 200 voli di circa un minuto, dieci per ognuno dei venti posti (docs/SORTITE.md).
+## La campagna lunga: voli di circa un minuto, dieci per ogni posto (docs/SORTITE.md).
 ## I voli sono scritti in `SortieBook`; quantità, soglie delle stelle e tratti di mappa li ha misurati la taratura (`SortieTuning`).
 ## Un volo si fa sul quadro del suo posto (scenario, nemici, boss) con un copione, una luce, una durata e una difficoltà suoi.
-## I numeri da 1 a `COUNT` sono la chiave delle stelle salvate: non si cambiano.
+## I numeri da 1 a `COUNT` sono la chiave delle stelle salvate e della taratura: non si cambiano. L'ordine in cui si volano è invece quello
+## della mappa (`PLACES`), dove un posto nuovo può stare in mezzo: chi legge vede `number(id)`, chi salva usa `id`.
 
 enum Goal { SQUADS, COINS, DOWN, ANY, PRISONERS, BOSS, ROCKS, COMBO, ESCORT, DEFEND, END }
 ## Quanto è impegnativo, per chi sceglie: dopo uno difficile non ne viene mai un altro.
 enum Tier { EASY, MEDIUM, HARD }
 
 const PER_PLACE := 10
-const COUNT := 200
+## I posti nell'ordine in cui hanno preso i loro numeri: il primo ha i voli 1-10, il secondo 11-20. Un posto nuovo si aggiunge IN CODA.
+const NUMBERING: Array[int] = [1, 2, 21, 12, 3, 4, 5, 13, 22, 6, 7, 23, 8, 14, 9, 10, 24, 25, 15, 11, 26, 27]
+## I primi venti sono la campagna di partenza: il grado di difficoltà si misura su di loro, così un posto aggiunto non lo sposta agli altri.
+const FIRST_PLACES := 20
 const TIER_NAMES: Array[String] = ["EASY", "MEDIUM", "HARD"]
 ## Le regole speciali, come le legge chi gioca.
 const RULES: Dictionary[StringName, String] = {
@@ -23,6 +27,7 @@ const BOSS_ROAD := 20.0
 const RETURN_SHARE := 0.55
 const DUEL_SHARE := 0.45
 
+static var COUNT: int = NUMBERING.size() * PER_PLACE
 ## I posti in ordine di volo, dai capitoli.
 static var PLACES: Array[int] = _all_places()
 
@@ -119,12 +124,37 @@ static func goal(id: int) -> Plan:
 
 
 static func place_of(id: int) -> int:
-	return PLACES[(id - 1) / PER_PLACE]
+	return NUMBERING[(id - 1) / PER_PLACE]
 
 
 static func of_place(place: int) -> Array:
-	var first := PLACES.find(place) * PER_PLACE + 1
+	var first := NUMBERING.find(place) * PER_PLACE + 1
 	return range(first, first + PER_PLACE)
+
+
+## Il posto che il volo ha sulla mappa, da 1: è il «MISSION n» che si legge.
+static func number(id: int) -> int:
+	return PLACES.find(place_of(id)) * PER_PLACE + (id - 1) % PER_PLACE + 1
+
+
+## Il volo che sta al posto `n` della mappa (l'inverso di `number`).
+static func at(n: int) -> int:
+	var spot := clampi(n, 1, COUNT) - 1
+	return NUMBERING.find(PLACES[spot / PER_PLACE]) * PER_PLACE + spot % PER_PLACE + 1
+
+
+## Il volo dopo sulla mappa; l'ultimo resta sé stesso.
+static func after(id: int) -> int:
+	return at(number(id) + 1)
+
+
+## Il volo prima sulla mappa; 0 per il primo.
+static func before(id: int) -> int:
+	return 0 if number(id) == 1 else at(number(id) - 1)
+
+
+static func last() -> int:
+	return at(COUNT)
 
 
 static func chapter_of(id: int) -> int:
@@ -135,14 +165,16 @@ static func chapter_of(id: int) -> int:
 static func story(id: int) -> Array[Dictionary]:
 	var c := chapter_of(id)
 	var none: Array[Dictionary] = []
-	if id == 1 or chapter_of(id - 1) == c:
+	if before(id) == 0 or chapter_of(before(id)) == c:
 		return none
 	return [{"chapter": c - 1, "ending": true}, {"chapter": c, "ending": false}]
 
 
 ## Grado di difficoltà da 1 a 11, come nella campagna: sale con i posti; i voli facili stanno un gradino sotto e i difficili uno sopra.
 static func rank(id: int) -> int:
-	var along := ((id - 1) / PER_PLACE) / float(PLACES.size() - 1)
+	# Quanti posti di partenza ci sono fin qui sulla mappa: un posto aggiunto ha il grado di quello che lo precede.
+	var originals := PLACES.slice(0, PLACES.find(place_of(id)) + 1).filter(func(p: int) -> bool: return NUMBERING.find(p) < FIRST_PLACES)
+	var along := maxi(0, originals.size() - 1) / float(FIRST_PLACES - 1)
 	return clampi(roundi(1.0 + 9.4 * along) + int(_row(id)[1]) - 1 + SortieTuning.of(id).rank, 1, 11)
 
 
@@ -193,8 +225,8 @@ static func _set_boss(c: StageData, words: PackedStringArray) -> void:
 ## Chi si è già presentato nei voli prima.
 static func _met_before(id: int) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for other in range(1, id):
-		out.append_array(debuts(_row(other)[4]))
+	for n in range(1, number(id)):
+		out.append_array(debuts(_row(at(n))[4]))
 	return out
 
 
