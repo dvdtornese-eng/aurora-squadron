@@ -65,6 +65,8 @@ var sortie := 0
 
 ## Classifica condivisa e trofei, solo sul sito.
 var board := SquadronBoard.new()
+## Gli stessi progressi su ogni dispositivo di chi ha fatto l'accesso.
+var cloud := CloudSave.new()
 var hints := HintBar.new()
 var haptics := Haptics.new(self)
 var _stack: Array[UiScreen] = []
@@ -79,6 +81,11 @@ func _ready() -> void:
 	Bindings.start()
 	add_child(board)
 	board.start()
+	# I progressi degli altri dispositivi si prendono solo dal menu principale: lì nessuno sta volando né guardando dei numeri.
+	cloud.can_adopt = func() -> bool: return top() is MainMenu
+	cloud.adopted.connect(_on_adopted)
+	add_child(cloud)
+	cloud.start()
 	hints.ui = self
 	add_child(hints)
 	move_child(hints, curtain.get_index())
@@ -100,6 +107,13 @@ func _ready() -> void:
 func bind_sim(sim: Sim) -> void:
 	hud.bind(sim)
 	haptics.bind(sim)
+
+
+## Sono arrivati i progressi di un altro dispositivo: il menu si ridisegna con quelli.
+func _on_adopted() -> void:
+	if _stack.size() == 1 and top() is MainMenu:
+		_clear()
+		open(&"main")
 
 
 func show_menu() -> void:

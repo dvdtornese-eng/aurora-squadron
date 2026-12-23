@@ -56,6 +56,9 @@ var fleet_all := false
 var everything_open: bool = ProjectSettings.get_setting("game/everything_open", false)
 ## Allestimento di ogni aereo, per pilota (vedi `Garage`).
 var garage: Dictionary[StringName, Dictionary] = {}
+## Il legame con l'account del sito, vuoto finché non ci si collega: lo scrive `CloudSave`. Sta qui dentro perché progressi e legame si
+## salvano sempre insieme: { device, who, era, base }.
+var cloud: Dictionary = {}
 
 var _path := PATH
 
@@ -70,6 +73,12 @@ func load_from(path: String) -> void:
 	var d := _read(path)
 	if d.is_empty():
 		d = _read(path + ".bak")
+	_fill(d)
+	cloud = d.cloud if d.get("cloud") is Dictionary else {}
+
+
+## Prende i valori da un salvataggio, senza fidarsi di niente: ciò che manca o è rovinato torna com'era all'inizio.
+func _fill(d: Dictionary) -> void:
 	pilot = StringName(str(d.get("pilot", "vega")))
 	if not pilot in Campaign.PILOT_IDS:
 		pilot = &"vega"
@@ -150,8 +159,9 @@ func load_from(path: String) -> void:
 			checkpoint.boss = _numbers(ck.boss, BOSS_NUMBERS)
 
 
-func save() -> void:
-	var text := JSON.stringify({
+## I progressi, come si scrivono su file: chiavi di testo e numeri con la virgola, così due salvataggi si confrontano.
+func snapshot() -> Dictionary:
+	return JSON.parse_string(JSON.stringify({
 		"version": VERSION, "pilot": String(pilot), "difficulty": String(difficulty), "stage_reached": stage_reached, "tutorial_done": tutorial_done,
 		"campaign_won": campaign_won, "best_score": best_score, "best_distance": best_distance, "best_combo": best_combo,
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
@@ -159,7 +169,43 @@ func save() -> void:
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
 		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "pace": pace,
 		"career": career, "fleet": "all" if fleet_all else "earned", "garage": garage,
-	}, "\t")
+	}))
+
+
+## Lo stesso salvataggio, ripulito e portato alla versione di oggi. Uno vuoto dà i progressi di chi comincia.
+func cleaned(d: Dictionary) -> Dictionary:
+	var other: Node = get_script().new()
+	other._fill(d)
+	var out: Dictionary = other.snapshot()
+	other.free()
+	return out
+
+
+## I progressi arrivati da un altro dispositivo, già uniti a quelli di qui.
+func adopt(d: Dictionary) -> void:
+	_fill(d)
+	save()
+
+
+## Entra un'altra persona: i progressi di chi c'era prima restano da parte e si prendono i suoi, se ha già giocato qui.
+func hand_over(who: String) -> void:
+	save()
+	DirAccess.remove_absolute(_path + ".bak")
+	DirAccess.rename_absolute(_path, _aside(cloud.who))
+	if FileAccess.file_exists(_aside(who)):
+		DirAccess.rename_absolute(_aside(who), _path)
+	load_from(_path)
+	changed.emit()
+
+
+func _aside(who: String) -> String:
+	return "%s-%s.json" % [_path.get_basename(), who]
+
+
+func save() -> void:
+	var all := snapshot()
+	all.cloud = cloud
+	var text := JSON.stringify(all, "\t")
 	var tmp := _path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -173,12 +219,17 @@ func save() -> void:
 	changed.emit()
 
 
-## Azzera tutto: progressi, primati e punto di ripresa. Le impostazioni restano.
+## Azzera tutto: progressi, primati e punto di ripresa. Le impostazioni restano. Se il dispositivo è collegato all'account comincia un'era nuova
+## e si azzera anche lì; se non lo è mai stato, di là ci possono essere progressi che qui nessuno ha visto: restano.
 func erase() -> void:
+	var link := cloud
 	for end: String in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(_path + end):
 			DirAccess.remove_absolute(_path + end)
 	load_from(_path)
+	if not link.is_empty():
+		cloud = link.merged({"era": int(link.era) + 1, "base": {"settings": link.base.settings}}, true)
+		save()
 	changed.emit()
 
 
