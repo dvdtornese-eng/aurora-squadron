@@ -69,6 +69,13 @@ jobs:
           grep -q "TUTTO BENE" /tmp/voci.txt
           # una prova che si interrompe per un errore di script non conta come superata
           if grep "SCRIPT ERROR" /tmp/voci.txt; then exit 1; fi
+      - name: Prova i comandi (l'aereo segue la mano) e l'effetto di ogni impostazione
+        run: |
+          for prova in comandi impostazioni; do
+            timeout 200 "$GODOT" --headless --audio-driver Dummy --path godot --fixed-fps 60 --script "res://tests/ui/prova_$prova.gd" 2>&1 | tee "/tmp/$prova.txt" | tail -60
+            grep -q "TUTTO BENE" "/tmp/$prova.txt"
+            if grep "SCRIPT ERROR" "/tmp/$prova.txt"; then exit 1; fi
+          done
       - name: Prova la vibrazione
         run: timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_vibrazione.gd
       - name: Prova copioni, scenari ed effetti

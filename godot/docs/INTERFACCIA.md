@@ -57,6 +57,10 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 ## Comandi
 - `Bindings.start()` riparte dai comandi di `project.godot`, aggiunge quelli del controller nei menu (Godot di suo dà solo le direzioni:
   senza A e B non si conferma niente) e applica le scelte salvate in `user://controls.cfg`.
+- Levetta e tasti muovono l'aereo a `Player.STICK_SPEED` per l'agilità dell'aereo: con la levetta a fondo circa mezzo secondo da un bordo
+  all'altro, appena spinta poco più di due. Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
+  vede e sugli schermi larghi uscirebbe dal campo. Vicino al bordo della finestra il mouse rende di più, così si arriva sempre in fondo.
+- «Plane sensitivity» (da 50% a 200%) moltiplica tutti: velocità di levetta e tasti, strada di dito, mouse e touchpad.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
 - L'addestramento si salta con il pulsante SKIP, con Tab, con il pulsante VIEW del controller o dal menu di pausa.
 - L'hangar mostra tutti i piloti insieme, un volto e una bandiera per casella (`PilotCell`): si tocca o ci si sposta con le frecce, LB e RB fanno
@@ -82,7 +86,7 @@ non diventano un ronzio. Impostazioni → Vibration la spegne; dove il browser n
 | Firefox | no | no |
 
 Godot 4.8 nel browser non fa vibrare i controller (`start_joy_vibration` non arriva alla pagina): lo fa `auroraHaptics` in `platforms/web/shell.js`.
-Righe dei browser da caniuse.com, 22/12/2026. [DA VERIFICARE] quanto si sente su un telefono e un controller veri.
+Righe dei browser da caniuse.com, ricontrollate il 23/12/2026: Safari su iPhone no fino alla 27.3 compresa. [DA VERIFICARE] quanto si sente su un telefono e un controller veri.
 
 ## Classifica del sito
 Solo nella versione web dentro Tornil: `SquadronBoard` legge e scrive `/apps/aurora-squadron/classifica.php`, la stessa del gioco JavaScript, con
@@ -107,9 +111,12 @@ l'accesso già fatto. Se il sito non risponde o si è fuori dal sito, `online` �
 ```bash
 godot --headless --audio-driver Dummy --fixed-fps 60 --path . --script res://tests/ui/prova_interfaccia.gd
 godot --headless --path . --script res://tests/ui/prova_vibrazione.gd
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --script res://tests/ui/prova_comandi.gd
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --script res://tests/ui/prova_impostazioni.gd
 xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ```
-La prima controlla tutto da sola; `misure=1080x2400 comandi=0` ne fa una parte. La seconda controlla chi vibra, quando e quanto. La terza scatta le immagini da guardare (l'elenco delle viste è in testa al file).
+La prima controlla tutto da sola; `misure=1080x2400 comandi=0` ne fa una parte. La seconda controlla chi vibra, quando e quanto. La terza e la quarta
+misurano i comandi e l'effetto di ogni impostazione. L'ultima scatta le immagini da guardare (l'elenco delle viste è in testa al file).
 
 Provato nel browser il 22/12/2026 con la versione esportata: Chromium (telefono, tablet in piedi e di lato, computer, controller simulato) e
 WebKitGTK 2.52, il motore di Safari (computer e telefono).

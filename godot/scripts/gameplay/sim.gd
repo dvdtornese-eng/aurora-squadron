@@ -503,7 +503,7 @@ func step(dt: float) -> void:
 	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.0, difficulty))) / mode.fire_rate
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
-		player.move(dt, input_axis.clamp(-Vector2.ONE, Vector2.ONE), input_target, pilot.speed, field_h)
+		player.move(dt, input_axis, input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
 		Perks.step(self, dt)
 		director.step(self, dt)
