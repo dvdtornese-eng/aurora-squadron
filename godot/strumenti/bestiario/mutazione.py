@@ -191,6 +191,18 @@ def manta(k):
         k.palla(x, y, 1.4, r, m.acido, (1, 1, .55), spec=True)
     for y in (7.5, 3.5, -.5, -4.5, -8.5):
         k.spina(0, y, 3.8, 3.4, 1.15, m.osso, (0, -1, .55))
+    # muscoli a raggiera sotto la pelle, piastre cornee in fila e spine sui nervi: l'ala ha un dorso, non e' un telo
+    for q in (1, -1):
+        for (x1, y1), (x2, y2), r in (((11, 7.2), (20.6, 2.6), 1.5), ((11.5, 1.0), (19.0, -.6), 1.35), ((10, -4.4), (15.4, -5.6), 1.15)):
+            mx, my = (4 + x2) / 2, (y1 + y2) / 2 + 1.2
+            k.tubo([(q * 4, y1 - 2.4, 2.4), (q * mx, my, 2.5), (q * x1, (my + y2) / 2, 2.0), (q * x2, y2, .9)], [r * 1.25, r, r * .7, .25], m.viola)
+            for t in (.35, .58, .8):
+                px, py = 4 + (x2 - 4) * t, y1 - 2.4 + (y2 - y1 + 2.4) * t + 1.0 * np.sin(np.pi * t)
+                k.spina(q * px, py, 2.6 - t, 1.8, .55, m.osso, (q * .5, -1, .6))
+        for i in range(6):
+            x, y = 6.6 + i * .25, 7.6 - i * 2.7
+            k.palla(q * x, y, 3.2 - i * .12, 1.5 - i * .1, m.viola_liscio, (1.15, .8, .55))
+            k.palla(q * x, y - .5, 3.8 - i * .12, .55 - i * .03, m.osso, (1, 1.2, .8), seg=10)
     # rottame: una deriva strappata, piantata di sbieco
     k.piastra([(-10.5, -1), (-3.4, -4.6), (-2.6, -9.4), (-5, -8), (-6.4, -10), (-11, -5.6)], 2.2, 3.0, m.latta, .3)
     k.piastra([(-9.6, -2.4), (-7.8, -3.3), (-8.4, -7.6), (-10, -6.2)], 3.0, 3.12, m.ruggine, .1)

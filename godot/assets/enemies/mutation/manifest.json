@@ -815,7 +815,7 @@
   "scale": 4,
   "frames": 5,
   "level": 2,
-  "span": 41.0,
+  "span": 41.5,
   "length": 35.2,
   "roll_deg": [
    -34,
@@ -867,10 +867,10 @@
       314,
       2,
       63,
-      62
+      61
      ],
      "x": 13.38,
-     "y": -5.5
+     "y": -5.38
     },
     {
      "name": "wing_l",
@@ -921,8 +921,7 @@
     "lungo": 23,
     "sotto": true
    }
-  ],
-  "piatto": 0.298
+  ]
  },
  "manta_tail": {
   "file": "manta_tail.webp",

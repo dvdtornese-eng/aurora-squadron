@@ -169,6 +169,27 @@ def wasp(k):
     k.piastra([(5.8, -8.6), (7.4, -9.2), (8.2, -14.4), (6.2, -14.8)], .6, 3.4, M.segno, .2, spec=True)
     k.cil((3.0, -8.4, .4), (3.0, -12.2, .4), 1.25, M.ferro, r2=1.0, spec=True)
     k.cil((3.0, -12, .4), (3.0, -12.4, .4), .85, k.acceso('#ff8a2a', 3.0, '#fff2c0'), spec=True)
+    # bordo d'attacco blindato, nervature in rilievo e piastre a squame: l'ala prende luce a gradini
+    for q in (1, -1):
+        k.tubo([(q * 3.6, 9.0, .9), (q * 12, 10.6, .9), (q * 17.4, 15.2, .9), (q * 20.6, 8.4, .9), (q * 19.8, .2, .9)], [1.0, 1.0, .5, .9, .7], M.brunito, morbido=False)
+        for x, y0, y1 in ((11.6, 9.4, -9.0), (15.6, 11.0, -6.6)):
+            k.tubo([(q * x, y0, .8), (q * (x + .4), y1, .8)], [.8, .35], M.scura, morbido=False)
+            rivetti(k, M, (q * (x - 1.3), y0 - 1.6), (q * (x - 1.0), y1 + 1.4), .9, 2.4, .36)
+        for i, (y, m) in enumerate(((3.6, M.chiara), (.2, M.scocca), (-3.2, M.chiara))):
+            k.piastra([(q * 16.4, y + 1.8), (q * 20.4, y + .9), (q * 19.4, y - 2.0), (q * 15.8, y - 1.3)], 1.0 + i * .1, 1.9 + i * .1, m, .25, alto=.9)
+        # motore annegato nell'ala, coi cilindri fuori, e il tamburo delle munizioni dietro il rostro
+        k.cil((q * 10.6, -1.0, .8), (q * 10.6, -1.0, 2.0), 3.0, M.brunito, r2=2.7, lati=24)
+        for j in range(8):
+            t = 2 * np.pi * j / 8 + .2
+            k.cil((q * 10.6 + np.cos(t) * 1.0, -1.0 + np.sin(t) * 1.0, 2.2), (q * 10.6 + np.cos(t) * 2.8, -1.0 + np.sin(t) * 2.8, 2.2), .55, M.ferro, lati=10)
+        k.palla(q * 10.6, -1.0, 2.4, 1.1, M.segno, (1, 1, .7), seg=16)
+        k.cil((q * 4.8, 1.4, 2.0), (q * 8.4, 1.4, 2.0), 1.5, M.ferro, lati=18)
+        for x in (5.6, 6.6, 7.6):
+            k.anello(q * x, 1.4, 2.0, 1.5, .28, M.brunito, asse='x')
+        k.tubo([(q * 6.6, 2.6, 2.6), (q * 6.6, 7, 2.6), (q * 6.6, 11, 1.8)], .45, M.ferro)
+        k.scatola(q * 8.2, -6.4, 1.0, 2.6, 3.2, 1.2, M.scura, .4)
+        for i in range(3):
+            k.scatola(q * 8.2, -7.4 + i * 1.0, 1.9, 2.2, .45, .6, M.ferro, .15)
 
 
 @soggetto('gunship', ARIA, 56, 80, pxu=4, virate=VIR,
@@ -229,6 +250,51 @@ def casse(k, M, posti, seme=0):
         else:
             k.scatola(x, y, z + 2, 8, 6.4, 4.4, telo if tipo == 1 else legno, .7, rot=float(rng.uniform(-14, 14)))
             k.scatola(x + 1.4, y + .4, z + 4.6, 1.1, 7.0, .5, M.nero, .1, rot=float(rng.uniform(-14, 14)))
+
+
+# ---------- minuteria di bordo: e' lei che dice quanto e' grande un mezzo ----------
+def rivetti(k, M, a, b, z, passo=4.0, r=.55):
+    """Fila di teste di bullone da a a b."""
+    n = max(2, int(np.hypot(b[0] - a[0], b[1] - a[1]) / passo) + 1)
+    for t in np.linspace(0, 1, n):
+        k.palla(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z, r, M.ferro, (1, 1, .7), seg=8)
+
+
+def ringhiera(k, M, punti, z, alta=3.2, passo=7.0):
+    """Paletti e corrimano lungo una spezzata."""
+    for a, b in zip(punti, punti[1:]):
+        n = max(1, int(np.hypot(b[0] - a[0], b[1] - a[1]) / passo))
+        for t in np.linspace(0, 1, n + 1):
+            x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            k.cil((x, y, z), (x, y, z + alta), .5, M.brunito, lati=8)
+        k.tubo([(a[0], a[1], z + alta), (b[0], b[1], z + alta)], .45, M.ferro, morbido=False)
+
+
+def portello(k, M, x, y, z, r=4.0, rosso=False):
+    k.cil((x, y, z), (x, y, z + 1.4), r, M.brunito, r2=r * .92, lati=24)
+    k.cil((x, y, z + 1.2), (x, y, z + 2.2), r * .72, M.segno if rosso else M.scocca, r2=r * .6, lati=24)
+    k.tubo([(x - r * .4, y, z + 2.3), (x, y, z + 3.1), (x + r * .4, y, z + 2.3)], .45, M.ferro)
+    for i in range(6):
+        a = 2 * np.pi * i / 6 + .3
+        k.palla(x + np.cos(a) * r * .82, y + np.sin(a) * r * .82, z + 1.4, .45, M.ferro, seg=8)
+
+
+def griglia(k, M, x, y, z, w, h, n=5):
+    """Presa d'aria: cornice alta, fondo nero, lamelle inclinate."""
+    k.scatola(x, y, z + .2, w + 2.4, h + 2.4, 1.2, M.scocca, .5)
+    k.scatola(x, y, z + .9, w, h, .4, M.nero, .1)
+    for i in range(n):
+        k.scatola(x, y - h / 2 + (i + .5) * h / n, z + 1.4, w - .6, h / n * .5, 1.0, M.ferro, .3)
+
+
+def sacchetti(k, mat, x, y, z, r, da, a, n, seme=0):
+    """Sacchi di sabbia in arco (gradi nel sistema del kit), su due file."""
+    rng = np.random.default_rng(seme)
+    for fila, q in enumerate((n, n - 1)):
+        for i in range(q):
+            t = np.radians(da + (a - da) * (i + .5 * fila) / max(1, n - 1))
+            k.palla(x + np.cos(t) * r, y + np.sin(t) * r, z + fila * 2.0, 2.0, mat,
+                    (1.25 + rng.uniform(-.1, .1), 1.0, .62), seg=12)
 
 
 Z_PARTI = [[-52, -30, 13], [52, -30, 13], [-52, 40, 13], [52, 40, 13]]
@@ -464,6 +530,39 @@ def land_cruiser(k):
     casse(k, M, [(-30, -64, 6), (31, -70, 6), (-28, 74, 7)], 12)
     for q in (1, -1):
         k.tubo([(q * 38, 30, 8), (q * 40, 4, 10), (q * 36, -22, 9)], 1.5, M.ferro)
+    # corazza a piastre sovrapposte sui fianchi, ognuna col suo bordo bullonato
+    for q in (1, -1):
+        for i, y in enumerate((66, 48, -18, -36, -54)):
+            m = M.chiara if i % 2 else M.scocca
+            k.piastra([(q * 36, y + 8), (q * 46, y + 6), (q * 46, y - 8), (q * 36, y - 9)], 7 + i % 2, 10.4 + i % 2, m, .8, alto=.93)
+            rivetti(k, M, (q * 43.6, y + 5), (q * 43.6, y - 6), 10.8 + i % 2, 3.6)
+        ringhiera(k, M, [(q * 29, 63), (q * 34, 52), (q * 34, 24)], 13)
+        # marmitte lunghe lungo il ponte, con le fascette e la bocca calda
+        k.cil((q * 31, 6, 13), (q * 31, -30, 13), 3.0, M.brunito)
+        for y in (0, -11, -22):
+            k.anello(q * 31, y, 13, 3.0, .6, M.ferro, asse='y')
+        k.cil((q * 31, -30, 13), (q * 33, -38, 14), 2.6, M.ferro, r2=3.1)
+        k.cil((q * 33, -37.6, 14), (q * 33.2, -38.4, 14.1), 2.0, k.acceso('#ff7a1e', 1.4, '#ffe0a0'))
+        portello(k, M, q * 17, -44, 11, 5.0)
+        griglia(k, M, q * 14, -57, 7, 13, 11, 5)
+        portello(k, M, q * 24, 46, 13, 4.2, rosso=True)
+        for a, b in (((q * 25, 78), (q * 25, 68)), ((q * 40, 76), (q * 40, -66))):
+            rivetti(k, M, a, b, 7.6, 4.4)
+    # catene e ruote di scorta sul muso e in coda
+    for q in (1, -1):
+        k.anello(q * 19, -80, 9, 5.0, 1.8, M.nero)
+        k.anello(q * 19, -80, 9, 2.0, .7, M.ferro)
+        for i in range(7):
+            k.anello(q * (8 + i * 3.6), -88 - (i % 2) * .7, 9.4, 1.6, .5, M.ferro, asse='z' if i % 2 else 'y')
+    sacco = k.vernice('#8a7a55', usura=.5, metallo=0, ruvido=.9, seme=47)
+    for x, y, _ in L_PARTI:
+        gx, gy = G(x, y)
+        esterno = np.degrees(np.arctan2(gy - 10, gx))
+        sacchetti(k, sacco, gx, gy, 9.5, 15.6, esterno - 62, esterno + 62, 6, int(abs(x + y)))
+    # antenne a frusta e fari
+    for q in (1, -1):
+        k.tubo([(q * 9, 70, 16), (q * 13, 84, 30), (q * 20, 92, 36)], [.8, .55, .35], M.brunito)
+        k.palla(q * 20, 92, 36, 1.3, k.acceso('#ff2a20', 2.0, '#ffd0c0'))
 
 
 @soggetto('cruiser_gun', ARIA, 44, 112, pxu=3, virate=(0,), detriti=False, fondo='terra')
@@ -568,6 +667,62 @@ def flagship(k):
         k.tubo([(q * 12, gy + 14, 4), (q * 18, gy + 28, 4), (q * 16, 40, 4), (q * 26, 44, 5)], 1.3, M.brunito)
     # bottino sul ponte
     casse(k, M, [(14, 92, 2.4), (-15, 74, 2.4), (15, 72, 2.4), (-15, -52, 2.4), (13, -56, 2.4), (15, 118, 2.4)], 21)
+    # corsi di fasciame e parabordi lungo le murate
+    for q in (1, -1):
+        for i, y in enumerate(range(112, -66, -16)):
+            k.piastra([(q * 31, y + 7), (q * (35 + (i % 2)), y + 6), (q * (35 + (i % 2)), y - 6), (q * 31, y - 7)], 1.6, 3.6 + (i % 2) * .6, M.chiara if i % 3 == 0 else M.scocca, .6, alto=.94)
+            rivetti(k, M, (q * 33.4, y + 4.6), (q * 33.4, y - 4.6), 4.2 + (i % 2) * .6, 3.0, .5)
+        for y in (118, 92, 66, -12, -86):
+            k.anello(q * (38.4 if y > -80 else 34), y, -1, 3.4, 1.5, M.nero, asse='x')
+        ringhiera(k, M, [(q * 30, 134), (q * 35.4, 124), (q * 35.4, 100)], 2)
+        ringhiera(k, M, [(q * 35.4, 66), (q * 35.4, 58)], 2)
+        ringhiera(k, M, [(q * 35.4, -90), (q * 24, -123)], 2)
+        # bitte e catene d'ancora a prua
+        for x, y in ((q * 17, -118), (q * 28, -96), (q * 26, 126)):
+            for dy in (-2.2, 2.2):
+                k.cil((x, y + dy, 2), (x, y + dy, 6), 1.6, M.brunito, r2=1.9)
+        for i in range(9):
+            k.anello(q * (6 + i * .9), -116 - i * 2.4, 3.2, 1.7, .55, M.ferro, asse='z' if i % 2 else 'x')
+    # tavole del ponte di volo, a tratti sollevate, e ferramenta di appontaggio
+    scura = k.vernice('#4e4233', usura=.7, metallo=0, ruvido=.85, seme=54)
+    for y in (116, 100, 70, 58, -52, -68, -100):
+        k.scatola(0, y, 2.6, 43 if y > -90 else 38, 1.4, .7, scura, .2)
+        k.tubo([(-21 if y > -90 else -18, y - 3.4, 3.4), (21 if y > -90 else 18, y - 3.4, 3.4)], .4, M.nero, morbido=False)
+        for x in (-19, 19):
+            k.scatola(x if y > -90 else x * .88, y - 3.4, 2.6, 3, 3, 1.6, M.brunito, .5)
+    # portelli, prese d'aria e funghi di ventilazione nei tratti di ferro
+    for q in (1, -1):
+        portello(k, M, q * 29, 45, 2, 4.0, rosso=q < 0)
+        griglia(k, M, q * 29, -33, 2, 8, 12, 5)
+        for y in (-22, 26, 46):
+            x = q * 25 if q < 0 or y < 0 else -25 + y * .01
+            k.cil((x, y, 2), (x, y, 7), 2.0, M.brunito)
+            k.cil((x, y, 6.6), (x, y, 8.2), 3.6, M.scocca, r2=2.4)
+    # gru di dritta e scialuppa a sinistra
+    k.cil((31, 12, 2), (31, 12, 12), 2.6, M.brunito)
+    for dz in (0, 3.6):
+        k.tubo([(31, 12, 11 + dz), (20, -30, 17 + dz * .3)], .8, M.segno, morbido=False)
+    for i in range(1, 7):
+        t = i / 7
+        k.tubo([(31 - 11 * t, 12 - 42 * t, 11 + 6 * t), (31 - 11 * t, 12 - 42 * t, 14.6 + 3.3 * t)], .45, M.ferro, morbido=False)
+    k.tubo([(20, -30, 17), (20, -30, 9)], .3, M.nero, morbido=False)
+    k.anello(20, -30, 8, 1.6, .55, M.ferro, asse='y')
+    legno2 = k.vernice('#8a6b42', usura=.7, metallo=0, seme=55)
+    for y0 in (34, 62):
+        k.scafo([(y0 + 9, .5, 7, 5, 2), (y0 + 4, 3.6, 8, 3, 2.4), (y0 - 6, 3.6, 8, 3, 2.6), (y0 - 9, 2.0, 7.4, 4, 2.4)], legno2, x=-30)
+        for dy in (-4, 2):
+            k.scatola(-30, y0 + dy, 8.1, 6.4, 1.2, .8, M.scura, .2)
+    # postazioni con i sacchi attorno alle torrette
+    sacco = k.vernice('#8a7a55', usura=.5, metallo=0, ruvido=.9, seme=56)
+    for x, y, _ in F_PARTI:
+        gx, gy = G(x, y)
+        esterno = 0 if gx > 0 else 180
+        sacchetti(k, sacco, gx, gy, 4.0, 13.6, esterno - 70, esterno + 70, 6, int(abs(x + y)))
+    # albero sull'isola
+    k.cil((34, 26, 19), (34, 26, 34), 1.2, M.brunito, r2=.6)
+    for z, l in ((26, 9), (31, 6)):
+        k.tubo([(34 - l, 26, z), (34 + l, 26, z)], .55, M.ferro, morbido=False)
+    k.palla(34, 26, 35, 1.4, k.acceso('#ff2a20', 2.0, '#ffd0c0'))
     # sperone di prua
     k.cil((0, -136, -4), (0, -145, -6), 4.0, M.ferro, r2=.4)
     for q in (1, -1):
