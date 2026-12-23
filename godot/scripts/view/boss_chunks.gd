@@ -26,6 +26,8 @@ class Chunk extends RefCounted:
 
 
 var _chunks: Array[Chunk] = []
+## Fette, facce e orli di tutte le schegge ritagliate dalla stessa immagine: un disegno solo invece di una quindicina a scheggia.
+var _batch := BossBatch.new()
 
 
 func clear() -> void:
@@ -104,7 +106,11 @@ func update(delta: float) -> void:
 
 
 func _draw() -> void:
+	var sheet: Texture2D
 	for c in _chunks:
+		if c.texture != sheet:
+			_batch.flush(self, sheet)
+			sheet = c.texture
 		var turning := cos(c.flip)
 		var squash := signf(turning) * maxf(0.22, absf(turning)) if turning != 0.0 else 0.22
 		var near := clampf(1.0 + c.height / 130.0, 0.45, 1.7)
@@ -119,21 +125,22 @@ func _draw() -> void:
 			points.append(q)
 			shade.append(q + drop)
 			edge.append(q)
-		_fan(c, shade, c.uv, Color(0.0, 0.0, 0.02, 0.32 * fade))
+		_fan(shade, c.uv, Color(0.0, 0.0, 0.02, 0.32 * fade))
 		for layer in [3.0, 2.0, 1.0]:      # lo spessore: fette scure una sopra l'altra
 			var slab := PackedVector2Array()
 			for q in edge:
 				slab.append(q + Vector2(1.5, 2.3) * near * layer)
-			_fan(c, slab, c.uv, Color(0.2 - 0.04 * layer, 0.12 - 0.022 * layer, 0.09 - 0.016 * layer, fade))
+			_fan(slab, c.uv, Color(0.2 - 0.04 * layer, 0.12 - 0.022 * layer, 0.09 - 0.016 * layer, fade))
 		# la faccia prende luce mentre si gira: chiara di taglio verso l'alto, scura di spalle
 		var lit := 1.05 + 0.55 * maxf(0.0, turning) + 0.15 * sin(c.flip * 2.0)
 		var far := clampf(0.55 + 0.45 * near, 0.5, 1.0)
-		_fan(c, points, c.uv, Color(lit * far, lit * far * 0.96, lit * far * 0.93, fade), 0.75)
+		_fan(points, c.uv, Color(lit * far, lit * far * 0.96, lit * far * 0.93, fade), 0.75)
 		_bevel(c, points, fade)
 		var heat := clampf(1.3 - c.t * 1.3, 0.0, 1.0)
 		if heat > 0.0:      # il bordo strappato è ancora rovente
 			for k in points.size():
 				_lip(c, points, k, 0.24, Color(2.6, 1.0, 0.25, heat * fade))
+	_batch.flush(self, sheet)
 
 
 ## Il metallo prende luce sugli orli rivolti verso l'alto a sinistra.
@@ -152,14 +159,13 @@ func _lip(c: Chunk, points: PackedVector2Array, k: int, deep: float, color: Colo
 	for uv in c.uv:
 		middle += uv / c.uv.size()
 	var inner := Color(color.r, color.g, color.b, 0.0)
-	draw_primitive(PackedVector2Array([points[k], points[next], points[next].lerp(c.at, deep), points[k].lerp(c.at, deep)]),
-			PackedColorArray([color, color, inner, inner]),
-			PackedVector2Array([c.uv[k], c.uv[next], c.uv[next].lerp(middle, deep), c.uv[k].lerp(middle, deep)]), c.texture)
+	_batch.quad(points[k], points[next], points[next].lerp(c.at, deep), points[k].lerp(c.at, deep),
+			c.uv[k], c.uv[next], c.uv[next].lerp(middle, deep), c.uv[k].lerp(middle, deep), color, color, inner, inner)
 
 
 ## Un ventaglio di triangoli dal centro: il contorno è a stella, quindi non si accavallano.
 ## Con `bulge` la faccia è bombata: chiara verso la luce, scura dall'altra parte.
-func _fan(c: Chunk, shape: PackedVector2Array, uv: PackedVector2Array, color: Color, bulge := 0.0) -> void:
+func _fan(shape: PackedVector2Array, uv: PackedVector2Array, color: Color, bulge := 0.0) -> void:
 	var points := shape.duplicate()
 	var uvs := uv.duplicate()
 	var centre := Vector2.ZERO
@@ -182,5 +188,4 @@ func _fan(c: Chunk, shape: PackedVector2Array, uv: PackedVector2Array, color: Co
 			var k := 1.0 + bulge * (points[i] - middle_point).normalized().dot(BossArt.LIGHT) - 0.18 * bulge
 			colors[i] = Color(color.r * k, color.g * k, color.b * k, color.a)
 		colors[n] = Color(color.r * 1.2, color.g * 1.2, color.b * 1.2, color.a)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colors, uvs,
-			PackedInt32Array(), PackedFloat32Array(), c.texture.get_rid())
+	_batch.mesh(points, uvs, colors, indices)

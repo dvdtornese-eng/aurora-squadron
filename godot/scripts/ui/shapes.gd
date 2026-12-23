@@ -67,6 +67,15 @@ func rect(r: Rect2, color: Color) -> void:
 	polygon([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)], color)
 
 
+## Solo il bordo di un rettangolo, a cavallo dei suoi lati.
+func frame(r: Rect2, color: Color, width: float) -> void:
+	var out := r.grow(width / 2.0)
+	rect(Rect2(out.position, Vector2(out.size.x, width)), color)
+	rect(Rect2(out.position.x, out.end.y - width, out.size.x, width), color)
+	rect(Rect2(out.position.x, out.position.y + width, width, out.size.y - width * 2.0), color)
+	rect(Rect2(out.end.x - width, out.position.y + width, width, out.size.y - width * 2.0), color)
+
+
 ## Le disegna tutte su `on`, nell'ordine in cui sono arrivate, e riparte da capo.
 func flush(on: CanvasItem) -> void:
 	if not _indices.is_empty():
