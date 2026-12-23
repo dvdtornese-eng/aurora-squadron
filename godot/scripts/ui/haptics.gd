@@ -48,6 +48,7 @@ static func _open_page() -> JavaScriptObject:
 func bind(s: Sim) -> void:
 	s.enemy_destroyed.connect(_on_enemy_destroyed)
 	s.boss_part_destroyed.connect(func(_b: Boss, _p: Boss.Part) -> void: play(BOSS_PART))
+	s.boss_phase.connect(func(_b: Boss, _stage: int) -> void: play(BOSS_HIT))
 	s.boss_dying.connect(func(_b: Boss) -> void: play(BOSS_HIT))
 	s.boss_destroyed.connect(func(_b: Boss) -> void: play(BOSS_END))
 	s.bomb_dropped.connect(func(_at: Vector2) -> void: play(BOMB))

@@ -16,6 +16,7 @@ func _init() -> void:
 	crowd = 1
 	hover_y = 148.0
 	hint = "CUT THE ARMS, STRIKE WHEN THE VISOR OPENS!"
+	special_name = "INK STORM"
 
 
 func setup(b: Boss) -> void:
@@ -79,3 +80,16 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if b.beams.is_empty() and ready(b.cooldowns, &"spiral", 0.3, dt):
 		for i in 2:
 			bullet(s, eyes.x, eyes.y, b.t * 2.0 + i * PI, sp * 0.58)
+
+
+## Macchie d'inchiostro a scacchiera: prima le une, poi le altre.
+func special(s: Sim, b: Boss) -> float:
+	var passes := 2 + mini(b.stage_n, 1)
+	var from := Vector2(b.x, b.y + 62.0)
+	for k in passes:
+		for row in 4:
+			for col in 4:
+				if (row + col + k) % 2 == 0:
+					var at := Vector2(45.0 + col * 90.0, s.field_h - 320.0 + row * 92.0)
+					b.add_zone(on_field(s, at), from, 34.0, k * 1.3 + row * 0.06, 1.3)
+	return 1.6 + passes * 1.3

@@ -9,6 +9,7 @@ func _init() -> void:
 	health = 1.2
 	hover_y = 150.0
 	hint = "THE BOMB IS ON DECK. HIT IT!"
+	special_name = "AIR STRIKE"
 
 
 func setup(b: Boss) -> void:
@@ -46,6 +47,26 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if b.enraged and ready(b.cooldowns, &"bomb", 4.4, dt):
 		b.launched += 1
 		ring(s, b.x, b.y + b.core_y, 14, b.launched * 0.2, sp * 0.62, 3, b.aim + (0.5 if b.launched % 2 == 0 else -0.5))
+
+
+## I bombardieri del ponte passano sul campo: tre colonne di scoppi che corrono verso il basso.
+func special(s: Sim, b: Boss) -> float:
+	var mid := clampf(s.player.x, 70.0, K.W - 70.0)
+	var lanes: Array[float] = [mid, mid - 120.0, mid + 120.0]
+	for c in lanes.size():
+		if lanes[c] < 20.0 or lanes[c] > K.W - 20.0:
+			continue
+		for i in 5:
+			var at := Vector2(lanes[c], s.field_h - 330.0 + i * 74.0)
+			b.add_zone(at, Vector2(at.x, -40.0), 27.0, c * 0.35 + i * 0.17, 1.15)
+	if b.stage_n > 0:      # il secondo passaggio batte dove prima si stava al sicuro
+		for c: float in [-60.0, 60.0]:
+			if mid + c > 20.0 and mid + c < K.W - 20.0:
+				for i in 5:
+					var at := Vector2(mid + c, s.field_h - 330.0 + i * 74.0)
+					b.add_zone(at, Vector2(at.x, -40.0), 27.0, 1.7 + i * 0.17, 1.15)
+		return 3.6
+	return 2.6
 
 
 func hull_hit(b: Boss, x: float, y: float) -> bool:

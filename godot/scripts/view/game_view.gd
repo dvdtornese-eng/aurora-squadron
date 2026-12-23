@@ -47,6 +47,8 @@ var sim: Sim
 var scenery: WorldScenery
 var player: PlayerView
 var boss: BossView
+## Arrivo, pericoli e fine dei boss.
+var boss_show := BossShow.new()
 var _views: Dictionary[int, ActorView] = {}
 var _allies: Dictionary[Ally, AllyView] = {}
 var _cages: Dictionary[Captive, CaptiveView] = {}
@@ -82,6 +84,7 @@ func _ready() -> void:
 	ground.move_child(living[1], 1)
 	air_actors.add_sibling(rags)
 	rags.get_parent().move_child(rags, air_actors.get_index())
+	boss_show.setup(shadows, air, air_actors)
 	twists.view = func() -> Rect2: return Rect2(camera.position - visible_field() / 2.0, visible_field()).grow(8.0)
 	air_actors.add_sibling(twists)
 	twists.add_sibling(specials)
@@ -202,6 +205,7 @@ func _on_run_started() -> void:
 	sim.boss_part_destroyed.connect(_on_part_destroyed)
 	sim.boss_dying.connect(_on_boss_dying)
 	sim.boss_destroyed.connect(_on_boss_destroyed)
+	boss_show.bind(sim)
 	sim.player_fired.connect(func(gun: int) -> void: player.muzzle_flash(gun))
 	sim.player_hurt.connect(_on_player_hurt)
 	sim.player_destroyed.connect(func() -> void: falling.add(player.plane, Vector2(0.0, -30.0), true); player.destroy())
@@ -310,6 +314,7 @@ func _open_sea() -> void:
 func _on_stage_started(_n: int) -> void:
 	_clear_actors()
 	SpriteLibrary.prepare(stage_sprites(sim.stage, sim.pilot))
+	boss_show.prepare(sim.stage)
 	_loader = null
 	for layer in living:
 		layer.begin(sim, scenery)
@@ -422,6 +427,7 @@ func _clear_actors() -> void:
 	if is_instance_valid(boss):
 		boss.remove()
 	boss = null
+	boss_show.clear()
 	if is_instance_valid(player):
 		player.remove()
 		player.queue_free()
@@ -480,6 +486,7 @@ func _draw_world(dt: float) -> void:
 		scenery.clear_around(player.plane.global_position)
 	if boss != null and sim.boss != null:
 		boss.update(dt)
+	boss_show.update(dt, boss if sim.boss != null else null)
 	for layer in living:
 		layer.update(dt)
 	wrecks.update(sim.scroll, sim.field_h, dt)

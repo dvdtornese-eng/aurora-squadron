@@ -95,6 +95,7 @@ jobs:
           timeout 300 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_ritmo.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_sortite.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_potenziamenti.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_salvataggi.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_officina.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_boss.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_specie.gd
@@ -131,6 +132,9 @@ jobs:
 
       - name: Prova che un telefono con la versione vecchia prenda da solo quella nuova
         run: NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_aggiornamento.cjs "$GITHUB_WORKSPACE/gioco-web"
+
+      - name: Prova che computer e iPhone abbiano gli stessi progressi
+        run: NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_progressi.cjs "$GITHUB_WORKSPACE/gioco-web"
 
       - name: Controlla i Secrets e la cartella sul server
         id: dove

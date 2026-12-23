@@ -9,6 +9,7 @@ func _init() -> void:
 	crowd = 1
 	hover_y = 144.0
 	hint = "TAKE OUT THE ROTORS!"
+	special_name = "ROCKET RAIN"
 
 
 func setup(b: Boss) -> void:
@@ -77,6 +78,25 @@ static func _burst(p: Boss.Part, dt: float, pause: float) -> bool:
 	p.cooldowns[&"shots"] = fmod(n, 3.0)
 	p.cooldowns[&"gun"] = 0.13 if n < 3.0 else pause
 	return true
+
+
+## Razzi a tappeto in diagonale, dai due castelli dei rotori.
+func special(s: Sim, b: Boss) -> float:
+	var side := 1.0 if s.player.x > K.W / 2.0 else -1.0
+	var passes := 1 + mini(b.stage_n, 1)
+	for k in passes:
+		for i in 7:
+			var x := K.W / 2.0 + side * (150.0 - i * 50.0)
+			var y := s.field_h - 270.0 + i * 38.0 if k == 0 else s.field_h - 42.0 - i * 38.0
+			var from := Vector2(b.x + (66.0 if i % 2 == 0 else -66.0), b.y)
+			b.add_zone(on_field(s, Vector2(x, y)), from, 30.0, i * 0.16 + k * 1.3, 1.2)
+	if b.stage_n > 1:
+		b.add_zone(on_field(s, Vector2(s.player.x, s.player.y)), Vector2(b.x, b.y + 50.0), 34.0, 2.6, 1.1)
+	return 1.4 + passes * 1.3
+
+
+func can_special(b: Boss) -> bool:
+	return b.beams.is_empty() and b.cooldowns.get(&"sweeping", -1.0) < 0.0
 
 
 func hull_hit(b: Boss, x: float, y: float) -> bool:

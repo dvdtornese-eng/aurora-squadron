@@ -1,17 +1,24 @@
 class_name SortiesScreen
 extends UiScreen
-## La campagna: la mappa che sale con i suoi quadri e la scheda di quello scelto, con la storia, gli ordini e il decollo.
+## La campagna: l'illustrazione del capitolo con i suoi quadri in diagonale, una scena per volta, e la scheda di quello scelto,
+## con la storia, gli ordini e il decollo. Avanti e indietro: frecce ai lati di LAUNCH, sinistra e destra, L1 e R1, dito, rotella.
 ## Argomento facoltativo: sortie, il quadro da mostrare. Senza, il primo ancora da vincere.
 
-## Altezza della fascia con il titolo: la mappa comincia sotto.
-const HEAD := 180.0
+## Altezza della fascia con titolo, capitoli e scena: i quadri cominciano sotto.
+const HEAD := 236.0
+const ROMAN: Array[String] = ["I", "II", "III", "IV"]
 const GAIN := Color("3f7d3a")
 const STAR := Color("b98a2e")
 
 var sortie := 0
-var _back: Backdrop
-var _map: SortieMap
+var _map: SortieTrail
 var _head: HBoxContainer
+var _name: Label
+var _tabs: Array[UiButton] = []
+## Sotto al titolo: i posti della scena e a che punto del capitolo si è.
+var _line: HBoxContainer
+var _places: Label
+var _dots: Control
 var _total: Label
 var _card: PanelContainer
 var _eyebrow: Label
@@ -30,60 +37,83 @@ var _shop: UiButton
 
 
 func build() -> void:
-	_back = Backdrop.create(&"menu_sky")
-	_back.modulate = Color(0.55, 0.62, 0.72)
-	add_child(_back)
-	_map = SortieMap.new()
+	_map = SortieTrail.new()
 	add_child(_map)
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_map.flight_tapped.connect(_select)
+	_map.stepped.connect(_step)
 	_build_head()
 	_build_card()
 	_menu = column(18)
 	add_child(_menu)
 	_go = UiButton.create("LAUNCH", func() -> void: ui.sortie_requested.emit(sortie), true, &"", 150)
 	_go.sound = &"ui_avvia"
+	_go.gui_input.connect(_on_go_input)
 	var fly := row(18)
-	fly.add_child(_go)
-	_scene = UiButton.symbol(&"ui_play", _watch_scene, 150)
-	_scene.tooltip_text = "Watch the scene"
-	fly.add_child(_scene)
+	var before := UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 150)
+	before.tooltip_text = "Mission before"
+	var after := UiButton.symbol(&"ui_arrow_right", _step.bind(1), 150)
+	after.tooltip_text = "Next mission"
+	for b: UiButton in [before, after]:
+		b.sound = &""
+	for b: UiButton in [before, _go, after]:
+		fly.add_child(b)
 	_menu.add_child(fly)
 	var r := row(18)
 	_shop = UiButton.create("HANGAR", func() -> void: ui.open(&"hangar", {"stage": Sorties.place_of(sortie), "sortie": sortie}))
 	r.add_child(_shop)
-	# I quattro capitoli della storia, un quadro dietro l'altro: stanno qui dentro, sono l'altra faccia della campagna.
+	# Gli undici luoghi principali uno dietro l'altro, in un volo solo.
 	var story := UiButton.create("", ui.open.bind(&"campaign"), false, &"", 124)
-	story.two_lines("CHAPTERS", "THE STORY MAP")
+	story.two_lines("NON-STOP", "ONE LONG FLIGHT")
 	story._main.add_theme_font_size_override(&"font_size", 42)
 	story._sub.add_theme_font_size_override(&"font_size", 24)
 	r.add_child(story)
 	r.add_child(ModeButton.new(ui))
 	_menu.add_child(r)
-	if Profile.everything_open:      # in prova si salta di un posto alla volta, senza scorrere tutta la mappa
-		var jumps := row(18)
-		jumps.add_child(UiButton.create("PLACE BEFORE", _jump.bind(-1)))
-		jumps.add_child(UiButton.create("NEXT PLACE", _jump.bind(1)))
-		_menu.add_child(jumps)
 	var asked := int(args.get("sortie", 0))
 	sortie = asked if Sorties.has(asked) else Profile.next_sortie()
 	_show(true)
 
 
 func _build_head() -> void:
-	_head = header("CAMPAIGN")
+	_head = header("")
 	add_child(_head)
-	_head.get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name = _head.get_child(1)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_head.add_theme_constant_override(&"separation", 20)
+	var tabs := row(8)
+	_head.add_child(tabs)
+	for i in Campaign.CHAPTER_COUNT:
+		var b := UiButton.create(ROMAN[i], _open_chapter.bind(i + 1))
+		b.custom_minimum_size.x = 120
+		b.tooltip_text = Campaign.chapter(i + 1).title
+		b.sound = &""
+		b.add_theme_font_size_override(&"font_size", 44)
+		tabs.add_child(b)
+		_tabs.append(b)
+	_line = row(14)
+	add_child(_line)
+	_places = label("", &"")
+	_places.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.8))
+	_places.add_theme_constant_override(&"shadow_outline_size", 10)
+	_line.add_child(_places)
+	_dots = Control.new()
+	_dots.custom_minimum_size = Vector2(110.0, 40.0)
+	_dots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dots.draw.connect(_draw_dots)
+	_line.add_child(_dots)
 	var star := TextureRect.new()
 	star.texture = UiStyle.icon(&"ui_star")
 	star.modulate = UiStyle.YELLOW
 	star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	star.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	star.custom_minimum_size = Vector2(64, 64)
-	_head.add_child(star)
-	_total = label("%d / %d" % [Profile.sortie_total(), Sorties.COUNT * StarRow.MAX], &"TitleLabel")
-	_total.add_theme_font_size_override(&"font_size", 54)
-	_head.add_child(_total)
+	star.custom_minimum_size = Vector2(46, 46)
+	_line.add_child(star)
+	_total = label("%d / %d" % [Profile.sortie_total(), Sorties.COUNT * StarRow.MAX], &"")
+	_total.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.8))
+	_total.add_theme_constant_override(&"shadow_outline_size", 10)
+	_line.add_child(_total)
 
 
 func _build_card() -> void:
@@ -99,8 +129,14 @@ func _build_card() -> void:
 	_type.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	top.add_child(_type)
 	c.add_child(top)
+	var named := row(14)
 	_title = label("", &"InkLabel")
-	c.add_child(_title)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	named.add_child(_title)
+	_scene = UiButton.symbol(&"ui_play", _watch_scene, 124)
+	_scene.tooltip_text = "Watch the scene"
+	named.add_child(_scene)
+	c.add_child(named)
 	_brief = label("", &"TypedLabel")
 	c.add_child(_brief)
 	_asks = column(2)
@@ -126,6 +162,7 @@ func arrange() -> void:
 	var parts: Array[Control] = [_card, _menu]
 	var h := parts.reduce(func(sum: float, p: Control) -> float: return sum + tall(p), gap) as float
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
+	place(_line, Rect2(area.position + Vector2(44, 168), Vector2(area.size.x - 88, 54)))
 	var top := area.position.y + HEAD
 	var x := area.end.x - w - 80.0 if wide else size.x / 2.0 - w / 2.0
 	var y := top + (area.end.y - top - h) / 2.0 if wide else area.end.y - h - 44.0
@@ -157,10 +194,36 @@ func _watch_scene() -> void:
 		Profile.see_scene(scene)
 
 
-## Al primo quadro del posto dopo, o di quello prima.
-func _jump(by: int) -> void:
-	var at := Sorties.PLACES.find(Sorties.place_of(sortie)) + by
-	_select(Sorties.of_place(Sorties.PLACES[clampi(at, 0, Sorties.PLACES.size() - 1)])[0])
+## Avanti o indietro di un quadro. Dopo l'ultimo di una scena viene il primo della prossima, e dopo l'ultimo di tutti si ricomincia.
+func _step(by: int) -> void:
+	_select(Sorties.beside(sortie, by))
+
+
+## Un capitolo si apre sul primo quadro ancora da vincere, o sul suo primo se li ha tutti.
+func _open_chapter(n: int) -> void:
+	if Sorties.chapter_of(sortie) == n:
+		return
+	var here := Sorties.ORDER.filter(func(id: int) -> bool: return Sorties.chapter_of(id) == n)
+	var left := here.filter(func(id: int) -> bool: return Profile.sortie_open(id) and not Profile.sortie_stars.has(id))
+	_select(left[0] if not left.is_empty() else here[0])
+
+
+## Con LAUNCH scelto, sinistra e destra cambiano quadro senza dover andare sulle frecce.
+func _on_go_input(event: InputEvent) -> void:
+	for way: Array in [[&"ui_left", -1], [&"ui_right", 1]]:
+		if event.is_action(way[0]):
+			if Input.is_action_just_pressed_by_event(way[0], event) if event is InputEventJoypadMotion else event.is_action_pressed(way[0], true):
+				_step(way[1])
+			_go.accept_event()
+
+
+## Un puntino per ogni scena del capitolo.
+func _draw_dots() -> void:
+	var turn := SortieTrail.TURNS[SortieTrail.page_of(sortie)]
+	for i in turn.z:
+		var at := Vector2(20.0 + i * 32.0, _dots.size.y / 2.0)
+		_dots.draw_circle(at, 11.0, Color(UiStyle.NAVY, 0.7), true, -1.0, true)
+		_dots.draw_circle(at, 8.0, UiStyle.YELLOW if i == turn.y else Color(UiStyle.CREAM, 0.5), true, -1.0, true)
 
 
 ## Una riga per stella: che cosa chiede.
@@ -178,11 +241,24 @@ func _show(at_once: bool) -> void:
 	var goal := Sorties.goal(sortie)
 	var stars: int = Profile.sortie_stars.get(sortie, 0)
 	var best: int = Profile.sortie_best.get(sortie, 0)
+	var chapter := Campaign.chapter(Sorties.chapter_of(sortie))
+	_name.text = chapter.title
+	_name.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, _name.text, 336.0, 68))
+	for i in _tabs.size():
+		_tabs[i].theme_type_variation = &"PrimaryButton" if i + 1 == chapter.number else &""
+	var around: Array[String] = []
+	for id: int in SortieTrail.PAGES[SortieTrail.page_of(sortie)]:
+		var place_name := Campaign.stage(Sorties.place_of(id)).place()
+		if place_name not in around:
+			around.append(place_name)
+	_places.text = " · ".join(around)
+	_places.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.BOLD, _places.text, 620.0, 36))
+	_dots.queue_redraw()
 	_eyebrow.text = "MISSION %d · %s" % [Sorties.number(sortie), Campaign.stage(Sorties.place_of(sortie)).place()]
 	_type.text = goal.type_name()
 	_title.text = goal.name
 	_scene.visible = SceneBook.before(sortie) != &""
-	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.name, 840.0 if not wide else 760.0, 72))
+	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.name, (840.0 if not wide else 760.0) - (138.0 if _scene.visible else 0.0), 72))
 	var who := _map.prize(sortie)
 	_prize.visible = who != &""
 	if who != &"":
@@ -199,8 +275,8 @@ func _show(at_once: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if ui.top() != self:
 		return
-	# Tenendo premuto si scorre la mappa.
+	# Tenendo premuto si continua ad andare.
 	if event.is_action_pressed(&"ui_page_up", true):
-		_select(Sorties.at(Sorties.number(sortie) - 1))
+		_step(-1)
 	elif event.is_action_pressed(&"ui_page_down", true):
-		_select(Sorties.after(sortie))
+		_step(1)

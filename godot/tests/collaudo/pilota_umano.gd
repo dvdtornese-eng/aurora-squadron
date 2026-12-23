@@ -17,6 +17,7 @@ var o: Dictionary
 var rng := RandomNumberGenerator.new()
 var _visto: Dictionary[Shot, float] = {}
 var _raggi: Dictionary[Boss.Beam, float] = {}
+var _pericoli: Dictionary[RefCounted, float] = {}
 var _prossima := 0.0
 var _meta := Vector2(180, 510)
 var _dito := Vector2(180, 510)
@@ -42,6 +43,12 @@ func muovi(s: Sim, dt: float) -> void:
 		for m in s.boss.beams:
 			if not _raggi.has(m):
 				_raggi[m] = s.time
+	if s.boss == null or s.boss.zones.is_empty() and s.boss.waves.is_empty():
+		_pericoli.clear()
+	else:
+		for z: RefCounted in s.boss.zones + s.boss.waves:
+			if not _pericoli.has(z) and z.delay <= 0.0:
+				_pericoli[z] = s.time
 	_prossima -= dt
 	if _prossima <= 0.0:
 		_prossima = 1.0 / o.ritmo * rng.randf_range(0.8, 1.2)
@@ -75,6 +82,65 @@ func _bruciature(s: Sim, qui: Vector2, va: Vector2, ta: float) -> float:
 				peggio = maxf(peggio, 900.0 * (1.2 - t / fino))
 			prima = lato
 	return peggio
+
+
+## Bombe col mirino e fronti col varco, per chi li ha già visti.
+func _minacce(s: Sim, qui: Vector2, va: Vector2, ta: float) -> float:
+	var peggio := 0.0
+	if s.boss == null:
+		return peggio
+	var fino: float = o.avanti + 0.6
+	var r := s.pilot.hit_radius + 6.0
+	for z in s.boss.zones:
+		if not _pericoli.has(z) or s.time - _pericoli[z] < o.ritardo:
+			continue
+		var t := maxf(z.warn, 0.0)
+		for k in 3:
+			var tt := t + z.live * k / 2.0
+			if tt <= fino and (qui + va * minf(tt, ta)).distance_to(z.at) < z.r + r:
+				peggio += 900.0 * (1.2 - t / fino)
+				break
+	for w in s.boss.waves:
+		if not _pericoli.has(w) or s.time - _pericoli[w] < o.ritardo:
+			continue
+		var parte := maxf(w.warn, 0.0)
+		var prima := 0.0
+		for k in 10:
+			var t := parte + k * fino / 9.0
+			if t > fino + 0.4:
+				break
+			var p := qui + va * minf(t, ta)
+			var avanti: float = w.speed * (t - parte)
+			var lato: float
+			var varco: bool
+			if w.wall:
+				lato = p.y - (w.y + avanti)
+				varco = absf(p.x - w.gap_x) < w.gap_w / 2.0 - r
+			else:
+				lato = p.distance_to(w.center) - (w.radius + avanti)
+				varco = absf(angle_difference(w.gap, (p - w.center).angle())) < w.half - r / maxf(p.distance_to(w.center), 1.0)
+			if not varco and (absf(lato) < w.thick / 2.0 + r or lato * prima < 0.0):
+				peggio += 900.0 * (1.2 - t / (fino + 0.4))
+				break
+			prima = lato
+	return peggio
+
+
+## Il varco del fronte in arrivo: chi lo vede ci si mette davanti per tempo. INF se non c'è.
+func _varco(s: Sim, qui: Vector2) -> Vector2:
+	if s.boss == null:
+		return Vector2.INF
+	for w in s.boss.waves:
+		if not _pericoli.has(w) or s.time - _pericoli[w] < o.ritardo:
+			continue
+		if w.wall:
+			if w.y < qui.y:
+				return Vector2(w.gap_x, qui.y)
+		else:
+			var d := qui.distance_to(w.center)
+			if (w.speed > 0.0 and w.radius < d) or (w.speed < 0.0 and w.radius > d):
+				return w.center + Vector2.from_angle(w.gap) * maxf(d, 90.0)
+	return Vector2.INF
 
 
 func _tieni(s: Sim) -> Dictionary[Shot, float]:
@@ -142,13 +208,17 @@ func _decidi(s: Sim) -> void:
 				voglia.x = p.x
 				break
 		voglia.y = s.field_h - 100.0
+	var varco := _varco(s, qui)
+	if varco.is_finite():
+		voglia = varco
+		peso = 1.6
 	var premio := Vector2.INF
 	for it in s.pickups:
 		if it.y > 60.0 and (not premio.is_finite() or qui.distance_to(Vector2(it.x, it.y)) < qui.distance_to(premio)):
 			premio = Vector2(it.x, it.y)
 	if not premio.is_finite() and s.sortie != null:
 		premio = _da_prendere(s, qui)
-	if premio.is_finite():
+	if premio.is_finite() and not varco.is_finite():
 		voglia = premio
 		peso = 0.6
 
@@ -179,7 +249,7 @@ func _decidi(s: Sim) -> void:
 					costo += 900.0 * (1.2 - g.y / o.avanti)
 				elif gap < 14.0:
 					costo += (14.0 - gap) * 9.0
-		costo += _bruciature(s, qui, va, ta) + _fulmini(s, c)
+		costo += _bruciature(s, qui, va, ta) + _minacce(s, qui, va, ta) + _fulmini(s, c)
 		if costo < meglio:
 			meglio = costo
 			scelta = c

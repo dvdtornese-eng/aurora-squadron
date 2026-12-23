@@ -13,6 +13,7 @@ func _init() -> void:
 	health = 1.35
 	hover_y = 150.0
 	hint = "CUT THE ARMS, HIT THE BEAK!"
+	special_name = "MAELSTROM"
 
 
 func setup(b: Boss) -> void:
@@ -60,3 +61,10 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if ready(b.cooldowns, &"surface", 4.6 if b.enraged else 6.8, dt):
 		b.launched += 1
 		Spawner.tentacle(s, Mulberry.new(b.launched * 7919 + int(b.t * 60.0)))
+
+
+## Il gorgo si stringe: si esce dal varco.
+func special(s: Sim, b: Boss) -> float:
+	for i in 1 + b.stage_n:
+		closing_ring(s, b, i * 1.15, 100.0)
+	return 2.6 + b.stage_n * 1.15

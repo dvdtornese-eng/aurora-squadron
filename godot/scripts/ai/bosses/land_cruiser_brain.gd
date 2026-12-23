@@ -11,6 +11,7 @@ func _init() -> void:
 	health = 1.2
 	hover_y = 140.0
 	hint = "GET OUT OF THE RED LINE!"
+	special_name = "MORTAR BARRAGE"
 
 
 func setup(b: Boss) -> void:
@@ -54,6 +55,19 @@ func _shell(s: Sim, b: Boss, gun: Vector2, sp: float) -> void:
 	bullet(s, mouth.x, mouth.y, b.aim, sp * 1.7, 9.0)
 	for side: float in ([-0.34, 0.34] if not b.enraged else [-0.5, -0.26, 0.26, 0.5]):
 		bullet(s, mouth.x, mouth.y, b.aim + side, sp * 0.95)
+
+
+## Una salva di mortaio: il primo colpo dove si è adesso, gli altri tutto intorno, uno dopo l'altro.
+func special(s: Sim, b: Boss) -> float:
+	var from := Vector2(b.x, b.y + b.core_y)
+	var me := Vector2(s.player.x, s.player.y)
+	var n := 5 + b.stage_n * 2
+	b.add_zone(on_field(s, me), from, 32.0, 0.0, 1.2)
+	for i in n:
+		var a := i * TAU / n + b.launched
+		b.add_zone(on_field(s, me + Vector2.from_angle(a) * (78.0 + 22.0 * (i % 2))), from, 28.0, 0.25 + i * 0.2, 1.15)
+	b.launched += 1
+	return 1.6 + n * 0.2
 
 
 func hull_hit(b: Boss, x: float, y: float) -> bool:

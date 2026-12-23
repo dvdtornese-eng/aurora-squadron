@@ -186,6 +186,16 @@ func call_to_shop(b: UiButton) -> void:
 	b.icon = UiStyle.face(&"coin") if Profile.can_upgrade() else null
 
 
+## Una freccia che fa volare subito il quadro prima (-1) o quello dopo (1). Spenta se non c'è o è ancora chiuso.
+func fly_beside(from: int, by: int, side := 124.0) -> UiButton:
+	var to := Sorties.beside(from, by)
+	var b := UiButton.symbol(&"ui_arrow_left" if by < 0 else &"ui_arrow_right", func() -> void: ui.sortie_requested.emit(to), side)
+	b.sound = &"ui_avvia"
+	b.tooltip_text = "Mission before" if by < 0 else "Next mission"
+	b.disabled = Sorties.number(to) != Sorties.number(from) + by or not Profile.sortie_open(to)
+	return b
+
+
 ## Freccia «indietro» e titolo in alto, uguali in ogni pagina.
 func header(title: String) -> HBoxContainer:
 	var h := row(28)
