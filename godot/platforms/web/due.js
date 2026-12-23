@@ -19,6 +19,7 @@
 		return el;
 	};
 	const chip = add(document.body, 'button', '2P');
+	chip.hidden = true; // lo mostra il gioco, quando il menu c'è
 	const card = add(document.body, 'div');
 	chip.id = 'due-chip';
 	card.id = 'due-card';

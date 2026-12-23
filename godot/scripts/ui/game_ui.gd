@@ -130,7 +130,7 @@ func show_pause() -> void:
 
 ## Alla classifica del sito vanno solo i voli della campagna.
 func show_game_over(run: Dictionary) -> void:
-	if run.stage != Survival.STAGE and not run.get("duo", false):
+	if run.stage != Survival.STAGE:
 		board.submit(run)
 	show_report(run)
 

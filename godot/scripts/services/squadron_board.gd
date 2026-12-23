@@ -44,7 +44,8 @@ func refresh() -> void:
 
 func submit(run: Dictionary) -> void:
 	fresh = []
-	if not online or me == 0 or sending:
+	# Il volo in due non conta: in classifica si confrontano solo i voli da soli.
+	if not online or me == 0 or sending or run.get("duo", false):
 		return
 	sending = true
 	var had := trophies

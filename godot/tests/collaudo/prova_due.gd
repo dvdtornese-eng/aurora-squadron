@@ -50,6 +50,14 @@ func _run() -> void:
 	says[0] = ""
 	pad.feed(s)
 	_check(s.mate == null, "se il telefono se ne va, il secondo aereo esce")
+	# Vinto o perso che sia, il volo in due non parte verso la classifica.
+	var board: Node = load("res://scripts/services/squadron_board.gd").new()
+	root.add_child(board)
+	board.online = true
+	board.me = 1
+	board.submit({"duo": true, "score": 1, "distance": 1, "stage": 1, "pilot": "", "combo": 0, "gun": 1})
+	_check(not board.sending, "il volo in due non va in classifica")
+	board.free()
 	pad.free()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
 	quit(mini(_errors, 1))

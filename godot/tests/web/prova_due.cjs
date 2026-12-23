@@ -46,6 +46,7 @@ server.listen(0, async () => {
 	for (const p of [chi, amico]) p.on('pageerror', (e) => difetti.push(e.message));
 	await chi.goto(sito);
 	await chi.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });
+	await chi.waitForSelector('#due-chip', { state: 'visible', timeout: 30000 }).catch(() => {});
 	controlla('nel menu c\'è il pulsante 2P', await chi.isVisible('#due-chip'));
 	await chi.click('#due-chip');
 	await chi.click('text=Invite a second phone');
