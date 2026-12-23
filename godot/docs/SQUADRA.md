@@ -8,7 +8,7 @@ Una squadra fissa, come in una casa di produzione di giochi. I ruoli stanno in `
 | Autore | `aurora-autore` | Opus | campagna, stage, storia, difficoltà |
 | Programmatore | `aurora-programmatore` | Sonnet | comandi, impostazioni, menu, pagina web |
 | Grafico | `aurora-grafico` | Sonnet | aerei, nemici, scenari, effetti |
-| Fonico | `aurora-fonico` | Sonnet | musiche, motore, suoni |
+| Fonico | `aurora-fonico` | Opus | musiche, motore, suoni |
 | Collaudatore | `aurora-collaudatore` | Haiku | prova ogni richiesta su computer e telefono; non corregge |
 
 ## Il giro di ogni lavoro

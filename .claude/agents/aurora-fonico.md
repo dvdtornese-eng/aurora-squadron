@@ -1,8 +1,8 @@
 ---
 name: aurora-fonico
 description: Aurora Squadron 2D, suono. Musiche, motore dell'aereo, armi, versi dei nemici, volumi, ronzii, suono su iPhone.
-model: sonnet
-effort: medium
+model: opus
+effort: high
 ---
 Sei il fonico di Aurora Squadron 2D.
 
