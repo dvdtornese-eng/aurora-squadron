@@ -125,3 +125,52 @@ Rifarlo: `python3 blender/giappone.py`, `python3 atlas.py $SCENARI/out japan`, `
 
 Istruzioni in `tools/environments/LEGGIMI.md`. Prove: `godot --headless -s res://tests/environments/test_environments.gd`.
 Fluidità su telefono e su scheda grafica vera: `[DA VERIFICARE]`, finora provato solo con il disegno via processore.
+
+## Gli eventi a sorpresa
+`scripts/environments/living/living_events*.gd` (`LivingEvents`): uno o due per volo, legati al posto. Il primo è previsto fra 8 e
+25 secondi (slitta di qualche secondo se sotto non c'è il terreno adatto), il secondo dopo un intervallo; il momento cambia a ogni
+volo, anche ripetendo lo stesso quadro. Si vedono e basta: stanno sotto aerei e colpi, hanno un caso loro e non toccano la partita.
+
+| Posto | Eventi |
+|---|---|
+| coral_sea · cape_esperance | megattera che salta e sommergibile · riflettori col bengala e sommergibile |
+| port_moresby · guadalcanal · rotten_skies · mutant_jungle | temporale con fulmini, stormo in fuga |
+| midway · aleutians · santa_cruz | stormo e balena · balena e valanga · tromba marina e balena |
+| toxic_bay · dead_fleet · ironbottom_sound | geyser e relitto che va a picco · relitto e temporale · riflettori e relitto |
+| scrap_desert · ruined_city · machine_core | trombe di sabbia e crollo · crollo e stormo · archi elettrici e crollo |
+| alien_shore · hive_world | varco che si apre, geyser di spore |
+| volcano · glacier | eruzione e getti di vapore · valanga e stormo |
+| moon · deep_space | meteore e modulo che si posa · stazione che passa e meteore |
+| castle · eastern_solomons | fuochi e petali, gru in volo · Kraken che trascina giù un veliero, tromba marina |
+
+- `living_events.gd` è il calendario (tabella `PLACES`); ogni evento è un nodo (`Base`, in `living_events_base.gd`): `start()` cerca il
+  posto, `step()` muove, `_draw` disegna. Chi si muove per conto suo (navi, balena, temporale) ha un `drag`, così nei quadri veloci
+  non esce subito dallo schermo.
+- Il volume viene da: sprite resi in 3D (megattera, uccello, cratere: `tools/environments/blender/eventi.py`; scafi, massi e oggetti
+  di scenario già del gioco), campi di particelle di `VfxStage`, gli shader `living_events_funnel` e `living_events_portal`.
+- Un evento nuovo: una classe nel file della sua famiglia, una riga in `Kit.make` (e in `Kit.files` se carica immagini), il posto in
+  `PLACES`. Per vederlo subito: `force_at = 2.0` e `force_kind`.
+- Prova: `tests/collaudo/prova_vivi_eventi.gd` (`-- dettagli` per la tabella con i tempi).
+
+## Le battaglie sullo sfondo
+`scripts/environments/living/living_battle*.gd` (`LivingBattle`): sotto l'aereo c'è sempre una guerra, o una vita, in corso. Una regia
+sceglie le scene di ogni posto (`living_battle_places.gd`) e le mette dove il terreno è adatto (mare, terra, aria bassa), in ordine diverso
+a ogni volo. Si vedono e basta: stanno sotto aerei e colpi, hanno un caso loro e non toccano la partita; durante un boss non ne nascono.
+
+| Posto | Che cosa succede sotto |
+|---|---|
+| coral_sea · midway · santa_cruz | squadre navali che si cannoneggiano, aerosiluranti; balene, batterie di costa, navi in fiamme secondo il posto |
+| port_moresby · guadalcanal | artiglierie, carri, colonne di camion, incendi, bombardamenti, navi al largo |
+| ironbottom_sound · cape_esperance · aleutians | scontri di notte con riflettori fra i relitti; flotta contro sommergibili e balene |
+| toxic_bay · mutant_jungle · dead_fleet | mante e serpenti contro barche, meduse, mandrie di bestie, sciami, relitti |
+| scrap_desert · ruined_city · machine_core | camminatori contro carri, combattimenti di strada, convogli di droni fra vapore e scintille |
+| volcano · glacier · moon | eruzioni e colonne in fuga; mandrie e balene; meteore, camion e camminatori |
+| alien_shore · hive_world · deep_space | mandrie aliene, creature contro macchine, flotte di navi aliene a raggi fra gli asteroidi |
+| castle · eastern_solomons | assedio con trabucchi, torri e cortei; bordate fra velieri e Kraken |
+| rotten_skies | zattere di superstiti assalite e motosiluranti che le soccorrono |
+
+- Le misure: lontano vuol dire più piccolo e velato. Niente puntini gialli, arancio o bianchi che sembrino colpi nemici o monete.
+- Un disegno nuovo di una scena deve stare nel pacco di quel capitolo (`platforms/web/pacchi.json`): la prova lo controlla. Quelli
+  nostri in `assets/environments/living/` si rifanno con `tools/environments/vita.py` e arrivano col pacco `flight`.
+- In qualità `LOW` le scene sono più rade; con «movimento ridotto» e «meno lampi» si calmano avvitamenti e bagliori.
+- Prova: `tests/collaudo/prova_vivi_battaglie.gd` (`-- dettagli` per la tabella dei posti).
