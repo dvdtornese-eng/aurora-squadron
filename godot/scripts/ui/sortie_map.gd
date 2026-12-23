@@ -1,8 +1,8 @@
 class_name SortieMap
 extends Control
-## La mappa della campagna lunga: una striscia che sale, dieci voli per ognuno dei venti posti, sopra al loro terreno vero visto
+## La mappa della campagna lunga: una striscia che sale, dieci voli per ogni posto, sopra al loro terreno vero visto
 ## dall'alto (tools/mappa_luoghi.gd). Si trascina, si gira con la rotella, e un tocco sceglie un volo.
-## I conti si fanno sul numero del volo: `_spot(3.5)` è a metà strada tra il terzo e il quarto.
+## I conti si fanno sul posto in mappa (`Sorties.number`): `_spot(3.5)` è a metà strada tra il terzo e il quarto. Fuori si parla di voli.
 
 signal flight_tapped(id: int)
 
@@ -80,7 +80,7 @@ func go_to(id: int, at_once := false) -> void:
 
 
 func _parked() -> float:
-	return selected - 0.42
+	return Sorties.number(selected) - 0.42
 
 
 # ================= misure =================
@@ -123,11 +123,11 @@ func _spot(at: float) -> Vector2:
 
 ## Dove si trova sullo schermo un volo.
 func pin_at(id: int) -> Vector2:
-	return _spot(id)
+	return _spot(Sorties.number(id))
 
 
 func _scroll_to(id: int) -> float:
-	return _rise(id) + _free().size.y * 0.06
+	return _rise(Sorties.number(id)) + _free().size.y * 0.06
 
 
 ## In fondo la mappa non scende sotto il primo volo e non sale oltre l'ultimo.
@@ -169,7 +169,7 @@ func _on_button(event: InputEventMouseButton) -> void:
 func _tap(at: Vector2) -> void:
 	var best := 0
 	var near := TOUCH
-	for id in _seen():
+	for id: int in _seen():
 		var d := pin_at(id).distance_to(at)
 		if d < near:
 			near = d
@@ -178,11 +178,16 @@ func _tap(at: Vector2) -> void:
 		flight_tapped.emit(best)
 
 
-## I voli che stanno sullo schermo, o appena fuori.
-func _seen() -> Array:
+## I posti in mappa (da 1) che stanno sullo schermo, o appena fuori.
+func _spots() -> Array:
 	var low := ceili((_scroll - (size.y - _free().get_center().y) - 160.0) / _step() + 0.5)
 	var high := floori((_scroll + _free().get_center().y + 160.0) / _step() + 0.5)
 	return range(maxi(1, low), mini(Sorties.COUNT, high) + 1)
+
+
+## Gli stessi, come numeri di volo.
+func _seen() -> Array:
+	return _spots().map(func(n: int) -> int: return Sorties.at(n))
 
 
 func _process(delta: float) -> void:
@@ -207,9 +212,10 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if selected == 0:
 		return
+	var spots := _spots()
 	var seen := _seen()
-	var first: int = (seen[0] - 1) / Sorties.PER_PLACE
-	var last := mini(Sorties.PLACES.size() - 1, (seen[-1] - 1) / Sorties.PER_PLACE + 1)
+	var first: int = (spots[0] - 1) / Sorties.PER_PLACE
+	var last := mini(Sorties.PLACES.size() - 1, (spots[-1] - 1) / Sorties.PER_PLACE + 1)
 	for s in range(first, last + 1):
 		_draw_place(s)
 	_forget_far(first, last)
@@ -217,10 +223,11 @@ func _draw() -> void:
 	for s in range(first, last + 1):
 		_draw_clouds(s)
 	var next := Profile.next_sortie()
-	for id: int in seen:
-		if id > 1:
-			_dash(id, UiStyle.NAVY, 15.0, 0.6)
-			_dash(id, UiStyle.YELLOW if id <= next else UiStyle.CREAM, 7.0, 1.0 if id <= next else 0.5)
+	var reached := Sorties.number(next)
+	for n: int in spots:
+		if n > 1:
+			_dash(n, UiStyle.NAVY, 15.0, 0.6)
+			_dash(n, UiStyle.YELLOW if n <= reached else UiStyle.CREAM, 7.0, 1.0 if n <= reached else 0.5)
 	for s in range(first, last + 1):
 		_draw_name(s)
 	for id: int in seen:
@@ -239,7 +246,7 @@ func _draw() -> void:
 
 
 func _open_place(s: int) -> bool:
-	return Profile.sortie_open(s * Sorties.PER_PLACE + 1)
+	return Profile.sortie_open(Sorties.at(s * Sorties.PER_PLACE + 1))
 
 
 ## Un posto sfuma in quello sotto. Sotto al primo e sopra all'ultimo c'è lo stesso terreno, specchiato.
@@ -249,7 +256,7 @@ func _draw_place(s: int) -> void:
 	var top := _y((s + 1) * h)
 	var tint := Color.WHITE if _open_place(s) else CLOSED
 	if tex == null:
-		tint = Campaign.chapter(Sorties.chapter_of(s * Sorties.PER_PLACE + 1)).tint.darkened(0.55)
+		tint = Campaign.chapter(Campaign.chapter_of(Sorties.PLACES[s])).tint.darkened(0.55)
 	var soft := h * BLEND if s > 0 else 0.0
 	_slab(tex, top, h, 0.0, 1.0, tint, tint)
 	if soft > 0.0:
@@ -308,12 +315,12 @@ func _draw_clouds(s: int) -> void:
 
 ## Il nome del posto, sulle nuvole da cui si entra, dalla parte dove il sentiero non passa. Sotto, le stelle che ci si sono prese.
 func _draw_name(s: int) -> void:
-	var id := s * Sorties.PER_PLACE + 1
-	var side := -1.0 if _spot(id - 0.5).x > _left() + _width() * 0.5 else 1.0
+	var spot := s * Sorties.PER_PLACE + 1
+	var side := -1.0 if _spot(spot - 0.5).x > _left() + _width() * 0.5 else 1.0
 	var room := _width() * 0.48
 	var x := _left() + _width() * (0.5 + 0.23 * side)
 	var y := _y(s * _place_height()) + 8.0
-	var chapter := Campaign.chapter(Sorties.chapter_of(id))
+	var chapter := Campaign.chapter(Campaign.chapter_of(Sorties.PLACES[s]))
 	var opens := chapter.places[0] == Sorties.PLACES[s]
 	var name_of := Campaign.stage(Sorties.PLACES[s]).place()
 	UiStyle.band(self, Rect2(x - room * 0.6, y - (104.0 if opens else 60.0), room * 1.2, 154.0 if opens else 110.0), Color(UiStyle.NAVY, 0.8))
@@ -322,16 +329,16 @@ func _draw_name(s: int) -> void:
 	UiStyle.text(self, UiStyle.TITLE, Vector2(x, y), name_of, UiStyle.fit(UiStyle.TITLE, name_of, room, 58), UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 12)
 	if _open_place(s):
 		var won := 0
-		for other: int in range(id, id + Sorties.PER_PLACE):
+		for other: int in Sorties.of_place(Sorties.PLACES[s]):
 			won += Profile.sortie_stars.get(other, 0)
 		_icon(&"ui_star", Vector2(x - 56.0, y + 24.0), 32.0, UiStyle.YELLOW)
 		UiStyle.text(self, UiStyle.BOLD, Vector2(x - 32.0, y + 36.0), "%d / %d" % [won, Sorties.PER_PLACE * StarRow.MAX], 34, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_LEFT, 8)
 
 
-## Il tratto che arriva a un volo, a trattini.
-func _dash(id: int, color: Color, width: float, alpha: float) -> void:
+## Il tratto che arriva a un posto in mappa, a trattini.
+func _dash(n: int, color: Color, width: float, alpha: float) -> void:
 	for i in 5:
-		draw_line(_spot(id - 1 + (i + 0.12) / 5.0), _spot(id - 1 + (i + 0.72) / 5.0), Color(color, alpha), width, true)
+		draw_line(_spot(n - 1 + (i + 0.12) / 5.0), _spot(n - 1 + (i + 0.72) / 5.0), Color(color, alpha), width, true)
 
 
 func _pin(id: int, next: int) -> void:
@@ -357,14 +364,15 @@ func _pin(id: int, next: int) -> void:
 	if not open:
 		_icon(&"ui_lock", p, 44.0, UiStyle.DIM)
 		return
-	UiStyle.text(self, UiStyle.BOLD, p + Vector2(0.0, 18.0), str(id), 50 if id < 100 else 42, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
+	var shown := Sorties.number(id)
+	UiStyle.text(self, UiStyle.BOLD, p + Vector2(0.0, 18.0), str(shown), 50 if shown < 100 else 42, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
 	if stars > 0:
 		StarRow.paint(self, p + Vector2(0.0, r + 12.0), stars, 32.0)
 
 
 ## Il pilota che porta il suo aereo vincendo questo volo, &"" se nessuno o se è già in squadra.
 func prize(id: int) -> StringName:
-	var who := Garage.unlocked_by(id)
+	var who := Garage.unlocked_by(Sorties.number(id))
 	return &"" if who == &"" or Profile.can_fly(who) else who
 
 

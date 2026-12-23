@@ -49,6 +49,10 @@ const INFO := {
 	&"orbiter": ["ORBITER", "Ringed sentry", 11, [&"gunship", &"hammer"]],
 	&"lance": ["LANCE", "It aims, then it falls", 11, [&"lancer"]],
 	&"reaver": ["REAVER", "Alien cruiser", 11, [&"titan"]],
+	# ---- i pirati e il Kraken (voli 211-220), che si chiamano per nome: non prendono la parte di nessuno ----
+	&"sloop": ["CORSAIR", "Black sails, two cannons", 27],
+	&"galleon": ["GALLEON", "Watch the broadside", 27],
+	&"tentacle": ["KRAKEN ARM", "Bubbles first. Move!", 27],
 	# ---- modalità a ondate (scripts/survival), fuori dalla campagna ----
 	&"husk": ["HUSK", "It died in 1942. It still flies", 20],
 	&"shrieker": ["SHRIEKER", "It screams, then it dives", 20],
@@ -58,6 +62,12 @@ const INFO := {
 }
 ## Attori annunciati ma non ancora disegnati: il copione li salta e la parte resta a chi c'era. Chi li consegna li toglie da qui.
 static var drafts: Array[StringName] = []
+
+
+## Stanno solo nel loro posto: le loro immagini si preparano solo se il copione li chiama.
+const LOCALS: Array[StringName] = [&"sloop", &"galleon", &"tentacle"]
+## Gli altri disegni che servono con loro: si caricano insieme, prima del decollo.
+const PARTS: Dictionary[StringName, Array] = {&"sloop": [&"sloop_dead"], &"galleon": [&"galleon_dead"], &"tentacle": [&"tentacle_skin", &"sucker"]}
 
 
 static func display_name(id: StringName) -> String:
@@ -117,7 +127,16 @@ static func on_stage(stage: StageData) -> Array[StringName]:
 	var cast := cast_at(stage)
 	var out: Array[StringName] = []
 	for id: StringName in INFO:
+		if id in LOCALS and not (id in Sorties.debuts(stage.screenplay) or _asks(stage.screenplay, id)):
+			continue
 		var playing: bool = id not in cast if roles(id).is_empty() else id in cast.values()
 		if available(id, stage) and (playing or debuts(id, stage) or "foe:%s" % id in stage.screenplay):
 			out.append(id)
 	return out
+
+
+## Il copione lo chiama: per nome o con l'azione che lo porta.
+static func _asks(screenplay: String, id: StringName) -> bool:
+	if "foe:%s" % id in screenplay:
+		return true
+	return id == &"sloop" and "corsairs" in screenplay or id == &"tentacle" and "tentacles" in screenplay

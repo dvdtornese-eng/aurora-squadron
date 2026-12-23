@@ -78,6 +78,12 @@ Colori, foschia, nuvole, onde e suoli si cambiano dall'Inspector in `resources/e
 teatro alla fine del livello. Per ritoccarne molti insieme: `tools/environments/themes.py` li riscrive tutti (le modifiche fatte a mano
 nell'Inspector vanno riportate lì, altrimenti si perdono).
 
+## Il castello dei ciliegi
+
+Posto 26 della campagna lunga (`castle`, atlante `japan`): torri a più piani, mura con porte, fossati, ponti rossi, pagode, santuari, ciliegi e pini.
+Gli oggetti sono tutti disegnati da `tools/environments/blender/giappone.py`; il terreno è la ricetta `castello` in `levels.py`. Non ha mare profondo.
+Rifarlo: `python3 blender/giappone.py`, `python3 atlas.py $SCENARI/out japan`, `python3 build_levels.py castle`.
+
 ## I mondi inventati
 
 - **Mappa corta e cucita** (`"sewn": true` in `layout.json`): 4096 unità invece di 8192, metà dei byte. Il rumore è simmetrico attorno alla

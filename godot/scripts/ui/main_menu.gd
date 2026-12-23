@@ -70,7 +70,7 @@ func _build_menu() -> void:
 	add_child(_menu)
 	var next := Profile.next_sortie()
 	_play = UiButton.create("", ui.open.bind(&"sorties"), true, &"", 176)
-	_play.two_lines("MISSION %d" % next, Campaign.stage(Sorties.place_of(next)).place() + (" · %d STARS" % Profile.sortie_total() if Profile.sortie_total() > 0 else ""))
+	_play.two_lines("MISSION %d" % Sorties.number(next), Campaign.stage(Sorties.place_of(next)).place() + (" · %d STARS" % Profile.sortie_total() if Profile.sortie_total() > 0 else ""))
 	_play.sound = &"ui_avvia"
 	_menu.add_child(_play)
 	var modes := row(18)

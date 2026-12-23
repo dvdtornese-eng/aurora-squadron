@@ -101,7 +101,7 @@ func _open_view() -> void:
 
 
 func _on_run_ended(run: Dictionary) -> void:
-	if run.won and (run.sortie == Sorties.COUNT and run.new_stars == run.stars if run.has("sortie") else run.stage == Campaign.STAGE_COUNT):
+	if run.won and (run.sortie == Sorties.last() and run.new_stars == run.stars if run.has("sortie") else run.stage == Campaign.STAGE_COUNT):
 		ui.show_victory(run)
 	elif run.has("sortie"):
 		ui.show_sortie(run)

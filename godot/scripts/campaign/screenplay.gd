@@ -194,6 +194,8 @@ func _one(at: float, id: StringName) -> void:
 		&"flak": _add(at, &"ground", &"turret")
 		&"tank": _add(at, &"ground", &"tank", 0, 1 if _known.has(&"tank_heavy") else 0)
 		&"truck": _add(at, &"ground", &"truck")
+		&"tentacle": _add(at, &"tentacle")
+		&"sloop", &"galleon": _add(at, &"pirate", id)
 		_: _add(at, &"ship", SHIPS[id])
 
 
@@ -334,6 +336,13 @@ func _write_beat(a: float, s: float, arg: StringName) -> void:
 				_add(a + s * i / _many(8, 15), &"rock", null, 0, 1 if arg == &"big" and i % 3 == 0 else 0)
 		&"coins":
 			_add(a + s * 0.05, &"coins", arg)
+		&"tentacles":      # le braccia del Kraken, una alla volta; `tentacles:pair` due insieme
+			var n := _many(2, 4)
+			for i in n:
+				for twin in (2 if arg == &"pair" else 1):
+					_one(a + s * (0.06 + i * 0.86 / n) + twin * 0.012, &"tentacle")
+		&"corsairs":
+			_series(a, s, _many(3, 5), [&"sloop"])
 		&"finale":
 			_formation(a, &"fan")
 			_one(a + s * 0.2, &"viper")

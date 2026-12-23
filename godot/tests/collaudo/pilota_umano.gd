@@ -96,6 +96,11 @@ func _decidi(s: Sim) -> void:
 	for e in s.air:
 		if e.dead or e.y < -20.0 or e.born < 0.0 or s.time - e.born < o.ritardo:
 			continue
+		if e.kind == Enemy.Kind.TENTACLE:      # chi guarda evita il cerchio rosso e il braccio alzato
+			if e.stance >= TentacleAI.State.AIM and e.stance <= TentacleAI.State.HOLD or e.stance == TentacleAI.State.RISE and e.stance_t > o.ritardo:
+				vicini.append([5.0, e.to, Vector2.ZERO, 22.0])
+				vicini.append([8.0, e.spine[TentacleAI.HEART], Vector2.ZERO, 14.0])
+			continue
 		var v := Vector2(0, 60)
 		if not is_nan(e.prev_x):
 			v = Vector2(cos(e.heading), sin(e.heading)) * maxf(60.0, e.v0) if not is_nan(e.heading) else v

@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/collaudo/prova_boss.gd
 
 const DT := 1.0 / 60.0
-const TYPES: Array[StringName] = [&"zeppelin", &"land_cruiser", &"flagship", &"magnatoll", &"queen", &"drowned_king", &"hammerhead", &"arachne", &"overseer", &"harvester", &"hive_mind", &"octopus"]
+const TYPES: Array[StringName] = [&"zeppelin", &"land_cruiser", &"flagship", &"magnatoll", &"queen", &"drowned_king", &"hammerhead", &"arachne", &"overseer", &"harvester", &"hive_mind", &"octopus", &"kraken"]
 ## Secondi di avviso prima di un colpo che non è un proiettile.
 const WARNING := 0.75
 

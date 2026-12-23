@@ -62,6 +62,8 @@ Nelle missioni chi fa la parte di `lancer` o `titan` con un carico vola come inc
 | 11 | `hive_mind` | nave madre: sei nodi tengono chiuso il guscio, poi l'occhio guarda con un raggio |
 | 11, dopo | `octopus` | Octopus: polpo in una macchina a otto bracci, quattro si tagliano; la celata lo ripara a metà e si apre quando guarda |
 
+| pirati | `kraken` | il Kraken: emerge con testa, occhi e becco; quattro braccia si tagliano, inchiostro a ventaglio, e intanto braccia sottomarine attorno al giocatore |
+
 Un quadro può avere un secondo boss (`StageData.boss_after`): caduto il primo, suona di nuovo l'allarme (`Sim.next_boss`). Chi cade
 contro il secondo riparte da lì.
 
@@ -73,6 +75,15 @@ contro il secondo riparte da lì.
 - `Boss.add_beam` è un raggio: `warn` secondi di linea sottile, `live` di fuoco, `turn` quanto gira, `pull` se trascina.
 - `Boss.guarded` dimezza i colpi sul punto debole finché è chiuso (`open`). Distrutte tutte le parti, è sempre scoperto o la vita è già bassa.
 - Le parti nel cervello e i punti `parti` e `nucleo` nel manifest devono coincidere: lo controlla `prova_boss.gd`.
+
+## Pirati e Kraken (`scripts/ai/tentacle_ai.gd`, `scripts/view/tentacle_view.gd`)
+- **Braccio del Kraken** (`tentacle`): bolle e ombra sott'acqua (1,15 s), il braccio si alza, il cerchio rosso segna dove colpirà (il punto del
+  giocatore in quel momento), frusta e resta un attimo, poi torna sotto. Fa male solo fuori dall'acqua; gli si può sparare da quando emerge.
+  Disegno e danno usano la stessa spina (`Enemy.spine`), quindi quello che si vede è quello che colpisce. La pelle è una striscia avvolta e
+  illuminata come un cilindro (`TentacleSkin`, la usano anche le braccia del boss).
+- **Veliero corsaro** (`sloop`) e **galeone** (`galleon`): navi; il galeone spara di fiancata da tutt'e due i lati.
+- Nel copione: `tentacles` (`tentacles:pair` a due per volta), `corsairs`, `debut:` e `foe:` con `sloop`, `galleon`, `tentacle`.
+  Disegni: `strumenti/bestiario/pirati.py`.
 
 ## Uomini a terra
 Nei primi tre quadri soldati della Black Tide camminano attorno alle contraeree e ai carri (`GroundView.CREW`): sono solo disegno, non si

@@ -7,8 +7,9 @@ const FOLDERS: Array[String] = ["enemies/raiders", "enemies/mutation", "enemies/
 	"enemies/ground", "enemies/sea", "enemies/rocks", "bosses", "zombies"]
 ## Parte del contorno che guarda dritta verso chi gioca: oltre, è un ritaglio di cartone.
 const TOP := 0.45
-## Non sono masse: relitti schiacciati, bagliori, pale sfocate, raggi e la striscia dei cingoli.
-const NOT_BODIES: Array[String] = ["_dead", "glow_", "rotor", "_beam", "tread", "_debris", "_under"]
+## Non sono masse: relitti schiacciati, bagliori, pale sfocate, raggi, la striscia dei cingoli, le sagome sott'acqua
+## e la pelle dei tentacoli (il rilievo lo fa il gioco).
+const NOT_BODIES: Array[String] = ["_dead", "glow_", "rotor", "_beam", "tread", "_debris", "_under", "_skin"]
 
 var failures := 0
 

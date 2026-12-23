@@ -191,6 +191,24 @@
   "scale": 3,
   "frames": 1
  },
+ "galleon": {
+  "file": "galleon.webp",
+  "w": 60,
+  "h": 116,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 60.0,
+  "length": 104.0,
+  "piatto": 0.158
+ },
+ "galleon_dead": {
+  "file": "galleon_dead.webp",
+  "w": 60,
+  "h": 116,
+  "scale": 4,
+  "frames": 1
+ },
  "gunship": {
   "file": "gunship.webp",
   "w": 56,
@@ -822,6 +840,24 @@
   ],
   "piatto": 0.056
  },
+ "sloop": {
+  "file": "sloop.webp",
+  "w": 34,
+  "h": 54,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 31.2,
+  "length": 48.4,
+  "piatto": 0.113
+ },
+ "sloop_dead": {
+  "file": "sloop_dead.webp",
+  "w": 34,
+  "h": 54,
+  "scale": 5,
+  "frames": 1
+ },
  "soldier": {
   "file": "soldier.webp",
   "w": 12,
@@ -832,6 +868,38 @@
   "span": 8.5,
   "length": 8.3,
   "piatto": 0.15
+ },
+ "sucker": {
+  "file": "sucker.webp",
+  "w": 10,
+  "h": 10,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 8.7,
+  "length": 8.7,
+  "piatto": 0.0
+ },
+ "tentacle": {
+  "file": "tentacle.webp",
+  "w": 30,
+  "h": 44,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 17.6,
+  "length": 37.8,
+  "piatto": 0.059
+ },
+ "tentacle_skin": {
+  "file": "tentacle_skin.webp",
+  "w": 64,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 64.0,
+  "length": 32.0
  },
  "tide_radar": {
   "file": "tide_radar.webp",

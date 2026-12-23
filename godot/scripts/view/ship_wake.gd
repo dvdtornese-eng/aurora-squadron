@@ -6,7 +6,7 @@ const SHADER := preload("res://shaders/view/wake.gdshader")
 const NOISE := "res://assets/enemies/sea/wake_noise.png"
 ## Larghezza e lunghezza dello scafo disegnato, in unità del mondo (le immagini hanno margini vuoti attorno).
 const HULL := {
-	&"torpedo_boat": Vector2(9, 28), &"gunboat": Vector2(13, 34), &"submarine": Vector2(8, 54),
+	&"torpedo_boat": Vector2(9, 28), &"sloop": Vector2(16, 42), &"galleon": Vector2(32, 94), &"gunboat": Vector2(13, 34), &"submarine": Vector2(8, 54),
 	&"transport": Vector2(24, 96), &"torpedo": Vector2(4, 15),
 	&"destroyer": Vector2(14, 87),
 	&"skimmer": Vector2(24, 42), &"serpent": Vector2(9, 34), &"flagship": Vector2(84, 268), &"drowned_king": Vector2(66, 208),

@@ -37,6 +37,8 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 		&"ship": ship(s, rng, c.arg)
 		&"raid": raid(s, rng, c.arg, c.arg2)
 		&"rock": rock(s, rng, c.tier > 0)
+		&"tentacle": tentacle(s, rng)
+		&"pirate": pirate(s, rng, c.arg)
 		&"coins":
 			coins(s, rng, c.arg)
 			return true
@@ -425,6 +427,54 @@ static func train(s: Sim, rng: Mulberry) -> void:
 		if is_nan(e.x):
 			e.x = map.rail_x(wy)
 		s.add_ground(e)
+
+
+# ================= pirati e Kraken =================
+
+## Esce dal mare vicino al giocatore, mai proprio sotto di lui. Sulla terra aspetta.
+static func tentacle(s: Sim, rng: Mulberry) -> void:
+	for i in 16:
+		var side := 1.0 if rng.randf() < 0.5 else -1.0
+		var x := s.player.x + side * _pick(rng, 88.0, 62.0)
+		if x < 34.0 or x > K.W - 34.0:
+			x = s.player.x - (x - s.player.x)
+		x = clampf(x, 34.0, K.W - 34.0)
+		var y := clampf(s.player.y - 10.0 - rng.randf() * 170.0, 210.0, s.field_h - 135.0)
+		if not s.terrain.is_water(x, s.scroll + K.H - y):
+			continue
+		var e := new_enemy(Kind.TENTACLE, &"tentacle", 5 + s.level / 2, 18.0, 220)
+		e.purse = 3
+		e.root = Vector2(x, y)
+		e.to = e.root
+		e.phase = -side
+		TentacleAI.shape(e)
+		e.under = true
+		s.announce(e.id)
+		s.add_air(e)
+		return
+
+
+## Le navi dei pirati: il veliero corsaro va come una motovedetta, il galeone come un cacciatorpediniere.
+static func pirate(s: Sim, rng: Mulberry, id: StringName) -> void:
+	var big := id == &"galleon"
+	var wy := s.spawn_line() + (50.0 if big else 0.0)
+	for i in 16:
+		var a := 0.0 if big else _pick(rng, 18.0, 16.0)
+		var x := 80.0 + rng.randf() * (K.W - 160.0) if big else 2.0 * a + 30.0 + rng.randf() * (K.W - 60.0 - 4.0 * a)
+		if not s.terrain.open_water(x, wy, 40.0 if big else 22.0):
+			continue
+		var e := _vehicle(id, Kind.SHIP, 30 + s.level * 3 if big else 6, 27.0 if big else 15.0, 800 if big else 150, x, wy, 1.8)
+		e.ship = Enemy.Ship.DESTROYER if big else Enemy.Ship.GUNBOAT
+		e.heavy = big
+		e.purse = 6 if big else 0
+		e.vy = 10.0 if big else -_pick(rng, 10.0, 14.0)
+		e.sway = a
+		e.phase = rng.randf() * 6.0
+		e.x0 = e.x
+		e.dir = -PI / 2.0
+		s.announce(e.id)
+		s.add_ground(e)
+		return
 
 
 # ================= mare =================
