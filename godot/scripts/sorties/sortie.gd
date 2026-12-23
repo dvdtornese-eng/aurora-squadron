@@ -162,7 +162,7 @@ func _pay(s: Sim, at: Vector2, points: int) -> void:
 
 ## I punti che si confrontano con il primato del quadro: senza il moltiplicatore della difficoltà.
 func worth(s: Sim) -> float:
-	return s.stage_points() / s.mode.score
+	return (s.stage_points() - s.scenery_points) / s.mode.score
 
 
 func ace_name() -> String:
