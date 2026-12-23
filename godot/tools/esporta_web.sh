@@ -25,8 +25,8 @@ fi
 cp "$qui/platforms/web/shell.css" "$qui/platforms/web/shell.js" "$qui/platforms/web/musica.js" "$qui/platforms/web/xz.js" "$out/"
 mkdir -p "$out/avvio" && cp "$qui"/platforms/web/avvio/*.* "$out/avvio/"
 rm -f "$out/index.png" "$out/index.icon.png" "$out"/*.import
-python3 - "$out" <<'PY'
-import gzip, hashlib, json, lzma, os, re, sys
+python3 - "$out" "$qui" <<'PY'
+import gzip, hashlib, json, lzma, os, re, subprocess, sys, time
 out = sys.argv[1]
 PART = 1_000_000
 # Il dizionario non può superare i 4 MiB che apre tools/xz/apri.c
@@ -70,6 +70,12 @@ config = json.loads(found.group(2))
 config["mainPack"] = "index.pck"
 config["fileSizes"] = sizes
 config["packs"] = packs
+# La versione che il gioco mostra e che il telefono confronta con quella del sito (shell.js): data e sigla dell'ultimo commit
+try:
+	config["version"] = subprocess.run(["git", "-C", sys.argv[2], "log", "-1", "--format=%cd · %h", "--date=format:%d/%m %H:%M"],
+		capture_output=True, text=True, check=True).stdout.strip()
+except (OSError, subprocess.CalledProcessError):
+	config["version"] = time.strftime("%d/%m %H:%M")
 text = text[:found.start(2)] + json.dumps(config, separators=(",", ":")) + text[found.end(2):]
 text = re.sub(r'<link[^>]*href="index\.icon\.png"[^>]*>\n?', "", text)    # icona doppia, da 700 kB
 for name in ("index.js", "musica.js", "xz.js", "shell.js", "shell.css"):
