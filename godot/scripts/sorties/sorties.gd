@@ -184,6 +184,7 @@ static func _set_boss(c: StageData, words: PackedStringArray) -> void:
 			c.boss_name = SortieBook.BOSSES[c.boss_type]
 			c.boss_after = &""
 			c.boss_share = RETURN_SHARE
+		c.boss_share *= SortieTuning.of(c.sortie).boss
 		return
 	c.boss_type = &""
 	c.boss_after = &""

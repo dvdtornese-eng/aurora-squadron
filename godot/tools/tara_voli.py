@@ -6,7 +6,8 @@
 Si lancia su una COPIA del progetto già importata, mai nella cartella del repository; poi si riporta indietro il file scritto.
   tratti   da quale punto della mappa parte ogni volo
   conta    quante cose si riescono a fare in un volo intero: da lì le quantità
-  prova    i voli come sono: soglie delle stelle, e un gradino in più o in meno a chi è fuori misura
+  prova    i voli come sono: soglie delle stelle, e una correzione a chi è fuori misura. Una seconda «prova» rifà solo i corretti
+Un boss deve cadere entro un volo di BOSS_SECONDI: se no gli si toglie vita. Un volo facile non può finire prima di CORTO secondi.
 I bersagli: un volo facile lo vince un principiante almeno 9 volte su 10; uno medio circa 7; uno difficile un giocatore medio da 5 a 8.
 """
 import argparse, json, os, re, subprocess, sys, statistics as st
@@ -15,6 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 FILE = "scripts/sorties/sortie_tuning.gd"
 # Quanta parte di quello che c'è si chiede, per impegno: il resto del volo avanza e diventa punti.
 QUOTA = {0: 0.58, 1: 0.70, 2: 0.80}
+BOSS_SECONDI = 76
+CORTO = 22
 
 
 def quantile(v, q):
@@ -105,6 +108,7 @@ def main():
                 if min(quanti) < 3 and righe[v - 1][0].split(":")[0] not in ("boss", "duel", "end", "cages", "escort", "defend"):
                     print("pochi bersagli: volo %d %s %s  novizio %s medio %s" % (v, righe[v - 1][0], quanti, nov[:4], med[:4]))
         if fase == "prova":
+            corretti = []
             for v, e in sorted(per.items()):
                 fatica = "EMH".index(righe[v - 1][1])
                 n, m = e["novizio"], e["medio"]
@@ -116,11 +120,23 @@ def main():
                     dati[v][2] = [due, tre]
                 sec = m["secondi"] + n["secondi"]
                 nota = ""
-                troppo = {0: vn < 0.88, 1: vn < 0.55 or vm < 0.8, 2: vm < 0.45}[fatica]
+                troppo = {0: vn < 0.85, 1: vn < 0.55 or vm < 0.8, 2: vm < 0.45}[fatica]
                 poco = {0: False, 1: False, 2: vm > 0.9 and vn > 0.8}[fatica]
                 tipi = [t.split(":")[0] for t in righe[v - 1][0].split()]
                 contati = [i for i, t in enumerate(tipi) if t not in ("boss", "duel", "end", "cages", "escort", "defend")]
-                if troppo or poco:
+                duello = tipi[0] in ("boss", "duel")
+                lungo = duello and (not sec or st.median(sec) > BOSS_SECONDI)
+                corto = bool(contati) and vn == 1 and vm == 1 and st.median(sec) < CORTO
+                if duello and (troppo or lungo):
+                    vita = (dati[v] + [1.0])[4]
+                    taglio = min(1.0, BOSS_SECONDI * 0.92 / st.median(sec)) if sec else 0.6
+                    dati[v][4:] = [round(max(0.2, vita * min(taglio, 0.75 if troppo else 1.0)), 2)]
+                    nota = "  <- troppo lungo o difficile: vita %.2f" % dati[v][4]
+                elif corto:
+                    for i in contati:
+                        dati[v][1][i] = int(tonda(max(dati[v][1][i] + 1, int(dati[v][1][i] * 1.5))))
+                    nota = "  <- troppo corto"
+                elif troppo or poco:
                     if contati and not (n["caduti"] + m["caduti"] > o.partite * 0.5 and troppo):
                         for i in contati:
                             q = dati[v][1][i]
@@ -130,10 +146,17 @@ def main():
                     else:
                         dati[v][3] += -1 if troppo else 1
                     nota = "  <- troppo difficile" if troppo else "  <- troppo facile"
+                if nota:
+                    corretti.append(v)
                 print("%3d %-26s %s %-9s novizio %3d%% medio %3d%% cad %2d/%2d  sec %s  stelle %s%s" % (v, righe[v - 1][0], righe[v - 1][1], n["chiesti"], vn * 100, vm * 100,
                       n["caduti"], m["caduti"], "%2d-%2d" % (min(sec), max(sec)) if sec else "--", dati[v][2], nota))
         scrivi(o.prog, testo, dati)
-        print("fase %s: %d voli" % (fase, len(voli)))
+        print("fase %s: %d voli" % (fase, len(voli)), flush=True)
+        if fase == "prova":
+            voli = corretti
+            print("corretti:", *voli)
+            if not voli:
+                break
 
 
 main()

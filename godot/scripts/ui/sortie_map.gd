@@ -41,6 +41,7 @@ var _t := 0.0
 var _plane: SpriteLibrary.Entry
 var _backs: Dictionary[int, Texture2D] = {}
 var _clouds: Array[Texture2D] = []
+var _faces: Dictionary[StringName, Texture2D] = {}
 
 
 func _ready() -> void:
@@ -223,6 +224,8 @@ func _draw() -> void:
 	for s in range(first, last + 1):
 		_draw_name(s)
 	for id: int in seen:
+		_draw_prize(id)
+	for id: int in seen:
 		if id != selected:
 			_pin(id, next)
 	if selected in seen:
@@ -357,6 +360,33 @@ func _pin(id: int, next: int) -> void:
 	UiStyle.text(self, UiStyle.BOLD, p + Vector2(0.0, 18.0), str(id), 50 if id < 100 else 42, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
 	if stars > 0:
 		StarRow.paint(self, p + Vector2(0.0, r + 12.0), stars, 32.0)
+
+
+## Il pilota che porta il suo aereo vincendo questo volo, &"" se nessuno o se è già in squadra.
+func prize(id: int) -> StringName:
+	var who := Garage.unlocked_by(id)
+	return &"" if who == &"" or Profile.can_fly(who) else who
+
+
+## Il premio accanto a un volo: il ritratto del pilota in una cornice d'ottone, dalla parte dove c'è più posto.
+func _draw_prize(id: int) -> void:
+	var who := prize(id)
+	if who == &"":
+		return
+	var p := pin_at(id)
+	var side := -1.0 if p.x > _left() + _width() * 0.5 else 1.0
+	var box := Vector2(132.0, 99.0)
+	var at := p + Vector2(side * (PIN + 30.0 + box.x / 2.0), -8.0)
+	var r := Rect2(at - box / 2.0, box)
+	draw_rect(Rect2(r.position + Vector2(4.0, 9.0), box).grow(6.0), Color(UiStyle.NAVY, 0.5))
+	draw_line(p + Vector2(side * PIN, 0.0), Vector2(at.x, p.y), UiStyle.BRASS, 6.0)
+	draw_rect(r.grow(6.0), UiStyle.BRASS)
+	draw_rect(r.grow(2.0), UiStyle.NAVY)
+	if not _faces.has(who):
+		_faces[who] = load(PilotCell.FACE % who)
+	draw_texture_rect(_faces[who], r, false)
+	UiStyle.shade(self, Rect2(r.position + Vector2(0.0, box.y * 0.5), Vector2(box.x, box.y * 0.5)), Color(UiStyle.NAVY, 0.0), Color(UiStyle.NAVY, 0.9))
+	UiStyle.text(self, UiStyle.BOLD, Vector2(at.x, r.end.y - 9.0), "NEW PLANE", 23, UiStyle.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 6)
 
 
 func _icon(id: StringName, at: Vector2, side: float, color: Color) -> void:

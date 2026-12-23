@@ -19,6 +19,7 @@ var _title: Label
 var _stars: StarRow
 var _best: Label
 var _rule: Label
+var _prize: Label
 var _next: Label
 var _menu: VBoxContainer
 var _go: UiButton
@@ -82,6 +83,9 @@ func _build_card() -> void:
 	_rule = label("", &"InkSmallLabel")
 	_rule.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	c.add_child(_rule)
+	_prize = label("", &"InkSmallLabel")
+	_prize.add_theme_color_override(&"font_color", TIER_COLORS[0])
+	c.add_child(_prize)
 	var facts := row(18)
 	_stars = StarRow.create(0, 56.0)
 	facts.add_child(_stars)
@@ -137,6 +141,10 @@ func _show(at_once: bool) -> void:
 	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.title, 840.0 if not wide else 760.0, 72))
 	_rule.text = Sorties.RULES.get(goal.rule, "")
 	_rule.visible = goal.rule != &""
+	var who := _map.prize(sortie)
+	_prize.visible = who != &""
+	if who != &"":
+		_prize.text = "WIN IT TO GET THE %s" % Campaign.pilot(who).plane_name
 	_stars.lit = stars
 	_next.text = goal.next_star(stars)
 	_best.text = "BEST  %s" % K.fmt_int(best) if best > 0 else ""

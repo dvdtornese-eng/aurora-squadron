@@ -21,10 +21,27 @@ static func create(sprite: StringName) -> FlightView:
 
 
 func _ready() -> void:
+	_dress()
+	ExtraPack.mounted.connect(_dress.unbind(1))
+	if Garage.painted(Profile.setup_of(_pilot())):
+		ExtraPack.hurry(PaintJob.pack_of(_sprite))
 	if not _find():
 		ExtraPack.mounted.connect(_find.unbind(1))
 		if ExtraPack.ON_DEMAND.has(_sprite):
 			ExtraPack.hurry(_sprite)
+
+
+## La vernice dell'officina, quando la sua mappa è arrivata.
+func _dress() -> void:
+	if material == null:
+		material = PaintJob.material(_sprite, Profile.setup_of(_pilot()), "flight", true)
+
+
+func _pilot() -> StringName:
+	for id in Campaign.PILOT_IDS:
+		if Campaign.pilot(id).sprite == _sprite:
+			return id
+	return &""
 
 
 func _find() -> bool:

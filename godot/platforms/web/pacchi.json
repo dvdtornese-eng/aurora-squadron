@@ -7,6 +7,66 @@
 		"assets/audio/musica/*",
 		"assets/audio/effetti/*.ogg"
 	],
+	"paint_wildcat": [
+		"assets/paint/wildcat.webp",
+		"assets/paint/wildcat_*"
+	],
+	"paint_folgore": [
+		"assets/paint/folgore.webp",
+		"assets/paint/folgore_*"
+	],
+	"paint_dauntless": [
+		"assets/paint/dauntless.webp",
+		"assets/paint/dauntless_*"
+	],
+	"paint_lightning": [
+		"assets/paint/lightning.webp",
+		"assets/paint/lightning_*"
+	],
+	"paint_airacobra": [
+		"assets/paint/airacobra.webp",
+		"assets/paint/airacobra_*"
+	],
+	"paint_devastator": [
+		"assets/paint/devastator.webp",
+		"assets/paint/devastator_*"
+	],
+	"paint_spitfire": [
+		"assets/paint/spitfire.webp",
+		"assets/paint/spitfire_*"
+	],
+	"paint_shinden": [
+		"assets/paint/shinden.webp",
+		"assets/paint/shinden_*"
+	],
+	"paint_warhawk": [
+		"assets/paint/warhawk.webp",
+		"assets/paint/warhawk_*"
+	],
+	"paint_flyingfish": [
+		"assets/paint/flyingfish.webp",
+		"assets/paint/flyingfish_*"
+	],
+	"paint_crescent": [
+		"assets/paint/crescent.webp",
+		"assets/paint/crescent_*"
+	],
+	"paint_pfeil": [
+		"assets/paint/pfeil.webp",
+		"assets/paint/pfeil_*"
+	],
+	"paint_sturmovik": [
+		"assets/paint/sturmovik.webp",
+		"assets/paint/sturmovik_*"
+	],
+	"paint_hurricane": [
+		"assets/paint/hurricane.webp",
+		"assets/paint/hurricane_*"
+	],
+	"paint_dewoitine": [
+		"assets/paint/dewoitine.webp",
+		"assets/paint/dewoitine_*"
+	],
 	"spitfire": [
 		"assets/aircraft/spitfire*",
 		"assets/hangar/spitfire_*",
@@ -73,6 +133,7 @@
 		"assets/ui/art/flight/lightning.*"
 	],
 	"saga": [
+		"assets/ui/art/hangar_faces/*",
 		"assets/ui/saga/place_01.*",
 		"assets/ui/saga/place_02.*",
 		"assets/ui/saga/place_03.*",

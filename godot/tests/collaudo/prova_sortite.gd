@@ -164,7 +164,7 @@ func _bersagli() -> void:
 			var quanti := k.amount
 			match k.kind:
 				Sorties.Goal.SQUADS: quanti = arrivati.squadriglie.size()
-				Sorties.Goal.COINS: quanti = ceili(arrivati.monete.size() / 0.55)      # le squadriglie abbattute ne lasciano altre: chi non ne abbatte ne trova più di metà
+				Sorties.Goal.COINS: quanti = ceili(arrivati.monete.size() / 0.45)      # le squadriglie abbattute ne lasciano altre: chi non ne abbatte ne trova quasi metà
 				Sorties.Goal.PRISONERS: quanti = arrivati.gabbie
 				Sorties.Goal.ROCKS: quanti = arrivati.massi
 				Sorties.Goal.ANY: quanti = arrivati.tutti

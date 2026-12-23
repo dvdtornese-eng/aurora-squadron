@@ -24,6 +24,7 @@ Image.MAX_IMAGE_PIXELS = None
 # Prima regola che corrisponde: percorso, scala, qualità del colore, qualità della trasparenza. None: si ricomprime senza perdita.
 REGOLE = [
     ("*_n.*", 1, None, None),                                   # rilievo per le luci: dati, non colori
+    ("assets/paint/*", 1, None, None),                          # mappe di vernice: punti del modello, non colori
     ("assets/enemies/sea/wake_noise.png", 1, 95, 80),
     ("assets/effects/flipbook_motion.png", 0.5, None, None),    # spostamenti, non colori
     ("assets/environments/levels/*/map_?.webp", 1, 88, 70),     # coste, quote e boschi: sotto, l'errore cresce; sopra, solo il peso

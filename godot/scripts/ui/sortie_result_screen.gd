@@ -65,6 +65,14 @@ func _build_report(goal: Sorties.Plan) -> void:
 	if args.won:
 		_line(c, "Best", K.fmt_int(Profile.sortie_best.get(args.sortie, 0)) + (" · NEW" if args.record else ""))
 	_line(c, "Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())])
+	if int(args.get("grade_up", 0)) > 0:      # un grado nuovo apre pezzi in officina
+		_line(c, "Promoted", Garage.GRADE_NAMES[int(args.grade_up) - 1].capitalize())
+	var wings := StringName(args.get("wings", ""))
+	if wings != &"":
+		var won := label("NEW PLANE: %s" % Campaign.pilot(wings).plane_name, &"InkLabel")
+		won.add_theme_color_override(&"font_color", Color("a8670f"))
+		won.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, won.text, 800.0, 54))
+		c.add_child(won)
 	c.add_child(label(goal.next_star(args.stars), &"InkSmallLabel"))
 
 
