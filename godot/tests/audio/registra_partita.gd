@@ -1,6 +1,7 @@
 extends "res://tests/prova_visiva.gd"
 ## Registra l'audio di una partita vera giocata dal pilota automatico, un file per bus, in user://mix/.
 ## Uso: godot --headless --audio-driver Dummy --path . --script res://tests/audio/registra_partita.gd -- quadro=1 secondi=90 [salto=0.5] [boss]
+## Con arma=laser (o flame, tesla, rockets, wings) si vola sempre con quell'arma, con mossa=8 il pilota lancia la sua mossa ogni 8 secondi.
 
 const REGISTRATI: Array[StringName] = [&"Master", &"Musica", &"Effetti", &"Interfaccia"]
 
@@ -23,6 +24,12 @@ func _initialize() -> void:
 func _process(delta: float) -> bool:
 	super._process(delta)
 	_passati += delta
+	var sim: Sim = _game().sim if _started else null
+	if sim != null and _opt.has("arma") and sim.weapon == &"" and sim.playing:
+		Arsenal.take(sim, StringName(_opt["arma"]))
+	if sim != null and _opt.has("mossa") and fmod(_passati, float(_opt["mossa"])) < delta:
+		sim.charge = 1.0
+		Specials.use(sim)
 	if _passati < float(String(_opt["secondi"])):
 		return false
 	DirAccess.make_dir_recursive_absolute("user://mix")

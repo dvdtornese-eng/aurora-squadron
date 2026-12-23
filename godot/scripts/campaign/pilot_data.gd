@@ -38,6 +38,9 @@ extends Resource
 @export var shield_mult := 1.0
 @export var boost_mult := 1.0
 @export var combo_mult := 1.0
+## La mossa speciale: un nome di `Specials.KINDS`, e come la chiama questo pilota.
+@export var special: StringName = &"strike"
+@export var special_name := "SKY SQUADRON"
 @export_group("Abilità")
 ## Secondi senza danni per riavere un punto di corazza, fino a quella di partenza. 0 = mai. Le regole di tutte: `Perks`.
 @export var regen := 0.0

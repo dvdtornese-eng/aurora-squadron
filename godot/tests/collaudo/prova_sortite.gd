@@ -416,6 +416,9 @@ func _svolte() -> void:
 	var t := _fino_a(s, func() -> bool: return s.twist.kind == &"")
 	_regola(t > 8.0 and t < 50.0 and s.phase == Sim.Phase.RUN, "poi si torna al passo di prima", snappedf(t, 0.1))
 	s = _con(Twist.JAM)
+	s.crate_t = INF      # qui si contano le mitragliatrici: una cassa d'armi le zittirebbe
+	Arsenal.drop_weapon(s)
+	s.pickups.clear()
 	_regola(s.missile_stock >= Twist.JAM_MISSILES, "Con le mitragliatrici ferme arrivano missili", s.missile_stock)
 	var colpi := [0]
 	s.player_fired.connect(func(_g: int) -> void: colpi[0] += 1)
@@ -462,6 +465,7 @@ func _asso() -> void:
 	for id in Sorties.ORDER.filter(func(n: int) -> bool: return Sorties.goal(n).has(Sorties.Goal.ACE)):
 		for abbattuto: bool in [true, false]:
 			var s := _sim(id)
+			s.crate_t = INF      # l'asso che se ne va non lo deve abbattere un'arma raccolta per caso
 			var visti: Array[Enemy] = []
 			var uscite: Array[bool] = []
 			s.ace_arrived.connect(func(e: Enemy) -> void: visti.append(e))

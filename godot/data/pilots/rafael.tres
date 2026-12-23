@@ -25,3 +25,5 @@ hit_radius = 6.4
 start_missiles = 5
 max_missiles = 8
 stats = PackedInt32Array(3, 3, 5, 4)
+special = &"swarm"
+special_name = "CARNIVAL"
