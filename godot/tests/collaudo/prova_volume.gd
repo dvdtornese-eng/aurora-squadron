@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/collaudo/prova_volume.gd
 
 const FOLDERS: Array[String] = ["enemies/raiders", "enemies/mutation", "enemies/machines", "enemies/invasion", "enemies/rescue",
-	"enemies/ground", "enemies/sea", "enemies/rocks", "bosses", "zombies"]
+	"enemies/ground", "enemies/sea", "enemies/rocks", "bosses", "zombies", "effects/armory"]
 ## Parte del contorno che guarda dritta verso chi gioca: oltre, è un ritaglio di cartone.
 const TOP := 0.45
 ## Non sono masse: relitti schiacciati, bagliori, pale sfocate, raggi, la striscia dei cingoli, le sagome sott'acqua

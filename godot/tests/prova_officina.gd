@@ -65,11 +65,11 @@ func _fleet() -> void:
 	_check(open == [&"vega", &"marco", &"kofi"], "chi comincia ha tre aerei %s" % [open])
 	_profile.select_pilot(&"sora")
 	_check(_profile.pilot == &"vega", "un aereo chiuso non si sceglie")
-	for i in 5:
-		_profile.sortie_stars[i + 1] = 1
-	_check(_profile.can_fly(&"zyx") and not _profile.can_fly(&"aiko"), "al quinto volo vinto si apre il quarto aereo, non il quinto")
+	for n in range(1, 3):
+		_profile.sortie_stars[Sorties.at(n)] = 1
+	_check(_profile.can_fly(&"zyx") and not _profile.can_fly(&"aiko"), "al secondo quadro vinto si apre il quarto aereo, non il quinto")
 	var needs := Campaign.PILOT_IDS.map(func(id: StringName) -> int: return Garage.fleet_need(id))
-	_check(needs == [0, 0, 0, 5, 10, 20, 35, 50, 65, 80, 100, 120, 140, 160, 180], "le soglie sono quelle concordate con la campagna %s" % [needs])
+	_check(needs == [0, 0, 0, 2, 4, 7, 10, 14, 18, 22, 26, 30, 35, 40, 45], "le soglie sono quelle concordate con la campagna %s" % [needs])
 
 
 func _old_save() -> void:

@@ -3,6 +3,10 @@ extends RefCounted
 ## Armi, colpi, punteggio, combo, monete e bonus.
 
 const Kind := Enemy.Kind
+## Riga sotto la striscia di punti e obiettivo: più su i nemici non si vedono e i colpi del giocatore non arrivano.
+const REACH_TOP := 96.0
+## Nei capitoli la striscia è più bassa: ordini e ondate non ci sono.
+const REACH_SHORT := 60.0
 ## Forza delle ondate di bomba dopo la prima, e dopo quanto arrivano.
 const ECHO := 0.7
 const ECHO_AFTER := 0.75
@@ -35,7 +39,7 @@ static func _bonus(s: Sim, e: Enemy, label: String, points: int, lift: float, co
 static func hit_enemy(s: Sim, e: Enemy, damage: float) -> void:
 	if e.dead or e.gone or e.under or e.x < -100.0:
 		return
-	e.hp -= damage * weight(s, e)
+	e.hp -= damage * weight(s, e) / s.hide
 	e.flash = 0.06
 	if e.hp <= 0.0:
 		kill_enemy(s, e)
@@ -52,7 +56,10 @@ static func kill_enemy(s: Sim, e: Enemy) -> void:
 	s.kills += 1
 	s.director.enemy_killed(s, e)
 	score(s, e.points, e.x, e.y)
+	Specials.killed(s, e)
 	s.enemy_destroyed.emit(e)
+	if e.ace:
+		s.ace_left.emit(e, true)
 	if e.kind == Enemy.Kind.ROCK and e.heavy:
 		Spawner.split_rock(s, e)
 	var squad_done := false
@@ -100,6 +107,7 @@ static func hurt_player(s: Sim) -> void:
 	s.multiplier = 1.0
 	s.director.stress += 1.0
 	s.lives -= 1
+	s.hits += 1
 	s.inv = 2.2
 	s.hurt_t = 0.5
 	Perks.hurt(s)
@@ -113,9 +121,12 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	var gun := s.gun_level()
 	var p := s.player
 	s.gun_cd -= dt
-	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
+	if s.twist.kind == Twist.JAM:
+		s.gun_cd = maxf(s.gun_cd, 0.0)
+		return
+	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR and not Arsenal.replaces_gun(s):
 		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
-		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s))
+		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s) * Specials.tempo(s))
 		s.player_shots.append_array(s.gun.burst(p.x, p.y - 20.0, gun, s.pilot.damage))
 		s.player_fired.emit(gun)
 	# Dal quarto livello partono da soli anche razzi leggeri a ricerca.
@@ -193,7 +204,7 @@ static func _find_target(s: Sim, m: Missile) -> void:
 	var best := INF
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:
-			if e.dead or e.gone or e.under or e.y < 14.0 or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
+			if e.dead or e.gone or e.under or e.y < maxf(14.0, reach(s) - 10.0) or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
 				continue
 			var d := from.distance_to(Vector2(e.x, e.y)) - (60.0 if e.kind == Kind.BOMBER or e.kind == Kind.HELI else 0.0)
 			if d < best:
@@ -232,6 +243,9 @@ static func step_missiles(s: Sim, dt: float) -> void:
 
 static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 	m.t += dt
+	if m.heavy:
+		_step_rocket(s, m, dt)
+		return
 	var valid := (m.enemy != null and not m.enemy.dead and not m.enemy.gone) or (m.part != null and m.part.alive and s.boss != null) \
 			or (m.boss != null and s.boss == m.boss)
 	if not valid:
@@ -261,6 +275,28 @@ static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 		m.done = true
 		s.explosion.emit(Vector2(m.x, m.y), 0.7, Sim.Blast.MISSILE)
 	if m.t > (2.2 if m.mini else 3.0) or m.y < -40.0 or m.y > s.field_h + 40.0 or m.x < -40.0 or m.x > K.W + 40.0:
+		m.done = true
+
+
+## Un razzo pesante tira dritto, accelera e scoppia sul primo che tocca.
+static func _step_rocket(s: Sim, m: Missile, dt: float) -> void:
+	m.speed = minf(560.0, m.speed + 800.0 * dt)
+	m.vy = -m.speed
+	m.x += m.vx * dt
+	m.y += m.vy * dt
+	var at := Vector2(m.x, m.y)
+	for e in Arsenal.targets(s):
+		if absf(m.x - e.x) < e.r + 5.0 and absf(m.y - e.y) < e.r + 8.0:
+			m.done = true
+			break
+	for mark in Arsenal.boss_marks(s):
+		if not m.done and at.distance_to(mark) < 22.0:
+			m.done = true
+	if not m.done and s.boss != null and s.boss.phase == Boss.Phase.FIGHT and absf(m.x - s.boss.x) < s.boss.core_r and m.y <= s.boss.y + s.boss.core_y:
+		m.done = true
+	if m.done:
+		Arsenal.burst(s, at)
+	elif m.y < maxf(-40.0, reach(s)):
 		m.done = true
 
 
@@ -297,6 +333,13 @@ static func bend_shots(s: Sim, dt: float) -> void:
 		b.vy = way.y
 
 
+## Fin dove arrivano i colpi del giocatore: sotto gli strumenti in alto, così nessuno cade dove non lo si vede. I boss si colpiscono ovunque.
+static func reach(s: Sim) -> float:
+	if s.boss != null:
+		return -20.0
+	return REACH_TOP if s.sortie != null or s.survival != null else REACH_SHORT
+
+
 ## Colpi del giocatore contro nemici e boss. Le collisioni si calcolano qui e non con Area2D:
 ## centinaia di proiettili semplici costano meno come confronti diretti e restano identici a ogni partita.
 static func resolve_player_shots(s: Sim) -> void:
@@ -307,8 +350,11 @@ static func resolve_player_shots(s: Sim) -> void:
 		for e in list:
 			if not e.dead and not e.gone and not e.under and e.y >= 8.0 and e.y < s.field_h + 40.0:
 				targets.append(e)
+	var end := reach(s)
 	var kept := 0
 	for b in s.player_shots:
+		if b.y <= end:
+			continue
 		for e in targets:
 			# un tentacolo si colpisce su tutto il braccio, gli altri nel loro riquadro
 			var on := TentacleAI.touches(e, Vector2(b.x, b.y), b.r) if e.kind == Kind.TENTACLE \
@@ -374,10 +420,8 @@ static func step_coins(s: Sim, dt: float) -> void:
 		if s.playing and d < 16.0:
 			c.taken = true
 			s.coin_count += 1
-			var v := s.add_points(10.0 * s.level * s.multiplier)
+			s.pop_coins(s.add_points(10.0 * s.level * s.multiplier))
 			s.coin_picked.emit(Vector2(c.x, c.y))
-			if s.rng.randf() < 0.35:
-				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)
 		if not c.taken and c.t < c.life and c.y < s.field_h + 20.0:
 			s.coins[kept] = c
 			kept += 1
@@ -428,6 +472,12 @@ static func step_pickups(s: Sim, dt: float) -> void:
 
 
 static func _take(s: Sim, it: Pickup) -> void:
+	var found := Arsenal.weapon_of(it.kind)
+	if found != &"":
+		Arsenal.take(s, found)
+		s.pop(it.x, it.y, Arsenal.NAMES[found] + "!", Arsenal.COLORS[found], 17, 1.3)
+		s.pickup_taken.emit(it)
+		return
 	if s.survival != null and s.survival.take(s, it):
 		s.pickup_taken.emit(it)
 		return

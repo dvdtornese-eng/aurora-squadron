@@ -6,7 +6,11 @@ signal changed
 
 const PATH := "user://profile.json"
 ## 2: i primati dei quadri sono i punti del solo quadro (prima era il totale della partita).
-const VERSION := 2
+## 3: la campagna ha pochi quadri per posto, con numeri nuovi (`Sorties`); prima erano dieci voli brevi per posto, numerati da 1.
+const VERSION := 3
+## I posti nell'ordine in cui erano numerati i voli fino alla versione 2.
+const OLD_PLACES: Array[int] = [1, 2, 21, 12, 3, 4, 5, 13, 22, 6, 7, 23, 8, 14, 9, 10, 24, 25, 15, 11, 26, 27]
+const OLD_PER_PLACE := 10
 const NO_SURVIVAL := {"wave": 0, "score": 0, "kills": 0, "runs": 0}
 const RUN_NUMBERS: Array[String] = ["score", "distance", "gun", "stage", "combo", "coins"]
 const CHECKPOINT_NUMBERS: Array[String] = ["points", "distance", "bombs", "missiles", "coins", "combo"]
@@ -38,9 +42,13 @@ var top_runs: Array[Dictionary] = []
 var checkpoint: Dictionary = {}
 ## Primati della modalità a ondate, separati da quelli della campagna: ondata più alta, punti, zombie abbattuti in tutto, partite.
 var survival := NO_SURVIVAL.duplicate()
-## Sortite, a parte anche queste: { sortita: stelle da 1 a 3 } e { sortita: punti }. Non scendono mai.
+## Quadri della campagna, a parte anche questi: { quadro: stelle da 1 a 3 } e { quadro: punti }. Non scendono mai.
 var sortie_stars: Dictionary[int, int] = {}
 var sortie_best: Dictionary[int, int] = {}
+## Che cosa ha imparato `Pacer` di chi gioca, per ogni difficoltà scelta.
+var pace: Dictionary[StringName, Dictionary] = {}
+## Le scene fra i luoghi già viste (`SceneBook`): ognuna parte da sola una volta.
+var scenes_seen: Array[StringName] = []
 ## Punti fatti in tutta la carriera, in ogni modalità: da qui il grado dell'officina.
 var career := 0
 ## Vero per chi aveva già un salvataggio quando gli aerei erano tutti aperti: li tiene.
@@ -100,8 +108,21 @@ func load_from(path: String) -> void:
 	if waves is Dictionary:
 		for key: String in survival:
 			survival[key] = _count(waves, key)
-	sortie_stars = _per_sortie(d.get("sortie_stars"), 3)
-	sortie_best = _per_sortie(d.get("sortie_best"))
+	var old_flights := _count(d, "version") < 3
+	sortie_stars = _stars_before_3(d.get("sortie_stars")) if old_flights else _per_sortie(d.get("sortie_stars"), 3)
+	sortie_best = _per_sortie(null if old_flights else d.get("sortie_best"))
+	scenes_seen.clear()
+	var seen: Variant = d.get("scenes_seen")
+	if seen is Array:
+		for scene in SceneBook.all():
+			if String(scene) in seen:
+				scenes_seen.append(scene)
+	pace.clear()
+	var learnt: Variant = d.get("pace")
+	if learnt is Dictionary:
+		for id in Difficulty.IDS:
+			if learnt.get(String(id)) is Dictionary:
+				pace[id] = Pacer.clean(learnt[String(id)])
 	garage.clear()
 	var setups: Variant = d.get("garage")
 	if setups is Dictionary:
@@ -121,8 +142,9 @@ func load_from(path: String) -> void:
 		for points: int in stage_best.values():
 			by_stage += points
 		var by_sortie := 0
-		for points: int in sortie_best.values():
-			by_sortie += points
+		if d.get("sortie_best") is Dictionary:
+			for key: String in d.sortie_best:
+				by_sortie += _count(d.sortie_best, key)
 		career = maxi(logged, by_stage) + by_sortie + int(survival.score)
 	if not can_fly(pilot):
 		pilot = &"vega"
@@ -143,7 +165,7 @@ func save() -> void:
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
 		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
-		"sortie_stars": sortie_stars, "sortie_best": sortie_best,
+		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "pace": pace, "scenes_seen": scenes_seen,
 		"career": career, "fleet": "all" if fleet_all else "earned", "garage": garage,
 	}, "\t")
 	var tmp := _path + ".tmp"
@@ -277,6 +299,22 @@ func record_sortie(id: int, stars: int, points: int) -> int:
 	return maxi(0, stars - had)
 
 
+func see_scene(scene: StringName) -> void:
+	if scene not in scenes_seen:
+		scenes_seen.append(scene)
+		save()
+
+
+## Di quanti gradi spostare la campagna per chi gioca, alla difficoltà scelta.
+func pace_offset() -> float:
+	return pace.get(difficulty, {}).get("offset", 0.0)
+
+
+## Un quadro è finito: il gioco impara da com'è andato. Il salvataggio lo fa chi chiama, insieme alle stelle.
+func learn_pace(n: int, won: bool, grade_got: float) -> void:
+	pace[difficulty] = Pacer.learn(pace.get(difficulty, {}), n, won, grade_got)
+
+
 ## La prima è sempre aperta, ogni altra si apre vincendo quella prima sulla mappa. Una già vinta non si richiude mai.
 func sortie_open(id: int) -> bool:
 	if everything_open:
@@ -297,7 +335,7 @@ func sortie_total() -> int:
 	return sortie_stars.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
-## Quanti voli diversi della campagna lunga sono stati vinti: apre gli aerei e l'officina (docs/SPECIFICA.md, «Il contratto»).
+## Quanti quadri diversi della campagna sono stati vinti: apre gli aerei e l'officina (docs/SPECIFICA.md, «Il contratto»).
 func missions_cleared() -> int:
 	return sortie_stars.size()
 
@@ -396,12 +434,29 @@ static func _per_stage(from: Variant) -> Dictionary[int, int]:
 	return out
 
 
-## Un numero per sortita, senza le voci rovinate.
+## Le vittorie di prima della versione 3 nei quadri di oggi: chi aveva vinto metà dei voli di un posto ne trova vinta la prima metà, con una stella.
+static func _stars_before_3(from: Variant) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	if not from is Dictionary:
+		return out
+	var won: Dictionary[int, int] = {}
+	for k: String in from:
+		var block := (int(k) - 1) / OLD_PER_PLACE
+		if int(k) >= 1 and block < OLD_PLACES.size() and _count(from, k) > 0:
+			won[OLD_PLACES[block]] = won.get(OLD_PLACES[block], 0) + 1
+	for place in won:
+		var flights := Sorties.of_place(place)
+		for i in ceili(won[place] * flights.size() / float(OLD_PER_PLACE)):
+			out[flights[i]] = 1
+	return out
+
+
+## Un numero per quadro della campagna, senza le voci rovinate.
 static func _per_sortie(from: Variant, most := 1 << 40) -> Dictionary[int, int]:
 	var out: Dictionary[int, int] = {}
 	if from is Dictionary:
 		for k: String in from:
-			if int(k) >= 1 and int(k) <= Sorties.COUNT and _count(from, k) > 0:
+			if Sorties.has(int(k)) and _count(from, k) > 0:
 				out[int(k)] = mini(_count(from, k), most)
 	return out
 

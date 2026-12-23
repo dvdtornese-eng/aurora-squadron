@@ -21,8 +21,31 @@ const NAMES := {
 const TINTS := [Color("8fd06a"), Color("f07a63"), Color("7fbcf0"), Color("f6c94f")]
 
 
+static var _pad := -1
+static var _family := Family.XBOX
+
+
+## I pulsanti da disegnare. Il nome si chiede una volta per controller: `forget` quando se ne collega un altro.
 static func family() -> Family:
-	var n := Input.get_joy_name(Bindings.pad).to_lower()
+	if _pad != Bindings.pad:
+		_pad = Bindings.pad
+		_family = family_of(_pad_name(_pad))
+	return _family
+
+
+static func forget() -> void:
+	_pad = -1
+
+
+static func _pad_name(pad: int) -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.get_interface("auroraDisplay").padName(pad))
+	return Input.get_joy_name(pad)
+
+
+## Di che famiglia è un controller, dal nome che dà di sé.
+static func family_of(words: String) -> Family:
+	var n := words.to_lower()
 	for w: String in ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony", "054c"]:
 		if n.contains(w):
 			return Family.PLAYSTATION

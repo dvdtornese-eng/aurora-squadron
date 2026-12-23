@@ -186,7 +186,7 @@ func _interfaccia_e_catalogo() -> void:
 			and not AudioServer.is_bus_effect_enabled(musica_bus, 0), "passa-basso spento sulla Musica")
 	var comp := AudioServer.get_bus_effect(musica_bus, 1) as AudioEffectCompressor
 	_ok(comp != null and comp.sidechain == &"Esplosioni", "compressore con sidechain Esplosioni")
-	_ok(audio.catalogo.eventi.size() == 90, "90 eventi in catalogo (%d)" % audio.catalogo.eventi.size())
+	_ok(audio.catalogo.eventi.size() == 111, "111 eventi in catalogo (%d)" % audio.catalogo.eventi.size())
 	var senza: PackedStringArray = []
 	for e: Catalogo.Evento in audio.catalogo.eventi.values():
 		if e.varianti.is_empty():

@@ -19,6 +19,7 @@ var sim: Sim
 @onready var pause_button: HudButton = $Pause
 @onready var bomb_button: HudButton = $Bomb
 @onready var missile_button: HudButton = $Missiles
+@onready var special_button: HudButton = $Special
 @onready var fps: Label = $Fps
 
 var _edge := 0.0
@@ -49,7 +50,7 @@ func bind(s: Sim) -> void:
 
 
 func button_at(at: Vector2) -> bool:
-	return [pause_button, bomb_button, missile_button, tutorial.skip].any(func(b: HudButton) -> bool: return b.is_visible_in_tree() and b.get_global_rect().has_point(at))
+	return [pause_button, bomb_button, missile_button, special_button, tutorial.skip].any(func(b: HudButton) -> bool: return b.is_visible_in_tree() and b.get_global_rect().has_point(at))
 
 
 func _on_setting(key: StringName) -> void:
@@ -60,17 +61,20 @@ func _on_setting(key: StringName) -> void:
 func arrange() -> void:
 	if not is_node_ready() or size.x < 1.0:
 		return
-	var area := ui.safe_area() if ui != null else Rect2(Vector2.ZERO, size)
+	var area := ui.page_area() if ui != null else Rect2(Vector2.ZERO, size)
 	var c := size.x / 2.0
+	var field := FIELD / scale.x      # sul telefono in orizzontale gli strumenti sono ingranditi, il campo no
 	# Sugli schermi larghi gli strumenti stanno di fianco al campo, non sopra.
-	var left := maxf(area.position.x, c - FIELD / 2.0 - 430.0) + 34.0
-	var right := minf(area.end.x, c + FIELD / 2.0 + 430.0) - 34.0
+	var left := maxf(area.position.x, c - field / 2.0 - 430.0) + 34.0
+	var right := minf(area.end.x, c + field / 2.0 + 430.0) - 34.0
 	var top := area.position.y + 22.0
 	gauges.left = left
 	gauges.right = right
 	gauges.centre = c
 	gauges.top = top
 	pops.top = top
+	pops.gauges = gauges
+	pops.radio = radio
 	objective.centre = c
 	objective.top = top
 	sortie.centre = c
@@ -80,8 +84,10 @@ func arrange() -> void:
 	cards.card_at = Vector2(left - 6.0, top + 290.0)
 	radio.left = left - 6.0
 	radio.top = top + 286.0
-	radio.margin = c - FIELD / 2.0 - radio.left - 20.0
-	tutorial.centre = c
+	radio.margin = c - field / 2.0 - radio.left - 20.0
+	# Di lato c'è posto: il cartello dell'addestramento sta fuori dal campo, dove non copre gli aerei che entrano.
+	var beside := area.end.x - (c + field / 2.0) >= HudTutorial.WIDTH + 60.0
+	tutorial.centre = c + field / 2.0 + 30.0 + HudTutorial.WIDTH / 2.0 if beside else c
 	tutorial.y = top + 170.0
 	pause_button.size = Vector2(124, 124)
 	pause_button.position = Vector2(right - 116.0, top - 8.0)
@@ -92,6 +98,9 @@ func arrange() -> void:
 	for pair: Array in [[bomb_button, b if Settings.left_handed else a], [missile_button, a if Settings.left_handed else b]]:
 		pair[0].size = Vector2(big, big)
 		pair[0].position = pair[1]
+	# La mossa speciale sta sopra i missili, dallo stesso lato: è il pollice che non guida.
+	special_button.size = Vector2(big, big)
+	special_button.position = missile_button.position - Vector2(0.0, big + 74.0)
 	fps.visible = Settings.show_fps
 	fps.position = Vector2(c - 100.0, area.end.y - 50.0)
 	update_hints()
@@ -103,6 +112,7 @@ func update_hints() -> void:
 	tutorial.device = ui.device
 	bomb_button.hint = [Glyph.MOUSE_RIGHT, null, Bindings.key_name(&"bomb"), Bindings.button(&"bomb")][ui.device]
 	missile_button.hint = [Glyph.MOUSE_LEFT, null, Bindings.key_name(&"missiles"), Bindings.button(&"missiles")][ui.device]
+	special_button.hint = [null, null, Bindings.key_name(&"special"), Bindings.button(&"special")][ui.device]
 	tutorial.skip.hint = [null, null, "TAB", JOY_BUTTON_BACK][ui.device]
 
 
@@ -114,6 +124,12 @@ func _process(delta: float) -> void:
 	bomb_button.count = sim.bombs
 	missile_button.maximum = sim.pilot.max_missiles
 	missile_button.count = sim.missile_stock
+	# Durante la mossa l'anello si svuota; piena, il pulsante chiama.
+	var running := sim.special_t > 0.0
+	special_button.charge = sim.special_t / sim.special_time if running else sim.charge
+	special_button.pulse = not running and sim.charge >= 1.0 and sim.playing
+	special_button.tint = sim.pilot.accent
+	special_button.visible = sim.tutorial == null
 	var step := tutorial.step()
 	bomb_button.pulse = step == &"bomb"
 	missile_button.pulse = step == &"missiles"
@@ -126,18 +142,18 @@ func _process(delta: float) -> void:
 ## L'aereo può volare anche negli angoli: il pulsante che lo coprirebbe diventa trasparente.
 func _uncover_plane(delta: float) -> void:
 	var at := get_viewport().get_canvas_transform() * Vector2(sim.player.x, sim.player.y)
-	for b: HudButton in [pause_button, bomb_button, missile_button, tutorial.skip]:
+	for b: HudButton in [pause_button, bomb_button, missile_button, special_button, tutorial.skip]:
 		var over := sim.playing and b.get_global_rect().grow(50.0).has_point(at)
 		b.modulate.a = move_toward(b.modulate.a, 0.3 if over else 1.0, delta * 5.0)
 
 
 ## Fin dove arrivano, dall'alto, gli strumenti a tutta larghezza.
 func strip_end() -> float:
-	return gauges.top + HudGauges.BOSS_END if sim != null and sim.boss != null else 0.0
+	return (gauges.top + HudGauges.BOSS_END) * scale.y if sim != null and sim.boss != null else 0.0
 
 
 func _update_tint(delta: float) -> void:
-	var want := clampf(sim.hurt_t * 2.0, 0.0, 1.0) * 0.85
+	var want := clampf(sim.hurt_t * 2.0, 0.0, 1.0) * 0.62      # si deve sentire, non coprire i colpi in arrivo
 	if sim.playing and sim.lives <= 1 and sim.phase != Sim.Phase.TUTORIAL:
 		want = maxf(want, 0.34 if Settings.reduced_flashes else 0.30 + 0.12 * sin(_t * 4.0))
 	_edge = want if want > _edge else lerpf(_edge, want, 1.0 - exp(-6.0 * delta))

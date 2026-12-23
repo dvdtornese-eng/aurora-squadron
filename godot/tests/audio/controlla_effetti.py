@@ -19,8 +19,8 @@ from scipy import signal
 
 SR = 44100
 CARTELLA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "audio" / "effetti"
-PESO_MASSIMO = 5.6e6  # le quattro famiglie di nemici ne hanno aggiunti 2
-PESO_WEB = 2.4e6  # sul web ogni MB in più è attesa: 1,4 fino al capitolo 1, il resto diviso fra i capitoli e le ondate
+PESO_MASSIMO = 6.9e6  # le quattro famiglie di nemici ne hanno aggiunti 2, armi e mosse 1,3 (quasi tutti WAV: importati pesano un quinto)
+PESO_WEB = 2.5e6  # sul web ogni MB in più è attesa: 1,4 fino al capitolo 1, il resto diviso fra i capitoli e le ondate
 LUNGO = 0.6  # i suoni più lunghi e i cicli sono Ogg, gli altri WAV
 
 # evento: (varianti, sonorità bersaglio, durata minima, durata massima)
@@ -61,6 +61,15 @@ EVENTI = {
     "impatto_carne": (3, -27, 0.1, 0.4), "impatto_scudo": (3, -27, 0.1, 0.4), "impatto_roccia": (3, -27, 0.1, 0.4),
     "roccia": (3, -21, 0.6, 1.2),
     "arma_energia": (4, -21, 0.10, 0.35), "arma_onde": (4, -21, 0.10, 0.35),
+    # ---- armi raccolte, mosse speciali e colpi con più corpo (gen_arsenale.py) ----
+    "arma_laser": (4, -21, 0.2, 0.6), "arma_fiamma": (4, -20, 0.5, 1.0), "arma_sfrigolio": (4, -26, 0.1, 0.4),  # brevi: mai un ronzio
+    "arma_tesla": (5, -22, 0.15, 0.45), "arma_razzo": (3, -18, 0.4, 0.8), "arma_gregari": (4, -23, 0.08, 0.2),
+    "esplosione_razzo": (3, -16, 0.8, 1.5),
+    "arma_presa": (2, -19, 0.6, 1.2), "arma_finita": (1, -21, 0.4, 1.0), "arma_carica_pronta": (1, -19, 0.8, 1.5),
+    "arma_mossa_lance": (1, -15, 2.0, 3.2), "arma_mossa_strike": (1, -16, 2.0, 3.2), "arma_mossa_storm": (1, -15, 2.0, 3.2),
+    "arma_mossa_chrono": (1, -17, 2.0, 3.2), "arma_mossa_swarm": (1, -16, 1.2, 2.0), "arma_mossa_nova": (1, -14, 2.0, 3.2),
+    "arma_mossa_ritorno": (1, -19, 0.6, 1.4), "arma_mossa_fine": (1, -22, 0.4, 1.0), "arma_saetta": (4, -18, 0.3, 0.8),
+    "impatto_tonfo": (4, -23, 0.1, 0.4), "impatto_abbattuto": (4, -17, 0.3, 0.7),
 }
 # ciclo: (sonorità bersaglio, stereo ammesso)
 CICLI = {
@@ -76,7 +85,7 @@ CICLI = {
     "vuoto_ciclo": (-30, True), "lava_ciclo": (-30, True), "cimitero_ciclo": (-30, True),
 }
 # eventi che devono partire subito (colpi ed esplosioni)
-CRESCE = ("passaggio", "picchiata", "raggio_carica", "sferzata")  # questi invece salgono piano dal silenzio
+CRESCE = ("passaggio", "picchiata", "raggio_carica", "sferzata", "arma_mossa_ritorno")  # questi invece salgono piano dal silenzio
 SUBITO = ("arma_", "nemico_", "esplosione_", "bomba_", "impatto_", "giocatore_")
 
 errori: list[str] = []
@@ -150,7 +159,7 @@ def leggi(percorso, ciclo, stereo_ok):
     controlla(bool(np.all(np.abs(x.mean(0)) < 5e-4)), nome, f"componente continua {np.abs(x.mean(0)).max():.5f}")
     if not ciclo:
         a = np.abs(x).max(1)
-        if nome.startswith(SUBITO):
+        if nome.startswith(SUBITO) and not nome.startswith(CRESCE):
             attacco = np.argmax(a >= 0.1 * a.max()) / SR * 1000
             controlla(attacco <= 5, nome, f"attacco dopo {attacco:.1f} ms")
         elif not nome.startswith(CRESCE):

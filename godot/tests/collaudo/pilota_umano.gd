@@ -98,7 +98,7 @@ func _decidi(s: Sim) -> void:
 		if passa < 110.0:
 			vicini.append([passa + t * 40.0, Vector2(b.x, b.y), v, b.r])
 	for e in s.air:
-		if e.dead or e.y < -20.0 or e.born < 0.0 or s.time - e.born < o.ritardo:
+		if e.dead or e.y < -20.0 or e.born < 0.0 or s.time - e.born < o.ritardo or _al_buio(s, e, qui):
 			continue
 		if e.kind == Enemy.Kind.TENTACLE:      # chi guarda evita il cerchio rosso e il braccio alzato
 			if e.stance >= TentacleAI.State.AIM and e.stance <= TentacleAI.State.HOLD or e.stance == TentacleAI.State.RISE and e.stance_t > o.ritardo:
@@ -127,7 +127,7 @@ func _decidi(s: Sim) -> void:
 	var basso := INF
 	for lista: Array[Enemy] in [s.air, s.ground]:
 		for e in lista:
-			if e.dead or e.under or e.y < 10.0 or e.y > qui.y - 50.0:
+			if e.dead or e.under or e.y < 10.0 or e.y > qui.y - 50.0 or _al_buio(s, e, qui):
 				continue
 			var c := absf(e.x - qui.x) + (qui.y - e.y) * 0.25
 			if s.sortie != null and _serve(s, e):
@@ -179,7 +179,7 @@ func _decidi(s: Sim) -> void:
 					costo += 900.0 * (1.2 - g.y / o.avanti)
 				elif gap < 14.0:
 					costo += (14.0 - gap) * 9.0
-		costo += _bruciature(s, qui, va, ta)
+		costo += _bruciature(s, qui, va, ta) + _fulmini(s, c)
 		if costo < meglio:
 			meglio = costo
 			scelta = c
@@ -188,24 +188,38 @@ func _decidi(s: Sim) -> void:
 	# --- armi speciali: la bomba quando si sente chiuso, i missili quando c'è da colpire
 	if s.inv <= 0.0 and s.shield <= 0.0 and s.bombs > 0 and meglio > 450.0 and rng.randf() < (0.5 if s.lives <= 1 else 0.25):
 		s.use_bomb()
-	if s.sortie != null and s.sortie.goal.rule != &"" and s.air.size() + s.ground.size() >= 5 and s.time - _missili_da > 3.0:      # un carico è lì per essere usato
+	if s.twist.kind == Twist.JAM and s.missile_stock > 0 and s.air.size() >= 2 and s.time - _missili_da > 1.6:      # con le mitragliatrici ferme restano quelli
 		_missili_da = s.time
-		if s.sortie.goal.rule == &"bombs":
-			s.use_bomb()
-		elif s.sortie.goal.rule == &"missiles":
-			s.use_missiles()
+		s.use_missiles()
 	var grosso := s.boss != null and s.boss.phase == Boss.Phase.FIGHT
 	for e in s.air:
 		grosso = grosso or (e.max_hp >= 7.0 and e.y > 20.0)
 	if grosso and s.missile_stock > 0 and s.time - _missili_da > 6.0 and rng.randf() < 0.15:
 		_missili_da = s.time
 		s.use_missiles()
+	# la mossa speciale: appena c'è qualcosa che la merita, o per tirarsi fuori da un guaio
+	if s.charge >= 1.0 and (grosso or s.air.size() >= 5 or s.lives <= 1 and s.enemy_shots.size() > 4):
+		s.use_special()
 
 
-## Nei voli con un obiettivo cerca prima quello: chi gioca lo legge sullo schermo.
+## Al buio si vede solo vicino all'aereo; i colpi invece si vedono sempre.
+func _al_buio(s: Sim, e: Enemy, qui: Vector2) -> bool:
+	return s.twist.kind == Twist.DARK and Vector2(e.x, e.y).distance_to(qui) > Twist.SIGHT
+
+
+## Stare nella colonna di luce costa, da quando la si è notata.
+func _fulmini(s: Sim, c: Vector2) -> float:
+	var peggio := 0.0
+	for b in s.twist.bolts:
+		if b.t > o.ritardo and absf(c.x - b.x) < Twist.HALF + s.pilot.hit_radius + 8.0:
+			peggio = 700.0
+	return peggio
+
+
+## Nella campagna cerca prima quello che chiedono gli ordini: chi gioca lo legge sullo schermo.
 func _serve(s: Sim, e: Enemy) -> bool:
-	for t in s.sortie.goal.tasks:
-		if t.kind == Sorties.Goal.DOWN and e.id == t.what and t.left() > 0 or t.kind == Sorties.Goal.ROCKS and e.kind == Enemy.Kind.ROCK \
+	for t: Sorties.Task in s.sortie.goal.orders + [s.sortie.goal.main]:
+		if t.kind == Sorties.Goal.ACE and e.ace or t.kind == Sorties.Goal.DOWN and e.id == t.what and t.left() > 0 or t.kind == Sorties.Goal.ROCKS and e.kind == Enemy.Kind.ROCK \
 				or e.payload > 0 and t.kind in [Sorties.Goal.ESCORT, Sorties.Goal.DEFEND]:
 			return true
 	return false
@@ -218,7 +232,7 @@ func _da_prendere(s: Sim, qui: Vector2) -> Vector2:
 			if c.seen and not c.freed and c.y > 60.0 and c.y < s.field_h - 60.0:
 				return Vector2(c.x, maxf(c.y, 200.0) + 30.0)
 	var meglio := Vector2.INF
-	if s.sortie.goal.tasks[0].kind == Sorties.Goal.COINS:
+	if s.sortie.goal.orders.any(func(t: Sorties.Task) -> bool: return t.kind == Sorties.Goal.COINS and t.left() > 0):
 		for c in s.coins:
 			var qua := Vector2(c.x, c.y)
 			if c.y > 180.0 and c.y < s.field_h - 40.0 and (not meglio.is_finite() or qui.distance_to(qua) < qui.distance_to(meglio)):

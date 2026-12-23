@@ -21,8 +21,8 @@ vec4 orb(vec2 p, vec3 tint, float pulse) {
 	float d = length(p);
 	float core = 1.0 - smoothstep(0.20, 0.42, d);
 	float body = 1.0 - smoothstep(0.44, 0.66, d);
-	float halo = pow(max(1.0 - d, 0.0), 2.2) * 0.55 * pulse;
-	float dark = (1.0 - smoothstep(0.62, 0.86, d)) * 0.55;
+	float halo = pow(max(1.0 - d, 0.0), 2.2) * 0.45 * pulse;
+	float dark = (1.0 - smoothstep(0.80, 0.92, d)) * 0.88;      // anello scuro netto: non si confonde con monete e scoppi
 	vec3 c = mix(tint * (halo + body), mix(tint, vec3(1.0), 0.85), core);
 	return vec4(c, max(max(core, body), dark));
 }

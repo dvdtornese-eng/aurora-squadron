@@ -4,8 +4,8 @@ Richiesta di Davide del 22/12/2026: quattro capitoli, ognuno con un suo stile ch
 inventati al posto dei giapponesi. Questo documento è il punto d'incontro tra chi fa scenari, nemici, aerei e modalità zombie: **i nomi qui
 sotto sono quelli che la campagna usa**. Le regole della simulazione restano in `ARCHITETTURA.md`.
 
-Dal 23/12/2026 la campagna principale è quella lunga, voli brevi, dieci per posto (`SORTITE.md`). Quella descritta qui si apre da dentro CAMPAIGN,
-pulsante **CHAPTERS**: undici quadri lunghi di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
+Dal 23/12/2026 la campagna principale è quella della mappa, 50 quadri di tipi diversi (`SORTITE.md`). Quella descritta qui si apre da dentro CAMPAIGN,
+pulsante **CHAPTERS**: undici quadri di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
 
 ## La storia
 
@@ -68,7 +68,7 @@ La bocca si muove a sillabe (`TalkingFace`), e tra le due immagini cambiano solo
   la campagna (aerei, modalità) chiede a loro.
 - Dal 21 al 25 (Emerald Island, Wreck Strait, Frozen Isles, Burning Reef e Night Cape) sono i cinque posti che si volano solo nella campagna lunga: hanno la scheda e
   lo scenario, ma non stanno in `Campaign.ORDER`.
-- Il 26 è Sakura Castle, aggiunto il 23/12/2026 al capitolo 1: un castello assediato dalla Black Tide (voli 201-210, sulla mappa «MISSION 31-40»).
+- Il 26 è Sakura Castle, aggiunto il 23/12/2026 al capitolo 1: un castello assediato dalla Black Tide (quadri 261-263).
 - Un quadro a parte (la modalità zombie) usa la sua scheda e `Campaign.stage(n)`: dopo non viene niente, `Campaign.next_of` risponde 0.
 
 ## Come si aggancia ogni lavoro
@@ -137,10 +137,25 @@ mappa. Chi cade in un bonus non perde la partita: passa al capitolo dopo con que
   scia di monete che scende da sola.
 - Il bonus del capitolo 4 si apre vincendo la campagna.
 
+## Le scene
+Prima del primo quadro di ogni luogo della campagna c'è una scena di mezzo minuto al massimo (`SceneScreen`): il proprio aereo in viaggio, i
+compagni accanto, sotto la terra del luogo, e due o tre personaggi che si parlano. Dice perché si va lì e che cosa è appena successo.
+- I copioni stanno in `scripts/campaign/scene_book.gd`, uno per luogo più `ENDING`, dopo l'ultima vittoria. In testa al file c'è come si
+  scrive una riga. Trama e nomi sono quelli di `sortie_book.gd`: se cambia un quadro si rilegge la scena del suo luogo.
+- Ogni pilota ha una scena in cui parla lui, e quattro risposte (`REPLIES`: `go`, `joke`, `wonder`, `vow`) per quando è lui a volare.
+- Regole: battute di 88 lettere al massimo, non più di sei, inglese semplice, si scherza sulle situazioni e mai su un popolo. Le controlla
+  `tests/ui/prova_scene.gd`, che le apre tutte su cinque schermi.
+- Un tocco passa alla battuta dopo; SKIP e «indietro» chiudono la scena e il volo parte. Ognuna parte da sola una volta (`Profile.scenes_seen`);
+  poi si rivede con il pulsante ▶ accanto a LAUNCH.
+- Lo sfondo è `Crossing`: un solo riquadro (`shaders/ui/crossing.gdshader`) stende in prospettiva la carta `assets/ui/saga/place_NN` e ci mette
+  sopra cielo, sole e foschia; il resto (`SIGHTS`) si disegna da sé. Un luogo nuovo ha la sua scena senza immagini in più. I compagni sono
+  `wing_*`, fatti da `strumenti/arte/ui_compagni.py`.
+- I piloti hanno un ritratto solo: parlando non muovono la bocca.
+
 ## La mappa e la storia
 - La mappa (`CampaignScreen`, `ChapterView`) è una pagina per capitolo: l'illustrazione `assets/ui/art/chapter_N`, le tappe sopra, l'aereo che ci
   vola. Le posizioni delle tappe sono in `ChapterView.SPOTS`, in frazioni della parte libera dello schermo.
-- La storia tra un capitolo e l'altro è `StoryScreen`: compare quando si passa dall'ultimo quadro di un capitolo a quello dopo. Le pagine le
+- Nel volo lungo la storia tra un capitolo e l'altro è `StoryScreen`: compare quando si passa dall'ultimo quadro di un capitolo a quello dopo. Le pagine le
   decide `Campaign.story(da, a)`, i testi e l'illustrazione stanno nella scheda del capitolo (`turn_title`, `turn_text`, `turn_art`).
 - `blast` nella scheda del capitolo vuol dire che finisce con un'esplosione: lo schermo diventa bianco invece che nero. Con «meno lampi»
   nelle impostazioni il bianco non c'è.

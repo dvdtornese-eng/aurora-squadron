@@ -44,6 +44,18 @@ const PROGRESS_SHARE := 0.2
 const BEAM_WIDTH := 4.0
 ## Un colpo più giovane di così è partito in questo fotogramma (o in quello prima, se il gioco arranca).
 const NEWBORN := 0.03
+## Raggio e fiammata non hanno un ciclo, che diventerebbe un ronzio: un colpo breve ogni tanto. Suono, secondi prima del prossimo e quanto caso in più.
+const PULSES := {&"laser": [&"arma_laser", 0.3, 0.16], &"flame": [&"arma_fiamma", 0.5, 0.35]}
+## L'arma appena raccolta aspetta che si senta la cassa.
+const FIRST_PULSE := 0.3
+## Dove bruciano si sente sfrigolare, e un nemico pesante risponde con un tonfo: mai a passo regolare. Secondi, e quanto caso in più.
+const SIZZLE := Vector2(0.13, 0.2)
+const THUD := Vector2(0.2, 0.18)
+## Mezzo lato da cui un nemico è «medio»: colpi e abbattimenti hanno il loro tonfo. Da `LARGE` in su, pieno.
+const MEDIUM := 16.0
+const LARGE := 23.0
+## Un'arma o una mossa a cui restava più di così non è finita: l'ha tolta il quadro nuovo, e non si annuncia.
+const CUT_SHORT := 0.2
 
 var sim: Sim
 var _pass_t := 0.0
@@ -61,6 +73,14 @@ var _loops: Dictionary[StringName, StringName] = {}
 ## Il tempo della partita al fotogramma prima, e da quanti secondi non avanza.
 var _seen := 0.0
 var _still := STILL
+## Istanti della partita da cui si può suonare il prossimo colpo del raggio, il prossimo sfrigolio e il prossimo tonfo.
+var _pulse_at := 0.0
+var _sizzle_at := 0.0
+var _thud_at := 0.0
+## Quanto restava all'arma e alla mossa al fotogramma prima, e da che parte spara il prossimo gregario.
+var _weapon_left := 0.0
+var _special_left := 0.0
+var _wing := 0
 
 
 func bind(s: Sim) -> void:
@@ -69,6 +89,11 @@ func bind(s: Sim) -> void:
 	_seen = s.time
 	_still = STILL      # zitti finché il mondo non si muove
 	_pass_t = 0.0      # il tempo riparte a ogni partita
+	_pulse_at = 0.0
+	_sizzle_at = 0.0
+	_thud_at = 0.0
+	_weapon_left = 0.0
+	_special_left = 0.0
 	Audio.scarta_sospesi()
 	s.stage_started.connect(_on_stage)
 	s.phase_changed.connect(_on_phase)
@@ -77,7 +102,7 @@ func bind(s: Sim) -> void:
 	s.impact.connect(_on_impact)
 	s.enemy_destroyed.connect(_on_destroyed)
 	s.explosion.connect(_on_explosion)
-	s.boss_part_destroyed.connect(func(_b: Boss, p: Boss.Part) -> void: Audio.suona(&"esplosione_grande", Vector2(p.x, p.y)))
+	s.boss_part_destroyed.connect(_on_boss_part)
 	# Dura quanto l'agonia: il colpo finale cade quando il boss sparisce e parte la fanfara.
 	s.boss_dying.connect(func(b: Boss) -> void: Audio.suona(&"esplosione_boss", Vector2(b.x, b.y)))
 	s.boss_arrived.connect(_on_boss_arrived)
@@ -89,11 +114,24 @@ func bind(s: Sim) -> void:
 	s.boost_ended.connect(func() -> void: Audio.suona(&"potenza_fine"))
 	s.combo_raised.connect(func(_m: float) -> void: Audio.suona(&"combo"))
 	s.group_destroyed.connect(func(_e: Enemy) -> void: Audio.suona(&"squadriglia"))
-	s.pickup_taken.connect(func(it: Pickup) -> void: Audio.suona(&"scudo_attivo" if it.kind == &"shield" else &"raccolta_potenziamento"))
+	s.pickup_taken.connect(_on_pickup)
 	s.coin_picked.connect(func(_at: Vector2) -> void: Audio.suona(&"raccolta_moneta"))
 	s.bomb_dropped.connect(func(_at: Vector2) -> void: Audio.suona(&"bomba_giocatore"))
-	s.missiles_launched.connect(func() -> void: Audio.suona(&"arma_missili", _me()))
+	s.missiles_launched.connect(_on_missiles)
+	s.weapon_taken.connect(_on_weapon_taken)
+	s.weapon_ended.connect(_on_weapon_ended)
+	s.rockets_fired.connect(func() -> void: Audio.suona(&"arma_razzo", _me()))
+	s.rocket_burst.connect(func(at: Vector2, _radius: float) -> void: Audio.suona(&"esplosione_razzo", at))
+	s.wings_fired.connect(_on_wings_fired)
+	s.zap.connect(_on_zap)
+	s.special_ready.connect(func() -> void: Audio.suona(&"arma_carica_pronta"))
+	s.special_used.connect(func(kind: StringName, _title: String) -> void: Audio.suona(StringName("arma_mossa_%s" % kind)))
+	s.special_ended.connect(_on_special_ended)
 	s.weapon_empty.connect(func() -> void: Audio.suona(&"ui_errore"))
+	s.twist_changed.connect(_on_twist)
+	s.lightning_fell.connect(func(x: float) -> void: Audio.suona(&"tuono", Vector2(x, 200.0)))
+	s.order_done.connect(func() -> void: Audio.suona(&"squadriglia"))
+	s.ace_arrived.connect(func(_e: Enemy) -> void: Audio.suona(&"sirena_allarme"))
 	s.finished.connect(func(_won: bool) -> void: _stop_engines(1.5))
 	s.enemy_added.connect(_on_enemy_added)
 	s.mission_started.connect(func(_m: Mission) -> void: Audio.suona(&"ui_radio_apri"))
@@ -124,8 +162,62 @@ func update(_delta: float) -> void:
 		Audio.musica(_boss_song(), &"battuta", BOSS_MUSIC[_kin])
 	if sim.boss != null:
 		_boss_attacks()
+	_weapon_pulse()
+	_weapon_left = sim.weapon_t
+	_special_left = sim.special_t
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
 			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
+
+
+## Il prossimo colpo del raggio o della fiammata, se spara davvero.
+func _weapon_pulse() -> void:
+	if not PULSES.has(sim.weapon) or not sim.playing or sim.phase == Sim.Phase.CLEAR or sim.twist.kind == Twist.JAM or sim.time < _pulse_at:
+		return
+	var pulse: Array = PULSES[sim.weapon]
+	_pulse_at = sim.time + pulse[1] + randf() * pulse[2]
+	Audio.suona(pulse[0], _me())
+
+
+func _on_pickup(it: Pickup) -> void:
+	if Arsenal.weapon_of(it.kind) == &"":      # una cassa d'armi ha il suo suono: `weapon_taken`
+		Audio.suona(&"scudo_attivo" if it.kind == &"shield" else &"raccolta_potenziamento")
+
+
+func _on_weapon_taken(id: StringName) -> void:
+	_pulse_at = sim.time + FIRST_PULSE
+	Audio.suona(&"arma_presa")
+	if id == &"wings":      # i gregari arrivano volando
+		Audio.suona(&"passaggio_aereo", _me())
+
+
+func _on_weapon_ended(_id: StringName) -> void:
+	if _weapon_left < CUT_SHORT:
+		Audio.suona(&"arma_finita")
+
+
+## Un gregario per volta, da sinistra e da destra.
+func _on_wings_fired() -> void:
+	var wings := Arsenal.wingmen(sim)
+	if wings.is_empty():
+		return
+	_wing = 1 - _wing
+	Audio.suona(&"arma_gregari", wings[_wing])
+
+
+## Il fulmine del TESLA COIL parte dall'aereo, quello della tempesta dal cielo.
+func _on_zap(path: PackedVector2Array) -> void:
+	Audio.suona(&"arma_saetta" if path[0].y < 0.0 else &"arma_tesla", path[1])
+
+
+## Lo sciame ha già le sue sei mandate nel suono del lancio.
+func _on_missiles() -> void:
+	if not Specials.active(sim, &"swarm"):
+		Audio.suona(&"arma_missili", _me())
+
+
+func _on_special_ended(kind: StringName) -> void:
+	if _special_left < CUT_SHORT:
+		Audio.suona(&"arma_mossa_ritorno" if kind == &"chrono" else &"arma_mossa_fine")
 
 
 ## I rumori continui si decidono qui e solo qui, a ogni fotogramma: nessuna schermata deve ricordarsi di spegnerli.
@@ -236,6 +328,12 @@ func _on_phase(p: Sim.Phase) -> void:
 				Audio.musica(&"vittoria", &"subito")
 
 
+## Una regola cambia: i cannoni che si inceppano fanno il rumore di un'arma vuota, le altre svolte quello della radio che si apre.
+func _on_twist(kind: StringName) -> void:
+	if kind != &"":
+		Audio.suona(&"ui_errore" if kind == Twist.JAM else &"ui_radio_apri")
+
+
 func _stop_engines(fade: float) -> void:
 	for id: StringName in [&"motore", &"nemici"]:
 		Audio.ferma_ciclo(id, fade)
@@ -297,7 +395,24 @@ func _on_explosion(at: Vector2, size: float, kind: Sim.Blast) -> void:
 	Audio.suona(&"esplosione_media" if size > 0.75 else &"esplosione_piccola", at, strength)
 
 
+## Quanto pesa un nemico, da 0 (piccolo, niente tonfo) a 1. Il boss, che qui è nullo, pesa tutto.
+static func _bulk(e: Enemy) -> float:
+	if e == null or e.heavy or e.r >= LARGE:
+		return 1.0
+	return 0.7 if e.r >= MEDIUM or e.kind in HEAVY else 0.0
+
+
 func _on_impact(at: Vector2, e: Enemy) -> void:
+	var bulk := _bulk(e)
+	if bulk > 0.0 and sim.time >= _thud_at:
+		_thud_at = sim.time + THUD.x + randf() * THUD.y
+		Audio.suona(&"impatto_tonfo", at, bulk)
+	# Raggio, fiammata e colonna di luce feriscono dieci volte al secondo: col rumore di un proiettile per volta sarebbe un trapano.
+	if PULSES.has(sim.weapon) or Specials.active(sim, &"lance"):
+		if sim.time >= _sizzle_at:
+			_sizzle_at = sim.time + SIZZLE.x + randf() * SIZZLE.y
+			Audio.suona(&"arma_sfrigolio", at)
+		return
 	if e != null and e.kind == Enemy.Kind.ROCK:
 		Audio.suona(&"impatto_roccia", at)
 		return
@@ -322,10 +437,18 @@ func _on_destroyed(e: Enemy) -> void:
 		id = &"esplosione_piccola"
 	elif e.kind == Enemy.Kind.BOMBER or e.id == &"destroyer" or e.id == &"loco" or e.heavy:
 		id = &"esplosione_grande"
+	var bulk := _bulk(e)
+	if bulk > 0.0:
+		Audio.suona(&"impatto_abbattuto", Vector2(e.x, e.y), bulk)
 	# Sotto la voce di chi muore lo scoppio resta, più lontano.
 	Audio.suona(id, Vector2(e.x, e.y), 0.55 if kin else 1.0)
 	if e.is_ship():
 		Audio.suona(&"esplosione_acqua", Vector2(e.x, e.y))
+
+
+func _on_boss_part(_b: Boss, p: Boss.Part) -> void:
+	Audio.suona(&"esplosione_grande", Vector2(p.x, p.y))
+	Audio.suona(&"impatto_abbattuto", Vector2(p.x, p.y))
 
 
 func _on_ally_lost(a: Ally) -> void:

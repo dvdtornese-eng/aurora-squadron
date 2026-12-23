@@ -39,6 +39,17 @@ signal prisoners_freed(c: Captive)
 signal prisoners_lost(c: Captive)
 ## La gabbia (aperta o no) non c'è più.
 signal prisoners_removed(c: Captive)
+# ---- svolte di un quadro (`Twist`) ----
+## Comincia una svolta; vuota quando finisce.
+signal twist_changed(kind: StringName)
+## Un ordine del quadro è finito.
+signal order_done
+## Dove sta per cadere un fulmine, e quando cade.
+signal lightning_warned(x: float)
+signal lightning_fell(x: float)
+## L'asso entra in campo, e se ne va: abbattuto o no.
+signal ace_arrived(e: Enemy)
+signal ace_left(e: Enemy, down: bool)
 # ---- giocatore ----
 signal player_fired(gun: int)
 signal player_hurt
@@ -54,6 +65,19 @@ signal bomb_dropped(at: Vector2)
 signal missiles_launched
 ## Bomba o missili chiesti quando sono finiti.
 signal weapon_empty
+# ---- armi raccolte e mosse speciali (vedi Arsenal e Specials) ----
+signal weapon_taken(id: StringName)
+signal weapon_ended(id: StringName)
+## Una raffica di razzi pesanti è partita; i gregari hanno sparato.
+signal rockets_fired
+signal wings_fired
+## Un razzo pesante è scoppiato.
+signal rocket_burst(at: Vector2, radius: float)
+## Un fulmine: la prima è la sua origine, le altre i punti che tocca in fila.
+signal zap(path: PackedVector2Array)
+signal special_ready
+signal special_used(kind: StringName, title: String)
+signal special_ended(kind: StringName)
 # ---- effetti ----
 ## Un colpo del giocatore a segno su un nemico, o sul boss se `e` è nullo.
 signal impact(at: Vector2, e: Enemy)
@@ -96,6 +120,16 @@ var input_target := Vector2.INF
 # ---- quadro ----
 ## Quanto è duro, da 1 a 11: lo usano vite, punti e boss. Quale quadro sia lo dice `stage.number`.
 var level := 1
+## Lo stesso, con la virgola: da qui andatura e fuoco dei nemici. Nella campagna ci si aggiunge il passo di chi gioca.
+var grade := 1.0
+## Quanto più fitto si spara lungo la strada: lo decide `Pacer`, e fuori dalla campagna è 1.
+var heat := 1.0
+## Quanto più a lungo regge ogni nemico, allo stesso modo.
+var hide := 1.0
+## Il passo di chi gioca (`Pacer`): si dà prima di decollare, e solo nella campagna.
+var pace := 0.0
+## Di quanti gradi il boss è più duro o più tenero di com'è disegnato.
+var boss_grade := 0.0
 var phase := Phase.RUN
 var phase_t := 0.0
 var playing := false
@@ -124,8 +158,12 @@ var mission: Mission
 var rescue: Rescue
 ## La modalità a ondate; nulla nella campagna.
 var survival: Survival
-## La sortita che si sta volando; nulla nella campagna e nelle ondate.
+## Il quadro della campagna che si sta volando; nullo nei capitoli e nelle ondate.
 var sortie: Sortie
+## La regola che è cambiata in questo tratto.
+var twist := Twist.new(0)
+## Tiene vivo il cielo quando il copione tace. Solo nella campagna.
+var filler := Filler.new(0)
 ## Nero dello schermo tra un quadro e l'altro: 1 tutto nero.
 var fade := 1.0
 var fade_dir := -1
@@ -153,6 +191,8 @@ var director := Director.new()
 # ---- giocatore ----
 var lives := 3
 var max_lives := 5
+## Colpi presi in questo volo.
+var hits := 0
 ## Secondi di invulnerabilità rimasti.
 var inv := 2.0
 var shield := 0.0
@@ -172,6 +212,26 @@ var echo_left := 0
 var echo_t := 0.0
 ## Carica dell'abilità del pilota, in secondi.
 var perk_t := 0.0
+## Arma raccolta (vuoto: le mitragliatrici dell'aereo), quanto le resta e quanto durava.
+var weapon: StringName = &""
+var weapon_t := 0.0
+var weapon_time := 1.0
+var weapon_cd := 0.0
+## Fin dove arriva il raggio, dall'alto.
+var beam_end := -20.0
+## Secondi alla prossima cassa d'armi, e l'ultima arrivata.
+var crate_t := Arsenal.FIRST_CRATE
+var last_crate: StringName = &""
+## Il caso delle armi è a parte: non sposta quello dei nemici e dei bonus.
+var arsenal_rng := RandomNumberGenerator.new()
+## Carica della mossa speciale, da 0 a 1; secondi rimasti e durata di quella in corso.
+var charge := Specials.START
+var special_t := 0.0
+var special_time := 1.0
+var special_cd := 0.0
+var special_at := Vector2.ZERO
+## Chi la mossa in corso ha già colpito.
+var special_hit: Dictionary = {}
 
 # ---- punteggio ----
 var score := 0
@@ -191,6 +251,8 @@ var _stage_points := 0
 
 # ---- testi e lampi per l'interfaccia ----
 var pops: Array[Pop] = []
+var _purse: Pop
+var _purse_sum := 0
 var banner := ""
 var banner_sub := ""
 var banner_t := 0.0
@@ -233,6 +295,7 @@ func _init(pilot_data: PilotData) -> void:
 	boost_time = K.BOOST_TIME * pilot.boost_mult
 	combo_time = K.COMBO_TIME * pilot.combo_mult
 	perk_t = pilot.phase_shift      # si decolla con l'abilità pronta
+	arsenal_rng.seed = 7
 
 
 ## Da chiamare prima di `start`: in volo la difficoltà non cambia.
@@ -273,16 +336,12 @@ func start_survival() -> void:
 	_enter_stage(Survival.STAGE)
 
 
-## Un volo della campagna lunga: breve, con un obiettivo. Finisce lì, senza punti di ripresa. L'addestramento può aprire il primo.
+## Un quadro della campagna. Finisce lì, senza punti di ripresa. L'addestramento può aprire il primo.
 func start_sortie(id: int, with_tutorial := false) -> void:
 	playing = true
 	sortie = Sortie.new(id)
 	_enter_stage(Sorties.place_of(id))
 	sortie.watch(self)
-	if stage.has_boss():      # la strada prima del boss è troppo corta per armarsi
-		boost = BOSS_RETRY_GUN - 1
-		boost_t = boost_time + stage.seconds + BOSS_ENTRY
-	sortie.equip(self)
 	if with_tutorial:
 		_begin_tutorial()
 
@@ -304,9 +363,9 @@ func _skip_to_boss(from: Dictionary) -> void:
 	second_boss = int(from.get("second", 0)) == 1
 	scroll = stage_length
 	next_cue = script_cues.size()
-	speed = Campaign.speed_max(level)
+	speed = Campaign.speed_max(grade)
 	intensity = 1.0
-	difficulty = Campaign.difficulty_max(level)
+	difficulty = Campaign.difficulty_max(grade)
 	_meet_boss()
 
 
@@ -386,13 +445,19 @@ func _enter_stage(number: int) -> void:
 	from_boss = false
 	stage = Campaign.stage(number) if sortie == null else Sorties.card(sortie.id)
 	level = stage.level()
+	grade = float(level) if stage.grade == 0.0 else maxf(0.5, stage.grade + pace)
+	boss_grade = pace + (0.0 if sortie == null else SortieTuning.TRIM.get(sortie.id, 0.0))
+	heat = 1.0 if sortie == null else Pacer.heat(grade)
+	hide = 1.0 if sortie == null else Pacer.hide(grade)
+	twist = Twist.new(stage.sortie)
+	filler = Filler.new(stage.sortie)
 	scroll = stage.start
 	stage_origin = stage.start
 	_distance_before -= stage.start
 	stage_length = stage.length()
 	intensity = 0.0
-	difficulty = Campaign.difficulty_min(level)
-	speed = Campaign.speed_min(level)
+	difficulty = Campaign.difficulty_min(grade)
+	speed = Campaign.speed_min(grade)
 	_clear_field()
 	if terrain_factory.is_valid():
 		terrain = terrain_factory.call(stage)
@@ -460,7 +525,7 @@ func next_checkpoint() -> Dictionary:
 
 func _introduce() -> void:
 	if sortie != null:
-		show_banner(sortie.goal.title, "%s · %s" % [stage.heading(), Sorties.RULES.get(sortie.goal.rule, stage.place())], 2.4)
+		show_banner(sortie.goal.name, "%s · %s" % [stage.place(), sortie.goal.type_name()], 2.4)
 		return
 	show_banner(stage.place(), stage.heading(), 2.4)
 
@@ -488,6 +553,9 @@ func _clear_field() -> void:
 		rescue.captives.clear()
 	salvo_left = 0
 	echo_left = 0
+	Arsenal.drop_weapon(self)
+	Specials.stop(self)
+	crate_t = Arsenal.FIRST_CRATE
 	recent_kills.clear()
 
 
@@ -502,26 +570,34 @@ func step(dt: float) -> void:
 	_step_scroll(dt)
 	_step_timers(dt)
 	enemies_may_fire = playing and (phase == Phase.RUN or phase == Phase.BOSS)
-	shot_speed = (90.0 + 95.0 * minf(1.0, difficulty)) * mode.shot_speed
-	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.0, difficulty))) / mode.fire_rate
+	var foe_dt := dt * Specials.time_factor(self)
+	# Oltre 1 arriva solo il passo di chi vola senza un graffio: i nemici sparano ancora più fitto, il resto si ferma lì.
+	shot_speed = (90.0 + 95.0 * minf(1.25, difficulty)) * mode.shot_speed
+	fire_pause = lerpf(2.2, 0.75, sqrt(minf(1.25, difficulty))) / mode.fire_rate
+	if phase == Phase.RUN:
+		fire_pause /= heat
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
 		player.move(dt, input_axis, input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
+		Arsenal.step(self, dt)
+		Specials.step(self, dt)
 		Perks.step(self, dt)
 		director.step(self, dt)
 		_run_script()
+		twist.step(self, dt)
+		filler.step(self, dt)
 		if boss != null:
-			BossFight.step(self, dt)
+			BossFight.step(self, foe_dt)
 	if mission != null:
 		mission.step(self, dt)
 	if rescue != null:
 		rescue.step(self, dt)
 	Combat.bend_shots(self, dt)
 	_step_shots(player_shots, dt)
-	_step_shots(enemy_shots, dt)
-	AirAI.step(self, dt)
-	GroundAI.step(self, dt)
+	_step_shots(enemy_shots, foe_dt)
+	AirAI.step(self, foe_dt)
+	GroundAI.step(self, foe_dt)
 	Combat.resolve_player_shots(self)
 	if playing:
 		Combat.step_missiles(self, dt)
@@ -554,7 +630,7 @@ func _step_phase(dt: float) -> void:
 		Phase.RUN:
 			var p := progress()
 			intensity = clampf(p / CLIMB, 0.0, 1.0)
-			difficulty = lerpf(Campaign.difficulty_min(level), Campaign.difficulty_max(level), intensity)
+			difficulty = lerpf(Campaign.difficulty_min(grade), Campaign.difficulty_max(grade), intensity)
 			if p >= 1.0:
 				if stage.has_boss():
 					_meet_boss()
@@ -599,7 +675,9 @@ func _step_fade(dt: float) -> bool:
 func _step_scroll(dt: float) -> void:
 	var target := 60.0
 	if phase == Phase.RUN:
-		target = lerpf(Campaign.speed_min(level), Campaign.speed_max(level), intensity)
+		target = lerpf(Campaign.speed_min(grade), Campaign.speed_max(grade), intensity)
+		if twist.kind == Twist.RUSH:
+			target *= Twist.RUSH_SPEED
 		if mission != null and mission.state == Mission.State.RUNNING:
 			target = mission.data.speed
 		if survival != null:
@@ -652,6 +730,9 @@ func _run_script() -> void:
 		# Chi si presenta per la prima volta aspetta quanto serve; gli altri, passato il loro momento, si saltano.
 		waiting_cues = still.filter(func(c: Screenplay.Cue) -> bool: return c.top or (p - c.at) * stage_length < RETRY_FOR)
 	while next_cue < script_cues.size() and script_cues[next_cue].at <= p:
+		if sortie != null and not Pacer.enters(grade, script_cues[next_cue]):
+			next_cue += 1
+			continue
 		if not Spawner.run_cue(self, script_cues[next_cue]):
 			waiting_cues.append(script_cues[next_cue])
 		next_cue += 1
@@ -789,6 +870,19 @@ func pop(x: float, y: float, text: String, color := Color.WHITE, size := 13, lif
 		pops.remove_at(0)
 
 
+## Le monete prese di fila fanno una scritta sola, di fianco all'aereo, che somma: una per moneta si ammucchiavano.
+func pop_coins(points: int) -> void:
+	if not pops.has(_purse) or _purse.t > 0.45:
+		pop(player.x, player.y, "", Color("ffd84a"), 12, 0.8)
+		_purse = pops[-1]
+		_purse_sum = 0
+	_purse_sum += points
+	_purse.text = "+" + K.fmt_int(_purse_sum)
+	_purse.x = clampf(player.x + 34.0, 24.0, K.W - 24.0)
+	_purse.y = player.y - 6.0
+	_purse.t = minf(_purse.t, 0.12)      # ogni moneta la tiene accesa
+
+
 func say(text: String, seconds: float) -> void:
 	message = text
 	message_t = seconds
@@ -819,6 +913,10 @@ func lose() -> void:
 
 
 # ================= comandi del giocatore =================
+
+func use_special() -> bool:
+	return Specials.use(self)
+
 
 func use_bomb() -> bool:
 	return Combat.use_bomb(self)

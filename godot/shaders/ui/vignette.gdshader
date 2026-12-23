@@ -8,7 +8,7 @@ uniform float flash = 0.0;
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
 	float d = max(abs(p.x), abs(p.y)) * 0.55 + length(p) * 0.45;
-	float a = smoothstep(0.55, 1.25, d) * edge;
+	float a = smoothstep(0.72, 1.3, d) * edge;
 	float total = max(a, flash);
 	COLOR = vec4(mix(tint.rgb, vec3(1.0, 0.97, 0.88), flash / max(total, 0.001)), total);
 }

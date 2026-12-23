@@ -148,6 +148,43 @@ func _travel(device: String, by: float) -> float:
 	return s.player.x - K.W / 2.0
 
 
+## La vista accompagna l'aereo ai lati: si vede un po' di più, l'aereo resta intero nello schermo e il dito gli resta sopra.
+func _camera(finger_slack: float) -> void:
+	settings.reduced_motion = false
+	var view: Node = main.view
+	var half: float = root.get_visible_rect().size.x / view.camera.zoom.x / 2.0
+	print("Vista ai lati (si vedono %.0f unità)" % (half * 2.0))
+	for side: float in [LEFT, RIGHT]:
+		await _put(side)
+		for i in 180:
+			await _frame()
+		var shift: float = view.camera.position.x - K.W / 2.0
+		_check(absf(shift) > 13.0 and absf(shift) < 18.0 and signf(shift) == signf(side - K.W / 2.0), "aereo a %.0f: la vista si sposta di %.1f" % [side, shift])
+		_check(absf(side - view.camera.position.x) + 14.0 < half, "e l'aereo resta dentro lo schermo")
+		_check(absf(shift) + half - K.W / 2.0 < 20.0 or half > 200.0, "colpi e nemici compaiono e spariscono fuori dalla vista")
+	if finger_slack > 0.0:
+		# Da un lato all'altro senza toccare i bordi: a vista ferma l'aereo dev'essere ancora sotto il dito.
+		await _put(60.0)
+		for i in 180:
+			await _frame()
+		var at := _screen(Vector2(60.0, Y))
+		_touch(at, true)
+		for i in 15:
+			at.x += 200.0 * view.camera.zoom.x / 15.0
+			_drag(at, Vector2(200.0 * view.camera.zoom.x / 15.0, 0))
+			await _frame()
+		for i in 180:
+			await _frame()
+		var off: float = (_screen(Vector2(s.player.x, Y)).x - at.x) / view.camera.zoom.x
+		_touch(at, false)
+		_check(absf(off) < finger_slack, "con la vista che si sposta l'aereo resta sotto il dito (%.1f unità)" % off)
+	settings.reduced_motion = true
+	await _put(K.W / 2.0)
+	for i in 180:
+		await _frame()
+	_check(absf(view.camera.position.x - K.W / 2.0) < 0.5, "con «Reduce motion» la vista sta ferma")
+
+
 func _start(size: Vector2i) -> void:
 	root.size = size
 	game.start(3)
@@ -172,11 +209,13 @@ func _run() -> void:
 	await _stick()
 	await _finger()
 	await _sensitivity()
+	await _camera(2.0)
 	game.to_menu()
 	for i in 40:
 		await process_frame
 	await _start(Vector2i(3413, 1920))
 	await _pointer_test()
+	await _camera(0.0)
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
 	quit(mini(_errors, 1))
 

@@ -34,7 +34,7 @@ func _relayout() -> void:
 		return
 	wide = size.x > size.y * 1.05
 	big = clampf(size.x / 2600.0, 1.0, 1.3) if wide else 1.0
-	area = ui.safe_area() if ui != null else Rect2(Vector2.ZERO, size)
+	area = ui.page_area() if ui != null else Rect2(Vector2.ZERO, size)
 	if ui != null and not overlay:
 		area.size.y -= ui.hint_height()
 	arrange()
@@ -114,6 +114,23 @@ func label(words: String, kind: StringName, align := HORIZONTAL_ALIGNMENT_LEFT) 
 	l.horizontal_alignment = align
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+## Una stella e che cosa chiede: accesa, spenta, o d'inchiostro quando si dice soltanto come si prende.
+func star_line(words: String, star: Color, kind: StringName, width: float) -> HBoxContainer:
+	var h := row(14)
+	var icon := TextureRect.new()
+	icon.texture = UiStyle.icon(&"ui_star")
+	icon.modulate = star
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(38, 38)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(icon)
+	var l := label("", kind)
+	h.add_child(l)
+	write(l, words, width - 52.0)
+	return h
 
 
 ## Scrive in un'etichetta un testo lungo, andando a capo entro `width`.

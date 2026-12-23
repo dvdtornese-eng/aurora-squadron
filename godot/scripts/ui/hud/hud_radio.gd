@@ -50,6 +50,9 @@ func bind(s: Sim) -> void:
 	s.boss_enraged.connect(func(_b: Boss) -> void: _moment("rage"))
 	s.prisoners_seen.connect(func(_c: Captive) -> void: _moment("cage"))
 	s.prisoners_freed.connect(func(_c: Captive) -> void: _moment("freed"))
+	s.twist_changed.connect(func(kind: StringName) -> void: if s.phase == Sim.Phase.RUN: _moment(kind if kind != &"" else &"clear"))
+	s.ace_arrived.connect(func(_e: Enemy) -> void: _moment("ace"))
+	s.ace_left.connect(func(_e: Enemy, down: bool) -> void: _moment("aced" if down else "away"))
 
 
 ## Qualcuno sta parlando: le altre schede aspettano.
@@ -140,6 +143,11 @@ func _plate() -> Rect2:
 	if _beside():
 		return Rect2(left, top + FACE + 14.0, margin - 12.0, 232.0)
 	return Rect2(left + FACE - 34.0, top + 12.0, PLATE.x, PLATE.y)
+
+
+## Quanto occupa chi sta parlando: vuoto se la radio tace.
+func box() -> Rect2:
+	return _plate().merge(Rect2(left, top, FACE, FACE)) if visible and _in > 0.3 else Rect2()
 
 
 func _slide() -> float:

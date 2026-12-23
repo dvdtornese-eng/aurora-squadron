@@ -35,6 +35,7 @@ func _ready() -> void:
 	ui.menu_requested.connect(Game.to_menu)
 	ui.bomb_pressed.connect(func() -> void: Game.sim.use_bomb())
 	ui.missiles_pressed.connect(func() -> void: Game.sim.use_missiles())
+	ui.special_pressed.connect(func() -> void: Game.sim.use_special())
 	Game.run_started.connect(func() -> void:
 		ui.bind_sim(Game.sim)
 		view.bars.strip_end = ui.hud.strip_end)
@@ -45,13 +46,22 @@ func _ready() -> void:
 	_on_state(Game.State.MENU)
 
 
-## Un volo della campagna lunga. Il primo di un capitolo, finché non lo si vince, comincia con la storia.
+## Un volo della campagna lunga. Il primo di ogni luogo comincia con la sua scena, una volta sola.
 func _launch_sortie(id: int) -> void:
-	var pages := Sorties.story(id)
-	if not pages.is_empty() and Profile.sortie_stars.get(id, 0) == 0 and not _launching:
-		WebPage.busy(true)
-		ui.show_story(pages)
-		await ui.story_over
+	if _launching:
+		return
+	var scene := SceneBook.before(id)
+	if scene != &"" and scene not in Profile.scenes_seen:
+		_launching = true
+		_tell_page()
+		ui.sortie = id
+		if await ui.play_scene(scene):
+			Profile.see_scene(scene)
+			_launching = false
+		else:
+			_launching = false
+			_tell_page()
+			return
 	_launch(Sorties.place_of(id), Game.start_sortie.bind(id), id)
 
 
@@ -104,6 +114,11 @@ func _open_view() -> void:
 
 
 func _on_run_ended(run: Dictionary) -> void:
+	var over: bool = run.has("sortie") and run.won and run.sortie == Sorties.last()
+	if over and run.new_stars == run.stars:
+		view.hide()
+		await ui.play_scene(SceneBook.END)
+		Profile.see_scene(SceneBook.END)
 	if run.won and (run.sortie == Sorties.last() and run.new_stars == run.stars if run.has("sortie") else run.stage == Campaign.STAGE_COUNT):
 		ui.show_victory(run)
 	elif run.has("sortie"):

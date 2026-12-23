@@ -25,3 +25,5 @@ hit_radius = 7.0
 start_missiles = 4
 shield_mult = 1.5
 stats = PackedInt32Array(2, 2, 5, 4)
+special = &"nova"
+special_name = "IRON SHIELD"

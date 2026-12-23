@@ -63,6 +63,11 @@ jobs:
           timeout 400 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_silenzio.gd 2>&1 | tee /tmp/silenzio.txt | tail -30
           grep -q "TUTTO BENE" /tmp/silenzio.txt
           if grep "SCRIPT ERROR" /tmp/silenzio.txt; then exit 1; fi
+      - name: Prova le scene fra un luogo e l'altro
+        run: |
+          timeout 200 "$GODOT" --headless --path godot --script res://tests/ui/prova_scene.gd 2>&1 | tee /tmp/scene.txt | tail -30
+          grep -q "TUTTO BENE" /tmp/scene.txt
+          if grep "SCRIPT ERROR" /tmp/scene.txt; then exit 1; fi
       - name: Prova i personaggi che parlano (battute, bocche, riquadri)
         run: |
           timeout 200 "$GODOT" --headless --path godot --script res://tests/ui/prova_voci.gd 2>&1 | tee /tmp/voci.txt | tail -30
@@ -87,6 +92,7 @@ jobs:
           timeout 60 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_volume.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_prigionieri.gd
           timeout 180 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_ondate.gd
+          timeout 300 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_ritmo.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_sortite.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_potenziamenti.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_officina.gd

@@ -83,6 +83,7 @@ func _fly(n: int) -> float:
 		s.pickup_taken.connect(func(_p: Pickup) -> void: tot.bonus += 1)
 		var human := Umano.new(StringName(_opt.livello), game + 1)
 		s.start(n)
+		s.crate_t = INF      # si misura il copione: un'arma raccolta a caso cambierebbe quanti restano in cielo
 		var seen: Dictionary[StringName, bool] = {}
 		var last_news := -NEWS_GAP
 		var last_busy := 0.0

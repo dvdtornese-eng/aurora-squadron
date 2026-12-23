@@ -8,6 +8,10 @@ const SQUAD_IDS: Array[StringName] = [&"hornet", &"wasp", &"ghost", &"reaper"]
 const SQUAD_HP: Array[int] = [1, 2, 2, 3]
 ## Discesa delle monete in fila.
 const TRAIL_SPEED := 105.0
+## Vita dell'asso, in tutto e per grado, e secondi prima che se ne vada.
+const ACE_HP := 70.0
+const ACE_HP_PER_LEVEL := 4.0
+const ACE_STAY := 32.0
 
 
 ## Falso se per ora non c'è posto: una nave sopra un'isola, un treno dove il binario non passa.
@@ -18,7 +22,7 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 	var first_ground := s.ground.size()
 	if c.action == &"train" and c.top and not _rail_ready(s):
 		return false
-	# In una sortita i camion possono essere l'obiettivo: aspettano la strada invece di lasciare il posto a un carro.
+	# Nella campagna i camion possono essere un ordine: aspettano la strada invece di lasciare il posto a un carro.
 	if s.sortie != null and c.action == &"ground" and c.arg == &"truck" and not _road_ready(s):
 		return false
 	match c.action:
@@ -41,6 +45,12 @@ static func run_cue(s: Sim, c: Screenplay.Cue) -> bool:
 		&"pirate": pirate(s, rng, c.arg)
 		&"coins":
 			coins(s, rng, c.arg)
+			return true
+		&"twist":
+			if c.arg == Twist.ACE:
+				ace(s, rng)
+			else:
+				s.twist.begin(s, c.arg)
 			return true
 	for i in range(first_air, s.air.size()):
 		s.air[i].luck = rng.randf()
@@ -184,6 +194,21 @@ static func fighter(s: Sim, rng: Mulberry) -> void:
 	s.add_air(e)
 
 
+## L'asso: un caccia con un nome, solo, che regge quanto un mezzo boss e dopo un po' se ne va. Vola l'aereo del momento.
+static func ace(s: Sim, rng: Mulberry) -> void:
+	var e := new_enemy(Kind.FIGHTER, &"viper" if s.cast.has(&"viper") else &"raptor", roundf((ACE_HP + ACE_HP_PER_LEVEL * s.level) * s.mode.boss_health * Pacer.boss_health(s.pace) / s.hide), 17.0, 1500)
+	e.ace = true
+	e.purse = 20
+	e.x = K.W / 2.0
+	e.y = -40.0
+	e.phase = rng.randf() * 6.0
+	e.target_y = 130.0
+	e.stay = ACE_STAY
+	e.cd = 1.6
+	s.add_air(e)
+	s.ace_arrived.emit(e)
+
+
 static func bomber(s: Sim, rng: Mulberry) -> void:
 	var e := new_enemy(Kind.BOMBER, &"titan", 20 + s.level * 6, 30.0, 500)
 	e.x = 80.0 + rng.randf() * (K.W - 160.0)
@@ -218,7 +243,7 @@ static func raid(s: Sim, rng: Mulberry, what: StringName, count: int) -> void:
 		if e.torpedo:
 			# Gli aerosiluranti vengono di fianco, un po' da una parte e un po' dall'altra: bisogna scegliere chi fermare.
 			var from_left := left == (i % 2 == 0)
-			e.x = -30.0 if from_left else K.W + 30.0
+			e.x = -36.0 if from_left else K.W + 36.0      # fuori anche dalla vista spostata di lato (GameView.SWAY)
 			e.y = maxf(40.0, prey.y - 40.0 - where * 90.0)
 			e.aim = 0.0 if from_left else PI
 		else:
