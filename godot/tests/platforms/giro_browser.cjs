@@ -1,5 +1,5 @@
 // Serve il sito di prova e segue giro_browser.gd: una foto a ogni «GIRO foto», errore se il motore si lamenta. Vedi giro_browser.sh
-//     node giro_browser.cjs <cartella del sito> <cartella delle foto> chromium | safari | iphone
+//     node giro_browser.cjs <cartella del sito> <cartella delle foto> chromium | safari | telefono | iphone
 // Le righe della console arrivano qui dalla pagina stessa (/spia), perché Safari non le dà a chi lo comanda da fuori.
 const http = require('http');
 const fs = require('fs');
@@ -35,46 +35,41 @@ setInterval(() => {
 addEventListener('error', (e) => navigator.sendBeacon('/spia', 'ERROR: ' + e.message));
 addEventListener('unhandledrejection', (e) => navigator.sendBeacon('/spia', 'ERROR: ' + e.reason));`;
 
-// Una pagina senza il gioco: triangoli a gruppi, un blocco di dati e una tela più piccola. Se cade anche questa, non è colpa del gioco.
-const MINIMAL = `const canvas = document.getElementById('canvas');
-canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio;
-canvas.addEventListener('webglcontextlost', () => console.warn('GIRO minima: grafica persa dopo ' + frames + ' fotogrammi'));
-const gl = canvas.getContext('webgl2', { antialias: false });
+// Una pagina senza il gioco: un quadrato che gira, prima senza e poi con un blocco di dati («uniform block»), che ogni shader di Godot usa.
+// Se il telefono simulato perde la grafica già qui, il gioco non c'entra.
+const MINIMAL = String.raw`const canvas = document.getElementById('canvas');
+const gl = canvas.getContext('webgl2');
 let frames = 0;
-const program = gl.createProgram();
-for (const [kind, text] of [[gl.VERTEX_SHADER, 'layout(std140) uniform Data { vec4 shift[64]; }; out vec4 tint; void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); tint = vec4(p, float(gl_InstanceID) / 64.0, 0.5); gl_Position = vec4(p * 0.3 + shift[gl_InstanceID].xy, 0.0, 1.0); }'],
-		[gl.FRAGMENT_SHADER, 'precision highp float; in vec4 tint; out vec4 color; void main() { color = tint; }']]) {
-	const shader = gl.createShader(kind);
-	gl.shaderSource(shader, '#version 300 es\\n' + text);
-	gl.compileShader(shader);
-	gl.attachShader(program, shader);
-}
-gl.linkProgram(program);
-console.log('GIRO minima: ' + (gl.getProgramInfoLog(program) || 'programma pronto') + ' ' + canvas.width + 'x' + canvas.height);
-gl.bindVertexArray(gl.createVertexArray());
-gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
-const small = gl.createTexture();
-gl.bindTexture(gl.TEXTURE_2D, small);
-gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 256, 256);
-const frame = gl.createFramebuffer();
-gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, small, 0);
-gl.enable(gl.BLEND);
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-gl.useProgram(program);
-(function draw(now) {
-	const data = new Float32Array(256);
-	for (let i = 0; i < 64; i++) { data[i * 4] = Math.sin(now / 900 + i) - 0.15; data[i * 4 + 1] = Math.cos(now / 700 + i * 2) - 0.15; }
-	gl.bufferData(gl.UNIFORM_BUFFER, data, gl.DYNAMIC_DRAW);
-	for (const [target, w, h] of [[frame, 256, 256], [null, canvas.width, canvas.height]]) {
-		gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-		gl.viewport(0, 0, w, h);
-		gl.clear(gl.COLOR_BUFFER_BIT);
-		gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 64);
+canvas.addEventListener('webglcontextlost', () => console.log('GIRO minima: grafica persa dopo ' + frames + ' fotogrammi'));
+const program = (block) => {
+	const made = gl.createProgram();
+	for (const [kind, text] of [
+		[gl.VERTEX_SHADER, (block ? 'uniform Block { vec4 move; };' : 'uniform vec4 move;') + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 0.5 + move.xy, 0.0, 1.0); }'],
+		[gl.FRAGMENT_SHADER, 'precision highp float; out vec4 color; void main() { color = vec4(1.0, 0.5, 0.0, 1.0); }'],
+	]) {
+		const shader = gl.createShader(kind);
+		gl.shaderSource(shader, '#version 300 es\n' + text);
+		gl.compileShader(shader);
+		gl.attachShader(made, shader);
 	}
-	if (++frames % 300 === 0) console.log('GIRO minima: ' + frames + ' fotogrammi, errore ' + gl.getError());
-	if (!gl.isContextLost()) requestAnimationFrame(draw);
-})(0);`;
+	gl.linkProgram(made);
+	return made;
+};
+const plain = program(false);
+const blocky = program(true);
+const move = gl.getUniformLocation(plain, 'move');
+gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
+(function draw() {
+	if (gl.isContextLost()) return;
+	const where = new Float32Array([Math.sin(frames / 30) * 0.5, Math.cos(frames / 30) * 0.5, 0, 0]);
+	gl.clear(gl.COLOR_BUFFER_BIT);
+	gl.useProgram(frames < 300 ? plain : blocky);
+	if (frames < 300) gl.uniform4fv(move, where);
+	else gl.bufferData(gl.UNIFORM_BUFFER, where, gl.DYNAMIC_DRAW);
+	gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+	if (++frames % 300 === 0) console.log('GIRO minima: ' + frames + ' fotogrammi ' + (frames > 300 ? 'con' : 'senza') + ' blocco di dati, errore ' + gl.getError());
+	requestAnimationFrame(draw);
+})();`;
 
 const run = (...command) => execFileSync(command[0], command.slice(1), { encoding: 'utf8' });
 // La foto al telefono simulato può durare un minuto: intanto il sito deve continuare a rispondere.
@@ -85,9 +80,12 @@ const done = new Promise((resolve) => { finish = resolve; });
 let work = Promise.resolve();
 let shoot = async () => {};
 let losses = 0;
+let tried;
+const minimal = new Promise((resolve) => { tried = resolve; });
 
 function heard(text) {
 	const shot = text.match(/GIRO foto (\w+)/);
+	if (/GIRO minima: (grafica persa|600)/.test(text)) tried(/: 600/.test(text));
 	if (shot) work = work.then(() => shoot(path.join(shots, shot[1]))).catch((error) => console.log('foto: ' + error.message));
 	else if (text.startsWith('GIRO') || text.startsWith('OpenGL')) console.log(text);
 	else if (text.startsWith('WebGL')) {
@@ -141,6 +139,15 @@ const OPEN = {
 		await page.goto(url);
 		return () => app.close();
 	},
+	// Il motore di Safari con lo schermo, il tocco e il nome di un iPhone: il gioco si crede sul telefono.
+	async telefono(url) {
+		const { webkit, devices } = require('playwright');
+		const app = await webkit.launch();
+		const page = await (await app.newContext(devices['iPhone 15'])).newPage();
+		shoot = (name) => page.screenshot({ path: name + '.jpg', type: 'jpeg', quality: 80 });
+		await page.goto(url);
+		return () => app.close();
+	},
 	async safari(url) {
 		shoot = async (name) => run('screencapture', '-x', '-t', 'jpg', name + '.jpg');
 		run('open', '-a', 'Safari', url);
@@ -151,28 +158,24 @@ const OPEN = {
 		const phone = all.filter((d) => /^iPhone/.test(d.name)).pop();
 		console.log('telefono simulato: ' + phone.name);
 		run('xcrun', 'simctl', 'bootstatus', phone.udid, '-b');
-		// Chi disegna: SimMetalHost sul Mac, per conto del processo grafico di Safari nel telefono. Quanta memoria usano, mentre si gioca.
-		let before = '';
-		const watch = setInterval(() => {
-			const now = run('ps', '-axo', 'pid=,rss=,comm=').split('\n').filter((l) => /SimMetalHost|WebKit\.GPU|WebKit\.WebContent/.test(l))
-				.map((l) => l.trim().replace(/^(\d+)\s+(\d+)\s+.*\/(.*)$/, (_, pid, kb, name) => `${name}(${pid}) ${Math.round(kb / 1024)} MB`)).join(', ');
-			if (now !== before) console.log('GIRO memoria ' + (before = now));
-		}, 2000);
 		shoot = (name) => later('xcrun', 'simctl', 'io', phone.udid, 'screenshot', '--type=jpeg', name + '.jpg');
 		// Appena acceso il telefono è lento e a volte non risponde: si riprova.
 		for (let left = 5; ; left--) {
 			try {
 				run('xcrun', 'simctl', 'openurl', phone.udid, url + 'minima.html');
-				await new Promise((resolve) => { setTimeout(resolve, 60000); });
-				run('xcrun', 'simctl', 'openurl', phone.udid, url);
 				break;
 			} catch (error) {
 				if (!left) throw error;
 				await new Promise((resolve) => { setTimeout(resolve, 15000); });
 			}
 		}
+		if (await Promise.race([minimal, new Promise((resolve) => { setTimeout(resolve, 120000, false); })])) {
+			run('xcrun', 'simctl', 'openurl', phone.udid, url);
+		} else {
+			errors.push("il telefono simulato non regge nemmeno la pagina minima: qui il gioco non si può provare");
+			finish(false);
+		}
 		return () => {
-			clearInterval(watch);
 			// Se Safari ha perso la scheda grafica, il telefono simulato e il Mac che disegna per lui scrivono perché.
 			const reports = path.join(require('os').homedir(), 'Library/Logs/DiagnosticReports');
 			for (const name of fs.existsSync(reports) ? fs.readdirSync(reports).filter((n) => /WebKit|SimMetal/.test(n)) : []) {
@@ -182,10 +185,6 @@ const OPEN = {
 				console.log('guasto: ' + [name, JSON.stringify(report.exception), JSON.stringify(report.termination), JSON.stringify(report.asi)].join(' '));
 				console.log(thread.frames.slice(0, 25).map((f) => '    ' + (f.symbol || f.imageOffset)).join('\n'));
 			}
-			try {
-				console.log(run('log', 'show', '--last', '15m', '--style', 'compact', '--predicate',
-					'process == "SimMetalHost" OR (process == "launchd" AND eventMessage CONTAINS "SimMetalHost") OR (process == "kernel" AND eventMessage CONTAINS[c] "SimMetal")').split('\n').slice(-60).join('\n'));
-			} catch (error) { console.log(error.message); }
 			run('xcrun', 'simctl', 'shutdown', phone.udid);
 		};
 	},

@@ -56,6 +56,14 @@ Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e pr
 
 Mai provati: telefono vero, controller vero, gli eseguibili su un computer con scheda grafica diversa dal Mac.
 
+## Versione web su iPhone
+- L'iPhone simulato dei Mac di GitHub non può provare il gioco. Il programma che disegna per lui (`SimMetalHost`) si chiude appena una pagina
+  disegna con un blocco di dati (`uniform block`), che ogni shader di Godot usa: il 23/12/2026 è caduta dopo 2 fotogrammi anche una pagina di
+  poche righe, senza il gioco. Quei Mac sono macchine virtuali e il guasto è del loro Metal, registrato anche per Firefox (bugzilla.mozilla.org 2098967).
+- Al suo posto `aurora-2d-safari.yml` gioca tutto nel motore di Safari con schermo, tocco e nome di un iPhone (Playwright WebKit). Non dice quanto è
+  fluido né come va la memoria di un telefono vero [DA VERIFICARE].
+- L'iPhone simulato resta nel flusso, a mano (`dove: iphone`): parte dalla pagina minima e gioca solo se quella regge.
+
 ## Android (Google Play)
 - Due esportazioni: «Android» fa l'APK da installare a mano, «Android Play» l'AAB che chiede il negozio (con Gradle, il cui primo avvio scarica
   da internet circa 1 GB).

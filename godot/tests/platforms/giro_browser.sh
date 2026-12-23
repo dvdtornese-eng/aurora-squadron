@@ -1,7 +1,7 @@
 #!/bin/bash
 # Gioca tutti i quadri e i boss nel browser vero, con il motore ridotto e i pacchi della versione web.
 #     tests/platforms/giro_browser.sh <cartella delle foto>                 prepara il sito di prova e lo gioca in Chromium (serve Playwright per Node)
-#     tests/platforms/giro_browser.sh prepara <cartella del sito>           solo il sito di prova: lo giocano Safari e iPhone in .github/workflows/aurora-2d-safari.yml
+#     tests/platforms/giro_browser.sh prepara <cartella del sito>           solo il sito di prova: lo gioca Safari, da computer e da telefono, in .github/workflows/aurora-2d-safari.yml
 # Senza scheda grafica dura una decina di minuti. Copia il gioco in una cartella di lavoro e ci aggiunge giro_browser.gd.
 set -euo pipefail
 qui="$(cd "$(dirname "$0")/../.." && pwd)"
