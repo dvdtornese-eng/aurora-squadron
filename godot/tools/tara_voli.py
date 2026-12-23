@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tara i voli della campagna lunga: li fa volare a due giocatori simulati e scrive scripts/sorties/sortie_tuning.gd.
 
-    GODOT=~/godot/godot python3 tools/tara_voli.py <copia del progetto> tratti conta prova [prova ...] [--voli 1-10,33] [--partite 12]
+    GODOT=~/godot/godot python3 tools/tara_voli.py <copia del progetto> tratti conta prova [prova ...] [--voli 1-10,33] [--partite 12] [--solo-stelle]
 
 Si lancia su una COPIA del progetto già importata, mai nella cartella del repository; poi si riporta indietro il file scritto.
   tratti   da quale punto della mappa parte ogni volo
@@ -64,6 +64,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("prog"); a.add_argument("fasi", nargs="+"); a.add_argument("--voli", default="1-200")
     a.add_argument("--partite", type=int, default=12); a.add_argument("--processi", type=int, default=os.cpu_count())
+    a.add_argument("--solo-stelle", action="store_true", help="misura le stelle e non corregge altro")
     o = a.parse_args()
     voli = []
     for p in o.voli.split(","):
@@ -127,7 +128,9 @@ def main():
                 duello = tipi[0] in ("boss", "duel")
                 lungo = duello and (not sec or st.median(sec) > BOSS_SECONDI)
                 corto = bool(contati) and vn == 1 and vm == 1 and st.median(sec) < CORTO
-                if duello and (troppo or lungo):
+                if o.solo_stelle:
+                    pass
+                elif duello and (troppo or lungo):
                     vita = (dati[v] + [1.0])[4]
                     taglio = min(1.0, BOSS_SECONDI * 0.92 / st.median(sec)) if sec else 0.6
                     dati[v][4:] = [round(max(0.2, vita * min(taglio, 0.75 if troppo else 1.0)), 2)]

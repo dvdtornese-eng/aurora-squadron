@@ -29,6 +29,8 @@ var state := State.FLYING
 var _wait := READ_TIME
 var _alarm_at := 0.0
 var _over_at := 0.0
+## Durante la lezione di volo non si conta niente.
+var _lesson := false
 
 
 func _init(number: int) -> void:
@@ -36,10 +38,11 @@ func _init(number: int) -> void:
 	goal = Sorties.goal(number)
 
 
-## Da chiamare una volta, prima di decollare.
+## Da chiamare una volta, prima di decollare. La partita non va legata ai suoi stessi segnali: non se ne andrebbe più dalla memoria.
 func watch(s: Sim) -> void:
+	_lesson = s.tutorial != null
 	for t in goal.tasks:
-		var add := _count.bind(s, t)
+		var add := _count.bind(t)
 		match t.kind:
 			Sorties.Goal.SQUADS: s.group_destroyed.connect(func(last: Enemy) -> void: if last.form != null: add.call())
 			Sorties.Goal.COINS: s.coin_picked.connect(add.unbind(1))
@@ -62,8 +65,8 @@ func equip(s: Sim) -> void:
 			s.missile_stock = LOAD_MISSILES
 
 
-func _count(s: Sim, t: Sorties.Task) -> void:
-	if state == State.FLYING and s.tutorial == null:
+func _count(t: Sorties.Task) -> void:
+	if state == State.FLYING and not _lesson:
 		t.done = mini(t.done + 1, t.amount)
 
 
@@ -83,7 +86,8 @@ func is_close() -> bool:
 func step(s: Sim) -> void:
 	if s.phase == Sim.Phase.WARN and _alarm_at == 0.0:
 		_alarm_at = s.time
-	if state != State.FLYING or s.tutorial != null:
+	_lesson = s.tutorial != null
+	if state != State.FLYING or _lesson:
 		return
 	for t in goal.tasks:
 		match t.kind:

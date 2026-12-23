@@ -9,6 +9,9 @@ const DT := 1.0 / 60.0
 const SAVE := "user://prova_sortite.json"
 
 var _difetti := 0
+## I pezzi del treno corazzato hanno il loro disegno, ma nell'elenco dei nemici il treno è uno solo.
+const TRENO: Array[StringName] = [&"loco", &"wagon", &"flak_car"]
+
 var _opt := {"misura": "0", "livello": "medio", "solo": "", "passo": "7"}
 
 
@@ -26,6 +29,7 @@ func _vai() -> void:
 	_schede()
 	_bersagli()
 	_vinta()
+	_memoria()
 	_tratti()
 	_luci()
 	_obiettivi()
@@ -141,10 +145,12 @@ func _bersagli() -> void:
 		var s := _sim(id)
 		var g := Sorties.goal(id)
 		var presentati := s.stage.met + Sorties.debuts(s.stage.screenplay)
-		var arrivati := {"nemici": {}, "squadriglie": {}, "monete": {}, "gabbie": 0, "massi": 0, "tutti": 0, "altri": []}
+		var arrivati := {"nemici": {}, "squadriglie": {}, "monete": {}, "gabbie": 0, "massi": 0, "tutti": 0, "altri": [], "senza_volto": []}
 		s.enemy_added.connect(func(e: Enemy) -> void:
 			arrivati.nemici[e.id] = arrivati.nemici.get(e.id, 0) + 1
 			arrivati.tutti += 1
+			if not Roster.INFO.has(e.id) and e.kind != Enemy.Kind.ROCK and e.id not in TRENO and e.id not in arrivati.senza_volto:
+				arrivati.senza_volto.append(e.id)
 			arrivati.massi += (3 if e.heavy else 1) if e.kind == Enemy.Kind.ROCK else 0
 			if e.form != null:
 				arrivati.squadriglie[e.form] = true
@@ -160,6 +166,8 @@ func _bersagli() -> void:
 				arrivati.monete[c] = true
 			return s.phase != Sim.Phase.RUN)
 		_regola(t > 12.0 and t <= 80.0 and arrivati.altri.is_empty(), "Volo %d: dura circa un minuto, senza nemici non ancora presentati" % id, [snappedf(t, 0.1), arrivati.altri])
+		if not arrivati.senza_volto.is_empty():
+			_regola(false, "Volo %d: ogni nemico ha il suo disegno" % id, arrivati.senza_volto)
 		for k in g.tasks:
 			var quanti := k.amount
 			match k.kind:
@@ -171,6 +179,18 @@ func _bersagli() -> void:
 				Sorties.Goal.DOWN: quanti = arrivati.nemici.get(k.what, 0)
 			if quanti < k.amount:
 				_regola(false, "Volo %d: %s" % [id, g.title], quanti)
+
+
+## Finito un volo la sua partita se ne va dalla memoria: in duecento voli resterebbero duecento partite.
+func _memoria() -> void:
+	var rimaste: Array[int] = []
+	for id in range(1, Sorties.COUNT + 1):
+		var s := _sim(id)
+		var ricordo: WeakRef = weakref(s)
+		s = null
+		if ricordo.get_ref() != null:
+			rimaste.append(id)
+	_regola(rimaste.is_empty(), "Finito un volo non resta niente in memoria", rimaste.size())
 
 
 ## Un volo comincia dal suo tratto di mappa, senza contarlo come strada fatta.

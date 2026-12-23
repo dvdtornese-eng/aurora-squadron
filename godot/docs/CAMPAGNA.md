@@ -4,6 +4,9 @@ Richiesta di Davide del 22/12/2026: quattro capitoli, ognuno con un suo stile ch
 inventati al posto dei giapponesi. Questo documento è il punto d'incontro tra chi fa scenari, nemici, aerei e modalità zombie: **i nomi qui
 sotto sono quelli che la campagna usa**. Le regole della simulazione restano in `ARCHITETTURA.md`.
 
+Dal 23/12/2026 la campagna principale è quella lunga, 200 voli brevi negli stessi posti (`SORTITE.md`). Quella descritta qui resta nel menu come
+**LONG FLIGHT**: undici quadri lunghi di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
+
 ## La storia
 
 Decisa con Davide il 22/12/2026 (sera). È il 1944, nell'Indo-Pacifico: quindici piloti di ogni parte del mondo si trovano su un'isola, ognuno per
@@ -62,6 +65,8 @@ angolo, **solo in certi momenti** (sei quadri su undici cominciano in silenzio o
   integrazione si può pubblicare in ogni momento. Oggi è vuoto: tutti i quadri hanno il loro scenario.
 - `Profile.chapter_done(n)` dice se un capitolo è finito, `Profile.is_open(quadro)` se un quadro si può scegliere: chi sblocca qualcosa con
   la campagna (aerei, modalità) chiede a loro.
+- Dal 21 al 25 (Emerald Island, Wreck Strait, Frozen Isles, Burning Reef e Night Cape) sono i cinque posti che si volano solo nella campagna lunga: hanno la scheda e
+  lo scenario, ma non stanno in `Campaign.ORDER`.
 - Un quadro a parte (la modalità zombie) usa la sua scheda e `Campaign.stage(n)`: dopo non viene niente, `Campaign.next_of` risponde 0.
 
 ## Come si aggancia ogni lavoro

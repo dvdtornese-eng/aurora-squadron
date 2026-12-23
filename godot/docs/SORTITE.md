@@ -15,6 +15,8 @@ Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La ca
   nono, il boss del posto al decimo. Dopo uno difficile ne viene uno facile, e ognuno presenta al massimo un nemico nuovo.
 - **Due voli dello stesso posto** non hanno mai insieme lo stesso tratto di mappa, la stessa luce e lo stesso obiettivo.
 - Il primo volo di un capitolo comincia con la storia, finché non lo si vince. Il volo 200 finisce con il telegramma del comando.
+- **Aerei.** Dodici voli portano un aereo nuovo (`Garage.FLEET_AT`): la mappa mostra il ritratto del pilota accanto al volo, la scheda e il
+  risultato dicono quale aereo è. Chi giocava già prima dell'officina li ha tutti e non vede premi.
 - Monete e potenziamenti valgono come sempre. Primati, registro, ripresa e classifica del sito del volo lungo non si toccano.
 
 ## Dove sta
@@ -46,7 +48,8 @@ Le quantità non si scrivono a occhio. Su una **copia** del progetto già import
 GODOT=~/godot/godot python3 tools/tara_voli.py /percorso/copia tratti conta prova prova --voli 31-40
 ```
 `tratti` cerca da dove far partire ogni volo, `conta` misura quante cose si riescono a fare, `prova` fa volare un principiante e un giocatore medio,
-scrive le soglie delle stelle e corregge di un gradino chi è fuori misura. Alla fine si riporta nel repository `sortie_tuning.gd`.
+scrive le soglie delle stelle e corregge chi è fuori misura: quantità, gradino di difficoltà o vita del boss, che deve cadere in un volo breve.
+Ogni `prova` in più rifà solo i voli corretti; `--solo-stelle` misura senza correggere. Alla fine si riporta nel repository `sortie_tuning.gd`.
 Bersagli: un volo facile lo vince un principiante almeno 9 volte su 10; uno difficile un giocatore medio da 5 a 8; la terza stella 1 volta su 4 circa.
 Il giocatore simulato mira meglio di una persona: gli obiettivi vanno confermati da chi gioca davvero.
 

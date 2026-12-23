@@ -106,6 +106,9 @@ static func cast_at(stage: StageData) -> Dictionary[StringName, StringName]:
 		if met(id, stage):
 			for role: StringName in roles(id):
 				cast[role] = id
+	# Chi si tuffa sugli alleati non ha una faccia sua finché non arriva la manta: fa la parte il caccia del momento.
+	if not cast.has(&"lancer"):
+		cast[&"lancer"] = cast.get(&"raptor", &"raptor")
 	return cast
 
 
