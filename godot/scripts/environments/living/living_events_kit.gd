@@ -92,8 +92,14 @@ static func prepare(env: LivingEvents, kinds: Array[StringName]) -> Node2D:
 
 
 static func slices(count: int) -> MultiMesh:
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2(2.0, 2.0)
+	# un quadrato fatto a mano: il motore web è senza le forme pronte (`QuadMesh`)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
 	var out := MultiMesh.new()
 	out.transform_format = MultiMesh.TRANSFORM_2D
 	out.use_custom_data = true
