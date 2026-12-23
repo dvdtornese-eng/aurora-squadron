@@ -80,7 +80,7 @@ python3 tools/tara_voli.py /percorso/copia misura --voli 21,22,23     # com'è: 
 python3 tools/tara_voli.py /percorso/copia campagna --partite 4       # la campagna intera, con il passo che impara
 ```
 `tratti` e `taglio` scrivono `sortie_tuning.gd` nella copia: si riporta nel repository. Il taglio si rifà anche quando cambiano nemici, armi o comandi.
-Un **posto** nuovo vuole anche `places` nel suo capitolo e la miniatura `place_NN` nel pacco `saga`.
+Un **posto** nuovo vuole anche la sua scena (`docs/CAMPAGNA.md`, «Le scene»), `places` nel suo capitolo e la miniatura `place_NN` nel pacco `saga`.
 
 `res://tests/collaudo/prova_sortite.gd` controlla le regole; con `-- passo=1` vola tutti i quadri.
 
