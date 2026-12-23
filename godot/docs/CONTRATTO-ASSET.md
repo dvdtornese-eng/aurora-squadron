@@ -21,7 +21,9 @@ Vale per tutto ciò che si vede in gioco: nemici, boss, pezzi, prigionieri, ogge
 - Si modella e si illumina (`strumenti/bestiario`, `strumenti/sprite`), mai disegnare a tratti nel codice né ritagliare sagome piatte.
 - Almeno tre toni per massa (luce, mezza tinta, ombra), spessore che si vede (fianchi, orli tondi, pezzi sopra altri pezzi), materia riconoscibile.
 - Lastre, ali e membrane sono bombate o a conca (`kit.piastra`, `gonfio`), le bende sono corpi, non nastri.
-- Dopo ogni cottura: `python strumenti/bestiario/rilievo.py` scrive `piatto` nei manifest (parte del contorno che guarda dritta in su).
+- Navi e carri hanno il bordo tondo (`Kit.cordone` in `strumenti/arte/mezzi_kit.py`): un ponte che arriva vivo al taglio sembra un cartoncino.
+- Dopo ogni cottura: `python strumenti/bestiario/rilievo.py` scrive `piatto` nei manifest (parte del contorno che guarda dritta in su;
+  dopo `mezzi.py` si rifà `rilievo.py mezzi`, i massi la scrivono da soli).
   `tests/collaudo/prova_volume.gd` rifiuta chi non ha la misura o supera 0,45. La misura non basta da sola: si guarda nel gioco, alla
   misura vera, accanto a un aereo dei piloti.
 

@@ -5,7 +5,8 @@
   "h": 110,
   "scale": 3,
   "frames": 1,
-  "note": "piroscafo da trasporto truppe («maru») del convoglio, circa 24x96, prua in su; nave di scorta accanto al boss"
+  "note": "piroscafo da trasporto truppe («maru») del convoglio, circa 24x96, prua in su; nave di scorta accanto al boss",
+  "piatto": 0.217
  },
  "transport_dead": {
   "file": "transport_dead.png",
