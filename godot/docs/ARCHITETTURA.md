@@ -73,6 +73,8 @@ primi quattro quadri restano senza. Chi fallisce perde solo il premio: il quadro
   dice tra quali azioni cade; le altre azioni si dividono la strada che resta. Durante la missione arrivano solo le ondate scritte in `raids`.
 - `Mission` tiene alleati, bombe che cadono, esito e premio. Le navi seguono una rotta cercata una volta, a schermo nero: la più dritta che
   resta in acqua. Gli edifici sono fermi e scorrono col terreno. Un alleato si può colpire solo mentre è ben visibile (`AIM_TOP`, `AIM_BOTTOM`).
+- Accanto a ogni edificio sventola la bandiera del pilota scelto (`FlagView`, disegnata a codice sopra l'immagine di `hangar_flags`);
+  se l'edificio è perduto scende a mezz'asta.
 - Gli assalitori (`Spawner.raid`, `AirAI._raider`) non sparano al giocatore. Gli aerosiluranti vengono dai lati e il siluro si abbatte
   in acqua; se in mezzo c'è terra tengono il siluro e colpiscono da vicino, come i bombardieri. La bomba del giocatore ferma anche siluri e bombe.
 - Premio: 500 punti per il numero del quadro per ogni alleato salvo, il doppio se sono tutti salvi, più monete, secondo la difficoltà. Chi riparte
