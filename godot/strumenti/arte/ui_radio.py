@@ -56,6 +56,9 @@ VARIANTI = {
               "faint violet mist. Only the two glowing purple eyes can be seen." + UGUALE),
 }
 SEMI = {}
+# Bocca e mento sulle misure della bozza (centro e raggi). Il modello ridipinge tutto il volto: se si tenesse intero, parlando
+# salterebbero anche occhi e capelli. Lo controlla tests/ui/prova_voci.gd (le zone sono in scripts/campaign/speaker.gd).
+BOCCHE = {"nova_parla": (392, 443, 72, 67), "doc_parla": (389, 477, 85, 72)}
 
 
 def testi():
@@ -104,6 +107,10 @@ def leggi(n):
 def ritocca(n):
     """Mentre parlano si deve muovere solo la bocca: del disegno nuovo si tiene quel pezzo, il resto viene dal volto fermo."""
     im = leggi(n)
+    if n in BOCCHE:
+        x, y, rx, ry = BOCCHE[n]
+        m = sfuma(lambda d: d.ellipse((x - rx, y - ry, x + rx, y + ry), fill=255), 9)
+        return leggi(n.removesuffix("_parla")) * (1 - m) + im * m
     if n == "bolt_parla":
         m = sfuma(lambda d: d.ellipse((276, 396, 506, 548), fill=255), 6)
         return leggi("bolt") * (1 - m) + im * m

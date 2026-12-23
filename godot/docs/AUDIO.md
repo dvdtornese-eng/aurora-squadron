@@ -50,6 +50,9 @@ Da sapere:
 - **Cambio scena:** i cicli che seguono un nodo si spengono da soli quando il nodo sparisce; gli altri (mare, pioggia,
   motore senza nodo) vanno fermati con `ferma_ciclo`. Un effetto lungo sospeso dalla pausa riprende con `pausa(false)`;
   se invece la partita in pausa si abbandona o ricomincia, prima si chiama `Audio.scarta_sospesi()`. Nel gioco ci pensa `game_view.gd`.
+- **Nel gioco i cicli li decide una regola sola** (`GameAudio._process`): si sentono mentre il mondo si muove e si vola. Storia,
+  caricamenti, rapporto e ogni attesa futura li spengono da soli. In pausa si fermano e alla ripresa ripartono: `stream_paused`
+  nel browser porta solo la velocità a zero. Lo controlla `tests/audio/prova_silenzio.gd`.
 - `raccolta_moneta` e `combo` non sono a caso: chiamate ravvicinate salgono di variante (1 → 4).
 - Chiamare `suona()` a raffica va bene: ogni evento ha un intervallo minimo e un numero massimo di voci (`catalogo.gd`).
   Le voci sono 32 con posizione, 16 senza, 8 per l'interfaccia; finite quelle, si ruba la meno importante e più vecchia.
@@ -136,7 +139,7 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
   `musica_web/musica.json` deve stare nel primo pacco. Che ogni quadro abbia la sua musica lo controlla `prova_pacchi.sh`.
 - Le musiche stanno nel pacco `music` (quadro 1, boss dei predoni, hangar, esiti) e in uno per capitolo, `music_1` … `music_4` e
   `music_zombies`: per decollare non si aspettano. Li apre `ExtraPack.open_songs()` a schermo nero, prima di caricare il quadro.
-- I suoni che il quadro 1 non usa (pioggia, vento, fuoco, giungla, tuoni) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
+- I suoni che il quadro 1 non usa (fuoco, giungla, tuoni; pioggia e vento no: servono già ai voli della campagna lunga) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
   quelli di una famiglia nel pacco del suo capitolo (o `zombies`), quelli di un aereo nel pacco dell'aereo.
 
 ## iPhone e iPad

@@ -20,6 +20,8 @@ class Voce:
 	var priorita: int = 0
 	var ordine: int = 0
 	var avvio_ms: int = 0
+	## Lo si tiene a mente qui: nel browser `stream_paused` risponde sempre falso.
+	var in_pausa: bool = false
 
 	func suona() -> bool:
 		return mobile.playing if mobile != null else fisso.playing
@@ -30,10 +32,8 @@ class Voce:
 		else:
 			fisso.stop()
 
-	func sospesa() -> bool:
-		return mobile.stream_paused if mobile != null else fisso.stream_paused
-
 	func sospendi(si: bool) -> void:
+		in_pausa = si
 		if mobile != null:
 			mobile.stream_paused = si
 		else:
@@ -158,7 +158,7 @@ func _sospendi_gruppo(voci: Array[Voce], si: bool) -> void:
 ## Butta gli effetti di gioco rimasti sospesi: se la partita in pausa si abbandona non devono riprendere.
 func scarta_sospesi() -> void:
 	for v: Voce in _gioco:
-		if v.sospesa():
+		if v.in_pausa:
 			v.ferma()
 			v.sospendi(false)
 

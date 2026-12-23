@@ -82,13 +82,21 @@ static func roles(id: StringName) -> Array:
 
 
 ## Già presentato prima di questo quadro della campagna. In un bonus vale il grado di difficoltà: ci si trova chi si è già incontrato.
+## Nella campagna lunga l'ordine è un altro, e chi si conosce lo dice la scheda del volo.
 static func met(id: StringName, stage: StageData) -> bool:
+	if stage.sortie > 0:
+		return id in stage.met
 	return ready(id) and (first_stage(id) <= stage.level() if stage.bonus else first_stage(id) < stage.number and stage.number in Campaign.ORDER)
+
+
+## Si presenta qui.
+static func debuts(id: StringName, stage: StageData) -> bool:
+	return first_stage(id) == stage.number if stage.sortie == 0 else id in Sorties.debuts(stage.screenplay)
 
 
 ## Può comparire in questo quadro.
 static func available(id: StringName, stage: StageData) -> bool:
-	return ready(id) and (first_stage(id) == stage.number or met(id, stage))
+	return ready(id) and (debuts(id, stage) or met(id, stage))
 
 
 ## Il cast con cui si apre un quadro: { parte: attore }. Chi manca fa ancora se stesso.
@@ -98,6 +106,9 @@ static func cast_at(stage: StageData) -> Dictionary[StringName, StringName]:
 		if met(id, stage):
 			for role: StringName in roles(id):
 				cast[role] = id
+	# Chi si tuffa sugli alleati non ha una faccia sua finché non arriva la manta: fa la parte il caccia del momento.
+	if not cast.has(&"lancer"):
+		cast[&"lancer"] = cast.get(&"raptor", &"raptor")
 	return cast
 
 
@@ -107,6 +118,6 @@ static func on_stage(stage: StageData) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: StringName in INFO:
 		var playing: bool = id not in cast if roles(id).is_empty() else id in cast.values()
-		if available(id, stage) and (playing or first_stage(id) == stage.number or "foe:%s" % id in stage.screenplay):
+		if available(id, stage) and (playing or debuts(id, stage) or "foe:%s" % id in stage.screenplay):
 			out.append(id)
 	return out

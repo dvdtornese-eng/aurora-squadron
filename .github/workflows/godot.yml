@@ -58,6 +58,17 @@ jobs:
         run: |
           timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/ui/prova_interfaccia.gd 2>&1 | tee /tmp/interfaccia.txt | tail -40
           grep -q "TUTTO BENE" /tmp/interfaccia.txt
+      - name: Prova che fuori dal volo i rumori continui tacciano
+        run: |
+          timeout 400 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_silenzio.gd 2>&1 | tee /tmp/silenzio.txt | tail -30
+          grep -q "TUTTO BENE" /tmp/silenzio.txt
+          if grep "SCRIPT ERROR" /tmp/silenzio.txt; then exit 1; fi
+      - name: Prova i personaggi che parlano (battute, bocche, riquadri)
+        run: |
+          timeout 200 "$GODOT" --headless --path godot --script res://tests/ui/prova_voci.gd 2>&1 | tee /tmp/voci.txt | tail -30
+          grep -q "TUTTO BENE" /tmp/voci.txt
+          # una prova che si interrompe per un errore di script non conta come superata
+          if grep "SCRIPT ERROR" /tmp/voci.txt; then exit 1; fi
       - name: Prova la vibrazione
         run: timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_vibrazione.gd
       - name: Prova copioni, scenari ed effetti
@@ -69,11 +80,12 @@ jobs:
           timeout 60 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_volume.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_prigionieri.gd
           timeout 180 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_ondate.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_sortite.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_potenziamenti.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_officina.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_boss.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_specie.gd
           timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_piloti.gd
-          timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_voci.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/regole_partita.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/difficolta_e_ripresa.gd
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd

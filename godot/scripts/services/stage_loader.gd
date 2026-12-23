@@ -23,6 +23,9 @@ func _init(stage: StageData, pilot: PilotData) -> void:
 		_add(path, all)
 	for path in SpriteLibrary.files(GameView.stage_sprites(stage, pilot)):
 		_add(path, all)
+	if stage.mission != null and stage.mission.kind == MissionData.Kind.DEFEND:      # gli edifici da difendere sono sempre quelli del Pacifico
+		for file: String in ["props.json", "props.webp"]:
+			_add(SceneryChunks.PROPS + file, all)
 	# Anche quelle già in memoria vanno tenute: cambiando quadro lo scenario lascia andare le sue e poi le richiede.
 	for path in all:
 		_files.append(path)

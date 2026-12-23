@@ -6,6 +6,8 @@ const FACE := "res://assets/ui/art/hangar_faces/%s.webp"
 const FLAG := "res://assets/ui/art/hangar_flags/%s.webp"
 const FLAG_SIZE := Vector2(48, 32)
 
+## Voli da vincere prima che l'aereo si apra; 0 se è aperto.
+var need := 0
 var chosen := false:
 	set(value):
 		chosen = value
@@ -48,6 +50,10 @@ func _draw() -> void:
 	var at := Vector2(8, size.y - FLAG_SIZE.y - 8.0)
 	draw_rect(Rect2(at, FLAG_SIZE).grow(2.0), UiStyle.NAVY)
 	draw_texture_rect(_flag, Rect2(at, FLAG_SIZE), false, Color(light, light, light))
+	if need > 0:
+		draw_rect(r, Color(UiStyle.NAVY, 0.55))
+		var lock := minf(size.x, size.y) * 0.4
+		draw_texture_rect(UiStyle.icon(&"ui_lock"), Rect2((size - Vector2(lock, lock)) * Vector2(0.5, 0.3), Vector2(lock, lock)), false, UiStyle.BRASS)
 	var room := size.x - FLAG_SIZE.x - 26.0
 	UiStyle.text(self, UiStyle.BOLD, Vector2(size.x - 9.0, size.y - 13.0), _name, UiStyle.fit(UiStyle.BOLD, _name, room, 32),
 			UiStyle.YELLOW if chosen else UiStyle.CREAM, HORIZONTAL_ALIGNMENT_RIGHT, 6)

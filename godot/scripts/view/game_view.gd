@@ -47,7 +47,7 @@ var _light := Color(0, 0, 0, 0)
 ## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
 var _warm_up := WARM_FRAMES
 ## A che punto è `prepare`: quadro con lo scenario già pronto e passo dell'assaggio.
-var _prepared := 0
+var _prepared := ""
 var _warm_step := 0
 ## Legge le immagini del prossimo quadro.
 var _loader: StageLoader
@@ -189,9 +189,9 @@ func _on_run_started() -> void:
 ## Prepara un quadro mentre la schermata d'attesa copre il mondo, un pezzo per fotogramma: prima lo scenario, poi, la prima volta, un
 ## assaggio di tutto quello che la scheda grafica dovrà disegnare. Falso quando ha finito.
 func prepare(stage: StageData, pilot: PilotData) -> bool:
-	if _prepared != stage.number:
+	if _prepared != stage.look():
 		_load_scenery(stage)
-		_prepared = stage.number
+		_prepared = stage.look()
 		if _warm_up == WARM_FRAMES:
 			air_actors.add_child(AircraftView.new().setup(pilot.sprite, shadows))
 		return true
@@ -207,7 +207,7 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 	if _warm_up < WARM_FRAMES:
 		return false
 	forget_prepared()
-	_prepared = stage.number
+	_prepared = stage.look()
 	_warm_up -= 1
 	return true
 
@@ -255,7 +255,7 @@ func _find_new_weather() -> void:
 
 ## Il giocatore è tornato indietro, oppure la preparazione è finita.
 func forget_prepared() -> void:
-	_prepared = 0
+	_prepared = ""
 	scenery.show()
 	Vfx.clear()
 	for v in air_actors.get_children():
@@ -265,10 +265,10 @@ func forget_prepared() -> void:
 
 func _load_scenery(stage: StageData) -> TerrainMap:
 	_fit()
-	if _prepared != stage.number:
-		scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery())
+	if _prepared != stage.look():
+		scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery(), stage.light)
 		_find_new_weather()
-	_prepared = 0
+	_prepared = ""
 	_open_sea()
 	return SceneryTerrain.new(scenery.map)
 
@@ -296,9 +296,9 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
-	if stage.number <= 3:
+	if Campaign.chapter_of(stage.number) == 1:
 		ids.append(&"soldier")
-	if Rescue.CAGES.has(stage.number):
+	if Rescue.of(stage) != null:
 		ids.append_array(CaptiveView.SPRITES)
 	if stage.number == Survival.STAGE:
 		ids.append_array([&"rag", &"rope"] as Array[StringName])      # quello che sventola dietro agli zombie
@@ -322,7 +322,7 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 
 ## A schermo nero, tra un quadro e l'altro: sul web si aspetta il resto del gioco, poi si leggono le immagini a piccoli passi.
 func _next_is_ready() -> bool:
-	var next := Campaign.next_of(sim.stage.number)
+	var next := sim.next_stage()
 	if next == 0:
 		return true
 	if Game.tell_story(sim.stage.number, next):
@@ -350,6 +350,8 @@ func _get_ready(next: int) -> bool:
 
 ## Il capitolo che finisce con un'esplosione si chiude nel bianco, che cresce già prima della dissolvenza.
 func _glare() -> float:
+	if sim.sortie != null:      # finisce dopo gli scoppi, non a un tempo fisso
+		return 0.0
 	if sim.phase != Sim.Phase.CLEAR or Settings.reduced_flashes or not Campaign.chapter(Campaign.chapter_of(sim.stage.number)).blast \
 			or not sim.stage.has_boss() or Campaign.story(sim.stage.number, Campaign.next_of(sim.stage.number)).is_empty():
 		return 0.0
@@ -518,7 +520,7 @@ func _draw_shots() -> void:
 func _on_enemy_added(e: Enemy) -> void:
 	var v: ActorView
 	if e.is_ground():
-		v = GroundView.new().setup(e, sim.stage.number <= 3)
+		v = GroundView.new().setup(e, Campaign.chapter_of(sim.stage.number) == 1)
 		ground_actors.add_child(v)
 	elif e.kind == Enemy.Kind.ROCK:
 		v = RockView.new().setup(e, shadows)

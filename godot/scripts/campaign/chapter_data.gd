@@ -9,6 +9,8 @@ extends Resource
 ## Quadri nell'ordine in cui si volano, senza il bonus.
 @export var stages := PackedInt32Array()
 @export var bonus := 0
+## I cinque posti della campagna lunga (`Sorties`), in ordine: quelli dei quadri e uno in più.
+@export var places := PackedInt32Array()
 ## Colore del capitolo sulla mappa e nei titoli.
 @export var tint := Color.WHITE
 @export_group("Storia")
@@ -31,4 +33,4 @@ func last() -> int:
 
 
 func has(stage: int) -> bool:
-	return stage == bonus or stage in stages
+	return stage == bonus or stage in stages or stage in places

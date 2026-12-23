@@ -4,7 +4,8 @@ Richiesta di Davide del 22/12/2026: aerei di ogni nazionalità, compresi un mezz
 Il gioco non è contro nessun popolo: il nemico della campagna non ha bandiera (`CAMPAGNA.md`). I personaggi sono tutti inventati da noi.
 
 ## Regole
-- **Tutti aperti dal primo avvio**, con salvataggi, monete e potenziamenti in comune. Il primo di `Campaign.PILOT_IDS` è quello di partenza.
+- **Si aprono volando** (`OFFICINA.md`): chi comincia ne ha tre, chi aveva già un salvataggio li tiene tutti. Salvataggi, monete e potenziamenti sono in
+  comune. Il primo di `Campaign.PILOT_IDS` è quello di partenza.
 - Ogni pilota si riconosce da cinque cose: volto, bandiera, sagoma dell'aereo, colore (accento e traccianti) e un modo di sparare o un'abilità sua.
 - Nessuno è il migliore. Chi guadagna in una cosa paga in un'altra, e la misura è sotto. Le tacche (`stats`) seguono i valori di gioco.
 - Niente persone vere, simboli di regimi o insegne storiche dell'Asse: si usano le bandiere di oggi e coccarde con i loro colori.
@@ -43,7 +44,8 @@ fa partire effetto e suono. Un pilota ne ha al massimo una che si ricarica.
 2. **Aereo**: un modello in `strumenti/sprite/mezzi/` (guida in `strumenti/sprite/LEGGIMI.md`), poi `produci.py`, `giostra.py` e `volo.py`.
    Circa dieci minuti di calcolo l'uno.
 3. **Ritratto**: descrizione in `strumenti/arte/ui_illustrazioni.py`, stessa pittura degli altri, volto al centro in alto.
-4. **Immagini piccole**: `python3 strumenti/arte/ui_piloti.py` rifà volti, bandiere e aerei fermi dell'hangar. Un paese nuovo vuole la sua bandiera lì dentro.
+4. **Mappe di vernice**: `strumenti/sprite/mappe.py <modulo>` (`OFFICINA.md`).
+4b. **Immagini piccole**: `python3 strumenti/arte/ui_piloti.py` rifà volti, bandiere e aerei fermi dell'hangar. Un paese nuovo vuole la sua bandiera lì dentro.
 5. **Pacco web**: vedi sotto.
 6. `tests/prova_piloti.gd`, `tests/ui/prova_interfaccia.gd`, `tests/platforms/prova_pacchi.sh` e la misura dell'equilibrio.
 

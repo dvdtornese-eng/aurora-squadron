@@ -3,11 +3,13 @@ extends SceneTree
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
-## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio
+## Officina: vernice=paint:crimson,pattern:flames (allestimento del pilota), scheda=0…5, carriera=punti, flotta=chiusa.
+## Viste: cover main campaign hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio sorties starred short
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova"}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7", "vinti": "6",
+		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta"}
 var _main: Node
 
 
@@ -34,6 +36,15 @@ func _run() -> void:
 	for f in ["", ".bak"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + f))
 	profile.load_from(SAVE)
+	profile.fleet_all = _opt.flotta != "chiusa"
+	profile.career = 3000000
+	for piece: String in _opt.vernice.split(",", false):
+		var kv := piece.split(":")
+		if kv[0] in ["engine", "guns", "frame"]:
+			profile.tune(StringName(_opt.pilota), StringName(kv[0]), int(kv[1]))
+		else:
+			profile.fit(StringName(_opt.pilota), StringName(kv[0]), StringName(kv[1]))
+	profile.career = int(_opt.carriera)
 	profile.pilot = StringName(_opt.pilota)
 	profile.tutorial_done = true
 	profile.stage_reached = int(_opt.quadro)
@@ -81,6 +92,10 @@ func _show(v: String) -> void:
 		"hangar":
 			ui.show_menu()
 			ui.open(&"hangar", {"stage": 1})
+		"workshop":
+			ui.show_menu()
+			var bench: Control = ui.open(&"workshop", {"pilot": StringName(_opt.pilota)})
+			bench._open_tab(bench.TABS[int(_opt.scheda)][0])
 		"finale":
 			ui.show_victory(run)
 		"story":      # la fine del capitolo del quadro scelto
@@ -94,6 +109,17 @@ func _show(v: String) -> void:
 			packs._missing.assign([packs.FLIGHT])
 			ui.show_menu()
 			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
+		"sorties", "starred", "short":      # la mappa, un volo vinto e uno perso per poco
+			profile_sorties(root.get_node("Profile"))
+			var goal := Sorties.goal(4)
+			goal.tasks[0].done = goal.tasks[0].amount - 2
+			run.merge({"sortie": 4, "stage": 1, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "close": true,
+				"short": "" if v == "starred" else goal.missing(), "stage_points": 8240, "boss": false}, true)
+			if v == "sorties":
+				ui.show_menu()
+				ui.open(&"sorties", {"sortie": int(_opt.sortita)})
+			else:
+				ui.show_sortie(run)
 		"overrun":
 			run.merge({"stage": Survival.STAGE, "wave": 14, "kills": 236}, true)
 			ui.show_game_over(run)
@@ -149,6 +175,12 @@ func _show(v: String) -> void:
 					elif v == "clear":
 						s.show_banner("STAGE CLEAR", "+5,000 POINTS", 4.2)
 						s.set_phase(Sim.Phase.CLEAR)
+
+
+func profile_sorties(profile: Node) -> void:
+	for id in range(1, int(_opt.vinti) + 1):
+		profile.sortie_stars[id] = [3, 2, 3, 1, 2, 3][(id - 1) % 6]
+		profile.sortie_best[id] = 8240 + id * 310
 
 
 ## Lascia andare avanti la partita senza disegnare: senza scheda grafica disegnare è lento.

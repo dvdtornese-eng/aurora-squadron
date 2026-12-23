@@ -9,6 +9,7 @@ title = "MACHINES"
 tagline = "The planes are back. Nobody is inside."
 stages = PackedInt32Array(7, 8, 9)
 bonus = 14
+places = PackedInt32Array(7, 23, 8, 14, 9)
 tint = Color(0.93, 0.55, 0.2, 1)
 opening = "Beep! I am Bolt. I was made in that factory, and I ran away. Every machine there obeys one voice in the dark. It never says its name."
 opening_by = &"bolt"
