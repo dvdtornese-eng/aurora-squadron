@@ -20,9 +20,10 @@ static func price(id: StringName, level: int) -> int:
 	return PRICES[id][level] if PRICES.has(id) and level < MAX else 0
 
 
-## La scheda del pilota con i potenziamenti montati. Quella originale non cambia.
-static func fitted(base: PilotData, levels: Dictionary) -> PilotData:
+## La scheda del pilota pronta per il volo: potenziamenti comprati e allestimento dell'officina. Quella originale non cambia.
+static func fitted(base: PilotData, levels: Dictionary, setup: Dictionary = {}) -> PilotData:
 	var p: PilotData = base.duplicate()
+	Garage.tune(p, setup)
 	p.damage *= 1.0 + GUNS_STEP * _level(levels, &"guns")
 	p.shield_mult *= 1.0 + SHIELD_STEP * _level(levels, &"shield")
 	p.start_missiles += _level(levels, &"missiles")

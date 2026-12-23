@@ -28,6 +28,8 @@ class Piece extends RefCounted:
 	var roll: Array[Vector2i] = []
 	var roll_speed := 0.0
 	var sheets: Array[Texture2D] = []
+	## Vernice di ogni foglio, per chi ne ha.
+	var paints: Array = []
 	var counts: PackedInt32Array = []
 	var sizes: PackedFloat32Array = []
 
@@ -50,6 +52,7 @@ func _spin(view: AircraftView, velocity: Vector2) -> void:
 	var p := _piece(e.scale, SPIN_TIME + maxf(0.0, float(e.info.span) - 50.0) * SPIN_TIME_BY_SPAN)
 	p.sheets = [e.texture, SpriteLibrary.sheet(e, "roll")]
 	p.counts = [e.frames, int(e.info.roll.frames)]
+	p.paints = [view.paint.get(""), view.paint.get("roll")]
 	for i in 2:
 		p.sizes.append(e.size.x * p.counts[i] / p.sheets[i].get_width())
 	var right := randf() < 0.5
@@ -69,11 +72,11 @@ func _spin(view: AircraftView, velocity: Vector2) -> void:
 
 
 func _break(view: AircraftView, velocity: Vector2) -> void:
-	scatter(view.entry, view.position, view.rotation, velocity)
+	scatter(view.entry, view.position, view.rotation, velocity, view.paint.get("debris"))
 
 
 ## I pezzi di un soggetto distrutto partono da dove si trovavano su di lui.
-func scatter(e: SpriteLibrary.Entry, at: Vector2, angle: float, velocity: Vector2) -> void:
+func scatter(e: SpriteLibrary.Entry, at: Vector2, angle: float, velocity: Vector2, paint: Material = null) -> void:
 	if not e.info.has("debris"):
 		return
 	var sheet := SpriteLibrary.sheet(e, "debris")
@@ -85,6 +88,7 @@ func scatter(e: SpriteLibrary.Entry, at: Vector2, angle: float, velocity: Vector
 		var from := Vector2(d.x, d.y).rotated(angle)
 		var p := _piece(1.0 / float(e.info.debris.get("scale", e.info.scale)), randf_range(0.9, 1.5) + maxf(0.0, span - 50.0) * BREAK_TIME_BY_SPAN)
 		p.node.texture = sheet
+		p.node.material = paint
 		p.node.region_enabled = true
 		p.node.region_rect = Rect2(d.rect[0], d.rect[1], d.rect[2], d.rect[3])
 		p.node.position = at + from
@@ -107,6 +111,7 @@ func _piece(size: float, life: float) -> Piece:
 	p.node.hframes = 1
 	p.node.frame = 0
 	p.node.modulate = Color.WHITE
+	p.node.material = null
 	p.node.scale = Vector2.ONE * size
 	p.size = size
 	p.life = life
@@ -120,6 +125,7 @@ func _show_roll(p: Piece) -> void:
 	if p.node.texture != sheet:
 		p.node.frame = 0
 		p.node.texture = sheet
+		p.node.material = p.paints[f.x]
 		p.node.hframes = p.counts[f.x]
 		p.size = p.sizes[f.x]
 	p.node.frame = f.y

@@ -7,7 +7,7 @@ extends Node2D
 ## A ogni passo se ne vedono pochi: prima tutti illuminati, poi tutti senza luci (se gli effetti le usano).
 
 const SPRITES: Array[Shader] = [ActorView.FX, ActorView.SHADOW, ShipWake.SHADER, SinkingShip.HULL_SHADER, SinkingShip.WATER_SHADER, PlayerView.SHIELD,
-		preload("res://shaders/ui/vignette.gdshader")]
+		PaintJob.FLIGHT_SHADER, preload("res://shaders/ui/vignette.gdshader")]
 const TRAIL := preload("res://shaders/vfx/trail.gdshader")
 const TRACER := preload("res://shaders/vfx/tracer.gdshader")
 const SIDE := 4.0

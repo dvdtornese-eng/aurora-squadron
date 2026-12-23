@@ -41,6 +41,12 @@ var survival := NO_SURVIVAL.duplicate()
 ## Sortite, a parte anche queste: { sortita: stelle da 1 a 3 } e { sortita: punti }. Non scendono mai.
 var sortie_stars: Dictionary[int, int] = {}
 var sortie_best: Dictionary[int, int] = {}
+## Punti fatti in tutta la carriera, in ogni modalità: da qui il grado dell'officina.
+var career := 0
+## Vero per chi aveva già un salvataggio quando gli aerei erano tutti aperti: li tiene.
+var fleet_all := false
+## Allestimento di ogni aereo, per pilota (vedi `Garage`).
+var garage: Dictionary[StringName, Dictionary] = {}
 
 var _path := PATH
 
@@ -93,6 +99,30 @@ func load_from(path: String) -> void:
 			survival[key] = _count(waves, key)
 	sortie_stars = _per_sortie(d.get("sortie_stars"), 3)
 	sortie_best = _per_sortie(d.get("sortie_best"))
+	garage.clear()
+	var setups: Variant = d.get("garage")
+	if setups is Dictionary:
+		for id in Campaign.PILOT_IDS:
+			var setup := Garage.clean(setups.get(String(id)))
+			if not setup.is_empty():
+				garage[id] = setup
+	# Un salvataggio di prima dell'officina: gli aerei restano tutti e la carriera parte dai punti già registrati.
+	var old := not d.has("fleet") and (runs_played > 0 or tutorial_done or stage_reached > 1)
+	fleet_all = old or str(d.get("fleet", "")) == "all"
+	career = _count(d, "career")
+	if not d.has("career"):
+		var logged := 0
+		for r in top_runs:
+			logged += int(r.score)
+		var by_stage := 0
+		for points: int in stage_best.values():
+			by_stage += points
+		var by_sortie := 0
+		for points: int in sortie_best.values():
+			by_sortie += points
+		career = maxi(logged, by_stage) + by_sortie + int(survival.score)
+	if not can_fly(pilot):
+		pilot = &"vega"
 	checkpoint = {}
 	var ck: Variant = d.get("checkpoint")
 	if ck is Dictionary and _count(ck, "stage") >= 1 and _count(ck, "stage") <= Campaign.STAGE_COUNT:
@@ -111,6 +141,7 @@ func save() -> void:
 		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
 		"sortie_stars": sortie_stars, "sortie_best": sortie_best,
+		"career": career, "fleet": "all" if fleet_all else "earned", "garage": garage,
 	}, "\t")
 	var tmp := _path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -135,9 +166,63 @@ func erase() -> void:
 
 
 func select_pilot(id: StringName) -> void:
-	if id in Campaign.PILOT_IDS and id != pilot:
+	if id in Campaign.PILOT_IDS and id != pilot and can_fly(id):
 		pilot = id
 		save()
+
+
+## L'aereo di un pilota è aperto?
+func can_fly(id: StringName) -> bool:
+	return fleet_all or missions_cleared() >= Garage.fleet_need(id)
+
+
+## Voli diversi della saga vinti: la scrive la campagna, qui si legge soltanto.
+func missions_cleared() -> int:
+	return sortie_stars.size()
+
+
+func grade() -> int:
+	return Garage.grade(career)
+
+
+## Aggiunge punti alla carriera. Il salvataggio lo fa chi chiama, insieme alle monete.
+func add_career(points: int) -> void:
+	career += maxi(0, points)
+
+
+func setup_of(id: StringName) -> Dictionary:
+	return garage.get(id, {})
+
+
+## Monta una scelta dell'officina su un aereo. Falso se il grado non basta.
+func fit(id: StringName, slot: StringName, value: StringName) -> bool:
+	var entry := Garage.item(slot, value)
+	if entry[0] != value or int(entry[2]) > grade():
+		return false
+	var setup := setup_of(id).duplicate()
+	setup[String(slot)] = String(value)
+	_keep(id, setup)
+	return true
+
+
+## Sposta una regolazione dell'assetto. Falso se il grado non basta.
+func tune(id: StringName, tuning: StringName, value: int) -> bool:
+	for t: Array in Garage.TUNING:
+		if t[0] == tuning and int(t[1]) <= grade():
+			var setup := setup_of(id).duplicate()
+			setup[String(tuning)] = clampi(value, -Garage.REACH, Garage.REACH)
+			_keep(id, setup)
+			return true
+	return false
+
+
+func _keep(id: StringName, setup: Dictionary) -> void:
+	var kept := Garage.clean(setup)
+	if kept.is_empty():
+		garage.erase(id)
+	else:
+		garage[id] = kept
+	save()
 
 
 func select_difficulty(id: StringName) -> void:

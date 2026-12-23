@@ -12,18 +12,30 @@ var _shield: ColorRect
 var _shield_energy := 0.0
 var _smoke: VfxEmitter
 var _vapor: Array[VfxEmitter] = []
+var _trail := Color(0, 0, 0, 0)
 
 
 func setup(s: Sim, shadow_layer: Node2D) -> PlayerView:
 	sim = s
 	plane = AircraftView.new().setup(s.pilot.sprite, shadow_layer)
 	add_child(plane)
+	var setup := Profile.setup_of(s.pilot.id)
+	var paint := PaintJob.material(s.pilot.sprite, setup)
+	if paint != null:
+		plane.sprite.material = paint
+		# Chi cade dopo essere stato abbattuto tiene la stessa vernice su ogni foglio (vedi FallingLayer).
+		plane.paint = {"": paint, "roll": PaintJob.material(s.pilot.sprite, setup, "roll"), "debris": PaintJob.material(s.pilot.sprite, setup, "debris")}
 	_guns = plane.entry.points("guns")
 	for tip in plane.entry.points("wingtips"):
 		var e := Vfx.attach(&"vapor", plane, Vector2(tip.x, tip.y), 0.7)
 		if e != null:
 			e.intensity = 0.0
 			_vapor.append(e)
+	var trail := Garage.choice(setup, &"trail")
+	if trail != &"factory":
+		_trail = Garage.item(&"trail", trail)[3]
+		for e in _vapor:
+			e.tint = _trail
 	var mat := ShaderMaterial.new()
 	mat.shader = SHIELD
 	_shield = ColorRect.new()
@@ -43,7 +55,8 @@ func update(delta: float) -> void:
 	var blink := sim.inv > 0.0 and sim.bomb_t <= 0.0 and sim.phase != Sim.Phase.TUTORIAL and int(sim.inv * 12.0) % 2 == 0
 	plane.sprite.modulate.a = 0.45 if blink else 1.0
 	for e in _vapor:
-		e.intensity = clampf(absf(p.bank) * 1.6 - 0.5, 0.0, 1.0)
+		# Con la scia dell'officina si vede sempre; di fabbrica solo in virata stretta.
+		e.intensity = 1.0 if _trail.a > 0.0 else clampf(absf(p.bank) * 1.6 - 0.5, 0.0, 1.0)
 	var target := 0.0
 	if sim.shield > 0.0:
 		target = 1.0 if sim.shield > 3.0 else 0.45 + 0.55 * absf(sin(sim.shield * 6.0))

@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `OFFICINA.md` (personalizzazione), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -26,6 +26,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/prova_ondate.gd` | modalità zombie: ondate, premi, marea, primato (pochi secondi); `-- misura=6` per la difficoltà |
 | `res://tests/collaudo/prova_sortite.gd` | sortite: obiettivi raggiungibili, stelle, gran finale, salvataggi, campagna intatta (pochi secondi); `-- misura=16` per la difficoltà |
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
+| `res://tests/prova_officina.gd` | officina: aerei da aprire, grado, allestimento, mappe di vernice, salvataggi (pochi secondi) |
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |

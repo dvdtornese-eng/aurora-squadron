@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
-const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"sorties", &"sortie_result"]
+const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"sorties", &"sortie_result"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -46,6 +46,7 @@ func _run() -> void:
 	game = root.get_node("Game")
 	profile = root.get_node("Profile")
 	profile.load_from(SAVE)
+	profile.fleet_all = true       # ogni aereo va provato: chi comincia ne ha tre (tests/prova_officina.gd)
 	Campaign.drafts.clear()      # sulla mappa ci devono stare anche i bonus che aspettano lo scenario
 	profile.tutorial_done = true
 	profile.stage_reached = 11
@@ -94,7 +95,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (range(1, Sorties.COUNT + 1) if id == &"sorties" else (range(4) if id == &"sortie_result" else [0])))))))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (range(1, Sorties.COUNT + 1) if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else [0]))))))))
 		for v: Variant in variants:
 			if id == &"hangar":
 				profile.pilot = StringName(v)
@@ -102,6 +103,8 @@ func _layout(m: String) -> void:
 			var s: Control = _open(id, v)
 			if id == &"controls":
 				s._show(v)
+			elif id == &"workshop":
+				s._open_tab(s.TABS[v][0])
 			elif id == &"wait":
 				s._index = v
 				s._say()
@@ -866,6 +869,7 @@ func _upgrades() -> void:
 	print("Potenziamenti")
 	var cost := Upgrades.price(&"guns", 0)
 	profile.load_from(SAVE)
+	profile.fleet_all = true
 	profile.upgrades.clear()
 	profile.coins_spent = 0
 	profile.total_coins = 0
@@ -908,6 +912,7 @@ func _upgrades() -> void:
 	_check(profile.upgrades.get(&"bombs", 0) == 1, "si compra anche con il dito")
 	Input.emulate_touch_from_mouse = false
 	profile.load_from(SAVE)
+	profile.fleet_all = true
 	ui.show_menu()
 
 

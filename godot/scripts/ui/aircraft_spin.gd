@@ -22,15 +22,36 @@ var _ask_in := 0.0
 var _target := NAN
 var _t := randf() * 10.0
 var _grabbed := false
+## L'allestimento dell'officina da mostrare, e i materiali dei due fogli dell'hangar.
+var _setup: Dictionary = {}
+var _paint: Array[ShaderMaterial] = []
+var _sheet := -1
 
 
 func _ready() -> void:
-	ExtraPack.mounted.connect(func(_pack: StringName) -> void:
+	ExtraPack.mounted.connect(func(pack: StringName) -> void:
 		if _sheets.is_empty() and not _sprite.is_empty():
-			show_aircraft(_sprite))
+			show_aircraft(_sprite, true, _setup)
+		elif pack == PaintJob.pack_of(_sprite):
+			repaint(_setup))
 
 
-func show_aircraft(sprite: StringName, spin_in := true) -> void:
+## Cambia vernice all'aereo mostrato senza farlo ripartire.
+func repaint(setup: Dictionary) -> void:
+	_setup = setup
+	_paint.clear()
+	_sheet = -1
+	material = null
+	if Garage.painted(setup):
+		ExtraPack.hurry(PaintJob.pack_of(_sprite))
+		for tag: String in ["a", "b"]:
+			var m := PaintJob.material(_sprite, setup, tag, true)
+			if m != null:
+				_paint.append(m)
+	queue_redraw()
+
+
+func show_aircraft(sprite: StringName, spin_in := true, setup: Dictionary = {}) -> void:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "manifest.json"))
 	_info = all[String(sprite)]
 	_sprite = sprite
@@ -50,7 +71,7 @@ func show_aircraft(sprite: StringName, spin_in := true) -> void:
 	if spin_in and not Settings.reduced_motion:
 		yaw = -300.0
 		_target = 0.0
-	queue_redraw()
+	repaint(setup)
 
 
 func _process(delta: float) -> void:
@@ -102,6 +123,11 @@ func _draw() -> void:
 		var n := posmod(roundi(yaw / float(_info.yaw_step)), int(_info.frames))
 		var per := int(_info.per_file)
 		var tex := _sheets[mini(n / per, _sheets.size() - 1)]
+		var sheet := mini(n / per, _sheets.size() - 1)
+		if sheet != _sheet:
+			_sheet = sheet
+			# Il materiale vale per tutto il controllo: un foglio, la sua mappa.
+			material = _paint[sheet] if sheet < _paint.size() else null
 		var cell := Vector2(tex.get_width() / float(_info.cols), tex.get_height() / float(_info.rows))
 		var i := n % per
 		draw_texture_rect_region(tex, Rect2(-cell / 2.0, cell), Rect2(Vector2(i % int(_info.cols), i / int(_info.cols)) * cell, cell))

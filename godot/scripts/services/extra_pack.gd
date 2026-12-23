@@ -39,7 +39,11 @@ const PACKS: Array[StringName] = [MENU, HANGAR, FLIGHT, MUSIC, PLANES, GALLERY, 
 ## Un aereo per pacco, con tutte le sue immagini e il ritratto del pilota: si scaricano solo se il giocatore lo guarda o lo sceglie.
 ## Il nome è quello dello sprite.
 const ON_DEMAND: Array[StringName] = [&"spitfire", &"shinden", &"warhawk", &"flyingfish", &"crescent",
-	&"pfeil", &"sturmovik", &"hurricane", &"dewoitine"]
+	&"pfeil", &"sturmovik", &"hurricane", &"dewoitine",
+	# Le mappe di vernice dell'officina, una per aereo: arrivano solo se quell'aereo è ridipinto (PaintJob).
+	&"paint_wildcat", &"paint_folgore", &"paint_dauntless", &"paint_lightning", &"paint_airacobra",
+	&"paint_devastator", &"paint_spitfire", &"paint_shinden", &"paint_warhawk", &"paint_flyingfish",
+	&"paint_crescent", &"paint_pfeil", &"paint_sturmovik", &"paint_hurricane", &"paint_dewoitine"]
 const POLL := 0.25
 
 ## Vero quando non c'è più niente in arrivo.
@@ -69,9 +73,11 @@ func has(pack: StringName) -> bool:
 
 func packs_for(stage: int) -> Array[StringName]:
 	var out: Array[StringName] = [FLIGHT]
-	var plane := Campaign.pilot(Profile.pilot).pack
-	if plane != &"":
-		out.append(plane)
+	var flown := Campaign.pilot(Profile.pilot)
+	if flown.pack != &"":
+		out.append(flown.pack)
+	if Garage.painted(Profile.setup_of(flown.id)):
+		out.append(PaintJob.pack_of(flown.sprite))
 	if stage == Survival.STAGE:
 		out.append(ZOMBIES)      # il resto è già in quello del volo
 	elif stage > 1:

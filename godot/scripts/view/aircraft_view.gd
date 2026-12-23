@@ -16,6 +16,8 @@ static var _glow: GradientTexture2D
 static var _glow_material: CanvasItemMaterial
 
 var entry: SpriteLibrary.Entry
+## I materiali della vernice per foglio ("", "roll", "debris"): vuoto per chi vola con i colori di fabbrica.
+var paint: Dictionary = {}
 var _props: Array[Sprite2D] = []
 var _prop_points: Array[Vector3] = []
 var _flames: Array[Sprite2D] = []

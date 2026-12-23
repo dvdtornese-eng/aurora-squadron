@@ -3,11 +3,13 @@ extends SceneTree
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
-## Viste: cover main campaign hangar upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio sorties starred short
+## Officina: vernice=paint:crimson,pattern:flames (allestimento del pilota), scheda=0…5, carriera=punti, flotta=chiusa.
+## Viste: cover main campaign hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio sorties starred short
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7"}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7",
+		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta"}
 var _main: Node
 
 
@@ -34,6 +36,15 @@ func _run() -> void:
 	for f in ["", ".bak"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + f))
 	profile.load_from(SAVE)
+	profile.fleet_all = _opt.flotta != "chiusa"
+	profile.career = 3000000
+	for piece: String in _opt.vernice.split(",", false):
+		var kv := piece.split(":")
+		if kv[0] in ["engine", "guns", "frame"]:
+			profile.tune(StringName(_opt.pilota), StringName(kv[0]), int(kv[1]))
+		else:
+			profile.fit(StringName(_opt.pilota), StringName(kv[0]), StringName(kv[1]))
+	profile.career = int(_opt.carriera)
 	profile.pilot = StringName(_opt.pilota)
 	profile.tutorial_done = true
 	profile.stage_reached = int(_opt.quadro)
@@ -81,6 +92,10 @@ func _show(v: String) -> void:
 		"hangar":
 			ui.show_menu()
 			ui.open(&"hangar", {"stage": 1})
+		"workshop":
+			ui.show_menu()
+			var bench: Control = ui.open(&"workshop", {"pilot": StringName(_opt.pilota)})
+			bench._open_tab(bench.TABS[int(_opt.scheda)][0])
 		"finale":
 			ui.show_victory(run)
 		"story":      # la fine del capitolo del quadro scelto

@@ -22,6 +22,9 @@ var last_run: Dictionary = {}
 var field_h := K.H
 ## Monete di questa partita già contate nel profilo.
 var _coins_banked := 0
+## Punti di questa partita già contati nella carriera, e il grado che si aveva al decollo.
+var _score_banked := 0
+var _grade_before := 1
 ## La riga di questo volo nel registro, se è già finito una volta contro il boss.
 var _log_line: Dictionary = {}
 ## Il quadro dopo il quale la storia è già stata raccontata, e se la si sta ancora leggendo.
@@ -118,7 +121,7 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done, s
 	run_preparing.emit()
 	_told_after = 0
 	_telling = false
-	sim = Sim.new(Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades))
+	sim = Sim.new(Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades, Profile.setup_of(Profile.pilot)))
 	sim.field_h = field_h
 	sim.set_mode(Difficulty.of(Profile.difficulty))
 	_log_line = {}
@@ -130,6 +133,8 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done, s
 	sim.tutorial_changed.connect(_on_tutorial_changed)
 	sim.finished.connect(_on_finished)
 	_coins_banked = int(ck.get("boss", ck).get("coins", 0))
+	_score_banked = int(ck.get("boss", ck).get("points", 0))
+	_grade_before = Profile.grade()
 	run_started.emit()
 	if stage == Survival.STAGE:
 		sim.start_survival()
@@ -186,7 +191,10 @@ func end_story() -> void:
 	_telling = false
 
 
+## Monete e punti di carriera fatti dall'ultima volta.
 func _bank_coins() -> void:
+	Profile.add_career(sim.score - _score_banked)
+	_score_banked = maxi(_score_banked, sim.score)
 	Profile.add_coins(maxi(0, sim.coin_count - _coins_banked))
 	_coins_banked = maxi(_coins_banked, sim.coin_count)
 
@@ -208,6 +216,7 @@ func _record(won: bool) -> void:
 		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.stage.number,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
 		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
+		"grade_up": Profile.grade() if Profile.grade() > _grade_before else 0,
 	}
 	if sim.survival != null:      # primato a parte: né nel registro della campagna né nella classifica del sito
 		last_run.merge(sim.survival.summary(sim), true)
