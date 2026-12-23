@@ -1,6 +1,10 @@
 class_name HudBanner
 extends Control
 ## Titoli al centro: nome del posto, allarme del boss, quadro superato con il conto dei punti.
+## In alto, per poco più di un secondo, il nome della mossa speciale lanciata, nel colore del pilota e con il suo volto.
+
+const FACE := "res://assets/effects/faces/%s.webp"
+const MOVE_TIME := 1.6
 
 var sim: Sim
 var centre := 540.0
@@ -10,11 +14,25 @@ var _title := ""
 var _t := 0.0
 var _tally := 0.0
 var _stars := 0.0
+## La partita a cui si è già in ascolto, la mossa da annunciare e il suo volto.
+var _heard: Sim
+var _move := ""
+var _move_t := 0.0
+var _face: Texture2D
 
 
 func _process(delta: float) -> void:
 	if sim == null or not is_visible_in_tree():
 		return
+	if sim != _heard:
+		_heard = sim
+		_move_t = 0.0
+		_face = _face_of(sim.pilot.id)
+		sim.special_used.connect(_on_move)
+	if _move_t > 0.0:
+		if Game.state != Game.State.PAUSE:
+			_move_t -= delta
+		queue_redraw()
 	var on := sim.banner_t > 0.0 or sim.phase == Sim.Phase.CLEAR and (sim.phase_t < 4.4 or sim.sortie != null)
 	if on and sim.banner != _title and sim.banner_t > 0.0:
 		_title = sim.banner
@@ -27,8 +45,57 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _on_move(_kind: StringName, title: String) -> void:
+	_move = title
+	_move_t = MOVE_TIME
+	if _face == null:
+		_face = _face_of(sim.pilot.id)
+
+
+func _face_of(id: StringName) -> Texture2D:
+	var file := FACE % id
+	return load(file) if ResourceLoader.exists(file) else null
+
+
+## Una fascia inclinata che entra da sinistra, sopra il campo ma lontana dall'aereo e dai pollici.
+func _draw_move() -> void:
+	var age := MOVE_TIME - _move_t
+	var k := clampf(age / 0.16, 0.0, 1.0) * clampf(_move_t / 0.3, 0.0, 1.0)
+	var slide := 0.0 if Settings.reduced_motion else pow(1.0 - clampf(age / 0.22, 0.0, 1.0), 3.0) * -520.0
+	var tint: Color = sim.pilot.accent
+	var at := Vector2(centre - 520.0 + slide, y - 318.0)
+	var band := PackedVector2Array([at + Vector2(20, 0), at + Vector2(850, 0), at + Vector2(806, 132), at + Vector2(-24, 132)])
+	draw_colored_polygon(band, Color(UiStyle.NAVY, 0.84 * k))
+	for edge: float in [-6.0, 132.0]:
+		var skew := -44.0 * edge / 132.0
+		draw_colored_polygon(PackedVector2Array([at + Vector2(20 + skew, edge), at + Vector2(850 + skew, edge),
+				at + Vector2(848 + skew, edge + 6), at + Vector2(18 + skew, edge + 6)]), Color(tint, k))
+	var from := 196.0
+	if _face != null:
+		var frame := Rect2(at + Vector2(30, -14), Vector2(148, 158))
+		var cut := 26.0
+		var shape := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for p: Vector2 in [Vector2(cut, 0), Vector2(148, 0), Vector2(148, 158 - cut), Vector2(148 - cut, 158), Vector2(0, 158), Vector2(0, cut)]:
+			shape.append(frame.position + p)
+			uv.append(Vector2(p.x / 148.0, 0.0 + p.y / 158.0))
+		draw_colored_polygon(shape, Color(1, 1, 1, k), uv, _face)
+		shape.append(shape[0])
+		draw_polyline(shape, Color(tint.lerp(Color.WHITE, 0.25), k), 6.0, true)
+	else:
+		from = 60.0
+	var small := UiStyle.spaced(UiStyle.BOLD, 6)
+	UiStyle.text(self, small, at + Vector2(from, 40), "SPECIAL MOVE", 28, Color(UiStyle.CREAM, 0.85 * k), HORIZONTAL_ALIGNMENT_LEFT, 7)
+	var big := UiStyle.spaced(UiStyle.TITLE, 3)
+	UiStyle.text(self, big, at + Vector2(from, 106), _move, UiStyle.fit(big, _move, 790.0 - from, 66), Color(tint.lerp(Color.WHITE, 0.18), k), HORIZONTAL_ALIGNMENT_LEFT, 14)
+
+
 func _draw() -> void:
-	if sim == null or _shown <= 0.0:
+	if sim == null:
+		return
+	if _move_t > 0.0:
+		_draw_move()
+	if _shown <= 0.0:
 		return
 	if sim.phase == Sim.Phase.WARN:
 		_draw_alarm()

@@ -1,0 +1,123 @@
+{
+ "chute_flame": {
+  "file": "chute_flame.webp",
+  "w": 46,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 43.6,
+  "length": 33.2,
+  "piatto": 0.0
+ },
+ "chute_laser": {
+  "file": "chute_laser.webp",
+  "w": 46,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 43.6,
+  "length": 33.2,
+  "piatto": 0.0
+ },
+ "chute_rockets": {
+  "file": "chute_rockets.webp",
+  "w": 46,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 43.6,
+  "length": 33.2,
+  "piatto": 0.0
+ },
+ "chute_tesla": {
+  "file": "chute_tesla.webp",
+  "w": 46,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 43.6,
+  "length": 33.2,
+  "piatto": 0.0
+ },
+ "chute_wings": {
+  "file": "chute_wings.webp",
+  "w": 46,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 43.6,
+  "length": 33.2,
+  "piatto": 0.0
+ },
+ "crate_flame": {
+  "file": "crate_flame.webp",
+  "w": 32,
+  "h": 32,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 27.0,
+  "length": 25.2,
+  "piatto": 0.022
+ },
+ "crate_laser": {
+  "file": "crate_laser.webp",
+  "w": 32,
+  "h": 32,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 27.0,
+  "length": 25.2,
+  "piatto": 0.022
+ },
+ "crate_rockets": {
+  "file": "crate_rockets.webp",
+  "w": 32,
+  "h": 32,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 27.0,
+  "length": 25.2,
+  "piatto": 0.022
+ },
+ "crate_tesla": {
+  "file": "crate_tesla.webp",
+  "w": 32,
+  "h": 32,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 27.0,
+  "length": 25.2,
+  "piatto": 0.022
+ },
+ "crate_wings": {
+  "file": "crate_wings.webp",
+  "w": 32,
+  "h": 32,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 27.0,
+  "length": 25.2,
+  "piatto": 0.022
+ },
+ "thunder": {
+  "file": "thunder.webp",
+  "w": 16,
+  "h": 34,
+  "scale": 6,
+  "frames": 1,
+  "level": 0,
+  "span": 14.0,
+  "length": 28.3,
+  "piatto": 0.115
+ }
+}

@@ -72,6 +72,7 @@ func _fino(s: Sim, basta: Callable, al_massimo := 60.0) -> float:
 		s.inv = 9.0
 		s.gun_cd = 9.0
 		s.auto_missile_cd = 9.0
+		s.crate_t = INF      # nemmeno con un'arma raccolta
 		s.step(DT)
 		t += DT
 	return t

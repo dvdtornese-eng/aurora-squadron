@@ -56,6 +56,7 @@ static func kill_enemy(s: Sim, e: Enemy) -> void:
 	s.kills += 1
 	s.director.enemy_killed(s, e)
 	score(s, e.points, e.x, e.y)
+	Specials.killed(s, e)
 	s.enemy_destroyed.emit(e)
 	if e.ace:
 		s.ace_left.emit(e, true)
@@ -123,9 +124,9 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	if s.twist.kind == Twist.JAM:
 		s.gun_cd = maxf(s.gun_cd, 0.0)
 		return
-	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
+	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR and not Arsenal.replaces_gun(s):
 		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
-		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s))
+		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s) * Specials.tempo(s))
 		s.player_shots.append_array(s.gun.burst(p.x, p.y - 20.0, gun, s.pilot.damage))
 		s.player_fired.emit(gun)
 	# Dal quarto livello partono da soli anche razzi leggeri a ricerca.
@@ -242,6 +243,9 @@ static func step_missiles(s: Sim, dt: float) -> void:
 
 static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 	m.t += dt
+	if m.heavy:
+		_step_rocket(s, m, dt)
+		return
 	var valid := (m.enemy != null and not m.enemy.dead and not m.enemy.gone) or (m.part != null and m.part.alive and s.boss != null) \
 			or (m.boss != null and s.boss == m.boss)
 	if not valid:
@@ -271,6 +275,28 @@ static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 		m.done = true
 		s.explosion.emit(Vector2(m.x, m.y), 0.7, Sim.Blast.MISSILE)
 	if m.t > (2.2 if m.mini else 3.0) or m.y < -40.0 or m.y > s.field_h + 40.0 or m.x < -40.0 or m.x > K.W + 40.0:
+		m.done = true
+
+
+## Un razzo pesante tira dritto, accelera e scoppia sul primo che tocca.
+static func _step_rocket(s: Sim, m: Missile, dt: float) -> void:
+	m.speed = minf(560.0, m.speed + 800.0 * dt)
+	m.vy = -m.speed
+	m.x += m.vx * dt
+	m.y += m.vy * dt
+	var at := Vector2(m.x, m.y)
+	for e in Arsenal.targets(s):
+		if absf(m.x - e.x) < e.r + 5.0 and absf(m.y - e.y) < e.r + 8.0:
+			m.done = true
+			break
+	for mark in Arsenal.boss_marks(s):
+		if not m.done and at.distance_to(mark) < 22.0:
+			m.done = true
+	if not m.done and s.boss != null and s.boss.phase == Boss.Phase.FIGHT and absf(m.x - s.boss.x) < s.boss.core_r and m.y <= s.boss.y + s.boss.core_y:
+		m.done = true
+	if m.done:
+		Arsenal.burst(s, at)
+	elif m.y < maxf(-40.0, reach(s)):
 		m.done = true
 
 
@@ -446,6 +472,12 @@ static func step_pickups(s: Sim, dt: float) -> void:
 
 
 static func _take(s: Sim, it: Pickup) -> void:
+	var found := Arsenal.weapon_of(it.kind)
+	if found != &"":
+		Arsenal.take(s, found)
+		s.pop(it.x, it.y, Arsenal.NAMES[found] + "!", Arsenal.COLORS[found], 17, 1.3)
+		s.pickup_taken.emit(it)
+		return
 	if s.survival != null and s.survival.take(s, it):
 		s.pickup_taken.emit(it)
 		return
