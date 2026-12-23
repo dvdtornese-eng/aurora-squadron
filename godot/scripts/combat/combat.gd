@@ -3,6 +3,10 @@ extends RefCounted
 ## Armi, colpi, punteggio, combo, monete e bonus.
 
 const Kind := Enemy.Kind
+## Riga sotto la striscia di punti e obiettivo: più su i nemici non si vedono e i colpi del giocatore non arrivano.
+const REACH_TOP := 96.0
+## Nei capitoli la striscia è più bassa: ordini e ondate non ci sono.
+const REACH_SHORT := 60.0
 ## Forza delle ondate di bomba dopo la prima, e dopo quanto arrivano.
 const ECHO := 0.7
 const ECHO_AFTER := 0.75
@@ -199,7 +203,7 @@ static func _find_target(s: Sim, m: Missile) -> void:
 	var best := INF
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:
-			if e.dead or e.gone or e.under or e.y < 14.0 or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
+			if e.dead or e.gone or e.under or e.y < maxf(14.0, reach(s) - 10.0) or e.y > s.field_h or e.x < 0.0 or e.x > K.W:
 				continue
 			var d := from.distance_to(Vector2(e.x, e.y)) - (60.0 if e.kind == Kind.BOMBER or e.kind == Kind.HELI else 0.0)
 			if d < best:
@@ -303,6 +307,13 @@ static func bend_shots(s: Sim, dt: float) -> void:
 		b.vy = way.y
 
 
+## Fin dove arrivano i colpi del giocatore: sotto gli strumenti in alto, così nessuno cade dove non lo si vede. I boss si colpiscono ovunque.
+static func reach(s: Sim) -> float:
+	if s.boss != null:
+		return -20.0
+	return REACH_TOP if s.sortie != null or s.survival != null else REACH_SHORT
+
+
 ## Colpi del giocatore contro nemici e boss. Le collisioni si calcolano qui e non con Area2D:
 ## centinaia di proiettili semplici costano meno come confronti diretti e restano identici a ogni partita.
 static func resolve_player_shots(s: Sim) -> void:
@@ -313,8 +324,11 @@ static func resolve_player_shots(s: Sim) -> void:
 		for e in list:
 			if not e.dead and not e.gone and not e.under and e.y >= 8.0 and e.y < s.field_h + 40.0:
 				targets.append(e)
+	var end := reach(s)
 	var kept := 0
 	for b in s.player_shots:
+		if b.y <= end:
+			continue
 		for e in targets:
 			# un tentacolo si colpisce su tutto il braccio, gli altri nel loro riquadro
 			var on := TentacleAI.touches(e, Vector2(b.x, b.y), b.r) if e.kind == Kind.TENTACLE \
@@ -386,10 +400,8 @@ static func step_coins(s: Sim, dt: float) -> void:
 		if s.playing and d < 16.0:
 			c.taken = true
 			s.coin_count += 1
-			var v := s.add_points(10.0 * s.level * s.multiplier)
+			s.pop_coins(s.add_points(10.0 * s.level * s.multiplier))
 			s.coin_picked.emit(Vector2(c.x, c.y))
-			if s.rng.randf() < 0.35:
-				s.pop(c.x, c.y, "+" + K.fmt_int(v), Color("ffd84a"), 10, 0.5)
 		if not c.taken and c.t < c.life and c.y < s.field_h + 20.0:
 			s.coins[kept] = c
 			kept += 1
