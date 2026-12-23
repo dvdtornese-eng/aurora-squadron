@@ -23,6 +23,8 @@ static func begin(s: Sim) -> void:
 	b.shot_speed = s.mode.shot_speed * brain.haste
 	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health * Pacer.boss_health(s.boss_grade))
 	brain.setup(b)
+	# navi e bestie lunghe si fermano un po' più giù: in cima al campo il nome e la barra ne coprirebbero il muso
+	b.hover_y = maxf(brain.hover_y, minf(b.half_h + 62.0, brain.hover_y + 26.0))
 	var total := 0.0
 	for p in b.parts:
 		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health * Pacer.boss_health(s.boss_grade))

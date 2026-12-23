@@ -15,6 +15,8 @@ var _light := Node2D.new()
 ## Polvere o schiuma intorno a chi arriva per terra o dal mare.
 var _mist := Node2D.new()
 var _misty := false
+## Vero quando un mezzo di terra si trova in acqua: è anfibio, e intorno gli si vede la schiuma.
+var _wading := false
 var _batch := BossBatch.new()
 var _shade: Sprite2D
 var _shade_material: ShaderMaterial
@@ -117,8 +119,9 @@ func update(delta: float, view: BossView) -> void:
 		_splats[i].w -= delta
 		if _splats[i].w <= 0.0:
 			_splats.remove_at(i)
-	if arriving or _misty or not _splats.is_empty():
-		_misty = arriving or not _splats.is_empty()
+	_wading = b != null and b.place == Boss.Place.LAND and b.phase != Boss.Phase.DYING and _sim.terrain.is_water(b.x, _sim.scroll + K.H - b.y)
+	if arriving or _wading or _misty or not _splats.is_empty():
+		_misty = arriving or _wading or not _splats.is_empty()
 		_mist.queue_redraw()
 	var dark := 0.3 if b != null and b.phase == Boss.Phase.ENTER else 0.0
 	var was := _darkness
@@ -320,10 +323,10 @@ func _draw_splats() -> void:
 func _draw_mist() -> void:
 	_draw_splats()
 	var b := _sim.boss if _sim != null else null
-	if b == null or b.phase != Boss.Phase.ENTER or b.place == Boss.Place.AIR:
+	if b == null or b.place == Boss.Place.AIR or b.phase != Boss.Phase.ENTER and not _wading:
 		return
 	var k := clampf(b.t / 3.0, 0.0, 1.0)
-	var on := smoothstep(0.02, 0.2, k) * (1.0 - smoothstep(0.72, 1.0, k))
+	var on := 0.8 if _wading else smoothstep(0.02, 0.2, k) * (1.0 - smoothstep(0.72, 1.0, k))
 	if on <= 0.0:
 		return
 	var at := Vector2(b.x, b.y)
@@ -334,9 +337,10 @@ func _draw_mist() -> void:
 		var a := lerpf(-0.25, 1.25, (i + h) / 46.0) * PI
 		var dir := Vector2.from_angle(a)
 		var from := at + dir * Vector2(b.half_w, b.half_h) * (0.86 + 0.2 * g)
-		var fade := on * sin(p * PI) * (0.75 if b.place == Boss.Place.SEA else 1.0)
+		var wet := b.place == Boss.Place.SEA or _wading
+		var fade := on * sin(p * PI) * (0.75 if wet else 1.0)
 		_batch.puff(from + dir * p * 34.0 + Vector2(0.0, -p * 10.0), (7.0 + 13.0 * h) * (0.55 + p), Color(1, 1, 1, fade * 0.92), i)
-	_batch.flush(_mist, BossArt.puff(BossArt.Kind.DUST if b.place == Boss.Place.LAND else BossArt.Kind.WATER))
+	_batch.flush(_mist, BossArt.puff(BossArt.Kind.DUST if b.place == Boss.Place.LAND and not _wading else BossArt.Kind.WATER))
 
 
 func _draw_ground() -> void:
