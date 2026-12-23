@@ -4,10 +4,12 @@ extends Node2D
 ## Sta sotto gli aerei: le strisce partono dalle ali e restano dietro. Le pose dello sventolio si calcolano una volta per tipo:
 ## in volo si sposta e si ruota quella giusta, così anche con lo schermo pieno non si rifà nessun conto.
 
-const BANDAGE := Color(0.90, 0.85, 0.66)
-const BANDAGE_SHADE := Color(0.62, 0.56, 0.40)
-const ROPE := Color(0.66, 0.50, 0.30)
-const EDGE := Color(0.07, 0.09, 0.06, 0.55)
+## Ombra delle strisce sull'acqua: le stacca dal mare e le fa vedere sospese.
+const SHADE := Color(0.0, 0.02, 0.01, 0.34)
+const SHADE_AT := Vector2(1.6, 2.4)
+## Quanto allargare la striscia rispetto al corpo, perché l'immagine ha un margine trasparente.
+const BAND_PAD := 1.5
+const ROPE_PAD := 1.8
 const MURK := Color(0.02, 0.07, 0.04, 0.5)
 const FOAM := Color(0.66, 0.95, 0.40)
 ## Segmenti di una striscia.
@@ -30,7 +32,8 @@ var sim: Sim
 var _points := PackedVector2Array()
 var _colors := PackedColorArray()
 var _indices := PackedInt32Array()
-## Per tipo, le pose già pronte: [indici, punti, colori].
+var _uvs := PackedVector2Array()
+## Per tipo, le pose già pronte: per bende e corde [indici, punti, colori, coordinate dell'immagine].
 var _poses: Dictionary[StringName, Array] = {}
 
 
@@ -52,8 +55,21 @@ func _draw() -> void:
 			if pose.is_empty():
 				continue
 			var angle := (PI / 2.0 if is_nan(e.heading) else e.heading) + PI / 2.0
-			draw_set_transform(Vector2(e.x, e.y), angle)
-			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), pose[0], pose[1], pose[2])
+			# prima tutte le ombre, poi le strisce: bende e corde sono immagini modellate (strumenti/bestiario/stracci.py)
+			var at := Vector2(e.x, e.y)
+			for shadow: bool in [true, false]:
+				draw_set_transform(at + (SHADE_AT if shadow else Vector2.ZERO), angle)
+				for i in 2:
+					var part: Array = pose[i]
+					if part[0].is_empty():
+						continue
+					var texture := SpriteLibrary.get_entry(&"rag" if i == 0 else &"rope").texture
+					var colors: PackedColorArray = part[2]
+					if shadow:
+						colors = colors.duplicate()
+						colors.fill(SHADE)
+					RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), part[0], part[1], colors, part[3],
+						PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -61,53 +77,45 @@ func _clear() -> void:
 	_points.clear()
 	_colors.clear()
 	_indices.clear()
+	_uvs.clear()
 
 
 func _flush() -> void:
-	if not _indices.is_empty():
+	if not _indices.is_empty():   # acqua: solo colore
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _indices, _points, _colors)
 
 
-## Le strisce di un tipo in una delle pose del giro, col muso in alto e l'aereo nell'origine.
+## Le strisce di un tipo in una delle pose del giro, col muso in alto e l'aereo nell'origine: [bende, corde].
 func _pose(id: StringName, frame: int) -> Array:
 	if not RAGS.has(id):
 		return []
 	if not _poses.has(id):
 		var all: Array = []
 		for f in FRAMES:
-			_clear()
-			_flutter(RAGS[id], f * TAU / FRAMES)
-			all.append([_indices.duplicate(), _points.duplicate(), _colors.duplicate()])
+			var parts: Array = []
+			for rope: bool in [false, true]:
+				_clear()
+				_flutter(RAGS[id], f * TAU / FRAMES, rope)
+				parts.append([_indices.duplicate(), _points.duplicate(), _colors.duplicate(), _uvs.duplicate()])
+			all.append(parts)
 		_poses[id] = all
 	return _poses[id][frame]
 
 
-func _flutter(list: Array, turn: float) -> void:
+func _flutter(list: Array, turn: float, ropes: bool) -> void:
 	for n in list.size():
 		var r: Array = list[n]
 		var rope: bool = r[4]
+		if rope != ropes:
+			continue
 		var line := PackedVector2Array()
 		var width := PackedFloat32Array()
 		for i in STEPS + 1:
 			var k := i / float(STEPS)
 			var wave := sin(turn - k * 4.6 + n * 2.3) * k * (3.2 if rope else 3.0)
 			line.append(Vector2(r[0] + wave, r[1] + r[2] * k))
-			width.append(r[3] * (1.0 if rope else (1.35 if i % 2 == 0 else 0.8) - 0.3 * k))
-		var color := ROPE if rope else BANDAGE
-		for i in STEPS + 1:      # il bordo scuro stacca le strisce chiare dal mare
-			width[i] += 1.1
-		_strip(line, width, EDGE, EDGE)
-		for i in STEPS + 1:
-			width[i] -= 1.1
-		_strip(line, width, color, color)
-		if not rope:      # le pieghe della tela
-			for i in [1, 3, 5]:
-				_strip(PackedVector2Array([line[i], line[i].lerp(line[i + 1], 0.45)]), PackedFloat32Array([width[i], width[i]]), BANDAGE_SHADE, BANDAGE_SHADE)
-		if rope:      # il capo della corda si sfilaccia
-			var tip := line[STEPS]
-			var along := (tip - line[STEPS - 1]).normalized()
-			for side: float in [-0.5, 0.5]:
-				_strip(PackedVector2Array([tip, tip + along.rotated(side) * 2.2]), PackedFloat32Array([0.8, 0.2]), color, color)
+			width.append(r[3] * (ROPE_PAD if rope else BAND_PAD * (1.15 - 0.2 * k)))
+		_strip(line, width, Color.WHITE, Color.WHITE)
 
 
 ## Macchia scura, cerchi che si allargano e bolle: qui sta per uscire qualcosa.
@@ -136,6 +144,9 @@ func _strip(line: PackedVector2Array, width: PackedFloat32Array, from: Color, to
 		_points.append(line[i] - side)
 		_colors.append(color)
 		_colors.append(color)
+		var v_at := i / float(line.size() - 1)
+		_uvs.append(Vector2(0.0, v_at))
+		_uvs.append(Vector2(1.0, v_at))
 		if i > 0:
 			var v := first + i * 2
 			_indices.append_array(PackedInt32Array([v - 2, v - 1, v, v - 1, v + 1, v]))

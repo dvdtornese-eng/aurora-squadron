@@ -9,6 +9,9 @@ Gli sprite sono **prerenderizzati** (forme e vernici nostre, cotte in Blender): 
 **In una riga:** modellini dipinti a mano visti dall'alto in un pomeriggio di sole nel Pacifico. Semirealistico, pulito, leggibile
 a colpo d'occhio su un telefono.
 
+## Volume (regola prima di tutte, Davide 23/12/2026)
+Niente sprite «di cartone»: ogni cosa in gioco ha il volume degli aerei dei piloti. Regole e prova in `CONTRATTO-ASSET.md`, «Volume».
+
 ## Misure e vista
 - Campo logico 360 × 640 unità. Sprite ad almeno **4 pixel per unità**, 3 per boss e navi grandi; i nemici piccoli a 5. Il gioco ricava la scala dal manifest.
 - Nessuna immagine oltre **4096 pixel** di lato: molti telefoni non la caricano.

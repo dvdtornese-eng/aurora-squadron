@@ -56,7 +56,7 @@ def membrana(k, m, radice, dita, z=0.0, mat=None, r=.55, smerlo=.3, artigli=True
     for (ax, ay), (bx, by) in zip(dita, dita[1:]):
         mx, my = (ax + bx) / 2, (ay + by) / 2
         pts += [(mx + (rx - mx) * smerlo, my + (ry - my) * smerlo), (bx, by)]
-    k.piastra(pts, z - .25, z, mat or m.membrana, .08)
+    k.piastra(pts, z - .25, z, mat or m.membrana, .08, gonfio=-.5)
     for i, (x, y) in enumerate(dita):
         gomito = (rx + (x - rx) * .55, ry + (y - ry) * .55 + (r * 1.6 if i == 0 else r * .5))
         k.tubo([(rx, ry, z + .3), (*gomito, z + .9), (x, y, z + .2)], [r * 1.9 if i == 0 else r, r * 1.2 if i == 0 else r * .65, r * .3], m.osso)
@@ -69,7 +69,7 @@ def membrana(k, m, radice, dita, z=0.0, mat=None, r=.55, smerlo=.3, artigli=True
 @soggetto('spore_petal', M_, 11, 15, pxu=5, perno=(0, 5.5), detriti=False)
 def spore_petal(k):
     m = Mut(k)
-    k.piastra([(-.8, -6), (-4.4, -.5), (-4.6, 3), (-2.6, 5.4), (0, 4.2), (2.6, 6.4), (4.4, 2.4), (3.6, -1.6), (.8, -6)], -.3, 0, m.membrana, .08)
+    k.piastra([(-.8, -6), (-4.4, -.5), (-4.6, 3), (-2.6, 5.4), (0, 4.2), (2.6, 6.4), (4.4, 2.4), (3.6, -1.6), (.8, -6)], -.3, 0, m.membrana, .08, gonfio=-.5)
     for punta, r in (((-3.6, 3.6), .4), ((2.6, 6.2), .55), ((3.8, 1.4), .35)):
         k.tubo([(0, -6, .3), (punta[0] * .45, punta[1] * .45 - 1.4, .7), (*punta, .2)], [.85, .5, .15], m.osso)
     k.palla(2.6, 6.0, .5, .75, m.acido)
@@ -97,7 +97,7 @@ def spore(k):
 def stinger_vela(k):
     m = Mut(k)
     fuori = [(-11, -1.2), (-3, 3.6), (6, 5.8), (10.4, 4.6), (11, 1.4), (7.6, -1.6), (0, -3.4), (-7, -3.6)]
-    k.piastra(fuori, -.2, .05, k.velo('#dfeaf2', .34, .12, ('#6a3a80', 4.4)), .08)
+    k.piastra(fuori, -.2, .05, k.velo('#dfeaf2', .34, .12, ('#6a3a80', 4.4)), .08, gonfio=-.4)
     k.tubo([(-11, -1.2, .4), (-3, 3.6, .5), (6, 5.8, .4), (10.4, 4.6, .3)], [.75, .55, .4, .2], m.viola_liscio)
     k.tubo([(-11, -1.6, .3), (-2, .4, .4), (10.2, 1.6, .2)], [.4, .28, .12], m.viola_liscio)
     k.tubo([(-9, -2, .2), (-1, -2.2, .3), (7, -1.4, .2)], [.35, .25, .1], m.viola_liscio)
@@ -146,14 +146,16 @@ def stinger(k):
 
 # ---------- manta ----------
 def _ala_manta(k, m):
-    k.ala([(0, 14, -13, .6, .17), (6, 12.6, -11.5, .5, .13), (12, 8.4, -8.8, .2, .10), (19, 3.6, -7.0, 0, .075), (20.5, 2.6, -6.6, 0, .065)], m.viola_liscio)
+    k.ala([(0, 14, -13, .6, .24), (6, 12.6, -11.5, .5, .21), (12, 8.4, -8.8, .2, .19), (19, 3.6, -7.0, 0, .17), (20.5, 2.6, -6.6, 0, .14)], m.viola_liscio, camber=.08)
+    for y, x in ((7, 17), (1, 18), (-5, 14)):
+        k.tubo([(3, y * .6 + 1, 3.2), (x * .55, y, 2.4), (x, y * .5, .6)], [1.1, .7, .2], m.viola, spec=True)
 
 
 @soggetto('manta_tip', M_, 20, 20, pxu=4, perno=(-7.5, .5), detriti=False)
 def manta_tip(k):
     """La punta dell'ala: il gioco la batte piano."""
     m = Mut(k)
-    k.ala([(-8.6, 3.8, -6.8, 0, .085), (-2, .2, -7.2, .1, .08), (4, -3.6, -8.2, .2, .075), (8.8, -7.4, -8.8, .3, .07)], m.viola_liscio, spec=False)
+    k.ala([(-8.6, 3.8, -6.8, 0, .17), (-2, .2, -7.2, .1, .18), (4, -3.6, -8.2, .2, .18), (8.8, -7.4, -8.8, .3, .14)], m.viola_liscio, spec=False, camber=.08)
     k.tubo([(-8.6, 3.8, .5), (-2, .3, .7), (4, -3.6, .6), (9.2, -8.0, .4)], [1.0, .8, .55, .15], m.osso)
     for x, y in ((-5, -2.6), (0, -4.4), (4.4, -6.2)):
         k.palla(x, y, .7, .85 - x * .03, m.acido)
@@ -196,7 +198,7 @@ def manta(k):
 
 # ---------- serpente marino ----------
 def _pinna(k, m, pts, z=0.0):
-    k.piastra(pts, z - .25, z, m.membrana, .08)
+    k.piastra(pts, z - .25, z, m.membrana, .08, gonfio=-.5)
     for x, y in pts[1:-1]:
         k.tubo([(pts[0][0], pts[0][1], z + .2), (x, y, z + .2)], [.55, .14], m.osso)
 
@@ -350,7 +352,7 @@ def maw(k):
     # corpo e coda
     k.carne([(0, 2, 0, 9.6, (1, 1.15, .7)), (0, -10, -1, 7.4), (0, -18, -1.6, 5.0), (8.4, 2, -1, 5.2)], m.viola, passo=.7, rilievo=1.0, scala=4, spec=True)
     k.tubo([(0, -19, -1), (1.8, -27, -1), (-1.6, -33, -1), (.6, -37, -1)], [3.6, 2.2, 1.2, .3], m.viola_liscio)
-    k.piastra([(0, -30), (7.8, -37.6), (2.2, -35.4), (.4, -39), (-2.2, -35.4), (-7.8, -37.6)], -1.4, -.6, m.membrana_v, .1)
+    k.piastra([(0, -30), (7.8, -37.6), (2.2, -35.4), (.4, -39), (-2.2, -35.4), (-7.8, -37.6)], -1.4, -.6, m.membrana_v, .1, gonfio=-.7)
     for y in (-12, -18, -24):
         k.spina(0, y, 4.0 + (y + 12) * .25, 6.0, 1.7, m.osso, (0, -1, .45))
     # la bocca: gola accesa fra due mandibole
@@ -518,7 +520,7 @@ def magnatoll_hand(k):
     pts = [(-9, -14)]
     for (ax, ay), (bx, by) in zip(dita, dita[1:]):
         pts += [(ax, ay), ((ax + bx) * .37, (ay + by) * .37)]
-    k.piastra(pts + [dita[-1], (9, -14)], -1, .6, m.velo_mare, .2)
+    k.piastra(pts + [dita[-1], (9, -14)], -1, .6, m.velo_mare, .2, gonfio=-.6)
     k.tubo([(0, -33, -1), (0, -24, 0), (0, -14, 0)], [7.6, 8.8, 11], m.mare)
     k.carne([(0, -8, 0, 13, (1.15, .95, .6))], m.mare, passo=.9, rilievo=1.2, scala=6)
     for i, (x, y) in enumerate(dita):
@@ -662,8 +664,8 @@ def queen_wing(k):
     """Ala destra: radice a sinistra."""
     m = Mut(k, seme=5)
     fuori = [(-39, -2), (-24, 7), (-4, 14), (20, 18), (36, 15), (41, 7), (37, -1), (24, -8), (8, -10), (-4, -15), (-16, -10), (-28, -8)]
-    k.piastra(fuori, -.3, 0, k.velo('#cf7ad8', .66, .18, ('#f6e6ff', 8.5)), .1)
-    k.piastra([(-26, -2), (-8, 3), (14, 7), (30, 6), (14, -2), (-6, -5)], 0, .15, k.velo('#c4e646', .42, .2), .1)
+    k.piastra(fuori, -.3, 0, k.velo('#cf7ad8', .66, .18, ('#f6e6ff', 8.5)), .1, gonfio=-.7)
+    k.piastra([(-26, -2), (-8, 3), (14, 7), (30, 6), (14, -2), (-6, -5)], 0, .15, k.velo('#c4e646', .42, .2), .1, gonfio=-.6)
     k.tubo([(-40, -1, .8), (-24, 7.6, 1.2), (-4, 14.6, 1.2), (20, 18.4, 1.0), (37, 15, .8), (41.6, 6.6, .6)], [3.4, 2.6, 2.0, 1.5, 1.0, .4], m.osso)
     for pts, r in (([(-38, -1, .8), (-10, 6, 1), (16, 9, .9), (38, 8, .6)], 1.7), ([(-38, -2, .8), (-12, -1, 1), (8, -3, .9), (26, -8, .5)], 1.5),
                    ([(-38, -3, .6), (-20, -7, .8), (-6, -12, .6), (-4, -15, .4)], 1.3), ([(-10, 6, .9), (6, 13, .8), (18, 17, .5)], .9)):

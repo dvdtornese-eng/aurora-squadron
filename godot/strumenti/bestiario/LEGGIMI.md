@@ -14,6 +14,11 @@ SPRITE_THREAD=1 $P cuoci.py marea hornet             # immagini finali e voce de
 - `kit.py` vernici (`Vernici`, `vernice`, `metallo`, `pelle`, `velo`, `lucido`, `acceso`) e forme (`scafo`, `piastra`, `scatola`, `cil`, `palla`,
   `tubo`, `ala`, `carne`, `ventola`, `emblema`, `spina`, `bozzi`), più le figure piatte `rotore` e `alone`. `spec=True` fa anche il gemello a sinistra.
 - `cuoci.py` in testa al file: voci di `@soggetto` e `@figura`, uso, prova.
+- `piastra` non è mai piatta: cima a cuscino e orlo tondo (`gonfio < 0` = a conca, per le membrane). Forme e tubi messi dopo, sopra
+  una lastra, salgono con la sua pancia (`alza`), così occhi e canne restano in vista.
+- `rilievo.py` dopo ogni cottura (regola «mai più cartone», `docs/CONTRATTO-ASSET.md`).
+- `prigionieri.py` gabbie, zattera, piazzola e chi chiama aiuto (`assets/enemies/rescue`).
+- `stracci.py` la stoffa e la corda che sventolano dagli zombie (`assets/zombies`, disegnate da `scripts/view/rags_layer.gd`).
 - `pezzi.py` pezzi comuni: `rotor3`, `rotor5` (40 unità di diametro), `rotor_big` (100), `glow_orange/green/red/cyan/violet` (16).
 - `marea.py` capitolo 1, `mutazione.py` capitolo 2, `macchine.py` capitolo 3, `invasione.py` capitolo 4. Prima cuoci `pezzi`, una volta sola.
 - Dopo la cottura: `godot --headless --path <copia> --import`, poi `../sprite/importa.py`, poi di nuovo `--import`.
