@@ -23,6 +23,7 @@ di navi o reparti veri. Dietro a tutto c'è un avversario solo, **Octopus**, che
 ### Chi parla
 Niente messaggi a tutto schermo all'inizio dei quadri: Davide non li vuole. Al loro posto parlano dei personaggi, con una o due righe in un
 angolo, **solo in certi momenti** (sei quadri su undici cominciano in silenzio o quasi). Volti in `assets/ui/art/radio/`, elenco in `Speaker`.
+La bocca si muove a sillabe (`TalkingFace`), e tra le due immagini cambiano solo le zone `moves`: lo controlla `tests/ui/prova_voci.gd`.
 
 | Chi | Che cosa fa |
 |---|---|

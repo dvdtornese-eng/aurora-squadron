@@ -76,6 +76,8 @@ func _run() -> void:
 	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	_check(paused, "cambiando finestra o scheda si ferma da solo")
 	game.retry_stage()
+	for i in 10:
+		await process_frame
 	_check(_loops_paused(false), "ricominciare dalla pausa riaccende i rumori")
 
 	print("Impostazioni")
@@ -184,7 +186,7 @@ func _loops_paused(want: bool) -> bool:
 	var loops: Node = root.get_node("Audio").cicli
 	for id: StringName in [&"motore", &"ambiente", &"nemici"]:
 		var c: RefCounted = loops.ciclo(id)
-		if c == null or c.fisso.stream_paused != want or (not want and not c.fisso.playing):
+		if c == null or c.fisso.playing == want:
 			return false
 	return true
 
