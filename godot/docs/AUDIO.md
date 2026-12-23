@@ -50,6 +50,9 @@ Da sapere:
 - **Cambio scena:** i cicli che seguono un nodo si spengono da soli quando il nodo sparisce; gli altri (mare, pioggia,
   motore senza nodo) vanno fermati con `ferma_ciclo`. Un effetto lungo sospeso dalla pausa riprende con `pausa(false)`;
   se invece la partita in pausa si abbandona o ricomincia, prima si chiama `Audio.scarta_sospesi()`. Nel gioco ci pensa `game_view.gd`.
+- **Nel gioco i cicli li decide una regola sola** (`GameAudio._process`): si sentono mentre il mondo si muove e si vola. Storia,
+  caricamenti, rapporto e ogni attesa futura li spengono da soli. In pausa si fermano e alla ripresa ripartono: `stream_paused`
+  nel browser porta solo la velocità a zero. Lo controlla `tests/audio/prova_silenzio.gd`.
 - `raccolta_moneta` e `combo` non sono a caso: chiamate ravvicinate salgono di variante (1 → 4).
 - Chiamare `suona()` a raffica va bene: ogni evento ha un intervallo minimo e un numero massimo di voci (`catalogo.gd`).
   Le voci sono 32 con posizione, 16 senza, 8 per l'interfaccia; finite quelle, si ruba la meno importante e più vecchia.

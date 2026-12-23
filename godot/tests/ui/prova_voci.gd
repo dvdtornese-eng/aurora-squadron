@@ -34,6 +34,8 @@ func _run() -> void:
 	root.add_child(_main)
 	await process_frame
 	_texts()
+	_portraits()
+	_rhythm()
 	await _in_flight()
 	await _places()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
@@ -86,6 +88,81 @@ func _words(wrong: Array[String], where: String, who: StringName, words: String)
 			wrong.append("%s: manca la lettera «%s»" % [where, words[i]])
 
 
+## Il ritratto a bocca aperta deve essere lo stesso di quello a bocca chiusa fuori dalle zone che si muovono (`moves`):
+## se il modello che dipinge ha cambiato anche occhi o capelli, parlando tutto il volto salta.
+func _portraits() -> void:
+	var wrong: Array[String] = []
+	for who: StringName in Speaker.CAST:
+		var zones: Array = Speaker.CAST[who].moves
+		var a := Speaker.face(who).get_image()
+		var b := Speaker.face(who, true).get_image()
+		for image: Image in [a, b]:
+			if image.is_compressed():
+				image.decompress()
+		if a.get_size() != b.get_size():
+			wrong.append("%s: le due immagini hanno misure diverse" % who)
+			continue
+		var outside := 0
+		var inside := 0
+		var area := 0
+		var side := a.get_width()
+		for y in side:
+			for x in side:
+				var at := Vector2(x, y) / side
+				var moving := zones.any(func(r: Rect2) -> bool: return r.has_point(at))
+				var p := a.get_pixel(x, y)
+				var q := b.get_pixel(x, y)
+				var changed := maxf(absf(p.r - q.r), maxf(absf(p.g - q.g), absf(p.b - q.b))) > 0.19
+				area += int(moving)
+				inside += int(moving and changed)
+				outside += int(not moving and changed)
+		var total := side * side
+		if outside > total * 0.004:
+			wrong.append("%s: cambia anche fuori dalla bocca (%.1f%% del ritratto)" % [who, 100.0 * outside / total])
+		if area > total * 0.2:
+			wrong.append("%s: le zone che si muovono sono troppo grandi" % who)
+		if not zones.is_empty() and inside < total * 0.005:
+			wrong.append("%s: la bocca non si apre" % who)
+	_check(wrong.is_empty(), "Parlando si muove solo la bocca, non tutto il volto", "\n   ".join(wrong))
+
+
+## La bocca va al passo di chi parla: non a raffica, si ferma quando le parole finiscono e anche se nessuno dice basta.
+func _rhythm() -> void:
+	var face: Control = load("res://scripts/ui/talking_face.gd").new()
+	face.size = Vector2(172, 172)
+	root.add_child(face)
+	face.show_face(&"nova")
+	var step := 1.0 / 60.0
+	var opened := 0
+	var shortest := 99.0
+	var held := 0.0
+	var was := false
+	face.talking = true
+	for i in 360:
+		face._process(step)
+		var open: bool = face.mouth_open() > 0.5
+		held += step
+		if open != was:
+			if opened > 0:
+				shortest = minf(shortest, held)
+			opened += int(open)
+			held = 0.0
+			was = open
+	_check(opened >= 9 and opened <= 24, "Parlando la bocca si apre da una volta e mezza a quattro volte al secondo", "%d in 6 secondi" % opened)
+	_check(shortest >= 0.08, "Nessuno scatto: ogni apertura e chiusura si vede", "%.3f secondi" % shortest)
+	face.talking = false
+	for i in 12:
+		face._process(step)
+	_check(face.mouth_open() == 0.0, "Finite le parole la bocca si chiude", face.mouth_open())
+	face.talking = true
+	var moved := 0
+	for i in 60 * 20:
+		face._process(step)
+		moved += int(i > 60 * 14 and face.mouth_open() > 0.0)
+	_check(moved == 0, "Se nessuno dice basta, dopo un po' la bocca si ferma lo stesso", "%d fotogrammi aperti" % moved)
+	face.free()
+
+
 func _in_flight() -> void:
 	var game := root.get_node("Game")
 	var radio: Control = _main.ui.hud.radio
@@ -103,6 +180,19 @@ func _in_flight() -> void:
 			seen.append(radio._words)
 			radio.say(&"doc", "Second.")
 		card_too = card_too or radio.face.visible and _main.ui.hud.cards._card != &""
+		await process_frame
+	radio.say(&"nova", "A long line that somebody is still saying when the game gets paused.")
+	for i in 20:
+		s.inv = 9.0
+		await process_frame
+	game.pause()
+	var frozen: float = radio._t
+	for i in 30:
+		await process_frame
+	_check(radio._t == frozen and radio.face.mouth_open() == 0.0, "In pausa chi parla aspetta, a bocca chiusa", [frozen, radio._t])
+	game.resume()
+	while radio.busy():
+		s.inv = 9.0
 		await process_frame
 	_check(seen.size() >= 2 and seen[0].begins_with("Good morning") and seen[1] == "Second.", "La prima battuta si legge, la seconda aspetta la fine della prima", seen)
 	_check(calls.ultimo_us > 0, "Nova si annuncia col suo suono")

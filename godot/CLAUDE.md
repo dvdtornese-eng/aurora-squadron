@@ -16,6 +16,11 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 - Negli shader mai `pow()` con base negativa né `smoothstep` con estremi invertiti: su alcune schede grafiche il risultato è indefinito.
 - Nessuna immagine oltre 4096 pixel di lato.
 
+## Due regole da non aggirare
+- I rumori continui della partita li decide solo `GameAudio._process` (si vola o no): una schermata nuova non deve spegnerli a mano.
+  I cicli in pausa si fermano e ripartono, mai `stream_paused`: nel browser è una velocità zero e non tutti smettono di suonare.
+- Un ritratto a bocca aperta cambia solo nelle zone `moves` di `Speaker.CAST`: un volto ridipinto intero, alternato, sembra finto.
+
 ## Verifica (tutte con `godot --headless --path . --script …`, si possono lanciare insieme)
 | Prova | Controlla |
 |---|---|
@@ -29,7 +34,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
-| `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente (pochi secondi) |
+| `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente; parlando si muove solo la bocca, al passo di una voce (30 secondi) |
+| `res://tests/audio/prova_silenzio.gd` (con `--audio-driver Dummy`) | motore, mare, nemici e allarme si sentono solo mentre si vola: mai in pausa, nella storia, nei caricamenti, sul rapporto (un minuto) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/prova_boss.gd` | ogni boss cade con ogni pilota e ogni arma, avvisa prima di colpire, si muove, sta sul suo disegno |

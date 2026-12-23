@@ -31,7 +31,10 @@ const WORLD_SOUND := {
 	StageData.World.JUNGLE: &"giungla_ciclo", StageData.World.RIVER: &"giungla_ciclo", StageData.World.SPACE: &"vuoto_ciclo",
 }
 const ENGINES := {&"lightning": &"motore_bimotore_ciclo", &"crescent": &"motore_alieno_ciclo"}
+const WEATHER_LOOPS: Array[StringName] = [&"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]
 const LOOPS: Array[StringName] = [&"motore", &"ambiente", &"nemici", &"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]
+## Se il mondo non avanza per più di così non si sta volando (storia, caricamento, qualunque attesa): i rumori continui si spengono.
+const STILL := 0.35
 ## Il boss entra in scena per 3 secondi: la sua musica attacca sulla prima battuta dopo questo momento dell'entrata.
 const BOSS_MUSIC_AT := 2.0
 ## Minaccia (`Director.threat`) con cui la musica arriva alla battaglia piena, e quanto aiuta l'avanzare del quadro.
@@ -53,10 +56,18 @@ var _kin: StringName
 var _beams := 0
 var _burning := 0
 var _lashes := 0
+## I cicli di questo quadro, per chiave.
+var _loops: Dictionary[StringName, StringName] = {}
+## Il tempo della partita al fotogramma prima, e da quanti secondi non avanza.
+var _seen := 0.0
+var _still := STILL
 
 
 func bind(s: Sim) -> void:
 	sim = s
+	_loops.clear()
+	_seen = s.time
+	_still = STILL      # zitti finché il mondo non si muove
 	_pass_t = 0.0      # il tempo riparte a ogni partita
 	Audio.scarta_sospesi()
 	s.stage_started.connect(_on_stage)
@@ -83,7 +94,7 @@ func bind(s: Sim) -> void:
 	s.bomb_dropped.connect(func(_at: Vector2) -> void: Audio.suona(&"bomba_giocatore"))
 	s.missiles_launched.connect(func() -> void: Audio.suona(&"arma_missili", _me()))
 	s.weapon_empty.connect(func() -> void: Audio.suona(&"ui_errore"))
-	s.finished.connect(func(_won: bool) -> void: _stop_engines(3.0))
+	s.finished.connect(func(_won: bool) -> void: _stop_engines(1.5))
 	s.enemy_added.connect(_on_enemy_added)
 	s.mission_started.connect(func(_m: Mission) -> void: Audio.suona(&"ui_radio_apri"))
 	s.mission_ended.connect(func(m: Mission) -> void: Audio.suona(&"squadriglia" if m.saved() > 0 else &"ui_radio_chiudi"))
@@ -108,7 +119,6 @@ func update(_delta: float) -> void:
 	var lean := absf(sim.player.bank)
 	Audio.regola_ciclo(&"motore", 1.0, 0.96 + 0.1 * lean + 0.06 * sim.intensity)
 	Audio.regola_ciclo(&"nemici", _enemy_engines(), 0.94 + 0.1 * sim.intensity)
-	Audio.pericolo(sim.playing and sim.lives <= 1)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
 		Audio.musica(_boss_song(), &"battuta", BOSS_MUSIC[_kin])
@@ -116,6 +126,29 @@ func update(_delta: float) -> void:
 		_boss_attacks()
 	Audio.tensione(1.0 if sim.phase == Sim.Phase.BOSS
 			else clampf(sim.director.threat / FULL_BATTLE + PROGRESS_SHARE * sim.intensity, 0.0, 1.0))
+
+
+## I rumori continui si decidono qui e solo qui, a ogni fotogramma: nessuna schermata deve ricordarsi di spegnerli.
+## In pausa questo nodo è fermo e ci pensa `Audio.pausa`.
+func _process(delta: float) -> void:
+	if sim == null:
+		return
+	_still = 0.0 if sim.time != _seen else _still + delta
+	_seen = sim.time
+	var flying := sim.playing and _still < STILL
+	for key in _loops:
+		if flying:
+			Audio.avvia_ciclo(_loops[key], key)
+		else:
+			Audio.ferma_ciclo(key, 0.6)
+	var sky: Dictionary = WEATHER.get(_weather, {})
+	for id in WEATHER_LOOPS:
+		if flying and sky.has(id):
+			Audio.avvia_ciclo(id)
+			Audio.regola_ciclo(id, sky[id], 1.0)
+		else:
+			Audio.ferma_ciclo(id, 2.0 if flying else 0.6)
+	Audio.pericolo(flying and sim.lives <= 1)
 
 
 ## Raggi e tentacoli si sentono prima che colpiscano. La raffica si riconosce dal colpo appena nato in fondo alla lista.
@@ -156,16 +189,7 @@ func _enemy_engines() -> float:
 
 ## Il rumore di fondo segue il tempo dello scenario. Si può chiamare a ogni fotogramma.
 func weather(kind: StringName) -> void:
-	if kind == _weather:
-		return
 	_weather = kind
-	var wanted: Dictionary = WEATHER.get(kind, {})
-	for id: StringName in [&"pioggia_ciclo", &"vento_ciclo", &"fuoco_ciclo"]:
-		if wanted.has(id):
-			Audio.avvia_ciclo(id)
-			Audio.regola_ciclo(id, wanted[id], 1.0)
-		else:
-			Audio.ferma_ciclo(id, 2.0)
 
 
 func _me() -> Vector2:
@@ -182,10 +206,11 @@ func _on_stage(_n: int) -> void:
 	_stop_loops()
 	_boss_music = false
 	_kin = ZOMBIE if sim.survival != null else KIN[Campaign.chapter_of(sim.stage.number)]
-	Audio.avvia_ciclo(ENGINES.get(sim.pilot.sprite, &"motore_giocatore_ciclo"), &"motore")
-	Audio.avvia_ciclo(PLACE_SOUND.get(sim.stage.scenery, WORLD_SOUND[sim.stage.world]), &"ambiente")
-	Audio.avvia_ciclo(StringName("sciame_%s_ciclo" % _kin) if _kin else &"motore_nemici_ciclo", &"nemici")
-	Audio.regola_ciclo(&"nemici", 0.0, 1.0)
+	_loops = {
+		&"motore": ENGINES.get(sim.pilot.sprite, &"motore_giocatore_ciclo"),
+		&"ambiente": PLACE_SOUND.get(sim.stage.scenery, WORLD_SOUND[sim.stage.world]),
+		&"nemici": StringName("sciame_%s_ciclo" % _kin) if _kin else &"motore_nemici_ciclo",
+	}
 	# Sul web la musica del quadro può arrivare a volo iniziato: entra da sola, e se tarda si sente quella del primo.
 	Audio.musica(sim.stage.song(), &"sfuma", &"teatro_01")
 	# Si preparano adesso, a schermo nero: nei browser che non sanno farlo da soli la decodifica ferma il gioco per un attimo.
