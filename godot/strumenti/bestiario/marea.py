@@ -131,28 +131,23 @@ def raptor_mk2(k):
         k.palla(q * 22.4, 1.6, .6, .75, k.acceso('#ff2a20', 2.4, '#ffd0c0'))
 
 
-@figura('soldier', ARIA, 12, 12, pxu=6, verso=1)
-def soldier(px):
-    """Un soldato della Black Tide visto dall'alto: elmetto, spalle, zaino e fucile. Il gioco lo fa camminare."""
-    n = px[0] * 4
-    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    from PIL import ImageDraw
-    d = ImageDraw.Draw(im)
-    u = n / 12.0
-
-    def e(x, y, rx, ry, c):
-        d.ellipse([(x - rx) * u, (y - ry) * u, (x + rx) * u, (y + ry) * u], fill=c)
-    d.line([(7.9 * u, 9.4 * u), (9.1 * u, 1.6 * u)], fill=(20, 22, 24, 255), width=int(.85 * u))     # fucile
-    e(6, 7.1, 3.9, 2.4, (26, 30, 34, 255))
-    e(6, 6.9, 3.4, 2.0, (82, 92, 100, 255))
-    e(6, 8.4, 2.2, 1.6, (58, 52, 40, 255))                  # zaino
-    e(3.2, 5.0, 1.0, 1.0, (222, 168, 126, 255))             # mani
-    e(8.4, 3.9, 1.0, 1.0, (222, 168, 126, 255))
-    e(6, 5.9, 2.5, 2.5, (22, 26, 30, 255))
-    e(6, 5.8, 2.1, 2.1, (105, 116, 124, 255))
-    e(5.4, 5.2, .9, .9, (150, 162, 170, 255))
-    d.arc([3.9 * u, 3.7 * u, 8.1 * u, 7.9 * u], 25, 155, fill=(232, 115, 28, 255), width=int(.7 * u))
-    return im.resize(px, Image.LANCZOS)
+@soggetto('soldier', ARIA, 12, 12, pxu=6, verso=1, detriti=False)
+def soldier(k):
+    """Un soldato della Black Tide visto dall'alto: elmetto, spalle, zaino e fucile, modellati. Il gioco lo fa camminare."""
+    divisa = k.vernice('#66747e', usura=.3, sporco=.5, ruvido=.8, metallo=0, scala=1.5, seme=31)
+    zaino = k.vernice('#75633f', usura=.3, sporco=.5, ruvido=.85, metallo=0, scala=1.2, seme=32)
+    elmo = k.vernice('#87959d', usura=.6, ruvido=.3, metallo=.6, scala=1.2, seme=33)
+    mano = k.pelle('#dea87e', '#9a6446', grana=.5, umido=.2)
+    nero = k.metallo('#2a2e32', .4)
+    k.palla(0, -.9, 0, 1.0, divisa, (3.5, 2.0, 1.5))                  # spalle
+    k.scatola(0, -2.7, .4, 3.4, 2.2, 1.7, zaino, .5)
+    k.tubo([(-2.9, -.8, .9), (-3.5, .3, .8), (-2.8, 1.2, .9)], .75, divisa)        # braccia
+    k.tubo([(2.9, -.8, .9), (3.4, .6, .9), (2.4, 1.9, 1.0)], .75, divisa)
+    for x, y in ((-2.8, 1.3), (2.4, 2.1)):
+        k.palla(x, y, 1.1, .8, mano)
+    k.cil((1.8, -2.8, 1.4), (3.1, 4.4, 1.7), .42, nero)                # fucile
+    k.palla(0, .1, 2.0, 2.2, elmo, (1, 1, .85))
+    k.anello(0, .1, 1.9, 2.15, .28, k.vernice(k.ARANCIO, usura=.5, seme=34, metallo=0))
 
 
 @soggetto('wasp', ARIA, 48, 40, pxu=5, virate=VIR,

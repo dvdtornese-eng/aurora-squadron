@@ -298,6 +298,10 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	ids.append_array(ItemsLayer.sprites())
 	if Campaign.chapter_of(stage.number) == 1:
 		ids.append(&"soldier")
+	if Rescue.CAGES.has(stage.number):
+		ids.append_array(CaptiveView.SPRITES)
+	if stage.number == Survival.STAGE:
+		ids.append_array([&"rag", &"rope"] as Array[StringName])      # quello che sventola dietro agli zombie
 	for id in Roster.on_stage(stage):
 		for part in SpriteLibrary.set_of(id):
 			if part not in ids:

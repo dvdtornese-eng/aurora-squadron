@@ -210,6 +210,7 @@
 		"assets/environments/ground/mud.webp",
 		"assets/environments/ground/grass_dry.webp",
 		"assets/environments/ground/coral.webp",
+		"assets/enemies/rescue/*",
 		"assets/enemies/raiders/land_cruiser*",
 		"assets/enemies/raiders/cruiser_gun*",
 		"assets/enemies/raiders/tread*",

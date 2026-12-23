@@ -6,8 +6,9 @@
   "scale": 3,
   "frames": 1,
   "level": 0,
-  "span": 36.7,
-  "length": 77.0
+  "span": 38.0,
+  "length": 77.0,
+  "piatto": 0.036
  },
  "flagship": {
   "file": "flagship.webp",
@@ -169,7 +170,8 @@
    0,
    -6,
    21
-  ]
+  ],
+  "piatto": 0.095
  },
  "flagship_clamp": {
   "file": "flagship_clamp.webp",
@@ -179,7 +181,8 @@
   "frames": 1,
   "level": 0,
   "span": 16.0,
-  "length": 36.7
+  "length": 37.3,
+  "piatto": 0.079
  },
  "flagship_dead": {
   "file": "flagship_dead.webp",
@@ -285,7 +288,8 @@
     "ritmo": -2.1,
     "fase": 0.12
    }
-  ]
+  ],
+  "piatto": 0.133
  },
  "hornet": {
   "file": "hornet.webp",
@@ -313,10 +317,10 @@
       2,
       2,
       84,
-      64
+      65
      ],
      "x": 0.0,
-     "y": 9.8
+     "y": 9.9
     },
     {
      "name": "mid",
@@ -371,7 +375,8 @@
     "z": 0,
     "d": 13.5
    }
-  ]
+  ],
+  "piatto": 0.086
  },
  "hornet_mk2": {
   "file": "hornet_mk2.webp",
@@ -399,10 +404,10 @@
       2,
       2,
       84,
-      61
+      62
      ],
      "x": 0.0,
-     "y": 10.1
+     "y": 10.2
     },
     {
      "name": "mid",
@@ -470,7 +475,8 @@
     "z": 0,
     "d": 13.5
    }
-  ]
+  ],
+  "piatto": 0.08
  },
  "land_cruiser": {
   "file": "land_cruiser.webp",
@@ -607,7 +613,8 @@
    0,
    10,
    21
-  ]
+  ],
+  "piatto": 0.125
  },
  "land_cruiser_dead": {
   "file": "land_cruiser_dead.webp",
@@ -706,7 +713,8 @@
     "z": 0,
     "d": 11.5
    }
-  ]
+  ],
+  "piatto": 0.053
  },
  "raptor_mk2": {
   "file": "raptor_mk2.webp",
@@ -811,7 +819,8 @@
     "z": 0,
     "d": 11.5
    }
-  ]
+  ],
+  "piatto": 0.056
  },
  "soldier": {
   "file": "soldier.webp",
@@ -820,8 +829,9 @@
   "scale": 6,
   "frames": 1,
   "level": 0,
-  "span": 8.0,
-  "length": 8.7
+  "span": 8.5,
+  "length": 8.3,
+  "piatto": 0.15
  },
  "tide_radar": {
   "file": "tide_radar.webp",
@@ -831,7 +841,8 @@
   "frames": 1,
   "level": 0,
   "span": 20.7,
-  "length": 12.0
+  "length": 12.0,
+  "piatto": 0.414
  },
  "tide_turret": {
   "file": "tide_turret.webp",
@@ -840,8 +851,9 @@
   "scale": 3,
   "frames": 1,
   "level": 0,
-  "span": 18.7,
-  "length": 28.7
+  "span": 19.3,
+  "length": 29.3,
+  "piatto": 0.07
  },
  "tide_turret_dead": {
   "file": "tide_turret_dead.webp",
@@ -851,7 +863,8 @@
   "frames": 1,
   "level": 0,
   "span": 20.7,
-  "length": 20.7
+  "length": 20.7,
+  "piatto": 0.885
  },
  "tread": {
   "file": "tread.webp",
@@ -950,7 +963,8 @@
     "moto": "gira",
     "ritmo": 3.6
    }
-  ]
+  ],
+  "piatto": 0.081
  },
  "zeppelin": {
   "file": "zeppelin.webp",
@@ -1074,7 +1088,8 @@
    0,
    70,
    18
-  ]
+  ],
+  "piatto": 0.201
  },
  "zeppelin_engine_dead": {
   "file": "zeppelin_engine_dead.webp",
@@ -1084,7 +1099,8 @@
   "frames": 1,
   "level": 0,
   "span": 24.7,
-  "length": 24.7
+  "length": 24.7,
+  "piatto": 0.997
  },
  "zeppelin_gun": {
   "file": "zeppelin_gun.webp",
@@ -1094,6 +1110,7 @@
   "frames": 1,
   "level": 0,
   "span": 24.0,
-  "length": 35.0
+  "length": 35.0,
+  "piatto": 0.146
  }
 }
