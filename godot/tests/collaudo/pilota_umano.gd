@@ -197,6 +197,9 @@ func _decidi(s: Sim) -> void:
 	if grosso and s.missile_stock > 0 and s.time - _missili_da > 6.0 and rng.randf() < 0.15:
 		_missili_da = s.time
 		s.use_missiles()
+	# la mossa speciale: appena c'è qualcosa che la merita, o per tirarsi fuori da un guaio
+	if s.charge >= 1.0 and (grosso or s.air.size() >= 5 or s.lives <= 1 and s.enemy_shots.size() > 4):
+		s.use_special()
 
 
 ## Al buio si vede solo vicino all'aereo; i colpi invece si vedono sempre.
@@ -235,6 +238,3 @@ func _da_prendere(s: Sim, qui: Vector2) -> Vector2:
 			if c.y > 180.0 and c.y < s.field_h - 40.0 and (not meglio.is_finite() or qui.distance_to(qua) < qui.distance_to(meglio)):
 				meglio = qua
 	return meglio
-	# la mossa speciale: appena c'è qualcosa che la merita, o per tirarsi fuori da un guaio
-	if s.charge >= 1.0 and (grosso or s.air.size() >= 5 or s.lives <= 1 and s.enemy_shots.size() > 4):
-		s.use_special()

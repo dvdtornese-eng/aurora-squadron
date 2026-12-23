@@ -98,7 +98,7 @@ func _weapons() -> void:
 	for id in Arsenal.IDS:
 		var s := _sim()
 		var near := _target(s, s.player.x + (0.0 if id != &"wings" else Arsenal.WING_AT.x), s.player.y - 90.0, 100000.0)
-		var far := _target(s, near.x, s.player.y - 145.0 if id == &"flame" else s.player.y - (140.0 if id == &"rockets" else 190.0), 100000.0)
+		var far := _target(s, near.x, s.player.y - 200.0 if id == &"flame" else s.player.y - (140.0 if id == &"rockets" else 190.0), 100000.0)
 		Arsenal.take(s, id)
 		var foes: Array[Enemy] = [near, far]
 		_run_for(s, 2.0, foes)

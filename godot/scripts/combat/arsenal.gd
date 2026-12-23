@@ -21,10 +21,10 @@ const CRATE_SPREAD := 10.0
 
 const TICK := 0.1
 const LASER_HALF := 7.0
-const FLAME_RANGE := 175.0
+const FLAME_RANGE := 240.0
 ## Mezza larghezza della fiammata, al muso e in punta.
 const FLAME_NEAR := 10.0
-const FLAME_FAR := 54.0
+const FLAME_FAR := 70.0
 const TESLA_EVERY := 0.24
 const TESLA_REACH := 310.0
 const TESLA_JUMP := 120.0
@@ -202,7 +202,7 @@ static func _flame(s: Sim) -> void:
 		if d > -e.r and d < FLAME_RANGE + e.r and absf(e.x - nose.x) < lerpf(FLAME_NEAR, FLAME_FAR, clampf(d / FLAME_RANGE, 0.0, 1.0)) + e.r:
 			wound(s, e, damage, Vector2(e.x, e.y))
 	# Sul boss un colpo per giro: il primo punto della fiammata che lo tocca.
-	for p: Vector2 in [Vector2(0, 40), Vector2(0, 90), Vector2(0, 140), Vector2(-26, 110), Vector2(26, 110), Vector2(0, FLAME_RANGE)]:
+	for p: Vector2 in [Vector2(0, 40), Vector2(0, 100), Vector2(0, 170), Vector2(-32, 140), Vector2(32, 140), Vector2(0, FLAME_RANGE)]:
 		if wound_boss(s, nose + Vector2(p.x, -p.y), damage):
 			return
 
