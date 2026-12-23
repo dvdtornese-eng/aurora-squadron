@@ -8,6 +8,7 @@ Cartella di lavoro (registrazioni, modelli, prove): variabile `AURORA_AUDIO`, al
 1. `python3 scarica.py` e `python3 scarica_extra.py` prendono da archive.org le registrazioni CC0 della libreria USC (Craig Smith).
 2. `python3 tutto.py` rimonta tutti gli effetti (seme fisso) e riscrive la sezione «Effetti» di `assets/audio/CREDITI.md`.
    I suoni lunghi escono in due versioni: quella piena e quella del web in `assets/audio/effetti_web/` (serve `oggenc`, vorbis-tools).
+   Una parte sola si rifà da sé: `python3 gen_arsenale.py` (armi raccolte, mosse speciali e tonfi), anche una funzione per volta (`… mosse`).
 3. `python3 tests/audio/controlla_effetti.py` controlla formato, durata, sonorità, picchi, varianti e cicli.
 
 Servono numpy, scipy, soundfile, numba, pyloudnorm, matplotlib.
