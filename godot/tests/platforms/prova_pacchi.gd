@@ -120,9 +120,15 @@ func _flights(chapter: int, place := 0) -> void:
 func _menus(ui: Node) -> void:
 	_open("menu")
 	_open("saga")
-	for place: int in load("res://scripts/campaign/campaign.gd").chapter(1).places:
-		if not ResourceLoader.exists("res://assets/ui/saga/place_%02d.webp" % place):
-			printerr("ERROR: la mappa si apre senza il posto %d" % place)
+	for side: String in ["v", "h"]:
+		if not ResourceLoader.exists("res://assets/ui/art/chapter_1_%s.webp" % side):
+			printerr("ERROR: la campagna si apre senza l'illustrazione del capitolo 1")
+	# Le altre illustrazioni possono non esserci ancora: si gira lo stesso fra i capitoli, col cielo del menu.
+	var trail: Control = ui.open(&"sorties")
+	for chapter in [2, 4, 1]:
+		trail._open_chapter(chapter)
+		await process_frame
+	ui.back()
 	_open("hangar")
 	var hangar: Object = ui.open(&"hangar")
 	for id: StringName in _pilots:

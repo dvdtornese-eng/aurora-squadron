@@ -5,7 +5,7 @@ inventati al posto dei giapponesi. Questo documento è il punto d'incontro tra c
 sotto sono quelli che la campagna usa**. Le regole della simulazione restano in `ARCHITETTURA.md`.
 
 Dal 23/12/2026 la campagna principale è quella della mappa, 50 quadri di tipi diversi (`SORTITE.md`). Quella descritta qui si apre da dentro CAMPAIGN,
-pulsante **CHAPTERS**: undici quadri di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
+pulsante **NON-STOP**: undici quadri di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
 
 ## La storia
 

@@ -317,9 +317,9 @@ func _pad() -> void:
 	_named(ui.top(), "CAMPAIGN").grab_focus()
 	await _button(JOY_BUTTON_A)
 	_check(_top() == "sorties", "A su CAMPAIGN apre la mappa dei voli")
-	_named(ui.top(), "CHAPTERS").pressed.emit()
+	_named(ui.top(), "NON-STOP").pressed.emit()
 	await _wait()
-	_check(_top() == "campaign" and _named(ui.top(), "LAUNCH") != null, "e da lì si aprono i capitoli")
+	_check(_top() == "campaign" and _named(ui.top(), "LAUNCH") != null, "e da lì si apre il volo lungo")
 	ui.top()._go.pressed.emit()
 	await _wait()
 	_check(_top() == "hangar", "LAUNCH sul primo quadro apre l'hangar")
@@ -869,6 +869,7 @@ func _sorties() -> void:
 	_check(_dim(ui.top()).is_empty(), "nessun pulsante della mappa sembra spento: " + str(_dim(ui.top())))
 	_check(_words(ui.top()).contains(Sorties.goal(a).name) and _words(ui.top()).contains(Sorties.goal(a).brief.get_slice(" ", 0)) and _words(ui.top()).contains(Sorties.goal(a).hits_text()), "e dice storia e ordini prima di decollare: " + _words(ui.top()))
 	await _map_by_hand()
+	await _arrows()
 	ui.top()._select(b)
 	_check(_named(ui.top(), "LOCKED") != null and _named(ui.top(), "LOCKED").disabled, "il secondo volo è ancora chiuso")
 	ui.top()._select(a)
@@ -880,6 +881,7 @@ func _sorties() -> void:
 	game.pause()
 	await _wait()
 	_check(_words(ui.top()).contains("MISSION 1") and _words(ui.top()).contains(Sorties.goal(a).hits_text()) and _named(ui.top(), "RESTART MISSION") != null, "la pausa parla del volo: " + _words(ui.top()))
+	_check(_tip(ui.top(), "Mission before").disabled and _tip(ui.top(), "Next mission").disabled, "dal primo non si va indietro, e avanti è ancora chiuso")
 	game.resume()
 	sim.sortie.win(sim)
 	await _until_result()
@@ -891,11 +893,26 @@ func _sorties() -> void:
 	_named(s, "NEXT MISSION").pressed.emit()
 	await _until_new(sim)
 	_check(game.sim.sortie != null and game.sim.sortie.id == b, "e porta al secondo")
+	await _until_flying()
+	game.pause()
+	await _wait()
+	sim = game.sim
+	_tip(ui.top(), "Mission before").pressed.emit()
+	await _until_new(sim)
+	await _until_flying()
+	_check(game.sim.sortie != null and game.sim.sortie.id == a and game.state == game.State.PLAY, "dalla pausa la freccia porta al quadro prima, già in volo")
+	game.pause()
+	await _wait()
+	sim = game.sim
+	_tip(ui.top(), "Next mission").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim.sortie != null and game.sim.sortie.id == b, "e l'altra a quello dopo")
 	sim = game.sim
 	sim.lives = 1
 	sim.lose()
 	await _until_result()
 	s = ui.top()
+	_check(_tip(s, "Mission before") != null and not _tip(s, "Mission before").disabled and _tip(s, "Next mission") != null, "anche alla fine del quadro ci sono le frecce")
 	_check(_top() == "sortie_result" and _words(s).contains("SHOT DOWN"), "perso, dice perché: " + _words(s))
 	_named(s, "FLY AGAIN").pressed.emit()
 	await _until_new(sim)
@@ -953,26 +970,69 @@ func _new_wings() -> void:
 	_check(s._map.prize(Sorties.at(Garage.FLEET_AT[1])) == &"", "chi ha già tutti gli aerei non vede premi che possiede")
 
 
-## La mappa si trascina, un tocco sceglie un volo e un trascinamento no.
+## Un tocco sceglie un quadro della scena, una strisciata di lato porta a quello dopo, e l'immagine segue il dito.
 func _map_by_hand() -> void:
 	var map: Control = ui.top()._map
-	var at: Vector2 = map.clear_area.get_center()
 	var third := Sorties.at(3)
 	var pin: Vector2 = map.pin_at(third)
+	var at: Vector2 = map.clear_area.get_center()
 	_finger(map, at, true)
 	for i in 6:
 		var m := InputEventMouseMotion.new()
-		m.position = at + Vector2(0.0, 40.0 * (i + 1))
-		m.relative = Vector2(0.0, 40.0)
+		m.relative = Vector2(-30.0, 0.0)
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT
 		map._gui_input(m)
-	_finger(map, at + Vector2(0.0, 240.0), false)
-	await _wait(2)
-	_check(map.pin_at(third).y > pin.y + 150.0, "la mappa segue il dito: %d" % (map.pin_at(third).y - pin.y))
-	_check(ui.top().sortie == Sorties.first(), "e trascinando non si sceglie un altro volo")
+	_check(map.pin_at(third).x < pin.x - 40.0, "l'illustrazione segue il dito: %d" % (map.pin_at(third).x - pin.x))
+	_finger(map, at + Vector2(-180.0, 0.0), false)
+	_check(ui.top().sortie == Sorties.at(2), "una strisciata porta al quadro dopo: %d" % ui.top().sortie)
 	_finger(map, map.pin_at(third), true)
 	_finger(map, map.pin_at(third), false)
-	_check(ui.top().sortie == third, "un tocco sceglie il volo: %d" % ui.top().sortie)
+	_check(ui.top().sortie == third, "un tocco sceglie il quadro: %d" % ui.top().sortie)
+	ui.top()._select(Sorties.first())
+	await _wait(90)
+	_check(map.pin_at(third).distance_to(pin) < 30.0, "e l'immagine, finito di rimbalzare, torna al suo posto")
+
+
+## Avanti e indietro fra i quadri senza uscire: con le frecce sullo schermo, la tastiera e il controller. A fine scena si va nella prossima.
+func _arrows() -> void:
+	var s: Control = ui.top()
+	var map: Control = s._map
+	var go: Control = _named(s, "LAUNCH")
+	var many: int = map.PAGES[0].size()
+	for i in many:
+		_tip(s, "Next mission").pressed.emit()
+	await _wait(2)
+	_check(s.sortie == Sorties.at(many + 1) and map._page == 1, "le frecce passano da sole alla scena dopo: quadro %d, scena %d" % [Sorties.number(s.sortie), map._page + 1])
+	_tip(s, "Mission before").pressed.emit()
+	_check(s.sortie == Sorties.at(many) and map._page == 0, "e indietro a quella prima")
+	s._select(Sorties.first())
+	_tip(s, "Mission before").pressed.emit()
+	_check(s.sortie == Sorties.last(), "prima del primo c'è l'ultimo")
+	_tip(s, "Next mission").pressed.emit()
+	_check(s.sortie == Sorties.first(), "e dopo l'ultimo il primo")
+	go.grab_focus()
+	await _press(&"ui_right")
+	_check(s.sortie == Sorties.at(2) and root.gui_get_focus_owner() == go, "con LAUNCH scelto, destra va avanti e LAUNCH resta scelto")
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	_check(s.sortie == Sorties.at(3) and root.gui_get_focus_owner() == go, "anche con la croce del controller")
+	await _axis(JOY_AXIS_LEFT_X, 1.0)
+	await _axis(JOY_AXIS_LEFT_X, 0.9)
+	_check(s.sortie == Sorties.at(4), "la levetta vale un passo per spinta: %d" % Sorties.number(s.sortie))
+	await _axis(JOY_AXIS_LEFT_X, 0.0)
+	await _button(JOY_BUTTON_LEFT_SHOULDER)
+	_check(s.sortie == Sorties.at(3), "L1 torna indietro")
+	s._open_chapter(3)
+	_check(Sorties.chapter_of(s.sortie) == 3 and map._page == 6, "i numeri romani aprono il capitolo")
+	s._select(Sorties.first())
+	await _wait(2)
+
+
+## Il pulsante con questo suggerimento: le frecce non hanno parole.
+func _tip(s: Control, words: String) -> BaseButton:
+	for c in _visible_controls(s):
+		if c is BaseButton and c.tooltip_text == words:
+			return c
+	return null
 
 
 func _finger(c: Control, at: Vector2, down: bool) -> void:
