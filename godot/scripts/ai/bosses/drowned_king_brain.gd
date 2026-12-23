@@ -12,6 +12,7 @@ func _init() -> void:
 	health = 1.25
 	hover_y = 150.0
 	hint = "BREAK THE CLAWS!"
+	special_name = "ANCHOR SLAM"
 
 
 func setup(b: Boss) -> void:
@@ -63,3 +64,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		var a := b.t * 1.7
 		for i in 2:
 			bullet(s, b.x, b.y + b.core_y, a + i * PI, sp * 0.6)
+
+
+## Batte le chele in acqua: onde ad anello, una dopo l'altra, col varco che si sposta.
+func special(s: Sim, b: Boss) -> float:
+	rings(s, b, Vector2(b.x, b.y + 40.0), 2 + b.stage_n, 120.0, 0.95, -0.2, 0.24)
+	return 2.4 + b.stage_n * 0.9

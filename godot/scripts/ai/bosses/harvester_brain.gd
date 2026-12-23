@@ -14,6 +14,7 @@ func _init() -> void:
 	crowd = 3
 	hover_y = 148.0
 	hint = "HIT THE EYE WHEN IT OPENS!"
+	special_name = "CROP CIRCLE"
 
 
 func setup(b: Boss) -> void:
@@ -64,3 +65,17 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		b.launched += 1
 		var side := 1.0 if b.launched % 2 == 0 else -1.0
 		bullet(s, b.x + side * (52.0 + (b.launched * 29) % 60), b.y + 40.0, PI / 2.0, sp * 0.8)
+
+
+## Cerchi nel grano: un giro di bruciature intorno a chi vola, con un'apertura, e poi il centro. Si esce di lato.
+func special(s: Sim, b: Boss) -> float:
+	var passes := 1 + mini(b.stage_n, 1)
+	for k in passes:
+		var mid := on_field(s, Vector2(s.player.x, s.player.y))
+		var out := (Vector2(K.W / 2.0, s.field_h * 0.62) - mid).angle() if mid.distance_to(Vector2(K.W / 2.0, s.field_h * 0.62)) > 40.0 else PI / 2.0
+		for i in 8:
+			var a := out + i * TAU / 8.0
+			if i != 0:      # l'apertura è verso il centro del campo
+				b.add_zone(mid + Vector2.from_angle(a) * 84.0, Vector2(b.x, b.y), 26.0, k * 1.9 + i * 0.06, 1.2)
+		b.add_zone(mid, Vector2(b.x, b.y), 34.0, k * 1.9 + 0.6, 1.2)
+	return 2.6 + (passes - 1) * 1.9

@@ -8,6 +8,7 @@ func _init() -> void:
 	health = 1.5
 	hover_y = 148.0
 	hint = "STOP THE FANS, THEN THE EYE!"
+	special_name = "LASER GRID"
 
 
 func setup(b: Boss) -> void:
@@ -47,6 +48,18 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if b.enraged and ready(b.cooldowns, &"walls", 8.0, dt):
 		for side: float in [-1.0, 1.0]:
 			b.add_beam(Vector2(side * 88.0, 60.0), PI / 2.0, 10.0, 1.1, 2.2, side * -0.05)
+
+
+## Una griglia di raggi: due passate, la seconda batte le colonne lasciate libere dalla prima.
+func special(_s: Sim, b: Boss) -> float:
+	var passes := 2 + mini(b.stage_n, 1)
+	for k in passes:
+		var shift := 0.0 if k % 2 == 0 else 36.0
+		for i in 5:
+			var x := 18.0 + shift + i * 72.0
+			if x < K.W - 8.0:
+				b.add_beam(Vector2(x - b.x, 8.0 - b.y), PI / 2.0, 14.0, 1.1 + k * 1.15, 0.55)
+	return 1.5 + passes * 1.15
 
 
 func hull_hit(b: Boss, x: float, y: float) -> bool:

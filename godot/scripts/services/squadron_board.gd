@@ -6,7 +6,6 @@ extends Node
 signal updated
 
 const BOARD := "/apps/aurora-squadron/classifica.php"
-const SESSION := "/api/sessione.php"
 
 var online := false
 ## Vero finché la partita appena finita è in viaggio.
@@ -22,24 +21,24 @@ var trophies: PackedStringArray = []
 ## Quelli vinti con l'ultima partita.
 var fresh: PackedStringArray = []
 
-var _origin := ""
-var _token := ""
+var _site := TornilSite.new()
+
+
+func _init() -> void:
+	add_child(_site)
 
 
 ## `origin` serve alle prove; nel gioco lo dice la pagina.
 func start(origin := "") -> void:
-	if origin == "" and OS.has_feature("web"):
-		origin = str(JavaScriptBridge.get_interface("location").origin)
-	_origin = origin
+	_site.start(origin)
 	refresh()
 
 
 func refresh() -> void:
-	if _origin == "" or sending:
+	if _site.origin == "" or sending:
 		return
-	var session := await _call(SESSION)
-	_token = str(session.get("csrf", ""))
-	_read(await _call(BOARD))
+	await _site.greet()
+	_read(await _site.ask(BOARD))
 
 
 func submit(run: Dictionary) -> void:
@@ -49,7 +48,7 @@ func submit(run: Dictionary) -> void:
 		return
 	sending = true
 	var had := trophies
-	var answer := await _call(BOARD, {"punti": run.score, "dist": run.distance, "lvl": mini(run.stage, Campaign.STAGE_COUNT), "pilota": run.pilot, "combo": run.combo, "gun": run.gun})
+	var answer := await _site.ask(BOARD, {"punti": run.score, "dist": run.distance, "lvl": mini(run.stage, Campaign.STAGE_COUNT), "pilota": run.pilot, "combo": run.combo, "gun": run.gun})
 	sending = false
 	_read(answer)
 	for t in trophies:
@@ -70,24 +69,3 @@ func _read(d: Dictionary) -> void:
 				trophies.append(str(t.titolo))
 	updated.emit()
 
-
-## Vuoto se il sito non risponde come deve.
-func _call(path: String, body: Variant = null) -> Dictionary:
-	var http := HTTPRequest.new()
-	http.timeout = 12.0
-	http.accept_gzip = not OS.has_feature("web")      # il browser consegna i dati già aperti: aprirli di nuovo dà errore
-	add_child(http)
-	var head := PackedStringArray(["Accept: application/json"])
-	var how := HTTPClient.METHOD_GET
-	if body != null:
-		head.append_array(["Content-Type: application/json", "X-CSRF-Token: " + _token])
-		how = HTTPClient.METHOD_POST
-	var answer: Array = []
-	if http.request(_origin + path, head, how, "" if body == null else JSON.stringify(body)) == OK:
-		answer = await http.request_completed
-	http.queue_free()
-	if answer.is_empty() or answer[0] != HTTPRequest.RESULT_SUCCESS:
-		return {}
-	# `parse` e non `parse_string`, che scrive un errore se al posto dei dati arriva una pagina.
-	var json := JSON.new()
-	return json.data if json.parse((answer[3] as PackedByteArray).get_string_from_utf8()) == OK and json.data is Dictionary else {}

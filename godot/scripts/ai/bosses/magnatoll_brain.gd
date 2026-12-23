@@ -17,6 +17,7 @@ func _init() -> void:
 	health = 1.35
 	hover_y = 164.0
 	hint = "BREAK THE HANDS, HIT THE MOUTH!"
+	special_name = "TIDAL WAVE"
 
 
 func setup(b: Boss) -> void:
@@ -77,3 +78,13 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 ## Una colonna d'acqua dall'alto in basso: prima la riga, poi brucia.
 func _geyser(b: Boss, x: float) -> void:
 	b.add_beam(Vector2(clampf(x, 26.0, K.W - 26.0) - b.x, 8.0 - b.y), PI / 2.0, 22.0, 1.15, 0.7)
+
+
+## Un muro d'acqua con un solo varco; dalla seconda fase ne segue un altro, col varco altrove.
+func special(s: Sim, b: Boss) -> float:
+	var x := gap_near(s, s.player.x, 80.0)
+	b.add_wall(b.y + 90.0, 125.0 * b.shot_speed, x, 104.0, 0.0, 1.1)
+	for i in b.stage_n:
+		x = gap_near(s, x, 95.0)
+		b.add_wall(b.y + 90.0, 125.0 * b.shot_speed, x, 104.0, 1.25 * (i + 1), 1.0)
+	return 2.6 + b.stage_n * 1.25
