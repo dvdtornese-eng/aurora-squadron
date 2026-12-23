@@ -1,9 +1,14 @@
-# Gioca la versione web in Safari, sul Mac e nell'iPhone simulato: tutti i quadri e i boss, con foto e fotogrammi al secondo.
+# Gioca la versione web in Safari sul Mac e nel motore di Safari con schermo e tocco di un iPhone: tutti i quadri e i boss, con foto e fotogrammi al secondo.
+# L'iPhone simulato (iphone) si lancia solo a mano: su questi Mac perde la grafica con qualunque pagina WebGL come le nostre. Vedi godot/docs/PIATTAFORME.md
 # La scheda grafica dei Mac di GitHub è simulata: i fotogrammi dicono se funziona, non quanto è fluido su un telefono vero.
 name: Aurora 2D, Safari
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dove:
+        description: 'safari, telefono (motore di Safari con il profilo di un iPhone) o iphone (simulato); vuoto: i primi due'
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/aurora-2d-safari.yml'
@@ -48,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dove: [safari, iphone]
+        dove: ${{ fromJSON(inputs.dove && format('["{0}"]', inputs.dove) || '["safari", "telefono"]') }}
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -57,6 +62,9 @@ jobs:
         with:
           name: sito-di-prova
           path: sito
+      - name: Il motore di Safari con il profilo di un iPhone
+        if: matrix.dove == 'telefono'
+        run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install webkit
       - name: Gioca tutti i quadri
         run: node godot/tests/platforms/giro_browser.cjs sito foto ${{ matrix.dove }}
       - uses: actions/upload-artifact@v4
