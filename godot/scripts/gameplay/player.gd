@@ -5,8 +5,8 @@ extends RefCounted
 const MARGIN := 16.0
 const TOP := 80.0
 const BOTTOM := 28.0
-## Unità al secondo con la levetta a fondo o un tasto giù: poco più di mezzo secondo da un bordo all'altro.
-const STICK_SPEED := 580.0
+## Unità al secondo con la levetta a fondo o un tasto giù, a spinta piena (`PlayerInput.BUILD`): poco più di mezzo secondo da un bordo all'altro.
+const STICK_SPEED := 680.0
 ## Dito e mouse: ogni secondo l'aereo colma la distanza `FOLLOW_RATE` volte, e mai a meno di `FOLLOW_SPEED`. Così sta con la mano.
 const FOLLOW_RATE := 36.0
 const FOLLOW_SPEED := 900.0

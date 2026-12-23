@@ -115,6 +115,37 @@ func _keys_time() -> float:
 	return t
 
 
+## Quanto si sposta l'aereo per un colpetto (cinque fotogrammi, meno di un decimo di secondo): `press` lo comincia e lo finisce.
+func _tap(press: Callable, frames := 5) -> float:
+	await _put(K.W / 2.0)
+	press.call(true)
+	for i in frames:
+		await _frame()
+	press.call(false)
+	await _frame()
+	await _frame()
+	return absf(s.player.x - K.W / 2.0)
+
+
+func _press_stick(down: bool) -> void:
+	_axis(JOY_AXIS_LEFT_X, 1.0 if down else 0.0)
+
+
+func _press_arrow(down: bool) -> void:
+	_key(KEY_RIGHT, down)
+
+
+func _press_cross(down: bool) -> void:
+	_button(JOY_BUTTON_DPAD_RIGHT, down)
+
+
+func _button(code: JoyButton, down: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = code
+	e.pressed = down
+	_send(e)
+
+
 ## Muove il puntatore in `frames` fotogrammi, di un tratto in unità del campo.
 func _slide(by: Vector2, frames: int) -> void:
 	var zoom: float = main.view.camera.zoom.x
@@ -207,6 +238,8 @@ func _run() -> void:
 	await process_frame
 	await _start(Vector2i(1080, 2400))
 	await _stick()
+	await _precision()
+	await _aim()
 	await _finger()
 	await _sensitivity()
 	await _camera(2.0)
@@ -266,6 +299,96 @@ func _stick() -> void:
 	await _frame()
 
 
+## Precisi e veloci insieme: il colpetto sposta di meno di un nemico, tenendo premuto si attraversa lo schermo come prima.
+func _precision() -> void:
+	print("Colpetti e volo di precisione")
+	for d: Array in [["levetta", _press_stick], ["croce direzionale", _press_cross], ["freccia", _press_arrow]]:
+		var step: float = await _tap(d[1])
+		_check(step > 4.0 and step < 22.0, "un colpetto di %s sposta l'aereo di %.1f unità" % [d[0], step])
+	# Cambiare verso è una correzione: riparte piano anche dopo una corsa.
+	await _put(LEFT)
+	_press_stick(true)
+	for i in 25:
+		await _frame()
+	var turn := s.player.x
+	_axis(JOY_AXIS_LEFT_X, -1.0)
+	for i in 5:
+		await _frame()
+	_press_stick(false)
+	await _frame()
+	_check(turn - s.player.x < 22.0, "tornare indietro di un colpetto dopo una corsa: %.1f unità" % (turn - s.player.x))
+	for d: Array in [["L1 e levetta", _press_stick, _button.bind(JOY_BUTTON_LEFT_SHOULDER)], ["Maiuscole e freccia", _press_arrow, _key.bind(KEY_SHIFT)]]:
+		var hold: Callable = d[2]
+		var free: float = await _tap(d[1], 24)
+		_hold(hold, true)
+		var slow: float = await _tap(d[1], 24)
+		_hold(hold, false)
+		_check(slow > 20.0 and slow < free * 0.55, "%s: in 0,4 secondi %.0f unità invece di %.0f" % [d[0], slow, free])
+
+
+## `bind` mette i suoi valori in coda: qui serve prima il tasto e poi se è giù.
+func _hold(what: Callable, down: bool) -> void:
+	what.get_object().callv(what.get_method(), what.get_bound_arguments() + [down])
+
+
+## Con levetta e tasti i colpi che passano di poco accanto a un nemico lo prendono; col dito e col mouse no, lì la mano basta.
+func _aim() -> void:
+	print("Aiuto alla mira")
+	for d: Array in [["levetta", true, true], ["levetta, aiuto spento", false, true], ["dito", true, false]]:
+		settings.aim_assist = d[1]
+		var near: int = await _shots_on(16.0, d[2])
+		var far: int = await _shots_on(60.0, d[2])
+		if d[1] and d[2]:
+			_check(near > 0, "%s: colpi a segno passando 16 unità accanto: %d" % [d[0], near])
+		else:
+			_check(near == 0, "%s: passando accanto non si colpisce (%d)" % [d[0], near])
+		_check(far == 0, "%s: chi è lontano di lato va cercato (%d)" % [d[0], far])
+	settings.aim_assist = true
+
+
+## Colpi a segno su un nemico fermo, il cui bordo sta a `gap` unità dalla fila dei colpi.
+func _shots_on(gap: float, stick: bool) -> int:
+	await _put(K.W / 2.0, 560.0)
+	if stick:
+		_press_stick(true)
+		await _frame()
+		_press_stick(false)
+	else:
+		_touch(_screen(Vector2(K.W / 2.0, 600.0)), true)
+		_touch(_screen(Vector2(K.W / 2.0, 600.0)), false)
+	var hits := [0]
+	var count := func(_at: Vector2, e: Enemy) -> void: hits[0] += 1 if e != null and e.has_meta(&"bersaglio") else 0
+	s.impact.connect(count)
+	var target: Enemy
+	for i in 90:
+		s.player_shots = s.player_shots if i > 0 else ([] as Array[Shot])
+		s.air.clear()
+		s.ground.clear()
+		if target == null:
+			target = Enemy.new()
+			target.kind = Enemy.Kind.TURRET
+			target.set_meta(&"bersaglio", true)
+		target.hp = 999.0
+		target.y = 260.0
+		target.wy = s.scroll + K.H - 260.0      # quelli a terra scorrono col terreno: questo resta lì
+		target.r = 13.0
+		s.player.x = K.W / 2.0
+		target.x = K.W / 2.0 + gap + target.r + _spread()
+		s.ground.append(target)
+		await _frame()
+	s.impact.disconnect(count)
+	s.ground.clear()
+	return hits[0]
+
+
+## Quanto è larga da un lato la fila dei colpi dell'arma, al livello di adesso.
+func _spread() -> float:
+	var wide := 0.0
+	for shot: Array in s.gun.patterns[s.gun_level() - 1]:
+		wide = maxf(wide, absf(shot[0]))
+	return wide
+
+
 func _finger() -> void:
 	print("Dito")
 	# Da un bordo all'altro in un quarto di secondo: l'aereo deve stare con il dito, non arrivare dopo.
@@ -292,11 +415,19 @@ func _sensitivity() -> void:
 	var seen := {}
 	for v: float in [0.5, 1.0, 2.0]:
 		settings.sensitivity = v
-		seen[v] = {"levetta": await _stick_time(1.0), "tasti": await _keys_time(), "dito": await _travel("dito", 60.0)}
+		seen[v] = {"levetta": await _stick_time(1.0), "tasti": await _keys_time(), "dito": await _travel("dito", 60.0),
+				"colpetto di levetta": await _tap(_press_stick), "colpetto di tasto": await _tap(_press_arrow), "levetta appena spinta": await _stick_time(0.35)}
 	settings.sensitivity = 1.0
+	# Al minimo si è più fini, non più lenti: chi l'abbassa per mirare meglio deve ancora poter scappare dall'altra parte.
 	for d: String in ["levetta", "tasti"]:
-		_check(seen[0.5][d] > seen[1.0][d] * 1.6 and seen[2.0][d] < seen[1.0][d] * 0.65,
-				"%s: al minimo %.2f s, a metà %.2f, al massimo %.2f" % [d, seen[0.5][d], seen[1.0][d], seen[2.0][d]])
+		_check(seen[0.5][d] < seen[1.0][d] * 1.35 and seen[0.5][d] < 0.9 and seen[2.0][d] < seen[1.0][d] * 0.65,
+				"%s, da un bordo all'altro: al minimo %.2f s, a metà %.2f, al massimo %.2f" % [d, seen[0.5][d], seen[1.0][d], seen[2.0][d]])
+	for d: String in ["colpetto di levetta", "colpetto di tasto"]:
+		_check(seen[0.5][d] < seen[1.0][d] * 0.62 and seen[2.0][d] > seen[1.0][d] * 1.8,
+				"%s: al minimo %.1f unità, a metà %.1f, al massimo %.1f" % [d, seen[0.5][d], seen[1.0][d], seen[2.0][d]])
+	var light: String = "levetta appena spinta"
+	_check(seen[0.5][light] > seen[1.0][light] * 1.3 and seen[2.0][light] < seen[1.0][light] * 0.65,
+			"%s: al minimo %.2f s, a metà %.2f, al massimo %.2f" % [light, seen[0.5][light], seen[1.0][light], seen[2.0][light]])
 	_hand("dito", seen[0.5]["dito"], seen[1.0]["dito"], seen[2.0]["dito"])
 
 

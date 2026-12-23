@@ -123,6 +123,8 @@ var rng := RandomNumberGenerator.new()
 
 # ---- comandi del giocatore, aggiornati da chi legge tastiera, dito o controller ----
 var input_axis := Vector2.ZERO
+## Si vola con levetta o tasti: i colpi che passerebbero di poco accanto a un nemico lo prendono (`Combat.bend_shots`).
+var aim_help := false
 var input_target := Vector2.INF
 
 # ---- quadro ----

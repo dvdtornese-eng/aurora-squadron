@@ -13,6 +13,8 @@ var _checks := 0
 ## Una riga per vibrazione: [chi, millisecondi, forza].
 var _felt: Array[Array] = []
 var _haptics: RefCounted
+## Che cosa risponde la pagina a chi chiede una vibrazione.
+var _answer := "sent"
 var _sim: Sim
 
 
@@ -65,7 +67,9 @@ func _run() -> void:
 		_end()
 		return
 	_haptics.phone = func(ms: int, strength: float) -> void: _felt.append(["telefono", ms, strength])
-	_haptics.pad = func(index: int, ms: int, strength: float) -> void: _felt.append(["controller %d" % index, ms, strength])
+	_haptics.pad = func(index: int, ms: int, strength: float) -> String:
+		_felt.append(["controller %d" % index, ms, strength])
+		return _answer
 	settings.haptics = true
 
 	# Nella scena vera un colpo ricevuto si sente una volta sola, dal telefono o dal controller.
@@ -80,6 +84,12 @@ func _run() -> void:
 	Bindings.pad = 2
 	_feel(_hurt)
 	_check(_felt.size() == 1 and _felt[0][0] == "controller 2", "col controller vibra solo quello in mano")
+	var said := {}
+	for a: String in ["sent", "nopad", "nomotor"]:
+		_answer = a
+		_feel(func() -> void: said[_haptics.try_pad()] = true)
+	_check(_felt.size() == 1 and _felt[0][1] >= 500 and _felt[0][2] == 1.0, "la prova dalle impostazioni è lunga e piena")
+	_check(said.size() == 3, "e dice com'è andata: partita, nessun controller, browser che non può", said.keys())
 	paused = true
 
 	# Il resto su una partita ferma, senza nemici veri che si mettano in mezzo.

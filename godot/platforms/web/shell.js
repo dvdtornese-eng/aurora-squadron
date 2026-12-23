@@ -53,10 +53,15 @@
 		phone(ms) {
 			if (navigator.vibrate) navigator.vibrate(ms);
 		},
+		// Torna che cosa è successo: «nopad» nessun controller, «nomotor» il browser non sa farlo vibrare, «sent» comando partito.
 		pad(index, ms, weak, strong) {
-			const pad = navigator.getGamepads()[index];
-			const motor = pad && pad.vibrationActuator;
-			if (motor) motor.playEffect('dual-rumble', { duration: ms, weakMagnitude: weak, strongMagnitude: strong }).catch(() => {});
+			const pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []);
+			const pad = pads[index] || pads.find(Boolean);
+			if (!pad) return 'nopad';
+			const motor = pad.vibrationActuator;
+			if (!motor || !motor.playEffect) return 'nomotor';
+			motor.playEffect('dual-rumble', { duration: ms, weakMagnitude: weak, strongMagnitude: strong }).catch(() => {});
+			return 'sent';
 		},
 	};
 
