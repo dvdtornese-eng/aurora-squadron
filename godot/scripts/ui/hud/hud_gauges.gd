@@ -87,7 +87,7 @@ func _draw() -> void:
 		_draw_wave()
 	elif sim.phase != Sim.Phase.TUTORIAL:
 		_draw_route()
-	if sim.survival != null:
+	if sim.survival != null and sim.survival.state != Survival.State.BREAK:
 		_draw_powers()
 	if _combo_shown():
 		_draw_combo()
