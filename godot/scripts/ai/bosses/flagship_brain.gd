@@ -18,7 +18,8 @@ func setup(b: Boss) -> void:
 	b.half_w = 42.0
 	b.half_h = 134.0
 	for o: Vector2 in [Vector2(-34, -78), Vector2(34, -78), Vector2(-34, 6), Vector2(34, 6), Vector2(-34, 84), Vector2(34, 84)]:
-		b.add_part(o.x, o.y, 11.0, 30 + b.level * 3)
+		b.add_part(o.x, o.y, 11.0, 30 + b.level * 3, "FLAK GUN")
+	b.add_part(0.0, -112.0, 13.0, 36 + b.level * 3, "CATAPULT")
 
 
 func move(_s: Sim, b: Boss, _dt: float) -> void:
@@ -41,12 +42,16 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		p.aim = aim(s, p.x, p.y)
 		if i < awake and ready(p.cooldowns, &"flak", pause, dt):
 			fan(s, p.x, p.y, p.aim, barrels, 0.12, sp * 0.8)
-	if ready(b.cooldowns, &"launch", 4.8 if b.enraged else 6.5, dt) and Species.brood(s, &"raptor") < Species.MAX_BROOD:
+	if b.has(6) and ready(b.cooldowns, &"launch", 4.8 if b.enraged else 6.5, dt) and Species.brood(s, &"raptor") < Species.MAX_BROOD:
 		b.launched += 1
 		Spawner.carrier_jet(s, b.x + (-22.0 if b.launched % 2 == 1 else 22.0), b.y - 85.0, 72.0 + b.level * 3.0, b.launched * 1.9)
 	if b.enraged and ready(b.cooldowns, &"bomb", 4.4, dt):
 		b.launched += 1
 		ring(s, b.x, b.y + b.core_y, 14, b.launched * 0.2, sp * 0.62, 3, b.aim + (0.5 if b.launched % 2 == 0 else -0.5))
+
+
+func can_special(b: Boss) -> bool:
+	return b.beams.is_empty() and b.has(6)
 
 
 ## I bombardieri del ponte passano sul campo: tre colonne di scoppi che corrono verso il basso.

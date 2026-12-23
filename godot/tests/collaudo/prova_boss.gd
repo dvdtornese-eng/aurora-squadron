@@ -82,8 +82,11 @@ func _drawing(type: StringName) -> void:
 		if p.free:
 			continue
 		var near := 99.0
-		for q: Array in info.parti:
+		for q: Array in info.get("parti", []):
 			near = minf(near, Vector2(q[0], q[1]).distance_to(Vector2(p.ox, p.oy)))
+		for q: Dictionary in info.get("rig", []):      # o un pezzo montato proprio per quella parte
+			if int(q.get("parte", -1)) == b.parts.find(p):
+				near = minf(near, Vector2(q.x, q.y).distance_to(Vector2(p.ox, p.oy)))
 		_check(near < 4.0, "%s: la parte (%d, %d) sta sul disegno" % [type, p.ox, p.oy], near)
 
 

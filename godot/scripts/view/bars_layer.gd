@@ -1,6 +1,6 @@
 class_name BarsLayer
 extends Node2D
-## Vita dei bersagli robusti e delle parti dei boss: una linea sottile, solo dopo il primo colpo.
+## Vita dei bersagli robusti (una linea sottile, solo dopo il primo colpo) e di ogni parte dei boss (sempre, finché è intera).
 ## Sotto l'aereo, nel colore del pilota, la carica della sua abilità, quando ne ha una che si ricarica.
 ## Attorno alla gabbia dei prigionieri, il cerchio del tempo che passa mentre l'aereo resta vicino.
 ## Con un'arma raccolta in mano, sotto l'aereo c'è anche il tempo che le resta.
@@ -44,13 +44,19 @@ func _draw() -> void:
 	var charge := Perks.charge(sim)
 	if charge >= 0.0:
 		_bar(Vector2(sim.player.x, sim.player.y + 31.0), 26.0, charge, Color(sim.pilot.accent, 1.0 if charge < 1.0 else 0.55))
+	# Sotto l'aereo del secondo giocatore: chi è, e quante vite gli restano.
+	if Wingman.flying(sim):
+		_bar(Vector2(sim.mate.x, sim.mate.y + 31.0), 24.0, float(sim.mate_lives) / Wingman.LIVES, Color("ffb86b"))
+		draw_set_transform(Vector2(sim.mate.x, sim.mate.y + 42.0), 0.0, Vector2.ONE / 3.0)
+		UiStyle.text(self, UiStyle.BOLD, Vector2.ZERO, "P2", 30, Color("ffb86b"), HORIZONTAL_ALIGNMENT_CENTER, 10)
+		draw_set_transform(Vector2.ZERO)
 	if sim.weapon != &"" and sim.playing:
 		_weapon_time(Vector2(sim.player.x, sim.player.y + (39.0 if charge >= 0.0 else 33.0)))
 	var b := sim.boss
 	if b != null and b.phase == Boss.Phase.FIGHT:
 		for p in b.parts:
-			if p.alive and p.hp < p.max_hp:
-				_bar(Vector2(p.x, p.y - p.r - 8.0), clampf(p.r * 2.0, 20.0, 60.0), p.hp / p.max_hp)
+			if p.alive:
+				_part_bar(Vector2(p.x, p.y + p.r * 0.85), clampf(p.r * 1.8, 22.0, 42.0), p.hp / p.max_hp, p.flash > 0.0)
 
 
 ## Quanto resta dell'arma raccolta: la sua lettera e una barra del suo colore sotto l'aereo. Agli ultimi secondi lampeggia.
@@ -103,6 +109,22 @@ func _brackets(at: Vector2, r: float) -> void:
 	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var p := at + c * r
 		draw_polyline(PackedVector2Array([p - Vector2(c.x * r * 0.5, 0.0), p, p - Vector2(0.0, c.y * r * 0.5)]), THREAT, 1.4)
+
+
+## La vita di un pezzo di boss, subito sotto di lui: cornice scura e chiara, dal verde al rosso; lampeggia quando è colpito.
+func _part_bar(at: Vector2, width: float, k: float, hit: bool) -> void:
+	var show := clampf(((_screen * at).y - _end) / 30.0, 0.0, 1.0)
+	if show <= 0.0:
+		return
+	k = clampf(k, 0.0, 1.0)
+	var box := Rect2(at - Vector2(width / 2.0, 2.0), Vector2(width, 4.0))
+	draw_rect(box.grow(1.4), Color(0.02, 0.04, 0.06, 0.82 * show))
+	draw_rect(box.grow(1.4), Color(0.75, 0.82, 0.88, 0.55 * show), false, 0.5)
+	var color := Color("ff4a3a").lerp(Color("ffd34a"), clampf(k * 2.0, 0.0, 1.0)).lerp(Color("6fe27a"), clampf(k * 2.0 - 1.0, 0.0, 1.0))
+	if hit:
+		color = color.lerp(Color.WHITE, 0.55)
+	draw_rect(Rect2(box.position, Vector2(width * k, 4.0)), Color(color, show))
+	draw_rect(Rect2(box.position, Vector2(width * k, 1.4)), Color(1, 1, 1, 0.3 * show))
 
 
 func _bar(at: Vector2, width: float, k: float, color := Color.TRANSPARENT) -> void:

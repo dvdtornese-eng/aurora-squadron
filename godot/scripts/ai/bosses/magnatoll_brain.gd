@@ -27,10 +27,11 @@ func setup(b: Boss) -> void:
 	b.half_h = 90.0
 	b.goal = Vector2(K.W / 2.0, hover_y)
 	for i in HANDS:
-		var hand := b.add_part(REST[i].x, REST[i].y, 18.0, 28 + b.level * 5)
+		var hand := b.add_part(REST[i].x, REST[i].y, 18.0, 28 + b.level * 5, "HAND")
 		hand.free = true
 		hand.root = ROOT[i]
-	b.add_part(LURE.x, LURE.y, 14.0, 40 + b.level * 5)
+	b.add_part(LURE.x, LURE.y, 14.0, 40 + b.level * 5, "LANTERN")
+	b.add_part(0.0, -50.0, 16.0, 40 + b.level * 5, "VOLCANO")
 
 
 func move(s: Sim, b: Boss, dt: float) -> void:
@@ -69,7 +70,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		var hand := b.parts[i]
 		if hand.alive and hand.strike < 0.0 and ready(hand.cooldowns, &"spit", 4.4, dt):
 			bullet(s, hand.x, hand.y, aim(s, hand.x, hand.y), sp * 0.7)
-	if ready(b.cooldowns, &"geyser", 4.6 if b.enraged else 6.6, dt):
+	if b.has(HANDS + 1) and ready(b.cooldowns, &"geyser", 4.6 if b.enraged else 6.6, dt):
 		_geyser(b, s.player.x)
 		if b.enraged and absf(s.player.x - K.W / 2.0) > 56.0:      # una seconda dall'altra parte, mai abbastanza vicine da chiudere
 			_geyser(b, K.W - s.player.x)

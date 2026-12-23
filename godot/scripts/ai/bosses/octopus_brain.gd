@@ -29,6 +29,8 @@ func setup(b: Boss) -> void:
 		var arm := b.add_part(REST[i].x, REST[i].y, 17.0, 30 + b.level * 3)
 		arm.free = true
 		arm.root = ROOT[i]
+	for side: float in [-1.0, 1.0]:
+		b.add_part(side * 14.0, 62.0, 11.0, 24 + b.level * 3, "INK JET")
 
 
 func move(s: Sim, b: Boss, dt: float) -> void:
@@ -41,7 +43,10 @@ func move(s: Sim, b: Boss, dt: float) -> void:
 		if not b.beams.is_empty():
 			b.goal = Vector2(b.x, b.y)
 		glide(b, dt, 2.2, 74.0)
-	var bare := b.parts_alive() == 0 or fmod(b.t, CLOSED + OPEN) > (CLOSED * 0.7 if b.enraged else CLOSED)
+	var arms := 0
+	for i in REST.size():
+		arms += int(b.has(i))
+	var bare := arms == 0 or fmod(b.t, CLOSED + OPEN) > (CLOSED * 0.7 if b.enraged else CLOSED)
 	b.open = move_toward(b.open, 1.0 if bare else 0.0, dt * 2.4)
 	b.guarded = b.open < 0.5
 	var striker: Boss.Part = null
@@ -65,7 +70,8 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if ready(b.cooldowns, &"ink", 1.5 if b.enraged else 2.1, dt):
 		b.launched += 1
 		var x := b.x + (14.0 if b.launched % 2 == 0 else -14.0)
-		fan(s, x, b.y + 62.0, aim(s, x, b.y + 62.0), 3, 0.15, sp * 0.82)
+		if b.has(REST.size() + (1 if b.launched % 2 == 0 else 0)):
+			fan(s, x, b.y + 62.0, aim(s, x, b.y + 62.0), 3, 0.15, sp * 0.82)
 	# gli ingranaggi lanciano un cerchio con un varco
 	if ready(b.cooldowns, &"gears", 4.2 if b.enraged else 5.4, dt):
 		ring(s, b.x, b.y - 36.0, 14, b.t, sp * 0.55, 3, aim(s, b.x, b.y - 36.0))
