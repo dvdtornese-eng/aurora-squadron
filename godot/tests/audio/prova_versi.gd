@@ -64,6 +64,9 @@ func _run() -> void:
 		_stage(n)
 	_boss_attacks()
 	_pilots()
+	_arsenal()
+	_pulses()
+	_moves()
 	_voices()
 	_songs()
 	_packs()
@@ -123,8 +126,9 @@ func _kin(id: StringName) -> void:
 	_check(fire == [KIN[id][0]], "%s: spara con la sua voce" % id, fire)
 	var fall := _heard(func() -> void: s.enemy_destroyed.emit(e))
 	_check(KIN[id][1] in fall, "%s: muore con la sua voce" % id, fall)
+	_check((&"impatto_abbattuto" in fall) == (e.kind == Enemy.Kind.TANK), "%s: il tonfo dell'abbattimento c'è solo se è pesante" % id, fall)
 	var hit := _heard(func() -> void: s.impact.emit(AT, e))
-	_check(hit == [KIN[id][2]], "%s: colpirlo ha il suo rumore" % id, hit)
+	_check(hit == ([KIN[id][2], &"impatto_tonfo"] if e.kind == Enemy.Kind.TANK else [KIN[id][2]]), "%s: colpirlo ha il suo rumore" % id, hit)
 
 
 func _arrivals() -> void:
@@ -217,6 +221,79 @@ func _pilots() -> void:
 		_check(audio.cicli._per_chiave[&"motore"].evento == turn[2], "%s: il suo motore" % turn[0], audio.cicli._per_chiave[&"motore"].evento)
 
 
+## Ogni arma raccolta ha la sua voce, la cassa e la fine anche.
+func _arsenal() -> void:
+	var s := _game(1)
+	var crate := Pickup.new(&"wpn_tesla", AT.x, AT.y, true)
+	_check(_heard(func() -> void: s.pickup_taken.emit(crate)).is_empty(), "cassa: non suona come un potenziamento qualunque")
+	for id in Arsenal.IDS:
+		s = _game(1)
+		var got := _heard(func() -> void: Arsenal.take(s, id))
+		_check(&"arma_presa" in got, "%s: la cassa si sente" % id, got)
+		s.weapon_t = 0.01
+		ear.update(0.016)
+		var gone := _heard(func() -> void: Arsenal.drop_weapon(s))
+		_check(gone == [&"arma_finita"], "%s: si sente finire" % id, gone)
+		Arsenal.take(s, id)
+		ear.update(0.016)
+		gone = _heard(func() -> void: Arsenal.drop_weapon(s))
+		_check(gone.is_empty(), "%s: se la toglie il quadro nuovo non si annuncia" % id, gone)
+	s = _game(1)
+	Arsenal.take(s, &"wings")
+	var bolt := PackedVector2Array([Vector2(180, 500), AT])
+	var sky := PackedVector2Array([Vector2(180, -20), AT])
+	for turn: Array in [[s.rockets_fired.emit, &"arma_razzo"], [s.rocket_burst.emit.bind(AT, 58.0), &"esplosione_razzo"], [s.wings_fired.emit, &"arma_gregari"],
+			[s.zap.emit.bind(bolt), &"arma_tesla"], [s.zap.emit.bind(sky), &"arma_saetta"]]:
+		var shot := _heard(turn[0])
+		_check(shot == [turn[1]], "%s: si sente" % turn[1], shot)
+
+
+## Raggio e fiammata sono continui da vedere, non da sentire (Davide: niente ronzii): colpi brevi, staccati e mai a passo regolare.
+func _pulses() -> void:
+	for turn: Array in [[&"laser", &"arma_laser"], [&"flame", &"arma_fiamma"]]:
+		var s := _game(1)
+		Arsenal.take(s, turn[0])
+		var times: Array[float] = []
+		var sizzles: Array[float] = []
+		var e := _enemy(&"raptor")
+		for i in 720:      # dodici secondi
+			s.time += 1.0 / 60.0
+			var now := _heard(func() -> void:
+				ear.update(1.0 / 60.0)
+				if i % 6 == 0:
+					s.impact.emit(AT, e))
+			if turn[1] in now:
+				times.append(s.time)
+			if &"arma_sfrigolio" in now:
+				sizzles.append(s.time)
+			_check(not &"impatto_metallo" in now, "%s: non tintinna come un proiettile" % turn[0], now) if i == 0 else null
+		for beats: Array[float] in [times, sizzles]:
+			var gaps := range(1, beats.size()).map(func(i: int) -> float: return beats[i] - beats[i - 1])
+			_check(beats.size() > 10 and gaps.min() > 0.12, "%s: colpi staccati" % turn[0], gaps.min() if gaps else 0)
+			_check(gaps.max() - gaps.min() > 0.08, "%s: mai a passo regolare" % turn[0], [gaps.min(), gaps.max()])
+		_check(not audio.cicli._per_chiave.keys().any(func(k: StringName) -> bool: return String(k).begins_with("arma")), "%s: nessun ciclo" % turn[0])
+		s.twist.kind = Twist.JAM
+		s.time += 5.0
+		_check(_heard(func() -> void: ear.update(0.016)).is_empty(), "%s: inceppata tace" % turn[0])
+
+
+## Ogni mossa ha il suo lancio e la sua fine; il tempo rallentato riparte con un suono suo.
+func _moves() -> void:
+	var s := _game(1)
+	_check(_heard(s.special_ready.emit) == [&"arma_carica_pronta"], "carica pronta: si sente")
+	for kind in Specials.KINDS:
+		var who := Campaign.PILOT_IDS.filter(func(id: StringName) -> bool: return Campaign.pilot(id).special == kind)
+		s = _game(1, who[0])
+		s.charge = 1.0
+		var launch := _heard(func() -> void: Specials.use(s))
+		_check(launch == [StringName("arma_mossa_%s" % kind)], "%s: il lancio ha il suo suono" % kind, launch)
+		_check(_heard(s.missiles_launched.emit) == ([] if kind == &"swarm" else [&"arma_missili"]), "%s: i missili non si sommano al lancio" % kind)
+		s.special_t = 0.01
+		ear.update(0.016)
+		var end := _heard(func() -> void: Specials.stop(s))
+		_check(end == [&"arma_mossa_ritorno" if kind == &"chrono" else &"arma_mossa_fine"], "%s: si sente finire" % kind, end)
+
+
 ## Chi parla alla radio si riconosce già dal suono che lo annuncia; una gabbia aperta si sente.
 func _voices() -> void:
 	var used: Array[StringName] = []
@@ -270,6 +347,22 @@ func _packs() -> void:
 			[&"impatto_scudo", 10], [&"impatto_carne", 4], [&"impatto_carne", Survival.STAGE]]:
 		for pack in _packs_of(turn[0], plan):
 			_check(StringName(pack) in downloads.packs_for(turn[1]), "quadro %d: %s è già arrivato" % [turn[1], turn[0]], pack)
+	# Le casse cadono dal primo volo; e nel primo pacco, che si aspetta prima del menu, un'arma non deve finire mai.
+	var presets := ConfigFile.new()
+	presets.load("res://export_presets.cfg")
+	var outside := PackedStringArray()
+	for section in presets.get_sections():
+		if presets.get_value(section, "name", "") == "Web":
+			outside = String(presets.get_value(section, "exclude_filter")).split(",")
+	for id: StringName in audio.catalogo.eventi:
+		if not (String(id).begins_with("arma_") or String(id).begins_with("impatto_") or id == &"esplosione_razzo"):
+			continue
+		for file in _files_of(id):
+			_check(Array(outside).any(func(p: String) -> bool: return file.match(p.strip_edges())), "%s: sul web è fuori dal primo pacco" % file)
+	for id: StringName in audio.catalogo.eventi:
+		if id in [&"impatto_tonfo", &"impatto_abbattuto", &"esplosione_razzo"] or String(id).begins_with("arma_mossa_") or \
+				id in [&"arma_laser", &"arma_fiamma", &"arma_sfrigolio", &"arma_tesla", &"arma_razzo", &"arma_gregari", &"arma_saetta", &"arma_presa", &"arma_finita", &"arma_carica_pronta"]:
+			_check(_packs_of(id, plan) == ["flight"], "%s: sul web c'è dal primo volo" % id, _packs_of(id, plan))
 	for n: int in STAGES:
 		for id: StringName in STAGES[n]:
 			for pack in _packs_of(id, plan) if id != &"" else []:
@@ -279,13 +372,20 @@ func _packs() -> void:
 ## I pacchi dove finiscono i file di un suono: vale il primo che lo nomina, e chi non è nominato va nel volo (tools/pacchi_web.gd).
 func _packs_of(id: StringName, plan: Dictionary) -> Array:
 	var out := []
+	for file in _files_of(id):
+		var home := _pack_of(file, plan)
+		if home not in out:
+			out.append(home)
+	return out
+
+
+## I file di un suono che la versione web si porta dietro.
+func _files_of(id: StringName) -> Array[String]:
+	var out: Array[String] = []
 	for folder: String in ["effetti", "effetti_web"]:
 		for file in ResourceLoader.list_directory("res://assets/audio/" + folder):
-			if folder == "effetti" and file.ends_with(".ogg") or not file.begins_with(id):
-				continue
-			var home := _pack_of("assets/audio/%s/%s" % [folder, file], plan)
-			if home not in out:
-				out.append(home)
+			if file.begins_with(id) and not (folder == "effetti" and file.ends_with(".ogg")):
+				out.append("assets/audio/%s/%s" % [folder, file])
 	return out
 
 
