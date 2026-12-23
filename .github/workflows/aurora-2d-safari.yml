@@ -3,7 +3,11 @@
 name: Aurora 2D, Safari
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dove:
+        description: 'safari o iphone; vuoto: tutti e due'
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/aurora-2d-safari.yml'
@@ -48,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dove: [safari, iphone]
+        dove: ${{ fromJSON(inputs.dove && format('["{0}"]', inputs.dove) || '["safari", "iphone"]') }}
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
