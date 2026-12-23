@@ -135,6 +135,7 @@
 		"assets/ui/art/hangar_faces/*",
 		"assets/ui/art/chapter_1_*",
 		"assets/ui/saga/place_01.*",
+		"assets/ui/saga/place_21.*",
 		"assets/ui/saga/wing_*"
 	],
 	"gallery": [
@@ -179,7 +180,6 @@
 		"assets/ui/saga/place_02.*",
 		"assets/ui/saga/place_03.*",
 		"assets/ui/saga/place_12.*",
-		"assets/ui/saga/place_21.*",
 		"assets/ui/saga/place_26.*",
 		"assets/environments/levels/guadalcanal/*",
 		"assets/environments/levels/castle/*",

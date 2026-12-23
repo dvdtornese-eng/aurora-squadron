@@ -98,6 +98,7 @@ scena; se un capitolo passa da tre scene a quattro serve una quarta inquadratura
 
 ## Il web
 L'illustrazione del capitolo 1 sta nel pacco `saga`, che arriva subito dopo quello del menu; le altre in `charts`, e finché non arrivano si vede il
-cielo del menu. I luoghi dall'alto (`assets/ui/saga/place_NN`), usati dalle scene, stanno nei pacchi dei loro capitoli. I quadri del
+cielo del menu. I luoghi dall'alto (`assets/ui/saga/place_NN`), usati dalle scene, stanno nei pacchi dei loro capitoli, tranne i due della
+prima scena, in `saga`. I quadri del
 primo posto partono prima che `chapter_1` arrivi: quello che usano sta nel pacco comune. `tests/platforms/prova_pacchi.sh` vola tutti i quadri con i
 soli pacchi del loro capitolo.

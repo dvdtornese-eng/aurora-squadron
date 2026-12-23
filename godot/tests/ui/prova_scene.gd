@@ -41,6 +41,7 @@ func _run() -> void:
 	ui = _main.ui
 	await process_frame
 	_scripts()
+	_packed()
 	await _on_screens()
 	await _alone()
 	await _still()
@@ -51,6 +52,26 @@ func _run() -> void:
 
 
 # ================= i copioni =================
+
+## Sul web ogni sfondo deve stare in un pacco che `GameUI.play_scene` aspetta per quel luogo, se no la scena parte con quello sbagliato.
+func _packed() -> void:
+	var packs: Node = root.get_node("ExtraPack")
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://platforms/web/pacchi.json"))
+	var late: Array[String] = []
+	for scene in SceneBook.all():
+		var ready: Array = packs.packs_for(SceneBook.place_of(scene)) + [packs.SAGA, packs.CHARTS]
+		var lines: Array = SceneBook.ENDING if scene == SceneBook.END else SceneBook.PLACES[SceneBook.place_of(scene)]
+		for line: String in lines:
+			if line.begins_with("over "):
+				var file := "assets/ui/saga/place_%02d.webp" % int(line.get_slice(" ", 1))
+				var home := ""
+				for pack: String in plan:
+					if home == "" and plan[pack].any(func(p: String) -> bool: return file.match(p.trim_prefix("~"))):
+						home = pack
+				if StringName(home) not in ready:
+					late.append("%s: %s è in «%s»" % [scene, file.get_file(), home])
+	_check(late.is_empty(), "nel browser ogni scena trova i suoi sfondi già arrivati", late)
+
 
 func _scripts() -> void:
 	var sky: GDScript = load("res://scripts/ui/crossing.gd")
