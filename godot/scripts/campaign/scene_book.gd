@@ -87,14 +87,14 @@ const PLACES: Dictionary[int, Array] = {
 		"over 13 dusk", "see snow",
 		"nova Fishermen saw lights under the water. Somebody is down there, with tools.",
 		"over 22 night",
-		"misha I sing, so the ghosts know we are friends. Nova, why do you turn me off?",
+		"misha I sing on the radio, so the ghosts know we are friends. Nova, please let me sing.",
 		"me go",
 	],
 	27: [      # Black Sail Reef
 		"over 22 dawn", "see smoke",
 		"nova Someone is robbing our survivors. Not monsters this time. Pirates, with real sails.",
 		"over 27 dusk",
-		"rafael Wooden ships? Then we go in low and steady. I was born low and steady.",
+		"rafael Wooden ships? Then we go in low and steady, just above the waves.",
 		"me joke",
 	],
 	6: [      # Dead Fleet
@@ -117,7 +117,7 @@ const PLACES: Dictionary[int, Array] = {
 	23: [      # Frozen Isles
 		"over 7 day",
 		"bolt Bolt asked the train, politely. Their fast jets sleep in the north, on ice.",
-		"over 23 storm", "see snow",
+		"over 23 day", "see snow",
 		"greta Those jets are copies of my rockets. Bad copies. I am offended.",
 		"me joke",
 	],

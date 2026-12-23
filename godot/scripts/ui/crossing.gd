@@ -423,9 +423,12 @@ func _ships(h: float) -> void:
 		var at := Vector2(size.x * (0.10 + 0.20 * n) + sin(_t * 0.4 + n) * 12.0, h * (0.30 + 0.38 * _dice(n, 7)) - (1.0 - come) * h)
 		var r := size.y * 0.052 * near
 		var foot := h + size.y * 0.02 * near
-		var beam := PackedVector2Array([at + Vector2(-r * 0.22, r * 0.12), at + Vector2(r * 0.22, r * 0.12), Vector2(at.x + r * 0.95, foot), Vector2(at.x - r * 0.95, foot)])
-		var lit := Color(0.62, 1.0, 0.86, 0.42 * come)
-		_far.draw_polygon(beam, PackedColorArray([lit, lit, Color(lit, 0.03), Color(lit, 0.03)]))
+		# Il fascio è fatto di spicchi uno dentro l'altro: al centro è più chiaro, i bordi si perdono.
+		var lit := Color(0.62, 1.0, 0.86, 0.075 * come)
+		for i in 7:
+			var k := (i + 1) / 7.0
+			var beam := PackedVector2Array([at + Vector2(-r * 0.26 * k, r * 0.12), at + Vector2(r * 0.26 * k, r * 0.12), Vector2(at.x + r * 1.05 * k, foot), Vector2(at.x - r * 1.05 * k, foot)])
+			_far.draw_polygon(beam, PackedColorArray([lit, lit, Color(lit, 0.0), Color(lit, 0.0)]))
 		_spot(_far, Vector2(at.x, foot), r * 0.9, Color(0.62, 1.0, 0.86, 0.35 * come))
 		# Il disco: pancia scura, orlo chiaro, cupola, lampade che girano.
 		_ellipse(at, Vector2(r, r * 0.24), Color(0.12, 0.13, 0.22))
