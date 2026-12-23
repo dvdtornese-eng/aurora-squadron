@@ -7,6 +7,10 @@ const Kind := Enemy.Kind
 const REACH_TOP := 96.0
 ## Nei capitoli la striscia è più bassa: ordini e ondate non ci sono.
 const REACH_SHORT := 60.0
+## Aiuto alla mira di levetta e tasti: quanto può piegarsi un colpo (radianti al secondo), fin dove vede e quanto di lato dal centro del nemico.
+const AIM_TURN := 0.45
+const AIM_SIGHT := 420.0
+const AIM_WIDE := 34.0
 ## Forza delle ondate di bomba dopo la prima, e dopo quanto arrivano.
 const ECHO := 0.7
 const ECHO_AFTER := 0.75
@@ -305,8 +309,10 @@ static func _step_rocket(s: Sim, m: Missile, dt: float) -> void:
 
 ## I colpi che cercano il bersaglio girano verso il nemico più vicino tra quelli che hanno davanti.
 static func bend_shots(s: Sim, dt: float) -> void:
-	if s.gun.turn <= 0.0:
+	var seeks := s.gun.turn > 0.0
+	if not seeks and not s.aim_help:
 		return
+	var turn := (s.gun.turn if seeks else AIM_TURN) * dt
 	var marks := PackedVector2Array()
 	for list: Array[Enemy] in [s.air, s.ground]:
 		for e in list:
@@ -321,15 +327,15 @@ static func bend_shots(s: Sim, dt: float) -> void:
 	for b in s.player_shots:
 		var at := Vector2(b.x, b.y)
 		var way := Vector2(b.vx, b.vy)
-		var best := s.gun.sight
+		var best := s.gun.sight if seeks else AIM_SIGHT
 		var lean := 0.0
 		for m in marks:
 			var d := at.distance_to(m)
 			var a := way.angle_to(m - at)
-			if d < best and absf(a) < s.gun.cone:
+			if d < best and (absf(a) < s.gun.cone if seeks else absf(a) < PI / 2.0 and absf(sin(a)) * d < AIM_WIDE):
 				best = d
 				lean = a
-		way = way.rotated(clampf(lean, -s.gun.turn * dt, s.gun.turn * dt))
+		way = way.rotated(clampf(lean, -turn, turn))
 		b.vx = way.x
 		b.vy = way.y
 

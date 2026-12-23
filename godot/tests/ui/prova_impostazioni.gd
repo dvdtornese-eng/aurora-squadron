@@ -13,6 +13,7 @@ var PROBES := {
 	"Full screen": ["fullscreen", Callable()],      # qui non c'è uno schermo: si controlla che la scelta arrivi e resti salvata
 	"Show frame rate": ["show_fps", func() -> Variant: return main.ui.hud.fps.is_visible_in_tree()],
 	"Plane sensitivity": ["sensitivity", _flight],
+	"Aim assist": ["aim_assist", _helped],
 	"Left-handed buttons": ["left_handed", func() -> Variant: return main.ui.hud.bomb_button.global_position.x < main.ui.hud.missile_button.global_position.x],
 	"Vibration": ["haptics", _rumble],
 	"Screen shake": ["screen_shake", _shake],
@@ -150,6 +151,15 @@ func _flight() -> Variant:
 	var way := roundi(s.player.x - 60.0)
 	await _frames(2)
 	return way
+
+
+## Con la levetta in mano, i colpi si piegano verso chi sta quasi davanti?
+func _helped() -> Variant:
+	_stick(1.0)
+	await _frames(2)
+	_stick(0.0)
+	await _frames(1)
+	return game.sim.aim_help
 
 
 func _stick(v: float) -> void:

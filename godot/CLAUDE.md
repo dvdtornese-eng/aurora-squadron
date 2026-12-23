@@ -24,6 +24,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 
 ## Regole dei comandi, da non aggirare
 - L'aereo sta con la mano: le velocità sono in cima a `scripts/gameplay/player.gd`, i tempi massimi in `tests/ui/prova_comandi.gd`. Non si allungano.
+- Levetta e tasti devono essere precisi e veloci insieme: un colpetto sposta l'aereo di meno di un nemico, tenendo premuto si attraversa lo schermo in
+  poco più di mezzo secondo, e abbassare la sensibilità rende più fini senza togliere la velocità piena. Le misure sono in `prova_comandi.gd`.
 - `Settings.sensitivity` vale per ogni comando e la applica solo `PlayerInput`. Un'impostazione nuova nasce con la sua misura in `PROBES` di
   `tests/ui/prova_impostazioni.gd`: se non cambia niente nel gioco non va mostrata.
 
