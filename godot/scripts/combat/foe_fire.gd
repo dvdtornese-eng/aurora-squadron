@@ -87,9 +87,9 @@ const SPLIT_WARN := 0.4
 const SPLIT_SAFE := 80.0
 const BOOST_FOR := 1.2
 const CURVE_FOR := 1.3
-const RAY_WARN := 1.05
+const RAY_WARN := 1.25
 const RAY_LIVE := 0.6
-const RAY_WIDTH := 10.0
+const RAY_WIDTH := 9.0
 const RAY_SWEEP := 0.3
 ## Dal quale quadro i nemici comuni sparano raggi.
 const RAY_FROM := 2
@@ -253,7 +253,7 @@ func step_rays(s: Sim, dt: float) -> void:
 	_count += 1
 	var who := ready[_count % ready.size()]
 	add_ray(s, who)
-	_ray_wait = lerpf(9.0, 5.0, clampf(s.difficulty, 0.0, 1.0))
+	_ray_wait = lerpf(11.0, 6.5, clampf(s.difficulty, 0.0, 1.0))
 
 
 func add_ray(s: Sim, who: Enemy) -> Ray:
