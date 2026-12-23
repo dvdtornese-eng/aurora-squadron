@@ -4,12 +4,20 @@ extends Node
 ## Il dito trascina l'aereo da dovunque si tocchi, senza coprirlo. Anche il mouse lo trascina: conta quanto si muove, non dov'è,
 ## perché in volo il puntatore non si vede e sugli schermi larghi può finire lontano dal campo.
 ## `Settings.sensitivity` vale qui, una volta sola, per tutti i comandi (prova: tests/ui/prova_comandi.gd).
+##
+## Levetta, croce e tasti non hanno la finezza di un dito: uno stesso comando deve bastare per correggere di poco e per attraversare
+## lo schermo. Lo decide quanto dura la spinta: parte piano e in un attimo è piena (`_push`). Il volo di precisione rallenta e basta.
 
 enum Device { MOUSE, TOUCH, KEYBOARD, GAMEPAD }
 
-## Un tasto o passa o non passa: parte piano e in un attimo è a fondo, così un colpetto resta un colpetto.
-const KEY_START := 0.4
-const KEY_RISE := 6.0
+## Parte di velocità del primo istante, e secondi per arrivare a tutta. La sensibilità cambia questi, non la velocità piena:
+## chi l'abbassa per mirare meglio deve ancora poter scappare dall'altra parte.
+const FIRST := 0.3
+const BUILD := 0.25
+## Quanto è fine la levetta vicino al centro: 1 è in proporzione, di più è più fine. In fondo è sempre a tutta.
+const CURVE := 1.25
+## Velocità nel volo di precisione (L1 o Maiuscole tenuti giù).
+const PRECISE := 0.35
 ## Il puntatore vicino al bordo della finestra ha poca strada: per farla bastare l'aereo ne fa di più, ma non oltre questo.
 const EDGE_GAIN := 3.0
 ## Un salto della vista più grande di così, in un fotogramma, è lo schermo che ha cambiato misura.
@@ -27,7 +35,8 @@ var _touch := Vector2.ZERO
 var _pointer := Vector2.INF
 ## Punto del campo nell'angolo dello schermo: dice di quanto si è spostata la vista.
 var _corner := Vector2.INF
-var _keys := Vector2.ZERO
+## Da quanti secondi si spinge da quella parte, col segno del verso.
+var _held := Vector2.ZERO
 
 
 ## Prima di qualunque tocco: sul web si riconosce dallo schermo, sui telefoni è sempre il dito.
@@ -71,8 +80,10 @@ func _process(delta: float) -> void:
 	if axis != Vector2.ZERO:
 		axis *= axis.length() / maxf(absf(axis.x), absf(axis.y))
 		axis = axis.clamp(-Vector2.ONE, Vector2.ONE)
-	_keys = Vector2(_rise(_keys.x, axis.x, delta), _rise(_keys.y, axis.y, delta))
-	sim.input_axis = (_keys if device == Device.KEYBOARD else axis) * Settings.sensitivity
+	sim.input_axis = Vector2(_push(0, axis.x, delta), _push(1, axis.y, delta))
+	if Input.is_action_pressed(&"precise"):
+		sim.input_axis *= PRECISE
+	sim.aim_help = Settings.aim_assist and (device == Device.GAMEPAD or device == Device.KEYBOARD)
 	if axis != Vector2.ZERO:
 		_finger = -1
 		sim.input_target = Vector2.INF
@@ -87,10 +98,16 @@ func _ride_view() -> void:
 		_drag_by(step)
 
 
-static func _rise(now: float, want: float, delta: float) -> float:
-	if absf(want) <= KEY_START:
-		return want
-	return move_toward(now if now * want > 0.0 and absf(now) >= KEY_START else KEY_START * signf(want), want, KEY_RISE * delta)
+## La spinta di un asse, da quanto si preme e da quanto tempo. Cambiare verso è una correzione: riparte piano.
+func _push(i: int, want: float, delta: float) -> float:
+	if want == 0.0 or want * _held[i] < 0.0:
+		_held[i] = 0.0
+	if want == 0.0:
+		return 0.0
+	var feel: float = Settings.sensitivity
+	var grown := minf(1.0, absf(_held[i]) * feel / BUILD)
+	_held[i] += signf(want) * delta
+	return signf(want) * pow(absf(want), CURVE / sqrt(feel)) * lerpf(minf(1.0, FIRST * feel), 1.0, grown * grown) * maxf(1.0, feel)
 
 
 ## Il dito alzato conta sempre: anche in pausa, sopra un pulsante o a partita finita. Così il puntatore, che si segue dovunque sia.

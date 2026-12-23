@@ -50,9 +50,15 @@ func build() -> void:
 	sens.percent = true
 	c.add_child(sens)
 	c.add_child(label("Finger, mouse, touchpad, stick and keys", &"SmallLabel"))
+	c.add_child(_switch("Aim assist", &"aim_assist"))
+	c.add_child(label("Stick and keys: near misses still hit", &"SmallLabel"))
 	c.add_child(_switch("Left-handed buttons", &"left_handed"))
 	if Haptics.available():
 		c.add_child(_switch("Vibration", &"haptics"))
+	if not Input.get_connected_joypads().is_empty():
+		var told := label("Hold the controller and press this", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)
+		c.add_child(told)      # sopra il pulsante: sotto, con le frecce, resterebbe fuori dalla lista
+		c.add_child(_button("TEST CONTROLLER VIBRATION", func() -> void: told.text = ui.haptics.try_pad()))
 	_section(c, "COMFORT")
 	c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, "Screen shake", Settings.screen_shake, func(v: float) -> void: Settings.screen_shake = v))
 	c.add_child(_switch("Reduce flashes", &"reduced_flashes"))

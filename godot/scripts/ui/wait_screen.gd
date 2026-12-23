@@ -18,6 +18,7 @@ const TIPS: Array = [
 	[&"med", "LOOK FOR PARACHUTES", "When the sky gets crowded the fleet drops supplies. They fall straight down and never run away."],
 	[&"coin", "COINS MAKE YOU STRONGER", "Spend them in the hangar on guns, missiles, bombs and shields. What you buy stays with the squadron."],
 	[&"missile", "MISSILES FIND THEIR WAY", "Launch them early: they pick their own targets and leave your guns free for the rest."],
+	[&"power", "TAP TO AIM, HOLD TO RACE", "On a controller or keyboard a tap nudges the plane and a long push races across. Hold L1 or Shift to fly slowly."],
 	[&"ui_retry", "THE SIREN IS A CHECKPOINT", "When the boss alarm sounds your progress is saved. Shot down after that? Fight the boss again right away."],
 	[&"ui_trophy", "THE CAMPAIGN WAITS FOR YOU", "Every stage you reach is saved. Leave when you like and carry on from there."],
 ]

@@ -15,8 +15,11 @@ const HURT := [140, 0.9]
 const LOST := [420, 1.0]
 ## Silenzio dopo una vibrazione, in millisecondi: tanti abbattuti di fila non diventano un ronzio.
 const PAUSE := 120
-## Il motore di un controller ci mette più di quello di un telefono a farsi sentire.
-const PAD_MIN := 80
+## Il motore di un controller ci mette più di quello di un telefono a farsi sentire: sotto questa durata e questa forza non si avverte.
+const PAD_MIN := 140
+const PAD_SOFT := 0.55
+## La prova dalle impostazioni: lunga e piena, non si può confondere.
+const TRIAL := [900, 1.0]
 
 var ui: GameUI
 ## I due motori: (millisecondi, forza) e (numero del controller, millisecondi, forza).
@@ -65,7 +68,7 @@ func play(what: Array) -> void:
 	_strength = what[1]
 	_until = now + what[0] + PAUSE
 	if ui.device == PlayerInput.Device.GAMEPAD:
-		pad.call(Bindings.pad, maxi(what[0], PAD_MIN), what[1])
+		pad.call(Bindings.pad, maxi(what[0], PAD_MIN), maxf(what[1], PAD_SOFT))
 	else:
 		phone.call(what[0], what[1])
 
@@ -87,9 +90,21 @@ func _phone(ms: int, strength: float) -> void:
 		Input.vibrate_handheld(ms, strength)
 
 
-## Il motore grosso, più cupo, entra solo nelle botte forti.
-func _pad(index: int, ms: int, strength: float) -> void:
+## Il motore grosso, più cupo, entra a fondo solo nelle botte forti. Torna «nopad», «nomotor» o «sent» (vedi shell.js).
+func _pad(index: int, ms: int, strength: float) -> String:
 	if _page != null:
-		_page.pad(index, ms, strength, strength * strength)
-	else:
-		Input.start_joy_vibration(index, strength, strength * strength, ms / 1000.0)
+		return str(_page.pad(index, ms, strength, strength * strength))
+	if Input.get_connected_joypads().is_empty():
+		return "nopad"
+	Input.start_joy_vibration(index, strength, strength * strength, ms / 1000.0)
+	return "sent"
+
+
+## Fa vibrare il controller adesso, qualunque cosa si stia usando, e dice com'è andata a chi non sente niente.
+func try_pad() -> String:
+	match str(pad.call(Bindings.pad, TRIAL[0], TRIAL[1])):
+		"nopad":
+			return "No controller found. Press any of its buttons and try again."
+		"nomotor":
+			return "This browser cannot make the controller vibrate.\nOn a Mac use an up-to-date Chrome or Safari. iPhone and Firefox cannot."
+	return "Vibration sent. If you felt nothing, try Safari or a USB cable."
