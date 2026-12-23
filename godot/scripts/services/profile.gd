@@ -176,11 +176,6 @@ func can_fly(id: StringName) -> bool:
 	return fleet_all or missions_cleared() >= Garage.fleet_need(id)
 
 
-## Voli diversi della saga vinti: la scrive la campagna, qui si legge soltanto.
-func missions_cleared() -> int:
-	return sortie_stars.size()
-
-
 func grade() -> int:
 	return Garage.grade(career)
 
