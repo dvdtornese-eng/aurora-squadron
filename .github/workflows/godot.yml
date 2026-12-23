@@ -111,6 +111,9 @@ jobs:
           /tmp/playwright/node_modules/.bin/playwright install --with-deps chromium
           NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_suono.cjs "$GITHUB_WORKSPACE/gioco-web"
 
+      - name: Prova che un telefono con la versione vecchia prenda da solo quella nuova
+        run: NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_aggiornamento.cjs "$GITHUB_WORKSPACE/gioco-web"
+
       - name: Controlla i Secrets e la cartella sul server
         id: dove
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -163,6 +166,9 @@ jobs:
           LETTA=$(curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}versione.txt" | tr -d '\r\n ')
           ATTESA=$(git rev-parse HEAD)
           [ "$LETTA" = "$ATTESA" ] || { echo "::error::Sul server c'è la versione «$LETTA», attesa $ATTESA"; exit 1; }
+          # anche la pagina, che dice al telefono quali pezzi prendere, deve essere quella appena costruita
+          curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}index.html" -o /tmp/pagina-sul-server.html
+          cmp gioco-web/index.html /tmp/pagina-sul-server.html || { echo "::error::Sul server c'è una pagina del gioco diversa da quella costruita"; exit 1; }
           # il gioco resta dietro l'accesso: senza sessione il sito non deve aprirlo
           CODICE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://www.tornil.it/apps/aurora-squadron-2d/gioco/)
           echo "Versione sul server: $LETTA. Gioco senza sessione: HTTP $CODICE."

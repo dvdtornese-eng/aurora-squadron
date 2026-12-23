@@ -49,6 +49,7 @@ func _ready() -> void:
 func _launch_sortie(id: int) -> void:
 	var pages := Sorties.story(id)
 	if not pages.is_empty() and Profile.sortie_stars.get(id, 0) == 0 and not _launching:
+		WebPage.busy(true)
 		ui.show_story(pages)
 		await ui.story_over
 	_launch(Sorties.place_of(id), Game.start_sortie.bind(id), id)
@@ -59,10 +60,12 @@ func _launch(stage: int, start: Callable, sortie := 0) -> void:
 	if _launching:
 		return
 	_launching = true
+	_tell_page()
 	ui.sortie = sortie
 	if await _prepare(stage):
 		start.call()
 	_launching = false
+	_tell_page()
 
 
 ## Falso se il giocatore è tornato indietro.
@@ -109,7 +112,13 @@ func _on_run_ended(run: Dictionary) -> void:
 		ui.show_game_over(run)
 
 
+## Sul web la pagina si ricarica per prendere una versione nuova solo quando qui non si sta facendo niente.
+func _tell_page() -> void:
+	WebPage.busy(_launching or Game.state != Game.State.MENU)
+
+
 func _on_state(state: Game.State) -> void:
+	_tell_page()
 	match state:
 		Game.State.MENU:
 			# Il menu copre tutto: disegnare anche il mondo sotto scalderebbe il telefono per niente.
