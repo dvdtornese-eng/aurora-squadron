@@ -21,10 +21,12 @@ var left_handed := false: set = _set_left_handed
 var haptics := true: set = _set_haptics
 var fullscreen := false: set = _set_fullscreen
 var show_fps := false: set = _set_show_fps
+## Modo di prova: ogni missione e ogni quadro si possono volare, e finché è acceso i progressi non si scrivono (vedi Profile).
+var unlock_all := false: set = _set_unlock_all
 ## Gradino di alleggerimento trovato dalla qualità automatica (0 nessuno). Lo scrive AutoQuality.
 var auto_level := 0: set = _set_auto_level
 
-const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"touch_sensitivity", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"auto_level"]
+const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"touch_sensitivity", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"unlock_all", &"auto_level"]
 var _loading := false
 
 
@@ -60,6 +62,11 @@ func _commit(key: StringName) -> void:
 	for k in _KEYS:
 		cfg.set_value("settings", k, get(k))
 	cfg.save(PATH)
+
+
+func _set_unlock_all(v: bool) -> void:
+	unlock_all = v
+	_commit(&"unlock_all")
 
 
 func _set_quality(v: int) -> void:

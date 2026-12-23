@@ -54,6 +54,8 @@ func build() -> void:
 	c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, "Screen shake", Settings.screen_shake, func(v: float) -> void: Settings.screen_shake = v))
 	c.add_child(_switch("Reduce flashes", &"reduced_flashes"))
 	c.add_child(_switch("Reduce motion", &"reduced_motion"))
+	_section(c, "TESTING")
+	c.add_child(_switch("Unlock all, save nothing", &"unlock_all"))
 	_section(c, "ABOUT")
 	c.add_child(_button("CREDITS AND LICENSES", ui.open.bind(&"credits")))
 	if Game.state == Game.State.MENU:

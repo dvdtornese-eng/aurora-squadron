@@ -46,6 +46,11 @@ func build() -> void:
 	r.add_child(_shop)
 	r.add_child(ModeButton.new(ui))
 	_menu.add_child(r)
+	if Settings.unlock_all:      # in prova si salta di un posto alla volta, senza scorrere duecento voli
+		var jumps := row(18)
+		jumps.add_child(UiButton.create("BACK 10", _jump.bind(-Sorties.PER_PLACE)))
+		jumps.add_child(UiButton.create("SKIP 10", _jump.bind(Sorties.PER_PLACE)))
+		_menu.add_child(jumps)
 	sortie = clampi(int(args.get("sortie", Profile.next_sortie())), 1, Sorties.COUNT)
 	_show(true)
 
@@ -128,6 +133,10 @@ func _select(id: int) -> void:
 	sortie = id
 	Audio.suona(&"ui_carta")
 	_show(false)
+
+
+func _jump(by: int) -> void:
+	_select(Sorties.at(Sorties.number(sortie) + by))
 
 
 func _show(at_once: bool) -> void:

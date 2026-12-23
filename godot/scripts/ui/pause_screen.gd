@@ -49,7 +49,7 @@ func build() -> void:
 		c.add_child(UiButton.create("MAP", func() -> void: ui.map_requested.emit(sim.sortie.id), false, &"ui_home"))
 	else:
 		c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
-			"title": "LEAVE THE FLIGHT?", "text": "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
+			"title": "LEAVE THE FLIGHT?", "text": "Test mode: nothing from this flight is saved." if Settings.unlock_all else "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
 			"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
 	c.add_child(QuickBar.new(true))
 	enter([_panel])

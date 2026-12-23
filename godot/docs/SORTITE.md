@@ -20,6 +20,8 @@ Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La ca
 - **Aerei.** Dodici voli portano un aereo nuovo (`Garage.FLEET_AT`): la mappa mostra il ritratto del pilota accanto al volo, la scheda e il
   risultato dicono quale aereo è. Chi giocava già prima dell'officina li ha tutti e non vede premi.
 - Monete e potenziamenti valgono come sempre. Primati, registro, ripresa e classifica del sito del volo lungo non si toccano.
+- **Modo di prova** (Impostazioni → TESTING, «Unlock all, save nothing»): apre ogni volo e ogni quadro e aggiunge sulla mappa i salti di dieci.
+  Finché è acceso nei progressi non si scrive niente. **Prima di aprire il gioco a tutti va tolto**: oggi entrano solo gli amministratori.
 
 ## Dove sta
 | Cosa | Dove |
