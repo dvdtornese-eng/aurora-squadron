@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `OFFICINA.md` (personalizzazione), `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `DUE_GIOCATORI.md` (un amico col suo telefono), `OFFICINA.md` (personalizzazione), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -22,6 +22,11 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 - Sul web l'audio si prova sull'esportazione (`tests/web/prova_suono.cjs`): le prove senza browser non sentono niente.
 - Un ritratto a bocca aperta cambia solo nelle zone `moves` di `Speaker.CAST`: un volto ridipinto intero, alternato, sembra finto.
 
+## Regole dei comandi, da non aggirare
+- L'aereo sta con la mano: le velocità sono in cima a `scripts/gameplay/player.gd`, i tempi massimi in `tests/ui/prova_comandi.gd`. Non si allungano.
+- `Settings.sensitivity` vale per ogni comando e la applica solo `PlayerInput`. Un'impostazione nuova nasce con la sua misura in `PROBES` di
+  `tests/ui/prova_impostazioni.gd`: se non cambia niente nel gioco non va mostrata.
+
 ## Verifica (tutte con `godot --headless --path . --script …`, si possono lanciare insieme)
 | Prova | Controlla |
 |---|---|
@@ -30,8 +35,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/prova_campagna.gd` | capitoli, bonus, attori e salvataggi (pochi secondi) |
 | `res://tests/prova_piloti.gd` | ogni pilota: scheda, immagini, bandiera, arma, abilità (pochi secondi) |
 | `res://tests/collaudo/prova_ondate.gd` | modalità zombie: ondate, premi, marea, primato (pochi secondi); `-- misura=6` per la difficoltà |
-| `res://tests/collaudo/prova_sortite.gd` | campagna lunga, 200 voli: obiettivi raggiungibili, luci e tratti diversi, stelle, gran finale, salvataggi, volo lungo intatto; `-- passo=1` li vola tutti |
-| `tools/tara_voli.py <copia> tratti conta prova` | tara quantità e stelle dei voli con il giocatore simulato (`docs/SORTITE.md`) |
+| `res://tests/collaudo/prova_sortite.gd` | campagna, 50 quadri: tutto aperto finché il gioco è in prova (`game/everything_open`), tipi e luci diversi, ordini raggiungibili, svolte, asso, stelle, difficoltà che sale piano e si adatta, salvataggi, capitoli intatti; `-- passo=1` li vola tutti |
+| `tools/tara_voli.py <copia> tratti\|taglio\|misura\|campagna` | tara e misura la difficoltà della campagna con giocatori simulati (`docs/SORTITE.md`) |
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
 | `res://tests/prova_officina.gd` | officina: aerei da aprire, grado, allestimento, mappe di vernice, salvataggi (pochi secondi) |
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |
@@ -39,11 +44,16 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente; parlando si muove solo la bocca, al passo di una voce (30 secondi) |
+| `res://tests/audio/prova_motore.gd` (con `--audio-driver Dummy`) | il motore del giocatore sull'altoparlante di un telefono: non più forte degli altri rumori continui, senza raschio (pochi secondi) |
 | `res://tests/audio/prova_silenzio.gd` (con `--audio-driver Dummy`) | motore, mare, nemici e allarme si sentono solo mentre si vola: mai in pausa, nella storia, nei caricamenti, sul rapporto (un minuto) |
-| `node tests/web/prova_suono.cjs <cartella esportata>` (Playwright) | nel browser il suono esce davvero, nel menu e in volo; la pagina suona anche con l'iPhone in silenzioso, e col gioco muto no (due minuti) |
-| `res://tests/collaudo/prova_due.gd` | secondo giocatore (in prova): entra, vola, spara, ha le sue vite, esce (`docs/DUE_GIOCATORI.md`) |
+| `node tests/web/prova_suono.cjs <cartella esportata>` (Playwright) | nel browser il suono esce davvero, nel menu e in volo; la pagina suona anche con l'iPhone in silenzioso, e col gioco muto no; a pagina nascosta tace (due minuti) |
+| `node tests/web/prova_aggiornamento.cjs <cartella esportata>` (Playwright) | un telefono con la versione di prima prende da solo quella nuova, mai in volo, senza girare in tondo e senza perdere i salvataggi (due minuti) |
+| `python3 tests/platforms/controlla_differenze.py` (si lancia da solo) | computer e telefono hanno lo stesso gioco: ogni differenza nel codice è spiegata in `docs/PIATTAFORME.md` (un attimo) |
+| `res://tests/collaudo/prova_due.gd` | secondo giocatore: entra, vola, spara, ha le sue vite, esce (`docs/DUE_GIOCATORI.md`) |
 | `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie, prigioniero, mezzi, navi e massi (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
+| `res://tests/ui/prova_comandi.gd` (con `--fixed-fps 60`) | l'aereo segue levetta, tasti, mouse e dito: secondi da un bordo all'altro, ritardo, sensibilità su ognuno (mezzo minuto) |
+| `res://tests/ui/prova_impostazioni.gd` (con `--fixed-fps 60`) | ogni riga delle impostazioni ha un effetto misurato in volo e resta salvata; una riga nuova senza misura la fa fallire (mezzo minuto) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/prova_boss.gd` | ogni boss cade con ogni pilota e ogni arma, avvisa prima di colpire, si muove, sta sul suo disegno |
 | `res://tests/collaudo/prova_specie.gd` | i nemici nuovi: niente sagome ferme in aria, niente salti, colpi vicini a quelli della parte |

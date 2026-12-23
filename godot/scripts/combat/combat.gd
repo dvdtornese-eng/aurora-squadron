@@ -35,7 +35,7 @@ static func _bonus(s: Sim, e: Enemy, label: String, points: int, lift: float, co
 static func hit_enemy(s: Sim, e: Enemy, damage: float) -> void:
 	if e.dead or e.gone or e.under or e.x < -100.0:
 		return
-	e.hp -= damage * weight(s, e)
+	e.hp -= damage * weight(s, e) / s.hide
 	e.flash = 0.06
 	if e.hp <= 0.0:
 		kill_enemy(s, e)
@@ -53,6 +53,8 @@ static func kill_enemy(s: Sim, e: Enemy) -> void:
 	s.director.enemy_killed(s, e)
 	score(s, e.points, e.x, e.y)
 	s.enemy_destroyed.emit(e)
+	if e.ace:
+		s.ace_left.emit(e, true)
 	if e.kind == Enemy.Kind.ROCK and e.heavy:
 		Spawner.split_rock(s, e)
 	var squad_done := false
@@ -100,6 +102,7 @@ static func hurt_player(s: Sim) -> void:
 	s.multiplier = 1.0
 	s.director.stress += 1.0
 	s.lives -= 1
+	s.hits += 1
 	s.inv = 2.2
 	s.hurt_t = 0.5
 	Perks.hurt(s)
@@ -113,6 +116,9 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	var gun := s.gun_level()
 	var p := s.player
 	s.gun_cd -= dt
+	if s.twist.kind == Twist.JAM:
+		s.gun_cd = maxf(s.gun_cd, 0.0)
+		return
 	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR:
 		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
 		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s))

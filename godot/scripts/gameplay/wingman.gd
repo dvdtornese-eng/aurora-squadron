@@ -1,6 +1,6 @@
 class_name Wingman
 extends RefCounted
-## Il secondo giocatore (in prova): un aereo in più nella stessa partita, guidato da un altro telefono.
+## Il secondo giocatore: un aereo in più nella stessa partita, guidato da un altro telefono.
 ## Ha le sue tre vite e non tocca quelle del primo: quando le finisce esce dal campo e dopo poco rientra. Spara da solo,
 ## con l'arma del primo ma meno forte. Senza secondo giocatore `Sim.mate` è nullo e la partita è quella di sempre.
 ## Raccolte, bersagli dei nemici, urti coi boss e primati restano del primo giocatore: per la prova basta così.
@@ -15,6 +15,7 @@ static func join(s: Sim) -> void:
 	if s.mate != null:
 		return
 	s.mate = Player.new()
+	s.had_mate = true
 	_enter(s)
 
 

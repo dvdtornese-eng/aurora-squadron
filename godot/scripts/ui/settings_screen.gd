@@ -43,10 +43,12 @@ func build() -> void:
 	c.add_child(_switch("Show frame rate", &"show_fps"))
 	_section(c, "CONTROLS")
 	c.add_child(_button("SHOW AND CHANGE CONTROLS", ui.open.bind(&"controls")))
-	var sens := OptionRow.create(OptionRow.Kind.SLIDER, "Touch sensitivity", Settings.touch_sensitivity, func(v: float) -> void: Settings.touch_sensitivity = v)
-	sens.low = 0.6
-	sens.high = 2.0
+	var sens := OptionRow.create(OptionRow.Kind.SLIDER, "Plane sensitivity", Settings.sensitivity, func(v: float) -> void: Settings.sensitivity = v)
+	sens.low = Settings.SENSITIVITY_MIN
+	sens.high = Settings.SENSITIVITY_MAX
+	sens.percent = true
 	c.add_child(sens)
+	c.add_child(label("Finger, mouse, touchpad, stick and keys", &"SmallLabel"))
 	c.add_child(_switch("Left-handed buttons", &"left_handed"))
 	if Haptics.available():
 		c.add_child(_switch("Vibration", &"haptics"))
@@ -54,10 +56,10 @@ func build() -> void:
 	c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, "Screen shake", Settings.screen_shake, func(v: float) -> void: Settings.screen_shake = v))
 	c.add_child(_switch("Reduce flashes", &"reduced_flashes"))
 	c.add_child(_switch("Reduce motion", &"reduced_motion"))
-	_section(c, "TESTING")
-	c.add_child(_switch("Unlock all, save nothing", &"unlock_all"))
 	_section(c, "ABOUT")
 	c.add_child(_button("CREDITS AND LICENSES", ui.open.bind(&"credits")))
+	if WebPage.version() != "":
+		c.add_child(label("Version " + WebPage.version(), &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if Game.state == Game.State.MENU:
 		c.add_child(_button("ERASE PROGRESS", ui.open.bind(&"confirm", {
 			"title": "ERASE ALL PROGRESS?", "text": "Stages, coins, upgrades and records on this device go back to zero. This cannot be undone.",

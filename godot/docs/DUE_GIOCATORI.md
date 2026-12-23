@@ -1,21 +1,26 @@
-# Secondo giocatore col telefono (in prova)
+# Secondo giocatore col telefono
 
-Richiesta di Davide del 23/12/2026: un amico usa il proprio telefono come secondo joystick nella stessa partita. Ramo
-`claude/project-thread-3xzspf`, **non unito in main**: prima la prova Davide.
+Richiesta di Davide del 23/12/2026: un amico usa il proprio telefono come secondo joystick nella stessa partita.
 
-## Come si prova
-`tools/due/prepara.sh <cartella>` esporta il gioco e ci mette il server; sul Mac, doppio clic su `Avvia.command`. Telefoni sulla
-stessa Wi-Fi del computer: chi gioca apre l'indirizzo stampato, l'amico lo stesso con `/joy`.
+## Come si gioca
+1. Chi gioca: menu o pausa, pulsante **2P**, «Invite a second phone»: compare un codice di quattro caratteri.
+2. L'amico: apre lo stesso gioco, **2P**, «Use this phone as the joystick», scrive il codice e trascina il pollice.
+3. I due telefoni stanno sulla **stessa Wi-Fi**.
+
+L'amico entra su tornil.it con un accesso suo: in Regia un account «solo un'app» su Aurora Squadron 2D basta (vede il gioco e
+nient'altro). Dal link pubblico `/p/…` il pulsante non compare.
 
 ## Com'è fatto
-- Niente Bluetooth: Safari su iPhone non ha Web Bluetooth. I telefoni si parlano con WebRTC (canale dati, solo l'ultima
-  posizione); se la rete lo impedisce la levetta passa dal server.
-- Nel gioco: `scripts/gameplay/wingman.gd` (regole) e `scripts/services/remote_pad.gd`, che legge `window.auroraDue`. Senza quella
-  pagina non succede niente: la partita a uno è quella di sempre.
+- Niente Bluetooth: Safari su iPhone non ha Web Bluetooth. I telefoni si parlano con WebRTC (canale dati, solo l'ultima posizione).
+- Il punto d'incontro è `apps/aurora-squadron-2d/incontro.php` in tornil (stanze da 10 minuti in `_privato/dati/aurora-due/`):
+  ci passa solo lo scambio iniziale. Protocollo: POST JSON con intestazione `X-Aurora-Due: 1`; `open`, `offer`, `answer`, `read`.
+- Pagine: `platforms/web/due.js` (chi gioca), `joy.html`/`joy.js` (l'amico).
+- Nel gioco: `scripts/gameplay/wingman.gd` (regole) e `scripts/services/remote_pad.gd`, che legge `window.auroraDue`. Senza
+  nessuno collegato la partita è quella di sempre.
 - Il secondo aereo ha tre vite sue (rientra dopo 6 s), spara da solo al 60% della forza. Colpi e speronamenti lo feriscono.
+  La sensibilità delle impostazioni vale anche per la sua levetta. Un volo in due non va in classifica.
+- Prova nel browser: `node tests/web/prova_due.cjs <cartella esportata>` (due pagine e un punto d'incontro finto).
 
-## Prima di unire in main
-- Sul sito serve un punto d'incontro per i due telefoni e una pagina della levetta che l'amico apra senza accesso: è una porta
-  nuova in tornil, la decide Davide. Fuori dalla Wi-Fi di casa il collegamento diretto può richiedere un server d'appoggio.
+## Cosa manca
+- Reti diverse o dati del telefono: serve un servizio esterno (STUN, e a volte un server d'appoggio). Non c'è: lo decide Davide.
 - Ancora solo del primo giocatore: raccolte e monete, bersagli dei nemici, urti e raggi dei boss. Nessun tasto bomba o missili.
-- Decidere se un volo in due vale per primati e classifica (oggi varrebbe).

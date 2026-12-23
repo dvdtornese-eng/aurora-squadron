@@ -51,6 +51,7 @@ func _polled() -> void:
 func _run() -> void:
 	game = root.get_node("Game")
 	profile = root.get_node("Profile")
+	profile.everything_open = false      # qui si provano i lucchetti: il gioco in prova li tiene aperti (vedi Profile.everything_open)
 	profile.load_from(SAVE)
 	profile.fleet_all = true       # ogni aereo va provato: chi comincia ne ha tre (tests/prova_officina.gd)
 	Campaign.drafts.clear()      # sulla mappa ci devono stare anche i bonus che aspettano lo scenario
@@ -101,7 +102,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (range(1, Sorties.COUNT + 1, 7) + [Sorties.COUNT] if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else [0]))))))))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (Campaign.ORDER if id == &"campaign" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 9) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (Sorties.ORDER.filter(func(n: int) -> bool: return Sorties.number(n) % 6 == 1 or n == Sorties.last() or Sorties.goal(n).orders_text().length() > 50) if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else [0]))))))))
 		for v: Variant in variants:
 			if id == &"hangar":
 				profile.pilot = StringName(v)
@@ -147,7 +148,7 @@ func _open(id: StringName, v: Variant) -> Control:
 		&"sorties":
 			return ui.open(id, {"sortie": v})
 		&"sortie_result":      # quante stelle; la terza è dell'ultima sortita
-			return ui.open(id, _sortie_run(Sorties.COUNT if v == 3 else 4, v))
+			return ui.open(id, _sortie_run(Sorties.last() if v == 3 else 122, v))
 		&"story":
 			var ended := Campaign.chapter(v % 3 + 1)
 			var s: Control = ui.open(id, {"pages": Campaign.story(ended.last(), ended.last() + 1)})
@@ -165,7 +166,8 @@ func _open(id: StringName, v: Variant) -> Control:
 func _sortie_run(n: int, stars: int) -> Dictionary:
 	var goal := Sorties.goal(n)
 	return RUN.merged({"sortie": n, "stage": Sorties.place_of(n), "won": stars > 0, "stars": stars, "new_stars": stars, "close": stars == 0, "wings": "zyx" if stars == 2 else "", "grade_up": 3 if stars == 2 else 0,
-		"short": "" if stars > 0 else goal.missing(), "stage_points": 123456}, true)
+		"short": "" if stars > 0 else "SHOT DOWN", "marks": [stars > 0, stars > 1, stars > 2], "hits": 2,
+		"orders": goal.orders.map(func(t: Sorties.Task) -> Dictionary: return {"text": t.result(), "done": false}), "stage_points": 123456}, true)
 
 
 ## Nome della schermata in cima. Qui non si nominano le classi dell'interfaccia: usano gli autoload, che in una prova nascono dopo.
@@ -308,9 +310,15 @@ func _pad() -> void:
 	await _wait()
 	await _button(JOY_BUTTON_DPAD_DOWN)
 	_check(ui.hints.visible, "con il controller compaiono i suggerimenti in basso")
-	_named(ui.top(), "LONG FLIGHT").grab_focus()
+	_named(ui.top(), "CAMPAIGN").grab_focus()
 	await _button(JOY_BUTTON_A)
-	_check(_top() == "hangar", "A su LONG FLIGHT apre l'hangar")
+	_check(_top() == "sorties", "A su CAMPAIGN apre la mappa dei voli")
+	_named(ui.top(), "CHAPTERS").pressed.emit()
+	await _wait()
+	_check(_top() == "campaign" and _named(ui.top(), "LAUNCH") != null, "e da lì si aprono i capitoli")
+	ui.top()._go.pressed.emit()
+	await _wait()
+	_check(_top() == "hangar", "LAUNCH sul primo quadro apre l'hangar")
 	var plane: StringName = ui.top().pilot().id
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)
 	_check(ui.top().pilot().id != plane, "RB cambia aereo")
@@ -323,8 +331,9 @@ func _pad() -> void:
 	plane = ui.top().pilot().id
 	await _button(JOY_BUTTON_A)
 	_check(_top() == "hangar" and ui.top().pilot().id == plane and root.gui_get_focus_owner() == ui.top()._go, "A sul volto passa al decollo, senza partire")
-	await _button(JOY_BUTTON_B)
-	_check(_top() == "main_menu", "B torna al menu")
+	for i in 3:
+		await _button(JOY_BUTTON_B)
+	_check(_top() == "main_menu", "B torna al menu, un passo alla volta")
 	ui.open(&"settings")
 	await _wait()
 	await _button(JOY_BUTTON_DPAD_DOWN)
@@ -602,8 +611,14 @@ func _settings() -> void:
 	profile.checkpoint = {"points": 21000}
 	ui.show_menu()
 	await _wait()
-	var again: Button = _named(ui.top(), "LONG FLIGHT")
-	_check(again != null and not _words(again).contains("CONTINUE"), "punto di ripresa senza quadro: il menu c'è e il volo lungo riparte dal primo")
+	ui.open(&"campaign")
+	await _wait()
+	_check(_top() == "campaign" and not _words(ui.top()).contains("CONTINUE"), "punto di ripresa senza quadro: niente da riprendere")
+	profile.checkpoint = {"stage": 3, "points": 21000}
+	ui.show_menu()
+	ui.open(&"campaign")
+	await _wait()
+	_check(_named(ui.top(), "CONTINUE · STAGE 3") != null, "un volo lungo lasciato a metà si riprende dai capitoli: " + _words(ui.top()))
 	profile.checkpoint = {}
 	for i in 4:
 		var by_data := Campaign.PILOT_IDS.map(func(id: StringName) -> PilotData: return Campaign.pilot(id))
@@ -627,6 +642,16 @@ func _words(s: Control) -> String:
 
 
 ## Il pulsante con quella scritta, sua o di una delle sue due righe.
+## I pulsanti a due righe scritti di un colore che non è il loro: scuro su scuro, sembrano spenti.
+func _dim(s: Control) -> Array:
+	var out: Array = []
+	for c in _visible_controls(s):
+		var title: Variant = c.get("_main") if c is Button and not c.disabled else null
+		if title != null and title.get_theme_color(&"font_color") != c.get_theme_color(&"font_color"):
+			out.append(title.text)
+	return out
+
+
 func _named(s: Control, words: String) -> BaseButton:
 	for c in _visible_controls(s):
 		if c is BaseButton and (c.text == words or c.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == words)):
@@ -697,7 +722,10 @@ func _modes() -> void:
 	_check(game.sim != sim and not game.sim.from_boss and game.sim.level == 3, "RESTART STAGE rifà il quadro")
 	game.to_menu()
 	await _wait(40)
+	ui.open(&"campaign")
+	await _wait()
 	_check(_words(ui.top()).contains("STAGE 3 BOSS"), "il volo lungo dice che si riparte dal boss: " + _words(ui.top()))
+	ui.back()
 	ui.open(&"records")
 	await _wait()
 	_check(_words(ui.top()).contains("ACE"), "il registro dice la difficoltà dei voli")
@@ -712,10 +740,10 @@ func _waves() -> void:
 	profile.survival = profile.NO_SURVIVAL.duplicate()
 	ui.show_menu()
 	await _wait()
-	_check(_named(ui.top(), "ROTTEN SKIES") != null and not _words(ui.top()).contains("BEST"), "la voce sta nel menu: " + _words(ui.top()))
-	if _named(ui.top(), "ROTTEN SKIES") == null:
+	_check(_named(ui.top(), "ZOMBIE") != null and not _words(ui.top()).contains("BEST"), "la voce sta nel menu: " + _words(ui.top()))
+	if _named(ui.top(), "ZOMBIE") == null:
 		return
-	_named(ui.top(), "ROTTEN SKIES").pressed.emit()
+	_named(ui.top(), "ZOMBIE").pressed.emit()
 	await _wait()
 	_check(_top() == "survival" and root.gui_get_focus_owner() == _named(ui.top(), "LAUNCH"), "si apre la sua pagina, pronta a partire")
 	var before: Array = [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint.duplicate()]
@@ -755,7 +783,7 @@ func _waves() -> void:
 	game.to_menu()
 	await _wait(40)
 	_check(profile.survival.wave == 6 and profile.survival.runs == 2, "chi esce dalla pausa tiene l'ondata raggiunta")
-	_check(_words(ui.top()).contains("BEST 6") and _words(ui.top()).contains("STAGE 7"), "e il menu la mostra: " + _words(ui.top()))
+	_check(_words(ui.top()).contains("BEST 6") and profile.checkpoint.get("stage") == 7, "e il menu la mostra, senza toccare il volo lungo: " + _words(ui.top()))
 	ui.open(&"records")
 	await _wait()
 	_check(_words(ui.top()).contains("WAVE 6"), "come il registro")
@@ -773,66 +801,71 @@ func _waves() -> void:
 
 ## La campagna lunga: dal menu alla mappa, al volo, al risultato e di nuovo in volo, senza toccare il volo lungo.
 func _sorties() -> void:
-	print("Campagna lunga")
+	print("Campagna")
+	var a := Sorties.first()
+	var b := Sorties.after(a)
 	profile.sortie_stars = {} as Dictionary[int, int]
 	profile.sortie_best = {} as Dictionary[int, int]
 	ui.show_menu()
 	await _wait()
-	var play: Button = _named(ui.top(), "MISSION 1")
-	_check(play != null and root.gui_get_focus_owner() == play, "il pulsante più grande del menu porta al prossimo volo: " + _words(ui.top()))
+	var play: Button = _named(ui.top(), "CAMPAIGN")
+	_check(play != null and root.gui_get_focus_owner() == play and _words(play).contains("MISSION 1"), "il pulsante più grande del menu è la campagna e porta al prossimo volo: " + _words(ui.top()))
+	_check(_named(ui.top(), "ZOMBIE") != null and _named(ui.top(), "LONG FLIGHT") == null and _named(ui.top(), "STAGES") == null, "nel menu due modi soli, campagna e zombie: " + _words(ui.top()))
 	if play == null:
 		return
-	for words: String in ["LONG FLIGHT", "ROTTEN SKIES"]:
-		var b: Button = _named(ui.top(), words)
-		var wide: float = b._main.get_minimum_size().x
-		_check(wide < b.size.x - 40.0, "«%s» sta dentro il suo pulsante: %d in %d" % [words, wide, b.size.x])
+	_check(_dim(ui.top()).is_empty(), "nessun pulsante del menu sembra spento: " + str(_dim(ui.top())))
+	for words: String in ["CAMPAIGN", "ZOMBIE"]:
+		var button: Button = _named(ui.top(), words)
+		var wide: float = button._main.get_minimum_size().x
+		_check(wide < button.size.x - 40.0, "«%s» sta dentro il suo pulsante: %d in %d" % [words, wide, button.size.x])
 	play.pressed.emit()
 	await _wait()
 	_check(_top() == "sorties" and root.gui_get_focus_owner() == _named(ui.top(), "LAUNCH"), "si apre la mappa, pronta a partire")
-	_check(_words(ui.top()).contains(Sorties.goal(1).title), "e dice l'obiettivo prima di decollare: " + _words(ui.top()))
+	_check(_dim(ui.top()).is_empty(), "nessun pulsante della mappa sembra spento: " + str(_dim(ui.top())))
+	_check(_words(ui.top()).contains(Sorties.goal(a).name) and _words(ui.top()).contains(Sorties.goal(a).brief.get_slice(" ", 0)) and _words(ui.top()).contains(Sorties.goal(a).hits_text()), "e dice storia e ordini prima di decollare: " + _words(ui.top()))
 	await _map_by_hand()
-	ui.top()._select(2)
+	ui.top()._select(b)
 	_check(_named(ui.top(), "LOCKED") != null and _named(ui.top(), "LOCKED").disabled, "il secondo volo è ancora chiuso")
-	ui.top()._select(1)
+	ui.top()._select(a)
 	var before: Array = [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint.duplicate()]
 	_named(ui.top(), "LAUNCH").pressed.emit()
 	await _until_flying()
 	var sim: Sim = game.sim
-	_check(sim.sortie != null and sim.sortie.id == 1 and _top() == "", "LAUNCH fa partire il volo")
+	_check(sim.sortie != null and sim.sortie.id == a and _top() == "", "LAUNCH fa partire il volo")
 	game.pause()
 	await _wait()
-	_check(_words(ui.top()).contains("MISSION 1") and _named(ui.top(), "RESTART MISSION") != null, "la pausa parla del volo: " + _words(ui.top()))
+	_check(_words(ui.top()).contains("MISSION 1") and _words(ui.top()).contains(Sorties.goal(a).hits_text()) and _named(ui.top(), "RESTART MISSION") != null, "la pausa parla del volo: " + _words(ui.top()))
 	game.resume()
 	sim.sortie.win(sim)
 	await _until_result()
 	var s: Control = ui.top()
-	_check(_top() == "sortie_result" and _words(s).contains("MISSION COMPLETE") and _words(s).contains(Sorties.goal(1).title), "vinto, si vede il risultato: " + _words(s))
+	_check(_top() == "sortie_result" and _words(s).contains("MISSION COMPLETE") and _words(s).contains(Sorties.goal(a).name), "vinto, si vede il risultato: " + _words(s))
 	_check(before == [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint], "il volo lungo e i suoi primati restano com'erano")
 	_check(not ui.board.sending, "e alla classifica del sito non va niente")
 	_check(root.gui_get_focus_owner() == _named(s, "NEXT MISSION"), "NEXT MISSION è già scelto")
 	_named(s, "NEXT MISSION").pressed.emit()
 	await _until_new(sim)
-	_check(game.sim.sortie != null and game.sim.sortie.id == 2, "e porta al secondo")
+	_check(game.sim.sortie != null and game.sim.sortie.id == b, "e porta al secondo")
 	sim = game.sim
 	sim.lives = 1
 	sim.lose()
 	await _until_result()
 	s = ui.top()
-	_check(_top() == "sortie_result" and _words(s).contains(Sorties.goal(2).missing()), "perso, dice quanto mancava: " + _words(s))
+	_check(_top() == "sortie_result" and _words(s).contains("SHOT DOWN"), "perso, dice perché: " + _words(s))
 	_named(s, "FLY AGAIN").pressed.emit()
 	await _until_new(sim)
-	_check(game.sim.sortie != null and game.sim.sortie.id == 2, "FLY AGAIN riparte subito dallo stesso")
+	_check(game.sim.sortie != null and game.sim.sortie.id == b, "FLY AGAIN riparte subito dallo stesso")
 	game.sim.lose()
 	await _until_result()
 	_named(ui.top(), "MAP").pressed.emit()
 	await _wait(40)
-	_check(_top() == "sorties" and _words(ui.top()).contains(Sorties.goal(2).title), "MAP torna alla mappa, sullo stesso volo: " + _words(ui.top()))
+	_check(_top() == "sorties" and _words(ui.top()).contains(Sorties.goal(b).name), "MAP torna alla mappa, sullo stesso volo: " + _words(ui.top()))
 	sim = game.sim
 	_named(ui.top(), "HANGAR").pressed.emit()
 	await _wait()
 	_named(ui.top(), "LAUNCH").pressed.emit()
 	await _until_new(sim)
-	_check(game.sim.sortie != null and game.sim.sortie.id == 2, "si parte anche passando dall'hangar")
+	_check(game.sim.sortie != null and game.sim.sortie.id == b, "si parte anche passando dall'hangar")
 	await _new_wings()
 	await _chapter_turn()
 	profile.sortie_stars = {} as Dictionary[int, int]
@@ -846,17 +879,18 @@ func _new_wings() -> void:
 	var who := Campaign.pilot(Garage.unlocked_by(first))
 	profile.fleet_all = false
 	profile.sortie_stars = {} as Dictionary[int, int]
-	for id in range(1, first):
-		profile.sortie_stars[id] = 1
-	var s: Control = ui.open(&"sorties", {"sortie": first})
+	for n in range(1, first):
+		profile.sortie_stars[Sorties.at(n)] = 1
+	var here := Sorties.at(first)
+	var s: Control = ui.open(&"sorties", {"sortie": here})
 	await _wait()
 	_check(_words(s).contains(who.plane_name), "la scheda del volo %d dice quale aereo si vince: %s" % [first, _words(s)])
-	_check(s._map.prize(first) == who.id and s._map.prize(first + 1) == &"", "e la mappa lo mostra accanto al volo")
-	s._select(first - 1)
+	_check(s._map.prize(here) == who.id and s._map.prize(Sorties.after(here)) == &"", "e la mappa lo mostra accanto al volo")
+	s._select(Sorties.before(here))
 	_check(not _words(s).contains(who.plane_name), "gli altri voli non promettono niente")
 	for turn in 2:
 		var old: Sim = game.sim
-		ui.sortie_requested.emit(first)
+		ui.sortie_requested.emit(here)
 		await _until_new(old)
 		game.sim.sortie.win(game.sim)
 		await _until_result()
@@ -865,20 +899,21 @@ func _new_wings() -> void:
 			_check(told.contains(who.plane_name) and profile.can_fly(who.id), "vinto, l'aereo è suo e il risultato lo dice: " + told)
 		else:
 			_check(not told.contains(who.plane_name), "rifacendo il volo non lo regala un'altra volta: " + told)
-	s = ui.open(&"sorties", {"sortie": first})
+	s = ui.open(&"sorties", {"sortie": here})
 	await _wait()
-	_check(s._map.prize(first) == &"", "e dalla mappa sparisce")
+	_check(s._map.prize(here) == &"", "e dalla mappa sparisce")
 	profile.fleet_all = true
-	s = ui.open(&"sorties", {"sortie": Garage.FLEET_AT[1]})
+	s = ui.open(&"sorties", {"sortie": Sorties.at(Garage.FLEET_AT[1])})
 	await _wait()
-	_check(s._map.prize(Garage.FLEET_AT[1]) == &"", "chi ha già tutti gli aerei non vede premi che possiede")
+	_check(s._map.prize(Sorties.at(Garage.FLEET_AT[1])) == &"", "chi ha già tutti gli aerei non vede premi che possiede")
 
 
 ## La mappa si trascina, un tocco sceglie un volo e un trascinamento no.
 func _map_by_hand() -> void:
 	var map: Control = ui.top()._map
 	var at: Vector2 = map.clear_area.get_center()
-	var pin: Vector2 = map.pin_at(3)
+	var third := Sorties.at(3)
+	var pin: Vector2 = map.pin_at(third)
 	_finger(map, at, true)
 	for i in 6:
 		var m := InputEventMouseMotion.new()
@@ -888,11 +923,11 @@ func _map_by_hand() -> void:
 		map._gui_input(m)
 	_finger(map, at + Vector2(0.0, 240.0), false)
 	await _wait(2)
-	_check(map.pin_at(3).y > pin.y + 150.0, "la mappa segue il dito: %d" % (map.pin_at(3).y - pin.y))
-	_check(ui.top().sortie == 1, "e trascinando non si sceglie un altro volo")
-	_finger(map, map.pin_at(3), true)
-	_finger(map, map.pin_at(3), false)
-	_check(ui.top().sortie == 3, "un tocco sceglie il volo: %d" % ui.top().sortie)
+	_check(map.pin_at(third).y > pin.y + 150.0, "la mappa segue il dito: %d" % (map.pin_at(third).y - pin.y))
+	_check(ui.top().sortie == Sorties.first(), "e trascinando non si sceglie un altro volo")
+	_finger(map, map.pin_at(third), true)
+	_finger(map, map.pin_at(third), false)
+	_check(ui.top().sortie == third, "un tocco sceglie il volo: %d" % ui.top().sortie)
 
 
 func _finger(c: Control, at: Vector2, down: bool) -> void:
@@ -905,7 +940,7 @@ func _finger(c: Control, at: Vector2, down: bool) -> void:
 
 ## Il primo volo di un capitolo racconta la storia, una volta sola. L'ultimo di tutti porta il telegramma.
 func _chapter_turn() -> void:
-	var closed := Sorties.PER_PLACE * Campaign.chapter(1).places.size()      # i voli del capitolo 1, nell'ordine della mappa
+	var closed := Sorties.ORDER.filter(func(id: int) -> bool: return Sorties.chapter_of(id) == 1).size()      # i quadri del capitolo 1, nell'ordine della mappa
 	var first := Sorties.at(closed + 1)
 	for n in range(1, closed + 1):
 		profile.sortie_stars[Sorties.at(n)] = 1

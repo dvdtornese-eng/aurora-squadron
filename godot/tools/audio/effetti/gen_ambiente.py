@@ -67,10 +67,12 @@ def motori():
     x = tratto(F + 'G04-14', 2.3, 12.1, 1.0)
     x = livella(x, 0.5, 0.85)
     x = filtro(x, 'hp', 48, 3)
-    x = eq(eq(x, 260, 2.0, 0.8), 900, 2.0, 0.8)
+    # Cupo e basso: l'altoparlante di un telefono non rende i bassi e di un motore aspro resta solo un ronzio da motosega.
+    # Niente saturazione, poco fra 400 e 1000 Hz, niente sopra; il controllo è in tests/audio/controlla_motore.py.
+    x = eq(eq(x, 180, 2.0, 0.8), 650, -5.0, 0.7)
+    x = filtro(x, 'lp', 800, 3)
     x = norm(x)
-    x = np.tanh(1.6 * x) / np.tanh(1.6)
-    scrivi_ciclo('motore_giocatore_ciclo', anello(x, 8.1, 1.1), -27)
+    scrivi_ciclo('motore_giocatore_ciclo', anello(x, 8.1, 1.1), -31)
 
     evento('motore_bimotore_ciclo')
     # due motori appena scordati: il battimento tipico del bimotore

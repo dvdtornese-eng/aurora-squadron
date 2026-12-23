@@ -16,6 +16,8 @@ static func step(s: Sim, dt: float) -> void:
 			TentacleAI.step(s, e, dt)
 			continue
 		match e.kind:
+			_ when e.ace:
+				_ace(s, e, dt)
 			Kind.PROP:
 				if not _squad(s, e, dt):
 					continue
@@ -35,7 +37,7 @@ static func step(s: Sim, dt: float) -> void:
 			Flight.update_attitude(e, dt)
 		if s.playing and not e.dead and not e.under and s.inv <= 0.0 \
 				and Vector2(e.x - s.player.x, e.y - s.player.y).length() < e.r + s.pilot.hit_radius + 3.0:
-			if e.kind != Kind.BOMBER and e.kind != Kind.HELI:
+			if e.kind != Kind.BOMBER and e.kind != Kind.HELI and not e.ace:
 				e.dead = true
 				s.enemy_destroyed.emit(e)
 			Combat.hurt_player(s)
@@ -102,6 +104,46 @@ static func _floatplane(s: Sim, e: Enemy, dt: float) -> void:
 					s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed, 4.0, spread)
 			else:
 				s.aimed_shot(e, e.x, e.y + 12.0, s.shot_speed)
+
+
+## L'asso resta in alto e non sta mai fermo: larghi otto, e uno scarto di lato quando si trova sotto tiro. Spara raffiche mirate; ferito,
+## le alterna a un ventaglio. Passato il suo tempo risale e se ne va.
+static func _ace(s: Sim, e: Enemy, dt: float) -> void:
+	e.t += dt
+	var leaving := e.t > e.stay
+	e.stance_t -= dt
+	if absf(e.x - s.player.x) < 26.0 and e.stance_t <= 0.0 and e.y > 40.0:
+		e.stance_t = 1.5
+		e.stance = -1 if e.x > K.W - 90.0 or e.x > s.player.x and e.x > 90.0 and fmod(e.t, 2.0) < 1.0 else 1
+	var dodge := e.stance * 170.0 if e.stance_t > 1.0 else 0.0
+	var want_x := cos(e.t * 0.9 + e.phase) * 125.0 + (K.W / 2.0 - e.x) * 0.5 + dodge
+	var want_y := -150.0 if leaving else (e.target_y + sin(e.t * 0.7 + e.phase) * 55.0 - e.y) * 1.4
+	var k := 1.0 - exp(-dt * 3.0)
+	e.vx += (want_x - e.vx) * k
+	e.vy += (want_y - e.vy) * k
+	e.x = clampf(e.x + e.vx * dt, 26.0, K.W - 26.0)
+	e.y += e.vy * dt
+	if leaving and e.y < -50.0:
+		e.gone = true
+		s.ace_left.emit(e, false)
+	if not s.enemies_may_fire or e.y < 20.0 or leaving:
+		return
+	e.cd -= dt
+	if e.cd <= 0.0:
+		e.volley += 1
+		e.cd = 1.7 * s.fire_pause
+		if e.hp < e.max_hp * 0.55 and e.volley % 2 == 0:
+			for i in 7:
+				s.aimed_shot(e, e.x, e.y + 14.0, s.shot_speed * 0.85, 4.0, (i - 3) * 0.24)
+		else:
+			e.burst = 4
+			e.burst_t = 0.0
+	if e.burst > 0:
+		e.burst_t -= dt
+		if e.burst_t <= 0.0:
+			e.burst_t = 0.12
+			e.burst -= 1
+			s.aimed_shot(e, e.x, e.y + 14.0, s.shot_speed * 1.1)
 
 
 ## Un masso cade dritto e rimbalza sui bordi del campo, così resta sempre a tiro.

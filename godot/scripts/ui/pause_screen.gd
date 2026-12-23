@@ -25,7 +25,12 @@ func build() -> void:
 	var training := ui.hud.tutorial.can_skip()
 	c.add_child(label("TRAINING" if training else "%s · %s" % [sim.stage.heading(), sim.mode.title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(label("PAUSED", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	c.add_child(label(sim.stage.title.get_slice(" · ", 0) if sim.sortie == null else sim.sortie.goal.title, &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	c.add_child(label(sim.stage.title.get_slice(" · ", 0) if sim.sortie == null else sim.sortie.goal.name, &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if sim.sortie != null and not training:      # che cosa manca alle stelle
+		var marks := sim.sortie.marks(sim)
+		for i in range(1, Sortie.STARS):
+			var words := sim.sortie.goal.orders_text() if i == 1 else sim.sortie.goal.hits_text()
+			c.add_child(star_line(words, UiStyle.YELLOW if marks[i] else StarRow.OFF, &"SmallLabel", 720.0))
 	if sim.survival != null and not sim.survival.perks.is_empty():
 		_perks = label("", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		c.add_child(_perks)
@@ -38,7 +43,7 @@ func build() -> void:
 		c.add_child(UiButton.create("START OVER", ui.open.bind(&"confirm", {
 			"title": "START OVER?", "text": "This run ends here. Your wave and score still count.",
 			"yes": "START OVER", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
-	elif sim.sortie != null:      # un minuto di volo: si rifà senza chiedere conferma
+	elif sim.sortie != null:      # si rifà senza chiedere conferma: un quadro è breve e le monete restano
 		c.add_child(UiButton.create("RESTART MISSION", func() -> void: ui.retry_requested.emit(), false, &"ui_retry"))
 	else:
 		c.add_child(UiButton.create("RESTART STAGE", ui.open.bind(&"confirm", {
@@ -49,7 +54,7 @@ func build() -> void:
 		c.add_child(UiButton.create("MAP", func() -> void: ui.map_requested.emit(sim.sortie.id), false, &"ui_home"))
 	else:
 		c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
-			"title": "LEAVE THE FLIGHT?", "text": "Test mode: nothing from this flight is saved." if Settings.unlock_all else "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
+			"title": "LEAVE THE FLIGHT?", "text": "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
 			"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
 	c.add_child(QuickBar.new(true))
 	enter([_panel])

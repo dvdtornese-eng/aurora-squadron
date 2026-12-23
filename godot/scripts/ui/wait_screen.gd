@@ -91,13 +91,13 @@ func _build_card(s: StageData) -> void:
 	var number := label(s.heading(), &"InkSmallLabel")
 	number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(number)
-	top.add_child(label(s.title.get_slice(" · ", 1), &"InkSmallLabel"))
-	var title := label(s.title.get_slice(" · ", 0), &"InkLabel")
+	top.add_child(label(s.title.get_slice(" · ", 1) if s.sortie == 0 else s.place(), &"InkSmallLabel"))
+	var title := label(s.place() if s.sortie == 0 else Sorties.goal(s.sortie).name, &"InkLabel")
 	title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, title.text, 760.0, 64))
 	c.add_child(title)
 	_brief = label("", &"TypedLabel")
 	c.add_child(_brief)
-	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else "GOAL  %s" % Sorties.goal(s.sortie).title if s.sortie > 0 else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
+	var target := label("BEST WAVE  %d" % Profile.survival.wave if waves else Sorties.goal(s.sortie).type_name() if s.sortie > 0 else "TARGET  %s" % (s.boss_name if s.has_boss() else "COINS"), &"InkSmallLabel")
 	target.add_theme_color_override(&"font_color", UiStyle.GREASE)
 	c.add_child(target)
 
@@ -206,7 +206,7 @@ func _flying() -> Array:
 		PlayerInput.Device.TOUCH:
 			return [&"ui_play", "FLY WITH ONE FINGER", "Drag anywhere on the screen: the plane moves with your finger, never under it. Your guns fire on their own."]
 		PlayerInput.Device.MOUSE:
-			return [&"ui_play", "FLY WITH THE MOUSE", "The plane follows the pointer and the guns fire on their own. Left click launches missiles, right click drops the bomb."]
+			return [&"ui_play", "FLY WITH THE MOUSE", "The plane moves with your mouse or touchpad and the guns fire on their own. Left click launches missiles, right click drops the bomb."]
 	var pad := ui.device == PlayerInput.Device.GAMEPAD
 	var names: Array = [&"missiles", &"bomb"].map(func(a: StringName) -> String: return Glyph.word(Bindings.button(a)) if pad else Bindings.key_name(a))
 	return [&"ui_play", "FLY WITH THE LEFT STICK" if pad else "FLY WITH THE ARROW KEYS", "Your guns fire on their own. %s launches missiles, %s drops the bomb." % names]

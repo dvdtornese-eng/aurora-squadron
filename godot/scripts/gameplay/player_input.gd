@@ -1,9 +1,17 @@
 class_name PlayerInput
 extends Node
 ## Legge tastiera, mouse, dito e controller e li passa alla simulazione.
-## Il dito trascina l'aereo da dovunque si tocchi, senza coprirlo; il mouse lo guida direttamente.
+## Il dito trascina l'aereo da dovunque si tocchi, senza coprirlo. Anche il mouse lo trascina: conta quanto si muove, non dov'è,
+## perché in volo il puntatore non si vede e sugli schermi larghi può finire lontano dal campo.
+## `Settings.sensitivity` vale qui, una volta sola, per tutti i comandi (prova: tests/ui/prova_comandi.gd).
 
 enum Device { MOUSE, TOUCH, KEYBOARD, GAMEPAD }
+
+## Un tasto o passa o non passa: parte piano e in un attimo è a fondo, così un colpetto resta un colpetto.
+const KEY_START := 0.4
+const KEY_RISE := 6.0
+## Il puntatore vicino al bordo della finestra ha poca strada: per farla bastare l'aereo ne fa di più, ma non oltre questo.
+const EDGE_GAIN := 3.0
 
 signal device_changed(device: Device)
 
@@ -14,6 +22,8 @@ var device := first_device()
 var _finger := -1
 var _grab := Vector2.ZERO
 var _touch := Vector2.ZERO
+var _pointer := Vector2.INF
+var _keys := Vector2.ZERO
 
 
 ## Prima di qualunque tocco: sul web si riconosce dallo schermo, sui telefoni è sempre il dito.
@@ -23,6 +33,7 @@ static func first_device() -> Device:
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS      # un dito si può alzare anche in pausa
+	process_priority = -1                   # prima di GameView: il comando vale già in questo fotogramma
 
 
 func _use(d: Device) -> void:
@@ -46,19 +57,32 @@ func _on_stage_started(_n: int) -> void:
 	_grab = Vector2(sim.player.x, sim.player.y) - _touch
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if sim == null:
 		return
 	# Un asse alla volta: in diagonale si va veloci quanto in orizzontale e in verticale insieme.
 	var axis := Vector2(Input.get_axis(&"move_left", &"move_right"), Input.get_axis(&"move_up", &"move_down"))
-	sim.input_axis = axis
+	# Una levetta gira in tondo e in diagonale si ferma a 0,7: la si riporta sul quadrato.
+	if axis != Vector2.ZERO:
+		axis *= axis.length() / maxf(absf(axis.x), absf(axis.y))
+		axis = axis.clamp(-Vector2.ONE, Vector2.ONE)
+	_keys = Vector2(_rise(_keys.x, axis.x, delta), _rise(_keys.y, axis.y, delta))
+	sim.input_axis = (_keys if device == Device.KEYBOARD else axis) * Settings.sensitivity
 	if axis != Vector2.ZERO:
 		_finger = -1
 		sim.input_target = Vector2.INF
 
 
-## Il dito alzato conta sempre: anche in pausa, sopra un pulsante o a partita finita.
+static func _rise(now: float, want: float, delta: float) -> float:
+	if absf(want) <= KEY_START:
+		return want
+	return move_toward(now if now * want > 0.0 and absf(now) >= KEY_START else KEY_START * signf(want), want, KEY_RISE * delta)
+
+
+## Il dito alzato conta sempre: anche in pausa, sopra un pulsante o a partita finita. Così il puntatore, che si segue dovunque sia.
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_on_pointer(event.position)
 	if event is InputEventScreenTouch and not event.pressed and event.index == _finger:
 		_finger = -1      # l'aereo finisce il movimento già chiesto
 
@@ -79,9 +103,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_touch(event)
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_use(Device.TOUCH)
-		_touch += (to_field.call(event.position) - to_field.call(event.position - event.relative)) * Settings.touch_sensitivity
+		_touch += (to_field.call(event.position) - to_field.call(event.position - event.relative)) * Settings.sensitivity
 		# Oltre il bordo il dito non accumula strada: tornando indietro l'aereo risponde subito.
-		var goal := (_touch + _grab).clamp(Vector2(Player.MARGIN, Player.TOP), Vector2(K.W - Player.MARGIN, sim.field_h - Player.BOTTOM))
+		var goal := (_touch + _grab).clamp(_low(), _high())
 		_touch = goal - _grab
 		sim.input_target = goal
 	elif event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
@@ -98,10 +122,35 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 
 func _on_mouse(event: InputEventMouse) -> void:
 	_use(Device.MOUSE)
-	if event is InputEventMouseMotion:
-		sim.input_target = to_field.call(event.position)
-	elif event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			sim.use_missiles()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			sim.use_bomb()
+
+
+static func _low() -> Vector2:
+	return Vector2(Player.MARGIN, Player.TOP)
+
+
+func _high() -> Vector2:
+	return Vector2(K.W - Player.MARGIN, sim.field_h - Player.BOTTOM)
+
+
+## Il puntatore si è spostato: l'aereo fa la stessa strada, da dov'è diretto.
+func _on_pointer(at: Vector2) -> void:
+	var from := _pointer
+	_pointer = at      # si segue anche in pausa: alla ripresa conta solo quello che si muove da lì
+	if sim == null or not sim.playing or get_tree().paused or not from.is_finite() or at == from:
+		return
+	_use(Device.MOUSE)
+	var goal := sim.input_target if sim.input_target.is_finite() else Vector2(sim.player.x, sim.player.y)
+	var old: Vector2 = to_field.call(from)
+	var step: Vector2 = to_field.call(at) - old
+	var window := get_viewport().get_visible_rect().size
+	for i in 2:
+		var ahead := step[i] > 0.0
+		var room := absf((_high() if ahead else _low())[i] - goal[i])
+		var way := absf((to_field.call(window if ahead else Vector2.ZERO) as Vector2)[i] - old[i])
+		goal[i] += step[i] * maxf(Settings.sensitivity, minf(EDGE_GAIN, room / maxf(way, 1.0)))
+	sim.input_target = goal.clamp(_low(), _high())

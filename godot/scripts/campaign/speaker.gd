@@ -18,7 +18,8 @@ const ART := "res://assets/ui/art/radio/%s.webp"
 
 ## Una battuta scritta nella scheda di un quadro: «momento personaggio parole».
 ## Momenti: `start`, `mission`, `boss` (quando arriva), `rage` (quando si infuria), `octopus` (il secondo boss dell'ultimo quadro), `cage` (la prima gabbia di prigionieri), `freed`
-## (la prima aperta) o un numero, la percentuale di strada fatta.
+## (la prima aperta), `rush`, `dark`, `jam`, `bolts`, `clear` (comincia una svolta, finisce), `ace`, `aced`, `away` (l'asso arriva, cade, se ne va) o un numero,
+## la percentuale di strada fatta.
 class Line extends RefCounted:
 	var moment: String
 	var who: StringName

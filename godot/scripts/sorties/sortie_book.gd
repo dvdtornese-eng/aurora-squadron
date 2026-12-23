@@ -1,307 +1,303 @@
 class_name SortieBook
 extends RefCounted
-## I duecento voli, posto per posto. Come si scrive un volo: docs/SORTITE.md.
+## I quadri della campagna, posto per posto. Come se ne scrive uno: docs/SORTITE.md.
 ##
-## Ogni riga: obiettivi, impegno, luce, regola speciale, copione.
-## Obiettivi: `squads`, `coins`, `any`, `rocks`, `combo`, `cages`, `escort`, `defend`, `end`, `down:nemico`, `boss` (quello del posto), `boss:tipo`
-## (uno che ritorna), `duel` (i due del posto). Le quantità non sono qui: le misura la taratura.
-## In ogni posto: 1 presenta il luogo, 2 ricchezza, 3 caccia, 4 ci si sente fortissimi, 5 un boss che ritorna, 6 respiro, 7 salvataggio,
-## 8 due obiettivi insieme, 9 assedio, 10 il boss o la grande fuga.
+## Il numero di un quadro è posto × 10 + la sua posizione nella lista (Port Moresby: 21, 22, 23) ed è la chiave dei salvataggi: un quadro nuovo
+## si aggiunge in coda al suo posto. Quante cose chiede ogni ordine non sta qui: lo conta il gioco sul copione (`Sorties._amount_of`).
+##
+## `orders`: `squads`, `coins`, `rocks`, `combo`, `cages`, `ace`, `down:nemico`. Uno o due.
+## `main`, se il quadro non è «arriva in fondo»: `boss` (con quello del posto), `escort`, `defend`.
+## `script`: le azioni di `Screenplay`, con le svolte (`Twist`) dove cominciano: `@rush`, `@dark`, `@jam`, `@bolts`, chiuse da `@clear`;
+## `@ace` fa arrivare l'asso.
 
-const E := Sorties.Tier.EASY
-const M := Sorties.Tier.MEDIUM
-const H := Sorties.Tier.HARD
-
-const PLACES: Dictionary[int, Dictionary] = {
-	# ================= capitolo 1, Pacific =================
-	1: {"start": "nova Fifteen planes, one sky. Watch the top of the screen for your goal!", "flights": [      # Coral Sea
-		["squads", E, &"day", &"", "debut:hornet air:snake air:zig air:split"],
-		["coins", E, &"day", &"", "coins:line air:snake coins:wave air:zig coins:arc coins:wall air:swoop coins:wave"],
-		["down:raptor", M, &"dawn", &"", "debut:raptor jets air:zig jets jets"],
-		["any", E, &"day", &"guns", "air:snake jets air:swoop jets air:split air:zig"],
-		["combo", E, &"dusk", &"", "air:zig jets air:split air:snake jets air:swoop"],
-		["down:gunboat", M, &"day", &"", "debut:gunboat foe:gunboat:6 air:swoop foe:gunboat:7 jets"],
-		["cages", M, &"dawn", &"", "air:snake jets naval air:zig jets"],
-		["squads down:raptor", M, &"storm", &"", "air:split jets air:zig jets air:swoop jets"],
-		["any", H, &"dusk", &"", "air:zig jets naval air:split jets air:swoop finale"],
-		["boss", M, &"day", &"", "air:zig jets"],
-	]},
-	2: {"start": "nova Trucks on the jungle road! Stop them and take what they carry.", "flights": [      # Port Moresby
-		["down:truck", E, &"day", &"", "debut:truck convoy air:snake convoy foe:truck:3"],
-		["coins", E, &"dawn", &"", "coins:line convoy coins:arc air:zig coins:wave coins:wall jets coins:line"],
-		["down:tank", M, &"day", &"", "debut:tank foe:tank:3 column air:zig foe:tank:3 column"],
-		["any", E, &"dusk", &"bombs", "column ground air:split column ground mix"],
-		["boss:zeppelin", M, &"storm", &"", "jets air:zig"],
-		["squads", E, &"dawn", &"", "air:swoop jets air:snake air:split air:zig"],
-		["cages", M, &"dusk", &"", "air:snake jets convoy air:zig jets"],
-		["down:truck squads", M, &"day", &"", "convoy air:zig convoy air:split convoy air:swoop"],
-		["down:flak", H, &"dawn", &"", "debut:flak foe:flak:4 air:split foe:flak:5 ground"],
-		["boss", M, &"dusk", &"", "convoy jets"],
-	]},
-	21: {"start": "nova A quiet green island. Too quiet. Look for the big ones with two rotors.", "flights": [      # Emerald Island
-		["down:gunship", E, &"day", &"", "debut:gunship air:snake foe:gunship:3 jets foe:gunship:3"],
-		["combo", E, &"dusk", &"", "air:zig air:snake jets air:split air:swoop jets"],
-		["down:gunboat", M, &"dawn", &"", "foe:gunboat:6 air:zig foe:gunboat:6 jets"],
-		["any", E, &"day", &"missiles", "naval air:split jets ground air:zig naval"],
-		["boss:land_cruiser", M, &"night", &"", "air:zig column"],
-		["coins", E, &"dawn", &"", "coins:arc jets coins:wave air:snake coins:wall coins:line air:zig coins:arc"],
-		["defend", M, &"day", &"", "jets mission"],
-		["down:tank squads", M, &"storm", &"", "ground air:split foe:tank:4 air:zig column air:swoop"],
-		["any", H, &"dusk", &"", "air:split heli naval jets air:zig ground finale"],
-		["duel", M, &"night", &"", "air:split jets"],
-	]},
-	12: {"start": "nova The mountain is throwing rocks at us. Throw something back!", "flights": [      # Ring of Fire
-		["rocks", E, &"day", &"", "rocks coins:line rocks rocks:big coins:arc rocks"],
-		["coins", E, &"dusk", &"", "coins:line rocks coins:wave coins:wall air:snake coins:arc coins:wave rocks"],
-		["down:gunship", M, &"dawn", &"", "foe:gunship:3 air:zig foe:gunship:3 jets foe:gunship:3"],
-		["rocks", E, &"night", &"guns", "rocks:big rocks rocks:big coins:wave rocks:big rocks"],
-		["boss:zeppelin", M, &"dusk", &"", "air:split jets"],
-		["squads", E, &"day", &"", "air:snake air:split jets air:zig air:swoop"],
-		["cages", M, &"dawn", &"", "air:zig column jets air:snake ground"],
-		["rocks squads", M, &"storm", &"", "rocks air:zig rocks air:split rocks air:snake"],
-		["any", H, &"night", &"", "ground air:split jets column heli air:zig finale"],
-		["end", M, &"dusk", &"", "rocks:big coins:line rocks:big rocks rocks:big coins:wall rocks:big rocks:big"],
-	]},
-	3: {"start": "nova The whole Black Tide is here. Go through them one flight at a time.", "flights": [      # Midway
-		["squads", E, &"day", &"", "debut:wasp air:loop jets air:fan air:zig"],
-		["coins", E, &"dusk", &"", "coins:wave air:loop coins:line coins:arc jets coins:wall naval coins:wave"],
-		["down:torpedo_boat", M, &"day", &"", "debut:torpedo_boat flotilla air:loop flotilla foe:torpedo_boat:3"],
-		["any", E, &"dawn", &"guns", "air:fan naval air:loop jets flotilla air:split"],
-		["end", M, &"storm", &"", "air:fan jets flotilla air:loop naval mix"],
-		["combo", E, &"day", &"", "air:loop air:zig air:fan jets air:split air:snake"],
-		["escort", M, &"dawn", &"", "air:zig mission"],
-		["down:gunship squads", M, &"dusk", &"", "foe:gunship:2 air:fan foe:gunship:2 air:loop foe:gunship:2 air:zig"],
-		["any", H, &"night", &"", "air:fan jets flotilla air:loop mix naval finale"],
-		["boss", M, &"storm", &"", "naval air:fan"],
-	]},
-	# ================= capitolo 2, Mutation =================
-	4: {"start": "doc The water glows and the birds have engines. Marvellous! Do be careful.", "flights": [      # Toxic Bay
-		["down:spore", E, &"day", &"", "debut:spore air:split air:loop air:zig air:snake"],
-		["coins", E, &"dusk", &"", "coins:arc air:loop coins:wave coins:line air:split coins:wall jets coins:arc"],
-		["down:stinger", M, &"dawn", &"", "debut:stinger jets air:loop jets fighters"],
-		["any", E, &"night", &"missiles", "naval air:split jets ground air:loop fighters"],
-		["boss:land_cruiser", M, &"storm", &"", "ground jets"],
-		["combo", E, &"day", &"", "air:loop air:split jets air:fan air:zig air:snake"],
-		["cages", M, &"dusk", &"", "air:split jets naval air:loop fighters"],
-		["down:serpent squads", M, &"dawn", &"", "debut:serpent air:zig foe:serpent:4 air:split foe:serpent:4 air:loop"],
-		["any", H, &"storm", &"", "air:split fighters naval heli air:loop jets finale"],
-		["boss", M, &"night", &"", "naval air:split"],
-	]},
-	5: {"start": "doc This jungle hunts back. Those wings are new. I shall name them later!", "flights": [      # Mutant Jungle
-		["down:manta", E, &"day", &"", "debut:manta darts air:twin darts"],
-		["squads", E, &"dawn", &"", "air:swoop air:twin jets air:split air:loop"],
-		["down:crawler", M, &"day", &"", "debut:crawler foe:crawler:4 air:zig ground foe:crawler:4"],
-		["any", E, &"dusk", &"guns", "air:twin darts jets ground air:swoop fighters"],
-		["boss:magnatoll", M, &"night", &"", "naval air:swoop"],
-		["coins", E, &"dawn", &"", "coins:wave darts coins:wall coins:line air:twin coins:arc jets coins:wave"],
-		["escort", M, &"day", &"", "air:swoop mission"],
-		["down:bloom down:manta", M, &"storm", &"", "debut:bloom darts foe:bloom:4 darts foe:bloom:4 foe:manta:3"],
-		["any", H, &"dusk", &"", "air:twin darts ground fighters heli air:swoop finale"],
-		["boss", M, &"storm", &"", "darts air:twin"],
-	]},
-	13: {"start": "doc Falling ice! Cold, slippery, and full of coins.", "flights": [      # Glacier
-		["rocks", E, &"day", &"", "rocks coins:wave rocks:big rocks coins:arc rocks"],
-		["coins", E, &"dawn", &"", "coins:wall rocks coins:line coins:arc jets coins:wave coins:wall rocks"],
-		["down:stinger", M, &"dusk", &"", "jets fighters air:split jets foe:stinger:5"],
-		["any", E, &"day", &"bombs", "ground flak air:twin column ground air:split"],
-		["boss:queen", M, &"storm", &"", "jets darts"],
-		["combo", E, &"dawn", &"", "air:split jets air:twin air:zig jets air:loop"],
-		["down:maw", M, &"day", &"", "debut:maw foe:maw:2 air:split foe:maw:2 foe:maw:2"],
-		["rocks down:manta", M, &"night", &"", "rocks darts rocks foe:manta:4 rocks:big darts"],
-		["any", H, &"dusk", &"", "darts ground bomber air:twin fighters flak finale"],
-		["end", M, &"storm", &"", "rocks:big rocks:big coins:line rocks:big rocks:big coins:wave rocks:big rocks:big"],
-	]},
-	22: {"start": "doc So many old ships down there. Some of them are not staying down.", "flights": [      # Wreck Strait
-		["down:hornet_mk2", E, &"day", &"", "debut:hornet_mk2 air:split air:loop air:zig air:fan"],
-		["coins", E, &"dusk", &"", "coins:line coins:wave naval coins:arc air:loop coins:wall jets coins:line"],
-		["down:destroyer", M, &"dawn", &"", "debut:destroyer foe:destroyer:3 air:loop foe:destroyer:3 foe:destroyer:3"],
-		["any", E, &"day", &"missiles", "fleet flotilla air:split naval heli air:fan"],
-		["boss:flagship", M, &"night", &"", "naval fighters"],
-		["squads", E, &"dawn", &"", "air:fan air:loop jets air:split air:snake"],
-		["escort", M, &"dusk", &"", "jets mission"],
-		["down:submarine squads", M, &"day", &"", "debut:submarine air:split foe:submarine:4 air:zig foe:submarine:4 air:loop"],
-		["any", H, &"storm", &"", "fleet darts subs air:twin fighters flotilla finale"],
-		["duel", M, &"storm", &"", "darts flotilla"],
-	]},
-	6: {"start": "doc Look at those planes: steel arms, glass eyes, no pilot. Who rebuilt them?", "flights": [      # Dead Fleet
-		["down:raptor_mk2", E, &"dawn", &"", "debut:raptor_mk2 jets air:split jets fighters"],
-		["combo", E, &"day", &"", "air:twin air:loop jets air:fan air:split air:zig"],
-		["down:destroyer down:serpent", M, &"dusk", &"", "foe:destroyer:3 foe:serpent:4 air:loop foe:destroyer:3 foe:serpent:4"],
-		["any", E, &"day", &"guns", "fleet air:twin fighters subs air:fan darts"],
-		["boss:magnatoll", M, &"storm", &"", "subs air:split"],
-		["coins", E, &"dusk", &"", "coins:arc air:twin coins:wall coins:wave subs coins:line coins:arc jets"],
-		["cages", M, &"night", &"", "fighters naval air:split subs jets"],
-		["down:submarine squads", M, &"dawn", &"", "foe:submarine:4 air:fan subs air:twin foe:submarine:4 air:split"],
-		["any", H, &"night", &"", "fleet darts bomber air:twin subs fighters finale"],
-		["boss", M, &"storm", &"", "fleet fighters"],
-	]},
-	# ================= capitolo 3, Machines =================
-	7: {"start": "bolt Beep! Drones ahead. They used to be my cousins.", "flights": [      # Scrap Desert
-		["down:drone", E, &"day", &"", "debut:drone air:loop air:dloop air:zig air:split"],
-		["coins", E, &"dusk", &"", "coins:line jets coins:wave column coins:wall coins:arc air:loop coins:line"],
-		["down:gyro", M, &"dawn", &"", "debut:gyro foe:gyro:3 air:loop foe:gyro:3 foe:gyro:3"],
-		["any", E, &"day", &"bombs", "debut:train column ground air:dloop convoy train"],
-		["boss:queen", M, &"dusk", &"", "darts air:loop"],
-		["squads", E, &"dawn", &"", "air:dloop jets air:spiral air:loop air:split"],
-		["defend", M, &"day", &"", "jets mission"],
-		["down:truck down:gyro", M, &"dusk", &"", "convoy foe:gyro:2 foe:truck:4 foe:gyro:3 convoy foe:gyro:2"],
-		["any", H, &"storm", &"", "column darts air:spiral heli ground bomber finale"],
-		["boss", M, &"day", &"", "fighters column"],
-	]},
-	23: {"start": "bolt Cold metal is slow metal. Unless it is a jet. Oh no.", "flights": [      # Frozen Isles
-		["down:razor", E, &"day", &"", "debut:razor jets air:split jets fighters"],
-		["coins", E, &"dawn", &"", "coins:wall jets coins:arc coins:line naval coins:wave air:dloop coins:wall"],
-		["down:serpent", M, &"dusk", &"", "foe:serpent:4 air:loop foe:serpent:5 naval foe:serpent:4"],
-		["any", E, &"night", &"missiles", "fleet air:spiral jets heli flotilla air:dloop"],
-		["boss:drowned_king", M, &"storm", &"", "fleet jets"],
-		["combo", E, &"day", &"", "air:dloop air:split jets air:spiral air:loop air:zig"],
-		["escort", M, &"dawn", &"", "fighters mission"],
-		["down:gyro squads", M, &"dusk", &"", "foe:gyro:3 air:spiral foe:gyro:3 air:loop foe:gyro:3 air:split"],
-		["any", H, &"storm", &"", "fleet fighters subs air:dloop bomber darts finale"],
-		["duel", M, &"night", &"", "jets fleet"],
-	]},
-	8: {"start": "shadow You again. My machines are learning how you fly.", "flights": [      # Ruined City
-		["down:walker", E, &"day", &"", "debut:walker ground foe:walker:3 air:loop ground"],
-		["squads", E, &"dusk", &"", "air:spiral air:dloop jets air:twin air:zig"],
-		["down:pylon", M, &"dawn", &"", "debut:pylon foe:pylon:4 air:split foe:pylon:4 flak"],
-		["any", E, &"day", &"guns", "ground air:dloop fighters heli air:spiral column"],
-		["boss:hammerhead", M, &"night", &"", "ground jets"],
-		["coins", E, &"dawn", &"", "coins:wave coins:line ground coins:arc air:spiral coins:wall jets coins:wave"],
-		["cages", M, &"dusk", &"", "jets ground air:dloop heli flak"],
-		["down:walker down:razor", M, &"day", &"", "foe:walker:3 jets foe:walker:3 foe:razor:4 foe:walker:3 jets"],
-		["any", H, &"storm", &"", "ground heli air:twin flak fighters bomber finale"],
-		["boss", M, &"storm", &"", "flak air:dloop"],
-	]},
-	14: {"start": "bolt The Moon! No air, big rocks, many coins. Beep!", "flights": [      # The Moon
-		["rocks", E, &"day", &"", "rocks rocks:big coins:arc rocks rocks:big coins:wave"],
-		["coins", E, &"dawn", &"", "coins:line coins:wave rocks coins:wall coins:arc jets coins:line coins:wave"],
-		["down:gyro_heavy", M, &"dusk", &"", "debut:gyro_heavy foe:gyro_heavy:2 air:dloop foe:gyro_heavy:2 foe:gyro_heavy:2"],
-		["any", E, &"day", &"bombs", "ground flak column air:spiral ground flak"],
-		["boss:arachne", M, &"night", &"", "ground air:loop"],
-		["combo", E, &"dawn", &"", "air:spiral air:dloop jets air:twin air:split air:loop"],
-		["defend", M, &"day", &"", "air:dloop mission"],
-		["rocks down:razor", M, &"dusk", &"", "rocks jets rocks:big jets rocks foe:razor:5"],
-		["any", H, &"night", &"", "heli ground darts air:twin fighters flak finale"],
-		["end", M, &"dusk", &"", "rocks:big rocks:big rocks:big coins:wall rocks:big rocks:big rocks:big coins:line"],
-	]},
-	9: {"start": "bolt This is the factory. I was born here. Please break it.", "flights": [      # Machine Core
-		["down:skimmer", E, &"day", &"", "debut:skimmer flotilla air:dloop flotilla naval"],
-		["combo", E, &"dusk", &"", "air:spiral air:twin jets air:dloop air:fan air:loop"],
-		["down:foundry", M, &"day", &"", "debut:foundry foe:foundry:2 air:loop foe:foundry:2 foe:foundry:2"],
-		["any", E, &"night", &"missiles", "fleet heli air:spiral fighters flotilla ground"],
-		["boss:drowned_king", M, &"storm", &"", "flotilla heli"],
-		["squads", E, &"dawn", &"", "air:dloop air:spiral jets air:twin air:split"],
-		["escort", M, &"dusk", &"", "jets mission"],
-		["down:pylon squads", M, &"day", &"", "foe:pylon:4 air:spiral foe:pylon:4 air:dloop foe:pylon:4 air:loop"],
-		["any", H, &"night", &"", "fleet bomber darts heli air:twin subs finale"],
-		["boss", M, &"storm", &"", "heli fighters"],
-	]},
-	# ================= capitolo 4, Invasion =================
-	10: {"start": "nova New colours on the coast. Nobody on Earth paints like that.", "flights": [      # Alien Shore
-		["down:wisp", E, &"day", &"", "debut:wisp air:dloop air:spiral air:zig air:split"],
-		["coins", E, &"dusk", &"", "coins:arc coins:wall ground coins:wave air:spiral coins:line jets coins:arc"],
-		["down:saucer", M, &"dawn", &"", "debut:saucer jets air:dloop fighters jets"],
-		["any", E, &"day", &"guns", "ground air:spiral fighters column air:twin flak"],
-		["boss:overseer", M, &"night", &"", "jets ground"],
-		["combo", E, &"dawn", &"", "debut:strider air:spiral ground air:dloop jets air:zig air:fan"],
-		["defend", M, &"dusk", &"", "fighters mission"],
-		["down:obelisk squads", M, &"storm", &"", "debut:obelisk air:twin foe:obelisk:4 air:dloop foe:obelisk:4 air:spiral"],
-		["any", H, &"night", &"", "ground fighters air:twin heli flak bomber finale"],
-		["boss", M, &"storm", &"", "ground fighters"],
-	]},
-	24: {"start": "nova The reef is on fire and they came for the boats. Not today.", "flights": [      # Burning Reef
-		["down:orbiter", E, &"day", &"", "debut:orbiter foe:orbiter:2 air:spiral foe:orbiter:2 heli"],
-		["coins", E, &"dawn", &"", "coins:wave naval coins:arc coins:line air:dloop coins:wall fighters coins:wave"],
-		["squads", M, &"dusk", &"", "air:twin fleet air:fan air:split jets air:spiral air:zig fleet air:dloop"],
-		["any", E, &"day", &"missiles", "fleet air:spiral flotilla heli fighters air:dloop"],
-		["boss:drowned_king", M, &"night", &"", "subs fighters"],
-		["combo", E, &"dusk", &"", "air:dloop air:spiral jets air:twin air:fan air:split"],
-		["escort", M, &"day", &"", "jets mission"],
-		["down:saucer down:submarine", M, &"dawn", &"", "foe:submarine:4 jets foe:submarine:4 fighters foe:submarine:4 jets"],
-		["any", H, &"storm", &"", "fleet darts bomber air:twin subs heli finale"],
-		["duel", M, &"storm", &"", "fighters fleet"],
-	]},
-	25: {"start": "nova No lights tonight. If it glows, it is not one of ours.", "flights": [      # Night Cape
-		["down:lance", E, &"day", &"", "debut:lance darts air:spiral darts foe:lance:4"],
-		["squads", E, &"dawn", &"", "air:twin jets air:dloop air:spiral air:fan"],
-		["down:strider", M, &"dusk", &"", "foe:strider:4 air:dloop foe:strider:4 ground foe:strider:3"],
-		["any", E, &"day", &"bombs", "ground flotilla flak air:twin column ground"],
-		["boss:arachne", M, &"storm", &"", "ground darts"],
-		["coins", E, &"dusk", &"", "coins:wall coins:arc jets coins:line air:spiral coins:wave naval coins:wall"],
-		["cages", M, &"day", &"", "darts naval fighters air:dloop ground"],
-		["down:obelisk down:lance", M, &"dawn", &"", "foe:obelisk:4 darts foe:obelisk:4 foe:lance:4 foe:obelisk:4 darts"],
-		["any", H, &"storm", &"", "ground darts heli air:twin fighters flotilla finale"],
-		["duel", M, &"dusk", &"", "darts ground"],
-	]},
-	15: {"start": "nova No sea down there. No down there. Keep the big rocks off your wings.", "flights": [      # Deep Space
-		["rocks", E, &"day", &"", "rocks:big coins:wave rocks rocks:big coins:arc rocks"],
-		["coins", E, &"dawn", &"", "coins:wall coins:line rocks coins:wave coins:arc jets coins:wall coins:line"],
-		["down:reaver", M, &"day", &"", "debut:reaver foe:reaver:2 air:spiral foe:reaver:2 foe:reaver:2"],
-		["any", E, &"dusk", &"guns", "air:twin fighters darts air:spiral heli jets"],
-		["boss:harvester", M, &"night", &"", "jets air:twin"],
-		["combo", E, &"dawn", &"", "air:spiral air:twin jets air:dloop air:fan air:zig"],
-		["end", M, &"day", &"", "darts fighters air:twin heli bomber air:fan jets"],
-		["rocks down:saucer", M, &"night", &"", "rocks jets rocks:big fighters rocks jets"],
-		["any", H, &"dusk", &"", "bomber darts air:twin heli fighters air:spiral finale"],
-		["end", M, &"night", &"", "rocks:big rocks:big rocks:big rocks:big coins:wave rocks:big rocks:big rocks:big"],
-	]},
-	11: {"start": "nova This is it, everyone. Nobody turns back tonight.", "flights": [      # Hive World
-		["squads", E, &"day", &"", "air:dloop air:twin jets air:spiral air:fan"],
-		["coins", E, &"dusk", &"", "coins:arc coins:line fleet coins:wall coins:wave air:twin coins:arc jets"],
-		["down:reaver", M, &"dawn", &"", "foe:reaver:2 fighters foe:reaver:3 air:spiral foe:reaver:3"],
-		["any", E, &"day", &"missiles", "fleet air:twin subs fighters heli air:spiral"],
-		["boss:overseer", M, &"storm", &"", "heli fighters"],
-		["combo", E, &"dawn", &"", "air:twin air:spiral air:fan jets air:dloop air:split"],
-		["escort", M, &"dusk", &"", "fighters mission"],
-		["down:orbiter squads", M, &"night", &"", "foe:orbiter:3 air:twin foe:orbiter:3 air:spiral foe:orbiter:3 air:dloop"],
-		["any", H, &"night", &"", "fleet bomber darts air:twin heli subs finale"],
-		["boss", M, &"storm", &"", "fighters fleet"],
-	]},
-	# ================= posti aggiunti: in coda, così i numeri di prima non cambiano (in mappa stanno dove dice il capitolo) =================
-	26: {"start": "nova Look at that castle! The Black Tide is camped all around it. Careful with the roofs.", "flights": [      # Sakura Castle
-		["squads", E, &"day", &"", "air:snake air:zig jets air:split air:swoop"],
-		["coins", E, &"dawn", &"", "coins:line air:snake coins:arc column coins:wave coins:wall air:zig coins:arc coins:line"],
-		["down:flak", M, &"day", &"", "foe:flak:4 air:split foe:flak:4 jets foe:flak:3"],
-		["any", E, &"dusk", &"guns", "air:swoop jets air:snake column air:zig jets"],
-		["boss:zeppelin", M, &"storm", &"", "jets air:split"],
-		["combo", E, &"day", &"", "air:zig jets air:snake air:split jets air:swoop"],
-		["cages", M, &"dawn", &"", "air:snake column jets air:zig ground"],
-		["down:tank squads", M, &"dusk", &"", "foe:tank:3 air:zig column air:split foe:tank:3 air:snake"],
-		["any", H, &"night", &"", "ground air:split jets column air:zig convoy air:swoop column air:snake jets finale"],
-		["boss", M, &"dusk", &"", "column jets"],
-	]},
-	27: {"start": "nova Black sails ahead! And watch the water: bubbles mean a tentacle.", "flights": [      # Black Sail Reef
-		["down:sloop", E, &"day", &"", "debut:sloop air:snake foe:sloop:3 air:zig foe:sloop:3"],
-		["coins", E, &"dawn", &"", "coins:line corsairs coins:wave coins:arc air:zig coins:wall coins:line"],
-		["down:tentacle", M, &"dusk", &"", "debut:tentacle foe:tentacle:3 air:split foe:tentacle:3 jets foe:tentacle:3"],
-		["any", E, &"day", &"missiles", "naval corsairs air:split tentacles air:swoop"],
-		["boss:flagship", M, &"storm", &"", "corsairs air:split"],
-		["combo", E, &"dawn", &"", "air:split jets air:twin air:zig air:snake"],
-		["cages", M, &"dusk", &"", "air:snake corsairs air:zig tentacles air:split"],
-		["down:galleon down:sloop", M, &"day", &"", "debut:galleon foe:galleon:1 air:loop foe:sloop:3 foe:galleon:1 tentacles foe:sloop:3"],
-		["any", H, &"night", &"", "fleet corsairs tentacles:pair air:twin foe:galleon:2 tentacles finale"],
-		["boss", M, &"storm", &"", "tentacles corsairs"],
-	]},
+const PLACES: Dictionary[int, Array] = {
+	# ================= capitolo 1, Pacific: i predoni, fino all'ammiraglia =================
+	1: [      # Coral Sea
+		{"name": "FIRST LIGHT", "type": &"patrol", "orders": "squads coins", "light": &"day",
+			"brief": "Raiders over the reef before breakfast. Fly the whole patrol and send them home.",
+			"calls": ["start nova Good morning, squadron! Raiders over the reef. Show them the way out.", "46 nova Twin engines now. Do not chase them, let them come."],
+			"script": "debut:hornet coins:line air:snake air:zig coins:arc debut:raptor air:split jets coins:wave air:swoop jets air:zig"},
+		{"name": "THE IRON WHALE", "type": &"showdown", "main": "boss", "orders": "down:gunboat squads", "light": &"dusk",
+			"brief": "All those raiders come from one airship. Follow their boats, find it and bring it down.",
+			"calls": ["start nova Gunboats below. They will lead us to whoever sent them.", "boss nova That airship is huge. Take out its engines first!"],
+			"script": "air:zig debut:gunboat jets naval air:split foe:gunboat:5 coins:wave jets air:swoop naval"},
+	],
+	2: [      # Port Moresby
+		{"name": "THE JUNGLE ROAD", "type": &"strike", "orders": "down:truck squads", "light": &"day",
+			"brief": "The Black Tide moves its supplies by truck. No trucks, no invasion.",
+			"calls": ["start nova Trucks on the jungle road! Stop them and take what they carry.", "50 nova Tanks behind them. Keep moving while you shoot."],
+			"script": "debut:truck air:snake convoy coins:arc jets convoy air:zig debut:tank column jets convoy air:split"},
+		{"name": "OUR PEOPLE", "type": &"rescue", "orders": "cages down:tank", "light": &"dawn",
+			"brief": "They keep the captured crews in cages by the road. Stay close to a cage and it opens.",
+			"calls": ["start nova Some of ours never came back from this road. Today they do.", "cage nova Our people are in that cage! Stay close until the ring is full.",
+				"freed nova They are free! Our boats will pick them up. Well done!"],
+			"script": "air:snake foe:tank:3 jets column air:split convoy debut:flak foe:tank:3 coins:line air:zig ground jets"},
+		{"name": "JUGGERNAUT", "type": &"showdown", "main": "boss", "orders": "down:flak", "light": &"dusk",
+			"brief": "The freed crews talk of a tank as big as a ship. It is waiting at the end of the road.",
+			"calls": ["start nova Flak on both sides of the road. Somebody is protecting something.", "boss nova A tank as big as a ship? Break the turrets, then the middle."],
+			"script": "convoy foe:flak:3 air:split column jets foe:flak:3 coins:wall ground air:zig foe:flak:2"},
+	],
+	21: [      # Emerald Island
+		{"name": "TOO QUIET", "type": &"dark", "orders": "down:gunship", "light": &"night",
+			"brief": "A hidden base with the lights off. Twice you will see only what is close to you.",
+			"calls": ["start nova A quiet green island. Too quiet. Look for the big ones with two rotors.", "dark nova They cut the lights! Watch for their tracers.",
+				"clear nova Lights are back. Good flying."],
+			"script": "air:snake jets debut:gunship air:zig @dark jets air:split foe:gunship:2 @clear coins:wave naval foe:gunship:3 @dark air:swoop jets @clear foe:gunship:2"},
+		{"name": "CAPTAIN ROOK", "type": &"ace", "orders": "ace squads", "light": &"dawn", "ace": "CAPTAIN ROOK",
+			"brief": "The hidden base belongs to their best pilot. He shows himself once. Do not let him go home.",
+			"calls": ["start nova That base has a name on it: Captain Rook, the best they have.", "ace nova There he is! Stay on him, he will not wait for you.",
+				"aced nova Rook is down! Now they have to send someone bigger.", "away nova He got away. He will remember you."],
+			"script": "air:zig jets naval air:split coins:arc jets @ace jets air:snake foe:gunship:2 air:zig naval air:swoop jets"},
+	],
+	26: [      # Sakura Castle
+		{"name": "BLOSSOM AND SMOKE", "type": &"strike", "orders": "down:flak down:tank", "light": &"day",
+			"brief": "The Black Tide is camped around an old castle. Clear the camp and leave the roofs alone.",
+			"calls": ["start nova Look at that castle! The Black Tide is camped all around it. Careful with the roofs."],
+			"script": "air:swoop foe:flak:3 column coins:arc jets foe:tank:3 air:split foe:flak:3 ground coins:wave air:zig jets column"},
+		{"name": "THE STOLEN TREASURE", "type": &"treasure", "orders": "coins combo", "light": &"dawn",
+			"brief": "They are flying the castle treasure out at dawn. Take back every coin you can.",
+			"calls": ["start nova That is four hundred years of treasure up there. Bring it home!"],
+			"script": "coins:line air:snake coins:wave jets coins:wall air:zig coins:arc convoy coins:wave air:split coins:wall jets coins:line air:swoop"},
+		{"name": "THE SIEGE ENGINE", "type": &"showdown", "main": "boss", "orders": "squads down:tank", "light": &"dusk",
+			"brief": "They want the treasure back, and they are bringing the biggest crawler ever built to the gate.",
+			"calls": ["start nova They are coming back for the castle. Hold the gate!", "boss nova That crawler is knocking at the castle gate. Stop it!",
+				"rage nova It is coming apart. Keep hitting!"],
+			"script": "column jets air:split foe:tank:3 coins:arc ground air:zig column jets foe:tank:3"},
+	],
+	12: [      # Ring of Fire
+		{"name": "FALLING FIRE", "type": &"rocks", "orders": "rocks coins", "light": &"day",
+			"brief": "The short way to Midway goes over a volcano. It is awake.",
+			"calls": ["start nova The mountain is throwing rocks at us. Throw something back!"],
+			"script": "rocks coins:line rocks air:snake rocks:big coins:arc jets rocks rocks:big coins:wave air:zig rocks:big"},
+		{"name": "THE LAVA RUN", "type": &"rush", "orders": "coins rocks", "light": &"dusk",
+			"brief": "The crater is about to blow. Two sprints at full throttle, and do not touch the rocks.",
+			"calls": ["start nova It is going to blow! When I say go, we go.", "rush nova Now! Full throttle!", "clear nova Breathe. It is not over yet."],
+			"script": "air:zig jets rocks @rush rocks coins:line rocks:big coins:wave @clear foe:gunship:2 ground @rush rocks:big coins:arc rocks coins:line @clear rocks:big air:split"},
+	],
+	3: [      # Midway
+		{"name": "THE BLOCKADE", "type": &"escort", "main": "escort", "orders": "down:torpedo_boat", "light": &"dawn",
+			"brief": "Three supply ships must cross the blockade, or the whole squadron runs dry.",
+			"calls": ["start nova The whole Black Tide is here. Our ships have to get through it.", "mission nova Three ships behind you. Keep the torpedo planes away from them!"],
+			"script": "debut:wasp jets debut:torpedo_boat flotilla air:loop coins:wave mission air:fan foe:torpedo_boat:4 jets air:loop"},
+		{"name": "THE STORM WALL", "type": &"bolts", "orders": "squads combo", "light": &"storm",
+			"brief": "They hide the flagship behind a storm. The light on the water tells you where the bolt falls.",
+			"calls": ["start nova Nobody flies through that. So nobody will expect us.", "bolts nova Lightning! See the glow, then move away from it.", "clear nova A gap in the clouds. Use it."],
+			"script": "air:fan jets @bolts air:loop naval jets coins:arc @clear flotilla air:split mix @bolts jets air:fan air:zig @clear flotilla"},
+		{"name": "THE BLACK TIDE", "type": &"showdown", "main": "boss", "orders": "down:gunship", "light": &"dusk",
+			"brief": "The flagship, at last. Something in its hold is worth more to them than the war.",
+			"calls": ["start nova The whole fleet is guarding one ship. What is in that hold?", "boss shadow Careful with my ship, little plane. It carries something precious."],
+			"script": "naval air:fan jets foe:gunship:2 flotilla coins:wall air:loop foe:gunship:2 jets flotilla"},
+	],
+	# ================= capitolo 2, Mutation: che cosa cresce sotto la nube =================
+	4: [      # Toxic Bay
+		{"name": "AFTER THE FLASH", "type": &"patrol", "orders": "down:spore coins", "light": &"day",
+			"brief": "First flight under the cloud. See what is alive down there, and come back to tell us.",
+			"calls": ["start doc The water glows and the birds have engines. Marvellous! Do be careful.", "50 doc Those had a pilot, once. Now the plane is the pilot."],
+			"script": "debut:spore air:split coins:arc air:loop debut:stinger jets coins:wave air:zig foe:stinger:4 naval air:split jets"},
+		{"name": "MAGNATOLL", "type": &"showdown", "main": "boss", "orders": "down:serpent", "light": &"night",
+			"brief": "There is an island in the bay that was not on any map yesterday.",
+			"calls": ["start doc One, two, three islands. Yesterday there were two.", "boss doc That is not an island. It is getting up!"],
+			"script": "naval debut:serpent air:split jets foe:serpent:4 coins:wall fighters air:loop foe:serpent:3 jets"},
+	],
+	5: [      # Mutant Jungle
+		{"name": "THE LAST SHIPS", "type": &"escort", "main": "escort", "orders": "down:manta", "light": &"day",
+			"brief": "Survivors have waited six months on the river. Three ships, and the jungle is hungry.",
+			"calls": ["start doc This jungle hunts back. Those wings are new. I shall name them later!", "mission nova Three ships, all survivors. Keep those torpedo planes away!"],
+			"script": "debut:manta darts air:twin jets coins:line darts mission air:swoop debut:crawler darts foe:manta:3 ground"},
+		{"name": "THE WASP QUEEN", "type": &"showdown", "main": "boss", "orders": "down:bloom", "light": &"storm",
+			"brief": "Everything with wings flies out of one nest. The doctor would like a photograph. You bring guns.",
+			"calls": ["start doc Do not fly over the flowers. They bite upwards.", "rage doc Clip her wings and she slows down. Basic zoology!"],
+			"script": "darts debut:bloom air:twin ground foe:bloom:3 coins:wave fighters foe:bloom:3 air:swoop darts"},
+	],
+	13: [      # Glacier
+		{"name": "WHITE SILENCE", "type": &"treasure", "orders": "coins rocks", "light": &"day",
+			"brief": "No spores up here: the cold keeps them out. An old gold convoy froze in this ice.",
+			"calls": ["start doc Falling ice! Cold, slippery, and full of coins."],
+			"script": "coins:wave rocks coins:line rocks:big coins:arc jets rocks coins:wall air:twin rocks:big coins:wave rocks coins:wall"},
+		{"name": "FROZEN GUNS", "type": &"jam", "orders": "down:maw combo", "light": &"dusk",
+			"brief": "It is so cold that your guns will freeze twice. Keep your missiles for then.",
+			"calls": ["start doc Forty below zero. I would not trust those guns.", "jam doc There, frozen solid! Missiles, please. And do dodge.", "clear doc Warm again! Fire at will."],
+			"script": "jets rocks debut:maw @jam darts rocks jets @clear foe:maw:1 rocks:big fighters @jam rocks darts @clear foe:maw:2 rocks:big coins:arc"},
+	],
+	22: [      # Wreck Strait
+		{"name": "THE GRAVEYARD", "type": &"dark", "orders": "squads down:submarine", "light": &"night",
+			"brief": "A strait full of sunken ships. At night somebody goes down there with tools.",
+			"calls": ["start doc So many old ships down there. Some of them are not staying down.", "dark doc I can see nothing at all. How exciting!", "clear doc Ah, moonlight."],
+			"script": "debut:hornet_mk2 air:split naval @dark air:loop jets air:zig @clear coins:line debut:submarine foe:submarine:3 @dark air:fan jets @clear foe:submarine:3 air:split"},
+		{"name": "NOT STAYING DOWN", "type": &"strike", "orders": "down:destroyer", "light": &"storm",
+			"brief": "The wrecks are sailing again, with nobody on the bridge. Send them back to the bottom.",
+			"calls": ["start doc That destroyer sank two years ago. I was there. I waved.", "60 nova No crew on deck. No one at all."],
+			"script": "debut:destroyer fleet jets foe:destroyer:2 air:loop coins:wave darts fleet subs foe:destroyer:2 air:fan fighters naval"},
+	],
+	27: [      # Black Sail Reef
+		{"name": "BLACK SAILS", "type": &"strike", "orders": "down:sloop coins", "light": &"day",
+			"brief": "Pirates have been robbing the survivors. They are still human, at least. Take it all back.",
+			"calls": ["start nova Black sails ahead! Those are people, and they should know better.", "55 nova A galleon! Stay away from its sides."],
+			"script": "debut:sloop air:snake foe:sloop:3 coins:wave corsairs air:zig jets debut:galleon foe:sloop:3 coins:wall air:split corsairs"},
+		{"name": "BUBBLES", "type": &"rescue", "orders": "cages down:tentacle", "light": &"dusk",
+			"brief": "The pirates left their prisoners on the reef and ran. From what, we are about to see.",
+			"calls": ["start nova They left the cages behind and ran. Why?", "20 doc Bubbles! Bubbles mean a tentacle. Move!", "freed nova Free! And please do not swim home."],
+			"script": "air:loop debut:tentacle jets corsairs foe:tentacle:3 air:split coins:arc tentacles air:twin foe:tentacle:3 jets corsairs tentacles:pair"},
+		{"name": "THE KRAKEN", "type": &"showdown", "main": "boss", "orders": "down:sloop", "light": &"storm",
+			"brief": "Eight arms, one beak and no manners. Even the pirates are asking for help.",
+			"calls": ["start nova The pirates are shooting at the water now. That is new.", "boss doc Eight arms, one beak and no manners. The Kraken is awake!",
+				"rage nova It is furious! Cut its arms and aim for the beak!"],
+			"script": "corsairs tentacles air:split foe:galleon:1 jets tentacles coins:wave foe:sloop:4 corsairs tentacles:pair"},
+	],
+	6: [      # Dead Fleet
+		{"name": "NO PILOT", "type": &"ace", "orders": "ace down:raptor_mk2", "light": &"dawn", "ace": "THE HOLLOW ACE",
+			"brief": "One of the rebuilt planes flies exactly like Captain Rook. There is nobody inside it.",
+			"calls": ["start doc Look at those planes: steel arms, glass eyes, no pilot. Who rebuilt them?", "ace nova I know that turn. That is Rook! But the seat is empty.",
+				"aced doc Splendid! Now I can open it and look inside.", "away doc It left in the middle of a fight. How rude."],
+			"script": "debut:raptor_mk2 jets air:twin fleet air:fan jets @ace fighters subs coins:arc foe:raptor_mk2:4 darts air:split fleet"},
+		{"name": "THE DROWNED KING", "type": &"showdown", "main": "boss", "orders": "down:destroyer down:serpent", "light": &"storm",
+			"brief": "The dead fleet has an admiral. He is made of ships, and he is coming up through the storm.",
+			"calls": ["start nova The whole dead fleet is turning towards us.", "bolts nova Lightning again! Watch the glow on the water.", "boss doc He is wearing three battleships. I count three!"],
+			"script": "fleet foe:serpent:3 air:loop fighters @bolts jets subs @clear foe:destroyer:2 coins:wall foe:serpent:3 air:twin"},
+	],
+	# ================= capitolo 3, Machines: chi dà gli ordini =================
+	7: [      # Scrap Desert
+		{"name": "THE NIGHT TRAIN", "type": &"strike", "orders": "squads down:truck", "light": &"dusk",
+			"brief": "Scrap metal goes in, new machines come out. Cut the railway that feeds the factory.",
+			"calls": ["start bolt Beep! Drones ahead. They used to be my cousins.", "18 bolt That train is full of parts. Bolt knows. Bolt was parts."],
+			"script": "debut:drone air:loop debut:train column air:dloop coins:wave convoy jets train ground air:zig convoy train"},
+		{"name": "HOLD THE AIRFIELD", "type": &"defend", "main": "defend", "orders": "down:gyro", "light": &"day",
+			"brief": "Now the machines know where we live. Our airfield has no wheels: it cannot run.",
+			"calls": ["start bolt They are coming to our house! Beep! Rude!", "mission nova Bombers! Protect the buildings with the blue bars."],
+			"script": "debut:gyro jets air:loop foe:gyro:2 ground coins:arc mission air:spiral foe:gyro:3 darts jets"},
+	],
+	23: [      # Frozen Isles
+		{"name": "COLD STEEL", "type": &"rush", "orders": "down:razor coins", "light": &"day",
+			"brief": "Their jet drones are faster than you. For two short sprints, they will not be.",
+			"calls": ["start bolt Cold metal is slow metal. Unless it is a jet. Oh no.", "rush bolt Engines to maximum! Beeeeep!", "clear bolt Engines very hot now. Nice and warm."],
+			"script": "debut:razor jets air:split @rush jets coins:line darts coins:wave @clear naval fighters air:dloop @rush darts coins:wall jets @clear fleet foe:razor:4"},
+		{"name": "HAMMERHEAD", "type": &"showdown", "main": "boss", "orders": "down:serpent", "light": &"storm",
+			"brief": "The old monsters are here too, and now they wear collars. Something big holds the leash.",
+			"calls": ["start bolt Fish with radio collars. Somebody is giving them orders.", "boss bolt Beep! Hammerhead turns slowly. Go round it!"],
+			"script": "fleet jets air:spiral foe:serpent:4 heli coins:arc darts flotilla air:dloop foe:serpent:4"},
+	],
+	8: [      # Ruined City
+		{"name": "NO SIGNAL", "type": &"dark", "orders": "down:walker squads", "light": &"night",
+			"brief": "The orders come from this city. No people, no lamps, and something walking.",
+			"calls": ["start bolt Bolt hears a voice on the radio. It says: lights off.", "dark shadow You again. My machines are learning how you fly.", "clear bolt Lights on! Bolt was not scared."],
+			"script": "debut:walker ground air:dloop @dark foe:walker:2 jets air:spiral @clear heli coins:wall foe:walker:3 air:twin @dark jets ground @clear fighters"},
+		{"name": "THE VOICE", "type": &"jam", "orders": "down:pylon combo", "light": &"dusk",
+			"brief": "The voice speaks through these towers, and it can switch your guns off. Break the towers.",
+			"calls": ["start nova They say a voice gives the orders here. No face, just a voice.", "jam shadow Your guns listen to me now. Click.", "clear bolt Bolt changed the password! Guns are ours again."],
+			"script": "debut:pylon jets foe:pylon:3 air:split @jam jets darts air:dloop @clear foe:pylon:4 coins:wave fighters @jam ground air:twin @clear heli foe:pylon:3"},
+		{"name": "ARACHNE", "type": &"showdown", "main": "boss", "orders": "down:walker", "light": &"storm",
+			"brief": "Without its towers the voice has to send somebody in person. She has eight legs.",
+			"calls": ["start shadow You broke my towers. I will send someone who enjoys her work.", "boss bolt When she plants her legs, a beam comes next. Move!"],
+			"script": "flak air:dloop heli foe:walker:3 jets coins:line ground fighters air:spiral foe:walker:3"},
+	],
+	14: [      # The Moon
+		{"name": "SEA OF DUST", "type": &"rocks", "orders": "rocks coins", "light": &"day",
+			"brief": "The signal bounces off the Moon. So that is where we go. Mind the rocks.",
+			"calls": ["start bolt The Moon! No air, big rocks, many coins. Beep!"],
+			"script": "rocks rocks:big coins:arc jets rocks air:spiral rocks:big coins:wave rocks heli rocks:big coins:wall rocks rocks:big"},
+		{"name": "MIRROR", "type": &"ace", "orders": "ace squads", "light": &"dusk", "ace": "MIRROR",
+			"brief": "It has studied every flight you ever made. Tonight it wants to show you what it learned.",
+			"calls": ["start shadow I have watched all your flights. I built something from them.", "ace bolt It flies like you! Do something you never do!",
+				"aced shadow Interesting. You still have a surprise or two.", "away shadow See? Even you cannot catch you."],
+			"script": "debut:gyro_heavy air:dloop jets fighters @ace jets air:twin foe:gyro_heavy:2 coins:line ground darts foe:gyro_heavy:2 air:spiral heli"},
+	],
+	9: [      # Machine Core
+		{"name": "THE FACTORY FLOOR", "type": &"strike", "orders": "down:foundry down:skimmer", "light": &"night",
+			"brief": "The factory builds its machines in the air. Close the flying foundries, one by one.",
+			"calls": ["start bolt This is the factory. I was born here. Please break it.", "40 bolt That one is a foundry. It makes drones while it flies!"],
+			"script": "debut:skimmer flotilla air:dloop debut:foundry jets foe:skimmer:4 air:spiral coins:wave foe:foundry:1 heli flotilla foe:foundry:2 darts air:twin"},
+		{"name": "THE OVERSEER", "type": &"showdown", "main": "boss", "orders": "cages down:pylon", "light": &"storm",
+			"brief": "People are locked in the core. The one who guards them never blinks.",
+			"calls": ["start nova There are people in there. Get them out before it falls.", "freed bolt Humans saved! Bolt is happy. Beep!", "rage shadow That one is my favourite toy. Do not scratch it."],
+			"script": "heli foe:pylon:3 fighters air:twin flotilla coins:arc foe:pylon:4 darts air:dloop fleet"},
+	],
+	# ================= capitolo 4, Invasion: Octopus e l'alveare =================
+	10: [      # Alien Shore
+		{"name": "FIRST CONTACT", "type": &"defend", "main": "defend", "orders": "squads", "light": &"dusk",
+			"brief": "Lights over the coast, very beautiful. They are flying straight to our base.",
+			"calls": ["start nova New colours on the coast. Nobody on Earth paints like that.", "mission nova Every bomber is heading for our base. Hold on!"],
+			"script": "debut:wisp jets air:dloop debut:strider ground coins:wave mission air:spiral foe:strider:3 fighters air:split darts"},
+		{"name": "THE HARVESTER", "type": &"showdown", "main": "boss", "orders": "down:obelisk", "light": &"storm",
+			"brief": "They planted stones along the shore. The stones are calling something down.",
+			"calls": ["start nova Do not wake the stones until you are ready to shoot them.", "boss nova It is pulling up the beach! Get out from under it!"],
+			"script": "debut:saucer jets debut:obelisk air:twin foe:obelisk:3 ground coins:wall fighters foe:obelisk:3 air:dloop"},
+	],
+	24: [      # Burning Reef
+		{"name": "THE LAST BOATS", "type": &"escort", "main": "escort", "orders": "down:orbiter", "light": &"day",
+			"brief": "The islands are emptying. These are the last boats, and there will be no others.",
+			"calls": ["start nova The reef is on fire and they came for the boats. Not today.", "mission nova Everyone who is left is on those boats."],
+			"script": "debut:orbiter fleet jets air:spiral foe:orbiter:2 coins:line mission flotilla foe:orbiter:3 air:dloop fighters subs"},
+		{"name": "SKY ON FIRE", "type": &"bolts", "orders": "down:saucer down:submarine", "light": &"storm",
+			"brief": "They have learned to throw the weather at us. Let the lightning hit them instead.",
+			"calls": ["start octopus Do you like my storm? I made it myself.", "bolts nova Lead them under the bolts. It burns them too!", "clear nova Quiet for a moment. Reload."],
+			"script": "jets foe:submarine:3 @bolts air:twin foe:saucer:4 @clear coins:wave foe:submarine:3 jets coins:arc @bolts foe:saucer:3 air:spiral @clear foe:submarine:3 heli"},
+	],
+	25: [      # Night Cape
+		{"name": "LIGHTS OUT", "type": &"dark", "orders": "down:lance squads", "light": &"night",
+			"brief": "The whole coast went dark at once. If it glows, it is not one of ours.",
+			"calls": ["start nova No lights tonight. If it glows, it is not one of ours.", "dark octopus I prefer you in the dark.", "clear nova Dawn is close. Keep going."],
+			"script": "debut:lance darts @dark air:spiral jets foe:lance:3 @clear naval coins:wave ground @dark darts air:twin foe:lance:4 @clear heli fighters"},
+		{"name": "THE EIGHTH HAND", "type": &"ace", "orders": "ace squads", "light": &"dusk", "ace": "THE EIGHTH HAND",
+			"brief": "Octopus has seven pilots nobody ever met, because nobody ever came back. This is the eighth.",
+			"calls": ["start octopus Meet my best hand. The other seven are busy.", "ace nova That is their ace. Bring it down and the way to the hive is open!",
+				"aced octopus No matter. I have others.", "away octopus It was bored with you."],
+			"script": "foe:strider:3 air:dloop jets foe:obelisk:3 coins:wall darts @ace fighters air:twin foe:obelisk:4 flotilla heli ground air:spiral"},
+	],
+	15: [      # Deep Space
+		{"name": "NO DOWN THERE", "type": &"rush", "orders": "rocks coins", "light": &"day",
+			"brief": "The way to the hive goes through the belt. At this speed the rocks do not move. You do.",
+			"calls": ["start nova No sea down there. No down there. Keep the big rocks off your wings.", "rush nova Everything you have, now!", "clear nova Still in one piece? Good."],
+			"script": "rocks coins:wave rocks:big @rush rocks coins:line rocks:big coins:wave @clear jets air:twin rocks:big @rush rocks:big coins:arc rocks coins:wall @clear rocks:big"},
+		{"name": "THE REAVERS", "type": &"jam", "orders": "down:reaver combo", "light": &"dusk",
+			"brief": "Their cruisers can silence every gun near them. Missiles do not listen.",
+			"calls": ["start nova Cruisers ahead. The last line before the hive.", "jam octopus Hush now, little guns.", "clear nova Guns are back! Make it count."],
+			"script": "debut:reaver jets air:spiral fighters @jam darts jets air:fan @clear foe:reaver:2 heli coins:arc @jam darts air:twin @clear foe:reaver:2 fighters"},
+	],
+	11: [      # Hive World
+		{"name": "THE CROSSING", "type": &"escort", "main": "escort", "orders": "down:reaver", "light": &"dusk",
+			"brief": "One convoy carries the only bomb that can open the hive. It has to cross their sea.",
+			"calls": ["start nova This is it, everyone. Nobody turns back tonight.", "mission nova The ships have to cross. Every one counts!"],
+			"script": "fleet jets air:twin bomber coins:wave fighters mission darts heli foe:reaver:2 air:spiral subs"},
+		{"name": "THE GAUNTLET", "type": &"gauntlet", "orders": "squads down:orbiter", "light": &"storm",
+			"brief": "Speed, lightning, darkness. Everything they ever tried on you, one last time, all together.",
+			"calls": ["start octopus Let us see what you remember.", "rush nova Go! Go! Go!", "bolts nova Lightning! Move!", "dark nova Lights out. Stay calm."],
+			"script": "fighters air:twin @rush darts coins:line jets @clear foe:orbiter:3 fleet @bolts air:spiral jets fighters @clear subs bomber @dark air:dloop foe:orbiter:3 @clear heli"},
+		{"name": "LAST STAND", "type": &"showdown", "main": "boss", "orders": "squads", "light": &"night",
+			"brief": "The hive, and the one who lives in it. After this there is only the way home.",
+			"calls": ["start nova Whatever happens, it was an honour. Now let us go and win.", "boss octopus Fifteen little planes against the sky itself. Adorable.",
+				"octopus octopus Enough! I will do this with my own eight arms."],
+			"script": "fighters fleet air:twin heli coins:wall darts bomber air:spiral fighters"},
+	],
 }
 
-## Il nome con cui un boss ritorna.
-const BOSSES: Dictionary[StringName, String] = {
-	&"zeppelin": "THE IRON WHALE", &"land_cruiser": "JUGGERNAUT", &"flagship": "THE BLACK TIDE", &"magnatoll": "MAGNATOLL", &"queen": "THE WASP QUEEN",
-	&"drowned_king": "THE DROWNED KING", &"hammerhead": "HAMMERHEAD", &"arachne": "ARACHNE", &"overseer": "THE OVERSEER", &"harvester": "THE HARVESTER", &"kraken": "THE KRAKEN",
+## I tipi di quadro: come si chiamano e che cosa ha di diverso ognuno, detto a chi sta per decollare.
+const TYPES: Dictionary[StringName, Array] = {
+	&"patrol": ["PATROL", "Fly the whole route."],
+	&"strike": ["STRIKE", "Targets on the ground and at sea."],
+	&"rescue": ["RESCUE", "Stay close to a cage to open it."],
+	&"treasure": ["TREASURE RUN", "Coins everywhere. So are they."],
+	&"escort": ["ESCORT", "Bring at least two ships home."],
+	&"defend": ["DEFENSE", "Keep at least two buildings standing."],
+	&"rocks": ["ROCK STORM", "Shoot the big ones before they reach you."],
+	&"rush": ["FULL THROTTLE", "Two sprints at almost double speed."],
+	&"dark": ["NIGHT RAID", "Twice, you only see what is near you."],
+	&"jam": ["DEAD GUNS", "Twice, your guns fall silent. Use missiles."],
+	&"bolts": ["THUNDERSTORM", "See the glow, leave before the bolt."],
+	&"ace": ["ACE HUNT", "One famous pilot. You get one chance."],
+	&"gauntlet": ["THE GAUNTLET", "Every trick, one after the other."],
+	&"showdown": ["SHOWDOWN", "Something huge at the end of the road."],
 }
 
-## Come si chiamano gli obiettivi: verbo, uno, molti.
+## Come si chiamano gli ordini: verbo, uno, molti.
 const NOUNS: Dictionary[StringName, Array] = {
 	&"squads": ["DOWN", "SQUADRON", "SQUADRONS"],
 	&"coins": ["COLLECT", "COIN", "COINS"],
-	&"any": ["DOWN", "ENEMY", "ENEMIES"],
 	&"rocks": ["BREAK", "ROCK", "ROCKS"],
 	&"combo": ["HIT", "IN A ROW", "IN A ROW"],
 	&"cages": ["FREE", "PRISONER CAGE", "PRISONER CAGES"],
 	&"escort": ["SAVE", "SHIP", "SHIPS"],
 	&"defend": ["SAVE", "BUILDING", "BUILDINGS"],
 	&"end": ["REACH", "THE END", "THE END"],
-	&"raptor": ["DOWN", "FIGHTER", "FIGHTERS"],
 	&"gunboat": ["SINK", "GUNBOAT", "GUNBOATS"],
 	&"truck": ["DESTROY", "TRUCK", "TRUCKS"],
 	&"tank": ["DESTROY", "TANK", "TANKS"],
@@ -311,13 +307,10 @@ const NOUNS: Dictionary[StringName, Array] = {
 	&"destroyer": ["SINK", "DESTROYER", "DESTROYERS"],
 	&"submarine": ["SINK", "SUBMARINE", "SUBMARINES"],
 	&"spore": ["POP", "SPORE", "SPORES"],
-	&"stinger": ["DOWN", "STINGER", "STINGERS"],
 	&"serpent": ["BEAT", "SEA SERPENT", "SEA SERPENTS"],
 	&"sloop": ["SINK", "CORSAIR", "CORSAIRS"],
-	&"galleon": ["SINK", "GALLEON", "GALLEONS"],
 	&"tentacle": ["CUT", "KRAKEN ARM", "KRAKEN ARMS"],
 	&"manta": ["DOWN", "MANTA", "MANTAS"],
-	&"crawler": ["CRACK", "CRAWLER", "CRAWLERS"],
 	&"bloom": ["BURN", "ACID BLOOM", "ACID BLOOMS"],
 	&"maw": ["DOWN", "MAW", "MAWS"],
 	&"hornet_mk2": ["SCRAP", "REBUILT HORNET", "REBUILT HORNETS"],
@@ -332,71 +325,65 @@ const NOUNS: Dictionary[StringName, Array] = {
 	&"skimmer": ["SCRAP", "SKIMMER", "SKIMMERS"],
 	&"wisp": ["CATCH", "WISP", "WISPS"],
 	&"saucer": ["DOWN", "SAUCER", "SAUCERS"],
-	&"strider": ["TOPPLE", "STRIDER", "STRIDERS"],
 	&"obelisk": ["BREAK", "OBELISK", "OBELISKS"],
 	&"orbiter": ["DOWN", "ORBITER", "ORBITERS"],
 	&"lance": ["DOWN", "LANCE", "LANCES"],
 	&"reaver": ["DOWN", "REAVER", "REAVERS"],
 }
 const KINDS: Dictionary[String, Sorties.Goal] = {
-	"squads": Sorties.Goal.SQUADS, "coins": Sorties.Goal.COINS, "any": Sorties.Goal.ANY, "rocks": Sorties.Goal.ROCKS, "combo": Sorties.Goal.COMBO,
-	"cages": Sorties.Goal.PRISONERS, "escort": Sorties.Goal.ESCORT, "defend": Sorties.Goal.DEFEND, "end": Sorties.Goal.END, "down": Sorties.Goal.DOWN,
-	"boss": Sorties.Goal.BOSS, "duel": Sorties.Goal.BOSS,
+	"squads": Sorties.Goal.SQUADS, "coins": Sorties.Goal.COINS, "rocks": Sorties.Goal.ROCKS, "combo": Sorties.Goal.COMBO, "cages": Sorties.Goal.PRISONERS,
+	"escort": Sorties.Goal.ESCORT, "defend": Sorties.Goal.DEFEND, "end": Sorties.Goal.END, "down": Sorties.Goal.DOWN, "boss": Sorties.Goal.BOSS, "ace": Sorties.Goal.ACE,
 }
 
 
-static func task(word: String, place: int) -> Sorties.Task:
+## Un ordine o l'obiettivo di un quadro, senza ancora le quantità.
+static func task(word: String, row: Dictionary, place: int) -> Sorties.Task:
 	var t := Sorties.Task.new()
-	var name := word.get_slice(":", 0)
-	t.kind = KINDS[name]
-	if t.kind == Sorties.Goal.BOSS:
-		var stage := Campaign.stage(place)
-		t.verb = "DEFEAT"
-		t.one = BOSSES[StringName(word.get_slice(":", 1))] if ":" in word else stage.boss_name
-		if stage.boss_after != &"" and not ":" in word:
+	t.kind = KINDS[word.get_slice(":", 0)]
+	match t.kind:
+		Sorties.Goal.BOSS:
+			var stage := Campaign.stage(place)
+			t.verb = "DEFEAT"
+			t.one = stage.boss_name
+			if stage.boss_after != &"":
+				t.amount = 2
+				t.one = "%s AND %s" % [stage.boss_name, stage.boss_after_name]
+			t.many = t.one
+			return t
+		Sorties.Goal.ACE:
+			t.verb = "BRING DOWN"
+			t.one = row.ace
+			t.many = t.one
+			return t
+		Sorties.Goal.PRISONERS, Sorties.Goal.ESCORT, Sorties.Goal.DEFEND:
 			t.amount = 2
-			t.one = "%s AND %s" % [stage.boss_name, stage.boss_after_name]
-		t.many = t.one
-		return t
-	t.what = StringName(word.get_slice(":", 1)) if t.kind == Sorties.Goal.DOWN else &""
-	var words := NOUNS[t.what if t.what != &"" else StringName(name)]
+		Sorties.Goal.DOWN:
+			t.what = StringName(word.get_slice(":", 1))
+	var words := NOUNS[t.what if t.what != &"" else StringName(word)]
 	t.verb = words[0]
 	t.one = words[1]
 	t.many = words[2]
-	if t.kind == Sorties.Goal.PRISONERS or t.kind == Sorties.Goal.ESCORT or t.kind == Sorties.Goal.DEFEND:
-		t.amount = 2
 	return t
 
 
-## Chi parla in volo: al primo volo di un posto chi lo racconta, all'ultimo le battute del boss.
-static func calls(id: int) -> PackedStringArray:
-	var place := Sorties.place_of(id)
-	var step := (id - 1) % Sorties.PER_PLACE
-	if step == 0:
-		return PackedStringArray(["start " + PLACES[place].start])
-	if step < Sorties.PER_PLACE - 1:
-		return PackedStringArray()
-	return PackedStringArray(Array(Campaign.stage(place).calls).filter(func(c: String) -> bool: return c.get_slice(" ", 0) in ["boss", "rage", "octopus"]))
-
-
-## La missione di un volo: una decina di secondi per scaldarsi, poi gli alleati, con assalti più fitti man mano che si va avanti.
-static func set_mission(c: StageData, kind: MissionData.Kind) -> void:
+## Gli alleati di un quadro: arrivano a metà strada, dopo le azioni scritte prima di `mission`. Gli assalti crescono con il grado.
+## `road` è la strada del copione senza la missione; `before` la parte che viene prima.
+static func set_mission(c: StageData, kind: MissionData.Kind, road: float, before: float) -> void:
 	var m := MissionData.new()
-	var few := 1 + c.rank / 5
-	var some := 1 + (c.rank + 3) / 4
+	var few := 1 + c.level() / 5
+	var some := 1 + (c.level() + 3) / 4
 	m.kind = kind
 	if kind == MissionData.Kind.ESCORT:
 		m.title = "ESCORT THE CONVOY"
 		m.speed = 30.0
-		m.length = m.speed * 36.0
+		m.length = m.speed * 42.0
 		m.raids = "torpedo:%d mini torpedo:%d bomb:%d torpedo:%d jets torpedo:%d" % [few, few, few, some, some]
 	else:
 		m.title = "DEFEND THE BASE"
 		m.speed = 24.0
-		m.length = m.speed * 40.0
-		m.raids = "bomb:%d bomb:%d mini %s bomb:%d jets bomb:%d" % [few, some, "heavy:%d" % few if c.rank >= 6 else "bomb:%d" % few, some, some + 1]
-	var warm := Campaign.speed_min(c.rank) * 10.0
-	m.start = c.start + warm
+		m.length = m.speed * 44.0
+		m.raids = "bomb:%d bomb:%d mini %s bomb:%d jets bomb:%d" % [few, some, "heavy:%d" % few if c.level() >= 6 else "bomb:%d" % few, some, some + 1]
+	m.start = c.start + road * before
 	c.mission = m
-	c.road = warm + m.length + 60.0
-	c.seconds = 10.0 + m.length / m.speed
+	c.road = road + m.length
+	c.seconds += m.length / m.speed

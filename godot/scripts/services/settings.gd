@@ -5,6 +5,8 @@ extends Node
 signal changed(key: StringName)
 
 const PATH := "user://settings.cfg"
+const SENSITIVITY_MIN := 0.5
+const SENSITIVITY_MAX := 2.0
 enum Quality { AUTO, LOW, MEDIUM, HIGH, ULTRA }
 
 var quality: int = Quality.AUTO: set = _set_quality
@@ -14,19 +16,17 @@ var screen_shake := 1.0: set = _set_screen_shake
 var reduced_flashes := false: set = _set_reduced_flashes
 ## Meno movimenti di camera e di interfaccia.
 var reduced_motion := false: set = _set_reduced_motion
-## Quanto si sposta l'aereo rispetto al dito.
-var touch_sensitivity := 1.0: set = _set_touch_sensitivity
+## Quanto si sposta l'aereo rispetto a ciò che fa la mano: vale per dito, mouse, touchpad, levetta e tasti. La applica PlayerInput.
+var sensitivity := 1.0: set = _set_sensitivity
 ## Scambia di lato i pulsanti di bombe e missili.
 var left_handed := false: set = _set_left_handed
 var haptics := true: set = _set_haptics
 var fullscreen := false: set = _set_fullscreen
 var show_fps := false: set = _set_show_fps
-## Modo di prova: ogni missione e ogni quadro si possono volare, e finché è acceso i progressi non si scrivono (vedi Profile).
-var unlock_all := false: set = _set_unlock_all
 ## Gradino di alleggerimento trovato dalla qualità automatica (0 nessuno). Lo scrive AutoQuality.
 var auto_level := 0: set = _set_auto_level
 
-const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"touch_sensitivity", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"unlock_all", &"auto_level"]
+const _KEYS: Array[StringName] = [&"quality", &"screen_shake", &"reduced_flashes", &"reduced_motion", &"sensitivity", &"left_handed", &"haptics", &"fullscreen", &"show_fps", &"auto_level"]
 var _loading := false
 
 
@@ -64,11 +64,6 @@ func _commit(key: StringName) -> void:
 	cfg.save(PATH)
 
 
-func _set_unlock_all(v: bool) -> void:
-	unlock_all = v
-	_commit(&"unlock_all")
-
-
 func _set_quality(v: int) -> void:
 	# Rimettere «Auto» riparte da capo: il dispositivo potrebbe essere stato solo occupato.
 	if v == Quality.AUTO and quality != Quality.AUTO:
@@ -92,9 +87,9 @@ func _set_reduced_motion(v: bool) -> void:
 	_commit(&"reduced_motion")
 
 
-func _set_touch_sensitivity(v: float) -> void:
-	touch_sensitivity = clampf(v, 0.6, 2.0)
-	_commit(&"touch_sensitivity")
+func _set_sensitivity(v: float) -> void:
+	sensitivity = clampf(v, SENSITIVITY_MIN, SENSITIVITY_MAX)
+	_commit(&"sensitivity")
 
 
 func _set_left_handed(v: bool) -> void:

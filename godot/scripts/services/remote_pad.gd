@@ -1,6 +1,6 @@
 class_name RemotePad
 extends Node
-## Il telefono del secondo giocatore, visto dal gioco (in prova). La pagina (platforms/web/due.js) tiene il collegamento;
+## Il telefono del secondo giocatore, visto dal gioco. La pagina (platforms/web/due.js) tiene il collegamento;
 ## qui si legge soltanto la sua levetta: una stringa "x,y" tra -1 e 1, vuota quando non c'è nessuno.
 
 ## Chi dà la stringa: () -> String. Sul web è la pagina; nelle prove lo mette la prova.
@@ -26,4 +26,5 @@ func feed(sim: Sim) -> void:
 		return
 	if sim.mate == null:
 		Wingman.join(sim)
-	sim.mate_axis = Vector2(parts[0], parts[1])
+	# La sensibilità vale per ogni comando, anche per la levetta dell'amico.
+	sim.mate_axis = Vector2(parts[0], parts[1]) * Settings.sensitivity

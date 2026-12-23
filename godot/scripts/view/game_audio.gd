@@ -94,6 +94,10 @@ func bind(s: Sim) -> void:
 	s.bomb_dropped.connect(func(_at: Vector2) -> void: Audio.suona(&"bomba_giocatore"))
 	s.missiles_launched.connect(func() -> void: Audio.suona(&"arma_missili", _me()))
 	s.weapon_empty.connect(func() -> void: Audio.suona(&"ui_errore"))
+	s.twist_changed.connect(_on_twist)
+	s.lightning_fell.connect(func(x: float) -> void: Audio.suona(&"tuono", Vector2(x, 200.0)))
+	s.order_done.connect(func() -> void: Audio.suona(&"squadriglia"))
+	s.ace_arrived.connect(func(_e: Enemy) -> void: Audio.suona(&"sirena_allarme"))
 	s.finished.connect(func(_won: bool) -> void: _stop_engines(1.5))
 	s.enemy_added.connect(_on_enemy_added)
 	s.mission_started.connect(func(_m: Mission) -> void: Audio.suona(&"ui_radio_apri"))
@@ -117,7 +121,7 @@ func update(_delta: float) -> void:
 	if sim == null:
 		return
 	var lean := absf(sim.player.bank)
-	Audio.regola_ciclo(&"motore", 1.0, 0.96 + 0.1 * lean + 0.06 * sim.intensity)
+	Audio.regola_ciclo(&"motore", 1.0, 0.96 + 0.03 * lean + 0.04 * sim.intensity)      # poco: di più è un motore che sgasa
 	Audio.regola_ciclo(&"nemici", _enemy_engines(), 0.94 + 0.1 * sim.intensity)
 	if sim.boss != null and not _boss_music and sim.boss.t >= BOSS_MUSIC_AT:
 		_boss_music = true
@@ -234,6 +238,12 @@ func _on_phase(p: Sim.Phase) -> void:
 				Audio.musica(&"sconfitta", &"subito")
 			else:
 				Audio.musica(&"vittoria", &"subito")
+
+
+## Una regola cambia: i cannoni che si inceppano fanno il rumore di un'arma vuota, le altre svolte quello della radio che si apre.
+func _on_twist(kind: StringName) -> void:
+	if kind != &"":
+		Audio.suona(&"ui_errore" if kind == Twist.JAM else &"ui_radio_apri")
 
 
 func _stop_engines(fade: float) -> void:

@@ -1,0 +1,10 @@
+/* Il secondo giocatore: il pulsante «2P» del menu e della pausa, e il suo riquadro (platforms/web/due.js). */
+#due-chip, #due-card { position: fixed; z-index: 30; font-family: system-ui, sans-serif; color: #f3e9cf; background: rgba(10, 24, 38, 0.92); border: 2px solid #b8934a; touch-action: manipulation; }
+#due-chip { left: calc(env(safe-area-inset-left) + 6px); top: 42%; width: 46px; height: 46px; border-radius: 23px; font-weight: 800; font-size: 16px; cursor: pointer; }
+#due-chip.on { border-color: #8dffb0; color: #8dffb0; }
+#due-card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(330px, 90vw); padding: 16px 18px; border-radius: 14px; text-align: center; }
+#due-card h2 { margin: 0 0 8px; font-size: 20px; letter-spacing: 3px; }
+#due-card p { margin: 8px 0; font-size: 15px; line-height: 1.4; }
+#due-card strong { display: block; margin: 6px 0; font-size: 40px; letter-spacing: 10px; color: #ffd84a; }
+#due-card button, #due-card a { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 0; padding: 12px; font: 700 15px system-ui, sans-serif; color: #f3e9cf; background: #1d3548; border: 1px solid #b8934a; border-radius: 8px; text-decoration: none; cursor: pointer; }
+#due-chip[hidden], #due-card[hidden], #due-card [hidden] { display: none; }

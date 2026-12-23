@@ -1,5 +1,5 @@
 extends SceneTree
-## Il secondo giocatore (in prova): entra, vola, spara, ha le sue vite, esce; senza di lui la partita non cambia.
+## Il secondo giocatore: entra, vola, spara, ha le sue vite, esce; senza di lui la partita non cambia.
 ## godot --headless --path . --script res://tests/collaudo/prova_due.gd   (pochi secondi)
 
 const DT := 1.0 / 60.0
@@ -13,19 +13,28 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var s := _sim()
-	var pad := RemotePad.new()
+	# Caricato qui e non per nome: usa gli autoload, che in uno script di prova arrivano dopo.
+	var pad: Node = load("res://scripts/services/remote_pad.gd").new()
 	var says := [""]
 	pad.source = func() -> String: return says[0]
 	pad.feed(s)
 	_check(s.mate == null, "senza telefono si vola da soli")
+	_check(not s.had_mate, "un volo da soli resta un volo da soli")
 	says[0] = "1,0"
 	pad.feed(s)
+	_check(s.had_mate, "il volo in due si ricorda: non va in classifica")
 	_check(s.mate != null and s.mate_lives == Wingman.LIVES, "il telefono collegato fa entrare il secondo aereo")
 	var x := s.mate.x
 	var x1 := s.player.x
 	for i in 15:
 		s.step(DT)
 	_check(s.mate.x > x + 20.0 and is_equal_approx(s.player.x, x1), "la sua levetta muove il suo aereo e non il primo")
+	# Da fermo: in volo l'aereo è più veloce dei comandi di una volta e si allontana dai suoi colpi.
+	says[0] = "0,0"
+	pad.feed(s)
+	s.player_shots.clear()
+	for i in 15:
+		s.step(DT)
 	var mine := s.player_shots.filter(func(b: Shot) -> bool: return absf(b.x - s.mate.x) < 30.0).size()
 	_check(mine > 0, "spara da solo")
 	var lives := s.lives

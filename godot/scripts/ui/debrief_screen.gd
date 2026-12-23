@@ -139,7 +139,7 @@ func _build_menu(stage: StageData) -> void:
 	var r := row(18)
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": 1 if _won else int(args.stage), "retry": not _won, "boss": args.boss}))
 	r.add_child(_shop)
-	r.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
+	r.add_child(UiButton.create("CHAPTERS", ui.open.bind(&"campaign")))
 	if _won:
 		r.add_child(UiButton.create("CREDITS", ui.open.bind(&"credits")))
 	else:

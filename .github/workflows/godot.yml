@@ -69,6 +69,13 @@ jobs:
           grep -q "TUTTO BENE" /tmp/voci.txt
           # una prova che si interrompe per un errore di script non conta come superata
           if grep "SCRIPT ERROR" /tmp/voci.txt; then exit 1; fi
+      - name: Prova i comandi (l'aereo segue la mano) e l'effetto di ogni impostazione
+        run: |
+          for prova in comandi impostazioni; do
+            timeout 200 "$GODOT" --headless --audio-driver Dummy --path godot --fixed-fps 60 --script "res://tests/ui/prova_$prova.gd" 2>&1 | tee "/tmp/$prova.txt" | tail -60
+            grep -q "TUTTO BENE" "/tmp/$prova.txt"
+            if grep "SCRIPT ERROR" "/tmp/$prova.txt"; then exit 1; fi
+          done
       - name: Prova la vibrazione
         run: timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_vibrazione.gd
       - name: Prova copioni, scenari ed effetti
@@ -91,7 +98,9 @@ jobs:
           timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
           timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
           timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_versi.gd
+          timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_motore.gd
           python3 godot/tests/audio/controlla_crediti.py
+          python3 godot/tests/platforms/controlla_differenze.py
       - name: Prova ogni quadro con i soli pacchi della versione web
         run: godot/tests/platforms/prova_pacchi.sh
       - name: Immagini già alleggerite
@@ -110,6 +119,9 @@ jobs:
           npm install --prefix /tmp/playwright --no-audit --no-fund playwright@1.63.0
           /tmp/playwright/node_modules/.bin/playwright install --with-deps chromium
           NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_suono.cjs "$GITHUB_WORKSPACE/gioco-web"
+
+      - name: Prova che un telefono con la versione vecchia prenda da solo quella nuova
+        run: NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_aggiornamento.cjs "$GITHUB_WORKSPACE/gioco-web"
 
       - name: Controlla i Secrets e la cartella sul server
         id: dove
@@ -163,6 +175,9 @@ jobs:
           LETTA=$(curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}versione.txt" | tr -d '\r\n ')
           ATTESA=$(git rev-parse HEAD)
           [ "$LETTA" = "$ATTESA" ] || { echo "::error::Sul server c'è la versione «$LETTA», attesa $ATTESA"; exit 1; }
+          # anche la pagina, che dice al telefono quali pezzi prendere, deve essere quella appena costruita
+          curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}index.html" -o /tmp/pagina-sul-server.html
+          cmp gioco-web/index.html /tmp/pagina-sul-server.html || { echo "::error::Sul server c'è una pagina del gioco diversa da quella costruita"; exit 1; }
           # il gioco resta dietro l'accesso: senza sessione il sito non deve aprirlo
           CODICE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://www.tornil.it/apps/aurora-squadron-2d/gioco/)
           echo "Versione sul server: $LETTA. Gioco senza sessione: HTTP $CODICE."

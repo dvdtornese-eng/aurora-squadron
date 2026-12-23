@@ -8,7 +8,8 @@ signal run_preparing
 ## Una partita nuova è pronta: `sim` è già quella nuova.
 signal run_started
 ## Partita finita: { score, distance, gun, stage, pilot, combo, coins, mode, boss, won, record }; `boss` è vero se si può ripartire da lì.
-## Dalle ondate arrivano anche wave e kills; da un volo della campagna lunga sortie, stars, new_stars, short, close e stage_points.
+## Dalle ondate arrivano anche wave e kills; da un quadro della campagna sortie, stars, new_stars, marks (le tre stelle), orders (com'è andato
+## ogni ordine), hits, short (perché è perso), close e stage_points.
 signal run_ended(run: Dictionary)
 ## Tra un capitolo e l'altro c'è una storia da leggere (`Campaign.story`): chi la mostra chiama `end_story` quando ha finito.
 signal story_began(pages: Array[Dictionary])
@@ -49,7 +50,7 @@ func start(stage: int = 1) -> void:
 
 
 func start_sortie(id: int) -> void:
-	_begin(Sorties.place_of(id), {}, id == 1 and not Profile.tutorial_done, id)
+	_begin(Sorties.place_of(id), {}, id == Sorties.first() and not Profile.tutorial_done, id)
 
 
 ## Primo quadro con l'addestramento, anche per chi l'ha già fatto.
@@ -140,6 +141,7 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done, s
 		sim.start_survival()
 		sim.survival.wave_cleared.connect(_on_wave_cleared)
 	elif sortie > 0:
+		sim.pace = Profile.pace_offset()
 		sim.start_sortie(sortie, training)
 	else:
 		sim.start(stage, ck, training)
@@ -215,7 +217,7 @@ func _record(won: bool) -> void:
 	last_run = {
 		"score": sim.score, "distance": sim.total_distance(), "gun": sim.gun_level(), "stage": sim.stage.number,
 		"pilot": String(sim.pilot.id), "combo": sim.best_combo, "coins": sim.coin_count, "won": won,
-		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"),
+		"mode": String(sim.flown_on), "boss": not won and sim.checkpoint.has("boss"), "duo": sim.had_mate,
 		"grade_up": Profile.grade() if Profile.grade() > _grade_before else 0,
 	}
 	if sim.survival != null:      # primato a parte: né nel registro della campagna né nella classifica del sito
@@ -226,10 +228,12 @@ func _record(won: bool) -> void:
 		var stars := sim.sortie.stars(sim)
 		var points := roundi(sim.sortie.worth(sim))
 		var flown := Profile.missions_cleared()
-		last_run.merge({"sortie": sim.sortie.id, "stars": stars, "short": sim.sortie.missing(), "close": sim.sortie.is_close(), "stage_points": points,
-			"boss": false, "record": won and points > Profile.sortie_best.get(sim.sortie.id, 0), "new_stars": Profile.record_sortie(sim.sortie.id, stars, points)}, true)
+		Profile.learn_pace(Sorties.number(sim.sortie.id), won, Pacer.read(won, sim.hits, sim.pilot.armor, sim.progress()))      # si salva con il quadro
+		last_run.merge({"sortie": sim.sortie.id, "stars": stars, "marks": sim.sortie.marks(sim), "hits": sim.hits, "stage_points": points,
+			"orders": sim.sortie.goal.orders.map(func(t: Sorties.Task) -> Dictionary: return {"text": t.result(), "done": t.left() == 0}),
+			"short": "" if won else sim.sortie.why_lost(), "close": sim.sortie.is_close(sim), "boss": false, "record": won and points > Profile.sortie_best.get(sim.sortie.id, 0), "new_stars": Profile.record_sortie(sim.sortie.id, stars, points)}, true)
 		# L'aereo conquistato proprio con questo volo.
-		var wings := Garage.unlocked_by(Profile.missions_cleared()) if Profile.missions_cleared() > flown and not Profile.fleet_all else &""
+		var wings := Garage.unlocked_by(Profile.missions_cleared()) if Profile.missions_cleared() > flown and not Profile.fleet_all and not Profile.everything_open else &""
 		last_run.wings = String(wings)
 		return
 	last_run.record = Profile.record_run(last_run, _log_line)

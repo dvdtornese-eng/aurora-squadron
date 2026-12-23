@@ -206,6 +206,45 @@
 		return;
 	}
 
+	// ---- versione ----
+	// Il telefono può tenere viva per ore la pagina aperta la mattina, o riaprirla dalla sua memoria senza chiedere al sito:
+	// chi gioca vedrebbe il gioco di prima. All'avvio, ogni volta che si torna al gioco e quando dopo un volo si torna al menu
+	// (chi gioca sul televisore non esce mai dalla pagina) si chiede al sito quale versione c'è; se è cambiata, appena non si
+	// sta volando (lo dice scripts/services/web_page.gd) la pagina si ricarica da sola. I salvataggi stanno nel telefono e restano.
+	let newer = '';
+	let playing = false;
+	function update() {
+		if (!newer || playing || document.hidden) return;
+		// Una sola volta per versione: se anche dopo il ricarico la pagina è quella di prima, non si gira in tondo.
+		try {
+			if (sessionStorage.getItem('aurora-versione') === newer) return;
+			sessionStorage.setItem('aurora-versione', newer);
+		} catch (e) { return; }
+		location.reload();
+	}
+	async function lookForNewer() {
+		try {
+			const answer = await plainFetch(location.pathname, { cache: 'no-store' });
+			// Con l'accesso scaduto arriva un'altra pagina, senza configurazione: non si tocca niente.
+			const found = answer.ok && /id="config">(.*?)<\/script>/s.exec(await answer.text());
+			const version = found && JSON.parse(found[1]).version;
+			if (version) newer = version === config.version ? '' : version;
+		} catch (e) { /* senza linea: si riprova al prossimo ritorno */ }
+		update();
+	}
+	window.auroraVersion = {
+		label: () => config.version || '',
+		busy(value) {
+			const landed = playing && !value;
+			playing = value;
+			if (landed) lookForNewer(); else update();
+		},
+		isBusy: () => playing,
+	};
+	document.addEventListener('visibilitychange', () => { if (!document.hidden) lookForNewer(); });
+	window.addEventListener('pageshow', (event) => { if (event.persisted) lookForNewer(); });
+	lookForNewer();
+
 	const engine = new Engine(config);
 
 	// ---- pacchi che arrivano a gioco avviato: li apre scripts/services/extra_pack.gd ----

@@ -224,7 +224,7 @@ func _grid(slot: StringName) -> void:
 		var c := Chip.new()
 		c.words = entry[1]
 		c.need = entry[2]
-		c.locked = c.need > Profile.grade()
+		c.locked = not Profile.allows(c.need)
 		if entry.size() > 3:
 			c.swatch = entry[3]
 		c.pressed.connect(_pick.bind(slot, StringName(entry[0])))
@@ -236,7 +236,7 @@ func _tune_row(t: Array) -> TuneRow:
 	var id: StringName = t[0]
 	var out := TuneRow.new()
 	out.add_theme_constant_override(&"separation", 6)
-	var locked: bool = int(t[1]) > Profile.grade()
+	var locked: bool = not Profile.allows(int(t[1]))
 	out.title = label("%s:  − %s  /  + %s%s" % [String(id).to_upper(), t[2], t[3], "  (GRADE %d)" % t[1] if locked else ""], &"SmallLabel",
 			HORIZONTAL_ALIGNMENT_CENTER)
 	out.add_child(out.title)

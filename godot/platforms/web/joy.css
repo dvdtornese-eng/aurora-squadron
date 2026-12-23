@@ -3,9 +3,13 @@ html, body { height: 100%; overflow: hidden; touch-action: none; overscroll-beha
 body { background: #07131f; color: #f3e9cf; font-family: system-ui, sans-serif; text-align: center; }
 header { padding: calc(env(safe-area-inset-top) + 24px) 16px 0; }
 h1 { font-size: 30px; letter-spacing: 6px; color: #ffb86b; }
-#status { margin-top: 10px; font-size: 18px; }
+#status { margin-top: 10px; font-size: 18px; line-height: 1.4; }
 #status.on { color: #8dffb0; }
+#enter { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 32px 24px; }
+#code { width: 220px; padding: 10px; font-size: 38px; letter-spacing: 10px; text-align: center; text-transform: uppercase; color: #ffd84a; background: #10283a; border: 2px solid #b8934a; border-radius: 10px; user-select: text; -webkit-user-select: text; }
+button { width: 220px; padding: 14px; font-size: 20px; font-weight: 800; color: #07131f; background: #ffd84a; border: 0; border-radius: 10px; }
+a { color: #9fb8c9; font-size: 16px; padding: 8px; }
 #hint { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 40px); left: 0; right: 0; padding: 0 24px; opacity: 0.7; font-size: 16px; line-height: 1.5; }
 #base { position: fixed; width: 150px; height: 150px; margin: -75px 0 0 -75px; border: 3px solid #b8934a; border-radius: 50%; background: rgba(184, 147, 74, 0.12); pointer-events: none; }
-#base[hidden] { display: none; }
 #knob { position: absolute; left: 41px; top: 41px; width: 62px; height: 62px; border-radius: 50%; background: #ffd84a; }
+[hidden] { display: none !important; }

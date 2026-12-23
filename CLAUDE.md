@@ -8,6 +8,12 @@ Repository **pubblico**: niente password, chiavi, certificati, indirizzi privati
   gioco, regole di sicurezza della pagina), la copertina e il passaggio `apps/aurora-squadron-2d/`, il cancello `server/gate.php` e, per la vecchia
   edizione, i trofei. Le copie dei sorgenti che si trovano ancora in tornil sono ferme: non si modificano e non si pubblicano.
 
+## La squadra
+Ogni lavoro sul gioco segue il giro di `godot/docs/SQUADRA.md`: scheda, lavoro, collaudo, pubblicazione, consegna. Davide ha chiesto agenti fissi:
+la sessione fa il direttore e si serve di quelli di `.claude/agents/` (`aurora-autore`, `aurora-programmatore`, `aurora-grafico`, `aurora-fonico`,
+`aurora-collaudatore`), solo dei ruoli che servono. A Davide si dice «fatto» dopo che `godot/tools/pubblicata.sh` ha risposto «ONLINE», con la
+sigla della versione, che è la stessa su computer e iPhone.
+
 ## Superpowers
 Le skill di Superpowers (`.claude/skills/`; origine e aggiornamento in `.claude/superpowers/LEGGIMI.md`) valgono in ogni sessione su questo
 repository. Prima di iniziare un lavoro si carica con lo strumento Skill quella adatta. Un subagente con un compito già assegnato salta questo passo.
