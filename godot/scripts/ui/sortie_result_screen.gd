@@ -111,7 +111,12 @@ func _build_menu() -> void:
 		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(Sorties.after(args.sortie)), true, &"", 166)
 		_main.two_lines("NEXT MISSION", Sorties.goal(Sorties.after(args.sortie)).name)
 	_main.sound = &"ui_avvia"
-	_menu.add_child(_main)
+	var fly := row(18)
+	fly.add_child(fly_beside(args.sortie, -1, 166))
+	fly.add_child(_main)
+	if not args.won:      # vinto, avanti ci porta già il pulsante grande
+		fly.add_child(fly_beside(args.sortie, 1, 166))
+	_menu.add_child(fly)
 	var r := row(18)
 	if args.won:
 		r.add_child(UiButton.create("FLY AGAIN", again))

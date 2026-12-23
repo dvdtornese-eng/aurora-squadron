@@ -10,7 +10,7 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 | Base di ogni schermata | `scripts/ui/ui_screen.gd` |
 | Schermate | `scripts/ui/*_screen.gd`, `main_menu.gd`, scene in `scenes/menus/` |
 | Pagina della modalità zombie (vedi `ZOMBIE.md`) | `scripts/ui/survival_screen.gd` |
-| Campagna lunga: mappa che sale e risultato (vedi `SORTITE.md`) | `scripts/ui/sorties_screen.gd`, `sortie_map.gd`, `sortie_result_screen.gd` |
+| Campagna: i quadri dentro l'illustrazione del capitolo, e il risultato (vedi `SORTITE.md`) | `scripts/ui/sorties_screen.gd`, `sortie_trail.gd`, `sortie_result_screen.gd` |
 | Scelta della difficoltà e il pulsante che la apre (menu, rapporto) | `scripts/ui/difficulty_screen.gd`, `mode_button.gd` |
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd` |

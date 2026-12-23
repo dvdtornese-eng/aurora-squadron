@@ -6,7 +6,7 @@ che però abbiano un loro significato nel gioco e nella storia», «non è detto
 delicato» deciso da un algoritmo «autonomo per il gioco». I quadri che finiscono appena cominciati «non hanno molto senso».
 
 Nel codice un quadro si chiama ancora `sortie`; chi gioca legge **MISSION**. Nel menu i modi sono **CAMPAIGN** e **ZOMBIE**; la campagna a capitoli si
-apre da dentro CAMPAIGN, pulsante **CHAPTERS**.
+apre da dentro CAMPAIGN, pulsante **NON-STOP**.
 
 ## Come si gioca
 - **50 quadri in 22 posti**, due o tre per posto, ognuno di due minuti e mezzo circa. Ogni quadro ha un nome, un tipo e un pezzo di storia; quelli
@@ -55,8 +55,8 @@ Le riserve (`Screenplay`, azione `reserve`) sono sempre le stesse e non contano 
 | Ordine dei posti | `places` nelle schede di `data/chapters/` |
 | Le luci: alba, giorno, tramonto, notte, tempesta | `scripts/environments/scenery_light.gd` |
 | Salvataggio | `Profile.sortie_stars` e `sortie_best`, con chiave il numero del quadro |
-| Mappa, risultato, contatori in volo | `scripts/ui/sorties_screen.gd` e `sortie_map.gd`, `sortie_result_screen.gd`, `hud/hud_sortie.gd` |
-| I quadretti della mappa | `assets/ui/saga/`, fotografati dal terreno vero con `tools/mappa_luoghi.gd` |
+| Scelta del quadro, risultato, contatori in volo | `scripts/ui/sorties_screen.gd` e `sortie_trail.gd`, `sortie_result_screen.gd`, `hud/hud_sortie.gd` |
+| I luoghi dall'alto, per le scene fra un posto e l'altro | `assets/ui/saga/`, fotografati dal terreno vero con `tools/mappa_luoghi.gd` |
 
 ## Scrivere un quadro
 Il numero è **posto × 10 + posizione nella lista** (21, 22, 23) ed è la chiave dei salvataggi: un quadro nuovo va in coda al suo posto. La posizione
@@ -81,7 +81,16 @@ Un **posto** nuovo vuole anche la sua scena (`docs/CAMPAGNA.md`, «Le scene»), 
 Il giocatore simulato schiva e mira in modo regolare: serve a mettere i quadri in fila e a scoprire gli scalini, non a sapere se ci si diverte. Il
 giudizio è di chi gioca; il passo serve proprio a correggere la differenza.
 
+## La schermata della campagna
+Davide ha voluto un'illustrazione a tutto schermo con i quadri in diagonale, non una mappa che sale. `SortieTrail` divide ogni capitolo in **scene**:
+posti vicini, al massimo cinque quadri (`PAGES`). Ogni scena è un'inquadratura della stessa illustrazione (`LOOKS_TALL` per il telefono dritto,
+`LOOKS_WIDE` per gli schermi larghi): passando da un quadro all'altro l'immagine si sposta e rimbalza, a fine scena scivola nella prossima, a fine
+capitolo cambia. Avanti e indietro: frecce accanto a LAUNCH, sinistra e destra con LAUNCH scelto, L1 e R1, Pag su e Pag giù, strisciata, rotella, i
+numeri romani per i capitoli. In pausa e nel risultato le stesse frecce fanno partire subito il quadro prima o quello dopo. Un posto in più entra da solo in una
+scena; se un capitolo passa da tre scene a quattro serve una quarta inquadratura, altrimenti si ripete l'ultima.
+
 ## Il web
-La mappa e i posti del capitolo 1 stanno nel pacco `saga`, che arriva subito dopo quello del menu; gli altri nei pacchi dei capitoli. I quadri del
+L'illustrazione del capitolo 1 sta nel pacco `saga`, che arriva subito dopo quello del menu; le altre in `charts`, e finché non arrivano si vede il
+cielo del menu. I luoghi dall'alto (`assets/ui/saga/place_NN`), usati dalle scene, stanno nei pacchi dei loro capitoli. I quadri del
 primo posto partono prima che `chapter_1` arrivi: quello che usano sta nel pacco comune. `tests/platforms/prova_pacchi.sh` vola tutti i quadri con i
 soli pacchi del loro capitolo.
