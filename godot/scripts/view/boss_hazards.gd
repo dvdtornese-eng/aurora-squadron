@@ -98,19 +98,26 @@ func _draw_under() -> void:
 	if _boss == null:
 		return
 	var glow := BossArt.glow()
-	for z in _boss.zones:
-		if z.delay > 0.0 or z.warn <= 0.0:
-			continue
+	var falling := _boss.zones.filter(func(z: Boss.Zone) -> bool: return z.delay <= 0.0 and z.warn > 0.0)
+	# Un giro per ogni tipo di segno, non per ogni bomba: quelli uguali, in fila, costano un disegno solo.
+	# la conca di pericolo: si scurisce e si arrossa mentre la bomba scende
+	for z: Boss.Zone in falling:
 		var k := _flight(z)
 		var beat := 1.0 if Settings.reduced_flashes else 0.8 + 0.2 * sin(_t * (9.0 + 14.0 * k))
-		# la conca di pericolo: si scurisce e si arrossa mentre la bomba scende
 		_blot(under, glow, z.at, z.r * 1.7, Color(0.12, 0.0, 0.0, 0.25 + 0.3 * k))
 		_blot(under, glow, z.at, z.r * 1.35, Color(DANGER, (0.2 + 0.4 * k) * beat))
-		under.draw_circle(z.at, z.r * k, Color(DANGER, 0.16))
-		# orlo in rilievo: ombra sotto, filo chiaro sopra
-		under.draw_arc(z.at + Vector2(1.0, 1.8), z.r, 0.0, TAU, 40, Color(0.1, 0.0, 0.0, 0.55), 3.2, true)
-		under.draw_arc(z.at, z.r, 0.0, TAU, 40, Color(1.0, 0.34, 0.2, 0.55 + 0.45 * k), 2.2, true)
-		under.draw_arc(z.at, z.r - 1.8, PI * 0.9, PI * 1.75, 20, Color(1.0, 0.85, 0.6, 0.7), 0.9, true)
+	for z: Boss.Zone in falling:
+		Stamps.disc(under, z.at, z.r * _flight(z), Color(DANGER, 0.16))
+	# orlo in rilievo: ombra sotto, filo chiaro sopra
+	for z: Boss.Zone in falling:
+		Stamps.ring(under, z.at + Vector2(1.0, 1.8), z.r, Color(0.1, 0.0, 0.0, 0.55), 3.2)
+	for z: Boss.Zone in falling:
+		Stamps.ring(under, z.at, z.r, Color(1.0, 0.34, 0.2, 0.55 + 0.45 * _flight(z)), 2.2)
+	for z: Boss.Zone in falling:
+		Stamps.glint(under, z.at, z.r - 1.8, Color(1.0, 0.85, 0.6, 0.7), 0.9)
+	var arrows := Shapes.new()
+	for z: Boss.Zone in falling:
+		var k := _flight(z)
 		var close := lerpf(z.r * 1.65, z.r, k)
 		var turn := 0.0 if Settings.reduced_motion else _t * 1.6
 		for i in 4:
@@ -118,13 +125,14 @@ func _draw_under() -> void:
 			var side := d.orthogonal() * 4.0
 			var tip := z.at + d * (close - 7.0)
 			var wing := z.at + d * (close + 2.0)
-			under.draw_colored_polygon(PackedVector2Array([tip + Vector2(1.0, 1.8), wing + side + Vector2(1.0, 1.8), wing - side + Vector2(1.0, 1.8)]), Color(0.12, 0.02, 0.0, 0.5))
-			under.draw_colored_polygon(PackedVector2Array([tip, wing + side, wing]), Color(1.0, 0.88, 0.42, 0.4 + 0.55 * k))
-			under.draw_colored_polygon(PackedVector2Array([tip, wing, wing - side]), Color(0.9, 0.55, 0.12, 0.4 + 0.55 * k))
-		# l'ombra del proiettile corre per terra
-		var shade := z.from.lerp(z.at, k)
-		var size := 7.0 + 11.0 * k
-		_blot(under, glow, shade, size * 1.5, Color(0.0, 0.0, 0.02, 0.3 + 0.45 * k))
+			arrows.polygon([tip + Vector2(1.0, 1.8), wing + side + Vector2(1.0, 1.8), wing - side + Vector2(1.0, 1.8)], Color(0.12, 0.02, 0.0, 0.5))
+			arrows.polygon([tip, wing + side, wing], Color(1.0, 0.88, 0.42, 0.4 + 0.55 * k))
+			arrows.polygon([tip, wing, wing - side], Color(0.9, 0.55, 0.12, 0.4 + 0.55 * k))
+	arrows.flush(under)
+	# l'ombra del proiettile corre per terra
+	for z: Boss.Zone in falling:
+		var k := _flight(z)
+		_blot(under, glow, z.from.lerp(z.at, k), (7.0 + 11.0 * k) * 1.5, Color(0.0, 0.0, 0.02, 0.3 + 0.45 * k))
 	_wave_shadows()
 
 

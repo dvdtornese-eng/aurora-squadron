@@ -175,6 +175,19 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 Le collisioni si calcolano nella simulazione (cerchi, qualche centinaio di confronti) e non con `Area2D`: così le partite sono ripetibili,
 si provano senza schermo e pesano meno di un millesimo di secondo a fotogramma. I proiettili si disegnano in un colpo solo (`VfxTracers`).
 
+## Pochi disegni
+Su telefono e browser non pesa quanto si disegna, ma in quante volte: ogni disegno separato è un comando per la scheda grafica. Il 23/12/2026,
+con circa 400 a fotogramma nei momenti affollati, il motore di Safari sui Mac di prova si interrompeva e la grafica spariva a metà volo.
+Adesso il quadro peggiore ne fa circa 200; `tests/platforms/prova_disegni.gd` ferma chi supera 240. Le regole:
+
+- Godot unisce da solo i disegni vicini che hanno **la stessa immagine e lo stesso materiale**. Li separa un `modulate` diverso sul nodo: la tinta si
+  passa al singolo disegno, dentro un `_draw` comune (`FallingLayer`, `ItemsLayer`).
+- Chi entra in uno sciame si mette accanto ai suoi uguali: `ActorView.line_up`, `AircraftView.join`, e un piano (`z_index`) per immagine in `Rig.rank`.
+- `draw_circle`, `draw_arc`, `draw_line`, `draw_polygon` e `draw_rect` con il bordo sono un disegno l'uno. Più forme insieme passano da `Shapes`;
+  cerchi e anelli che cambiano a ogni fotogramma da `Stamps`; pezzi della stessa immagine da `BossBatch`.
+- In un `_draw` con più oggetti si fa un giro per tipo (tutti gli aloni, tutte le forme, tutte le immagini), non un giro per oggetto.
+- Ciò che cambia di rado (HUD) sta in un nodo suo e si ridisegna solo quando cambia.
+
 ## Inventario della migrazione
 Riferimento: `../js/src` (resta finché la versione Godot non è approvata).
 

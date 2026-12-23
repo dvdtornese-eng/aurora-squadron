@@ -27,9 +27,11 @@ z_index = -60
 [node name="Air" type="Node2D" parent="."]
 
 [node name="Falling" type="Node2D" parent="Air"]
+z_index = -21
 script = ExtResource("9")
 
 [node name="Actors" type="Node2D" parent="Air"]
+z_index = -20
 
 [node name="Items" type="Node2D" parent="Air"]
 z_index = 1

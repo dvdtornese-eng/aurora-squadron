@@ -24,6 +24,9 @@ class Piece extends RefCounted:
 	var t := 0.0
 	var life: float
 	var smoke: VfxEmitter
+	## Pezzo senza vernice: lo disegna lo strato insieme a quelli dello stesso foglio (_draw), il nodo gli dice solo dove.
+	var sheet: Texture2D
+	var part: Rect2
 	## Solo per l'aereo intero: il giro completo come coppie (foglio, fotogramma), da ali in piano a ali in piano.
 	var roll: Array[Vector2i] = []
 	var roll_speed := 0.0
@@ -87,10 +90,14 @@ func scatter(e: SpriteLibrary.Entry, at: Vector2, angle: float, velocity: Vector
 		var d: Dictionary = pieces[i]
 		var from := Vector2(d.x, d.y).rotated(angle)
 		var p := _piece(1.0 / float(e.info.debris.get("scale", e.info.scale)), randf_range(0.9, 1.5) + maxf(0.0, span - 50.0) * BREAK_TIME_BY_SPAN)
-		p.node.texture = sheet
-		p.node.material = paint
-		p.node.region_enabled = true
-		p.node.region_rect = Rect2(d.rect[0], d.rect[1], d.rect[2], d.rect[3])
+		p.part = Rect2(d.rect[0], d.rect[1], d.rect[2], d.rect[3])
+		if paint == null:
+			p.sheet = sheet
+		else:
+			p.node.texture = sheet
+			p.node.material = paint
+			p.node.region_enabled = true
+			p.node.region_rect = p.part
 		p.node.position = at + from
 		p.node.rotation = angle
 		p.velocity = velocity * 0.7 + from.normalized() * randf_range(25.0, 60.0) + Vector2.from_angle(randf() * TAU) * 14.0
@@ -150,6 +157,19 @@ func update(delta: float, drift: float) -> void:
 		p.node.scale = Vector2.ONE * p.size * lerpf(1.0, FAR, k * k)
 		var dark := 1.0 - 0.45 * k
 		p.node.modulate = Color(dark, dark, dark, clampf((1.0 - k) * 5.0, 0.0, 1.0))
+	queue_redraw()
+
+
+## I nodi con tinte diverse costano un disegno l'uno; qui la tinta viaggia con il pezzo, e un foglio intero ne costa uno.
+func _draw() -> void:
+	var sheets: Dictionary[Texture2D, Array] = {}
+	for p in _pieces:
+		if p.sheet != null:
+			sheets.get_or_add(p.sheet, []).append(p)
+	for sheet: Texture2D in sheets:
+		for p: Piece in sheets[sheet]:
+			draw_set_transform(p.node.position, p.node.rotation, p.node.scale)
+			draw_texture_rect_region(sheet, Rect2(-p.part.size / 2.0, p.part.size), p.part, p.node.modulate)
 
 
 func _drop(i: int) -> void:

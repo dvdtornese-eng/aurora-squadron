@@ -85,6 +85,16 @@ func _draw() -> void:
 	if sim == null:
 		return
 	_draw_coins()
+	# Prima gli aloni di tutti, poi anelli e fili di tutti (Shapes), infine le immagini: in fila, costano pochi disegni.
+	var shapes := Shapes.new()
+	for it in sim.pickups:
+		_draw_halo(it)
+		_trace(it, shapes)
+	if sim.mission != null:
+		for b in sim.mission.falling:
+			var k := b.t / Mission.FALL_TIME
+			shapes.arc(Vector2(b.prey.x, b.prey.y) + b.offset, lerpf(20.0, 6.0, k), 0.0, TAU, 28, Color(BarsLayer.THREAT, 0.9), 1.4)
+	shapes.flush(self)
 	for it in sim.pickups:
 		if Survival.PERKS.has(it.kind):
 			_draw_crate(it)
@@ -108,8 +118,6 @@ func _draw() -> void:
 ## La bomba rimpicciolisce scendendo e il cerchio si stringe dove cadrà.
 func _draw_falling(b: Mission.Falling, look: SpriteLibrary.Entry) -> void:
 	var k := b.t / Mission.FALL_TIME
-	draw_set_transform(Vector2.ZERO)
-	draw_arc(Vector2(b.prey.x, b.prey.y) + b.offset, lerpf(20.0, 6.0, k), 0.0, TAU, 28, Color(BarsLayer.THREAT, 0.9), 1.4, true)
 	draw_set_transform(b.at(), PI, Vector2.ONE * lerpf(1.7, 0.7, k))
 	draw_texture_rect(look.texture, Rect2(-look.size / 2.0, look.size), false)
 
@@ -124,24 +132,60 @@ func _draw_coins() -> void:
 		draw_texture_rect_region(coin.texture, Rect2(c.x - 3.8, c.y - 3.8, 7.6, 7.6), Rect2(f * px, 0, px, px), COIN_DIM)
 
 
-func _draw_pickup(it: Pickup) -> void:
-	if not it.supply and it.t > 11.0 and int(it.t * 8.0) % 2 == 1:
+## Un bonus lasciato lì lampeggia prima di sparire.
+func _blinking(it: Pickup) -> bool:
+	return not it.supply and it.t > 11.0 and int(it.t * 8.0) % 2 == 1
+
+
+func _place(it: Pickup) -> Vector2:
+	return Vector2(it.x, it.y + sin(it.t * 3.0 + it.phase) * 3.0)
+
+
+func _beat(it: Pickup) -> float:
+	return 1.0 + sin(it.t * 7.0) * 0.07
+
+
+func _tint(it: Pickup) -> Color:
+	return Survival.COLOR if Survival.POWERS.has(it.kind) else K.ITEM_COLORS[it.kind]
+
+
+func _draw_halo(it: Pickup) -> void:
+	var weapon := Arsenal.weapon_of(it.kind)
+	if Survival.PERKS.has(it.kind):
+		draw_texture_rect(_glow, Rect2(Vector2(it.x, it.y) - CRATE, CRATE * 2.0).grow(26.0), false, Color(Survival.COLOR, 0.7))
+	elif weapon != &"":
+		var side := Vector2.ONE * 76.0 * _weapon_beat(it)
+		draw_texture_rect(_glow, Rect2(_hanging(it) - side / 2.0, side), false, Arsenal.COLORS[weapon])
+	elif not _blinking(it):
+		var side := Vector2.ONE * 60.0 * _beat(it)
+		draw_texture_rect(_glow, Rect2(_place(it) - side / 2.0, side), false, _tint(it))
+
+
+## Le parti fatte di linee, che stanno sotto alle immagini.
+func _trace(it: Pickup, shapes: Shapes) -> void:
+	var weapon := Arsenal.weapon_of(it.kind)
+	if Survival.PERKS.has(it.kind):
 		return
-	var at := Vector2(it.x, it.y + sin(it.t * 3.0 + it.phase) * 3.0)
-	var power := Survival.POWERS.has(it.kind)
-	var color: Color = Survival.COLOR if power else K.ITEM_COLORS[it.kind]
-	var pulse := 1.0 + sin(it.t * 7.0) * 0.07
-	draw_texture_rect(_glow, Rect2(at - Vector2.ONE * 30.0 * pulse, Vector2.ONE * 60.0 * pulse), false, color)
-	draw_arc(at, 15.5 * pulse, it.t * 2.0, it.t * 2.0 + PI * 1.3, 28, Color(color, 0.85), 1.1, true)
-	if power:
-		draw_circle(at, 13.0, Color(0.04, 0.1, 0.05, 0.85), true, -1.0, true)
-		if it.kind == &"overkill":
-			_draw_skull(at)
-		else:
-			_draw_icon(WAVE_ICONS[it.kind], at, 20.0)
-		_write(Survival.POWERS[it.kind].title, at + Vector2(0.0, 27.0), 30, color)
+	if weapon != &"":
+		_trace_weapon(it, weapon, shapes)
+	elif not _blinking(it):
+		shapes.arc(_place(it), 15.5 * _beat(it), it.t * 2.0, it.t * 2.0 + PI * 1.3, 28, Color(_tint(it), 0.85), 1.1)
+		if Survival.POWERS.has(it.kind):
+			shapes.disc(_place(it), 13.0, Color(0.04, 0.1, 0.05, 0.85))
+
+
+func _draw_pickup(it: Pickup) -> void:
+	if _blinking(it):
+		return
+	var at := _place(it)
+	if not Survival.POWERS.has(it.kind):
+		_draw_icon(ICONS[it.kind], at, 26.0 * _beat(it))
+		return
+	if it.kind == &"overkill":
+		_draw_skull(at)
 	else:
-		_draw_icon(ICONS[it.kind], at, 26.0 * pulse)
+		_draw_icon(WAVE_ICONS[it.kind], at, 20.0)
+	_write(Survival.POWERS[it.kind].title, at + Vector2(0.0, 27.0), 30, _tint(it))
 
 
 func _draw_icon(id: StringName, at: Vector2, side: float) -> void:
@@ -159,35 +203,54 @@ func _write(words: String, at: Vector2, body: int, color: Color) -> void:
 ## Un'arma che scende col paracadute: la calotta a spicchi del suo colore, i fili, il contenitore con la lettera e il nome sotto.
 ## Dondola come appesa: si distingue dai bonus a colpo d'occhio, per grandezza, forma e movimento.
 func _draw_weapon_drop(it: Pickup, id: StringName) -> void:
-	var color: Color = Arsenal.COLORS[id]
-	var swing := 0.0 if Settings.reduced_motion else sin(it.t * 2.3 + it.phase) * 0.17
-	var top := Vector2(it.x, it.y - CHUTE_UP)
-	var at := top + Vector2(0.0, CHUTE_UP).rotated(swing)
-	var pulse := 1.0 + sin(it.t * 6.0) * 0.08
-	draw_texture_rect(_glow, Rect2(at - Vector2.ONE * 38.0 * pulse, Vector2.ONE * 76.0 * pulse), false, color)
-	for i in 3:
-		var from := it.t * 1.6 + TAU * i / 3.0
-		draw_arc(at, 22.0 * pulse, from, from + 1.25, 14, Color(color.lerp(Color.WHITE, 0.35), 0.95), 1.6, true)
-	var cloth := SpriteLibrary.get_entry(StringName("chute_%s" % id))
-	var canopy := top + Vector2(0.0, -1.0)
-	for x: float in [-18.0, -7.0, 7.0, 18.0]:
-		var hang := canopy + Vector2(x, 7.0 - absf(x) * 0.12).rotated(swing * 0.5)
-		draw_line(hang, at + Vector2(signf(x) * 9.0, -9.0).rotated(swing), Color(0.05, 0.08, 0.1, 0.55), 1.4, true)
-		draw_line(hang, at + Vector2(signf(x) * 9.0, -9.0).rotated(swing), CORD, 0.6, true)
+	var swing := _swing(it)
+	var at := _hanging(it)
 	var box := SpriteLibrary.get_entry(StringName("crate_%s" % id))
 	draw_set_transform(at, swing)
 	draw_texture_rect(box.texture, Rect2(-box.size / 2.0, box.size), false)
-	draw_set_transform(canopy, swing * 0.5 + sin(it.t * 3.7) * 0.02)
+	var cloth := SpriteLibrary.get_entry(StringName("chute_%s" % id))
+	draw_set_transform(_canopy(it), swing * 0.5 + sin(it.t * 3.7) * 0.02)
 	draw_texture_rect(cloth.texture, Rect2(-cloth.size / 2.0, cloth.size), false)
 	draw_set_transform(Vector2.ZERO)
-	_write(Arsenal.NAMES[id], at + Vector2(0.0, 26.0), 28, color.lerp(Color.WHITE, 0.3))
+	_write(Arsenal.NAMES[id], at + Vector2(0.0, 26.0), 28, Arsenal.COLORS[id].lerp(Color.WHITE, 0.3))
+
+
+func _swing(it: Pickup) -> float:
+	return 0.0 if Settings.reduced_motion else sin(it.t * 2.3 + it.phase) * 0.17
+
+
+## Il contenitore, appeso alla calotta che dondola.
+func _hanging(it: Pickup) -> Vector2:
+	return Vector2(it.x, it.y - CHUTE_UP) + Vector2(0.0, CHUTE_UP).rotated(_swing(it))
+
+
+func _canopy(it: Pickup) -> Vector2:
+	return Vector2(it.x, it.y - CHUTE_UP - 1.0)
+
+
+func _weapon_beat(it: Pickup) -> float:
+	return 1.0 + sin(it.t * 6.0) * 0.08
+
+
+## I tre archi attorno al contenitore e i fili del paracadute.
+func _trace_weapon(it: Pickup, id: StringName, shapes: Shapes) -> void:
+	var at := _hanging(it)
+	var swing := _swing(it)
+	var light: Color = Arsenal.COLORS[id].lerp(Color.WHITE, 0.35)
+	for i in 3:
+		var from := it.t * 1.6 + TAU * i / 3.0
+		shapes.arc(at, 22.0 * _weapon_beat(it), from, from + 1.25, 14, Color(light, 0.95), 1.6)
+	for x: float in [-18.0, -7.0, 7.0, 18.0]:
+		var cord: PackedVector2Array = [_canopy(it) + Vector2(x, 7.0 - absf(x) * 0.12).rotated(swing * 0.5),
+				at + Vector2(signf(x) * 9.0, -9.0).rotated(swing)]
+		shapes.strip(cord, Color(0.05, 0.08, 0.1, 0.55), 1.4)
+		shapes.strip(cord, CORD, 0.6)
 
 
 ## Un premio della pausa: una cassa con scritto che cosa dà.
 func _draw_crate(it: Pickup) -> void:
 	var at := Vector2(it.x, it.y)
 	var box := Rect2(at - CRATE, CRATE * 2.0)
-	draw_texture_rect(_glow, box.grow(26.0), false, Color(Survival.COLOR, 0.7))
 	draw_rect(box, Color("14211b"))
 	draw_rect(Rect2(box.position, Vector2(box.size.x, 5.0)), Color("2b4632"))
 	draw_rect(box, Survival.COLOR, false, 1.4)

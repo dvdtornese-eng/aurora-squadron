@@ -6,6 +6,9 @@ const SHADOW_OFFSET := Vector2(15.0, 24.0)
 const PROP_FPS := 24.0
 ## I nemici più piccoli arrivano a sciami: i loro pezzi non fanno ombra.
 const RIG_SHADE_FROM := 40.0
+## Fino a questa misura un aereo si disegna con i suoi simili (join), e a che piano dello strato: sotto c'è posto per i pezzi più bassi.
+const SWARM_UP_TO := 64.0
+const SWARM_Z := 8
 ## Fiammata di uno scarico, che si vede solo di notte: larghezza e lunghezza per un caccia di 32 unità.
 const FLAME := Vector2(4.2, 10.0)
 const FLAME_COLOR := Color(1.0, 0.52, 0.20)
@@ -26,6 +29,7 @@ var _altitude := 1.0
 ## Quanto è uscito dal mare, da 0 a 1: chi risale è piccolo, scuro e senza ombra.
 var _rise := 1.0
 var _torn := false
+var _grouped := false
 var _clock := randf()
 
 
@@ -47,6 +51,20 @@ func setup(id: StringName, shadow_layer: Node2D, altitude := 1.0) -> AircraftVie
 	if rig != null and entry.size.x >= RIG_SHADE_FROM:
 		rig.shade(shadow)
 	return self
+
+
+## Entra nella formazione di `layer`. Gli aerei piccoli arrivano a sciami: i corpi uguali si disegnano tutti insieme, poi le eliche e i
+## pezzi. Volano sopra ai grandi, che restano interi: le loro eliche altrimenti spunterebbero da sotto a chi li copre.
+func join(layer: Node2D) -> void:
+	ActorView.line_up(self, layer, entry.texture)
+	if entry.size.x > SWARM_UP_TO:
+		return
+	z_index = SWARM_Z
+	for p in _props:
+		p.z_index = 1
+	if rig != null:
+		rig.rank(sprite)
+	_grouped = true
 
 
 ## `angle` è la rotazione del nodo (0 = muso in alto); `roll` i gradi di inclinazione, positivi a destra.
@@ -91,6 +109,7 @@ func _update_flames(tilt: float) -> void:
 	if _flames.is_empty():
 		for q in points:
 			_flames.append(_make_flame())
+			_flames[-1].z_index = 3 if _grouped else 0
 	for i in _flames.size():
 		var q := points[i]
 		var f := _flames[i]

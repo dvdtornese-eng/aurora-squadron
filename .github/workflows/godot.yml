@@ -111,6 +111,13 @@ jobs:
           timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_motore.gd
           python3 godot/tests/audio/controlla_crediti.py
           python3 godot/tests/platforms/controlla_differenze.py
+      - name: Prova che il gioco resti leggero da disegnare (troppi disegni a fotogramma e Safari perde la grafica)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          timeout 420 xvfb-run -a "$GODOT" --path godot --resolution 197x330 --audio-driver Dummy --fixed-fps 60 \
+            --script res://tests/platforms/prova_disegni.gd -- quadri=1,10 voli=11 massimo=240 2>&1 | tee /tmp/disegni.txt | tail -12
+          grep -q "TUTTO BENE" /tmp/disegni.txt
+          if grep "SCRIPT ERROR" /tmp/disegni.txt; then exit 1; fi
       - name: Prova ogni quadro con i soli pacchi della versione web
         run: godot/tests/platforms/prova_pacchi.sh
       - name: Immagini già alleggerite
