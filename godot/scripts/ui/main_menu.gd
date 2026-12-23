@@ -68,31 +68,26 @@ func build() -> void:
 func _build_menu() -> void:
 	_menu = column(18)
 	add_child(_menu)
-	# Un salvataggio rovinato può non dire il quadro: allora si riparte dal primo.
-	var stage := int(Profile.checkpoint.get("stage", 0))
-	if stage < 1 or stage > Campaign.STAGE_COUNT:
-		_play = UiButton.create("SCRAMBLE", ui.open.bind(&"hangar", {"stage": 1}), true, &"", 176)
-		_play.add_theme_font_size_override(&"font_size", 78)
-	else:
-		_play = UiButton.create("", func() -> void: ui.continue_requested.emit(), true, &"", 176)
-		_play.two_lines("CONTINUE", "STAGE %d%s · %s" % [stage, " BOSS" if Profile.checkpoint.has("boss") else "", Campaign.stage(stage).title.get_slice(" · ", 0)])
+	var next := Profile.next_sortie()
+	_play = UiButton.create("", ui.open.bind(&"sorties"), true, &"", 176)
+	_play.two_lines("MISSION %d" % next, Campaign.stage(Sorties.place_of(next)).place() + (" · %d STARS" % Profile.sortie_total() if Profile.sortie_total() > 0 else ""))
 	_play.sound = &"ui_avvia"
 	_menu.add_child(_play)
 	var modes := row(18)
 	_menu.add_child(modes)
-	var sorties := UiButton.create("", ui.open.bind(&"sorties"), false, &"", 164)
-	modes.add_child(sorties)
-	sorties.two_lines("SORTIES", "ONE MINUTE" + (" · %d OF %d STARS" % [Profile.sortie_total(), Sorties.COUNT * StarRow.MAX] if Profile.sortie_total() > 0 else ", ONE GOAL"))
+	var long := UiButton.create("", _long_flight, false, &"", 164)
+	modes.add_child(long)
+	long.two_lines("LONG FLIGHT", "CONTINUE · STAGE %d%s" % [_held_stage(), " BOSS" if Profile.checkpoint.has("boss") else ""] if _held_stage() > 0 else "EVERY STAGE IN ONE GO")
 	var waves := UiButton.create("", ui.open.bind(&"survival"), false, &"", 164)
 	modes.add_child(waves)
 	waves.two_lines("ROTTEN SKIES", "ZOMBIE WAVES" + (" · BEST %d" % Profile.survival.wave if Profile.survival.wave > 0 else ""))
-	for b: UiButton in [sorties, waves]:      # in due sulla riga: il titolo più lungo deve starci
+	for b: UiButton in [long, waves]:      # in due sulla riga: il titolo più lungo deve starci
 		b._main.add_theme_font_size_override(&"font_size", 50)
 		b._sub.add_theme_font_size_override(&"font_size", 28)
 	var two := row(18)
-	two.add_child(UiButton.create("CAMPAIGN", ui.open.bind(&"campaign")))
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar"))
 	two.add_child(_shop)
+	two.add_child(UiButton.create("STAGES", ui.open.bind(&"campaign")))
 	two.add_child(ModeButton.new(ui))
 	_menu.add_child(two)
 	var last := row(18)
@@ -102,6 +97,19 @@ func _build_menu() -> void:
 	if OS.has_feature("pc"):
 		last.add_child(UiButton.create("QUIT", ui.ask_quit, false, &"", 124))
 	_menu.add_child(last)
+
+
+## Il quadro da cui riprende il volo lungo, o 0. Un salvataggio rovinato può non dirlo: allora si riparte dal primo.
+func _held_stage() -> int:
+	var stage := int(Profile.checkpoint.get("stage", 0))
+	return stage if stage >= 1 and stage <= Campaign.STAGE_COUNT else 0
+
+
+func _long_flight() -> void:
+	if _held_stage() > 0:
+		ui.continue_requested.emit()
+	else:
+		ui.open(&"hangar", {"stage": 1})
 
 
 func arrange() -> void:

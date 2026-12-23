@@ -1,43 +1,378 @@
 class_name SortieMap
-extends ChapterView
-## La mappa del capitolo 1 per le sortite: gli stessi posti e la stessa rotta, con sotto ogni posto le stelle delle sue cinque.
+extends Control
+## La mappa della campagna lunga: una striscia che sale, dieci voli per ognuno dei venti posti, sopra al loro terreno vero visto
+## dall'alto (tools/mappa_luoghi.gd). Si trascina, si gira con la rotella, e un tocco sceglie un volo.
+## I conti si fanno sul numero del volo: `_spot(3.5)` è a metà strada tra il terzo e il quarto.
 
-const DOT := 15.0
-const DOT_STEP := 58.0
+signal flight_tapped(id: int)
+
+const ART := "res://assets/ui/saga/place_%02d.webp"
+## Altezza su larghezza dei quadretti.
+const TALL := 750.0 / 540.0
+## Quanto un posto sfuma in quello sotto, in parte della sua altezza.
+const BLEND := 0.10
+const PIN := 47.0
+const TOUCH := 96.0
+## Oltre questo spostamento il dito sta trascinando, non scegliendo.
+const DRAG := 22.0
+const FLIGHT_TIME := 1.0
+## Quanta velocità resta dopo un secondo, quando si lascia la mappa in corsa.
+const SLIDE := 0.05
+const CLOSED := Color(0.42, 0.46, 0.55)
+const CLOUDS: Array[Vector3] = [Vector3(-0.44, -14.0, 0.62), Vector3(0.42, 16.0, 0.58), Vector3(-0.14, 26.0, 0.70), Vector3(0.16, -20.0, 0.54)]
+
+var selected := 0
+## Parte dello schermo non coperta da titoli e scheda.
+var clear_area := Rect2():
+	set(value):
+		clear_area = value
+		if selected > 0:
+			_scroll = _limit(_scroll_to(selected))
+
+## Quota della mappa al centro della parte libera: 0 è la base del primo posto, e sale.
+var _scroll := 0.0
+var _goal := NAN
+var _speed := 0.0
+var _held := false
+var _dragged := 0.0
+## Dove sta l'aereo, in voli.
+var _plane_at := 0.5
+var _t := 0.0
+var _plane: SpriteLibrary.Entry
+var _backs: Dictionary[int, Texture2D] = {}
+var _clouds: Array[Texture2D] = []
 
 
-func _stops() -> Array[int]:
-	return Sorties.PLACES
+func _ready() -> void:
+	clip_contents = true
+	for c: String in ["a", "b", "c"]:
+		_clouds.append(load("res://assets/ui/art/cloud_%s.webp" % c))
+	_find_plane()
+	ExtraPack.mounted.connect(_on_pack.unbind(1))
 
 
-func _open(place: int) -> bool:
-	return Profile.sortie_open(Sorties.of_place(place)[0])
+## Sul web la mappa si può aprire prima che siano arrivati gli aerei e i posti dei capitoli dopo.
+func _on_pack() -> void:
+	_find_plane()
+	for place: int in _backs.keys():
+		if _backs[place] == null:
+			_backs.erase(place)
 
 
-func _pin(place: int) -> void:
-	super(place)
-	if not _open(place):
+func _find_plane() -> void:
+	if _plane == null and not ExtraPack.missing_for(1):
+		_plane = SpriteLibrary.get_entry(Campaign.pilot(Profile.pilot).sprite)
+
+
+## Porta la mappa su un volo. L'aereo ci arriva volando se è lì vicino.
+func go_to(id: int, at_once := false) -> void:
+	at_once = at_once or Settings.reduced_motion
+	selected = id
+	_speed = 0.0
+	if at_once or absf(_parked() - _plane_at) > 3.0:
+		_plane_at = _parked()
+	_goal = _limit(_scroll_to(id))
+	if at_once:
+		_scroll = _goal
+		_goal = NAN
+	queue_redraw()
+
+
+func _parked() -> float:
+	return selected - 0.42
+
+
+# ================= misure =================
+
+func _free() -> Rect2:
+	return clear_area if clear_area.has_area() else Rect2(Vector2.ZERO, size)
+
+
+## La striscia riempie la parte libera, ma sugli schermi larghi non più di così: oltre, il terreno si vedrebbe sgranato.
+func _width() -> float:
+	return minf(_free().size.x, maxf(size.y * 1.05, 760.0))
+
+
+func _left() -> float:
+	return _free().get_center().x - _width() / 2.0
+
+
+func _place_height() -> float:
+	return _width() * TALL
+
+
+func _step() -> float:
+	return _place_height() / Sorties.PER_PLACE
+
+
+## Quota di un volo.
+func _rise(at: float) -> float:
+	return (at - 0.5) * _step()
+
+
+func _y(rise: float) -> float:
+	return _free().get_center().y + _scroll - rise
+
+
+## Il sentiero serpeggia, mai uguale da un posto all'altro.
+func _spot(at: float) -> Vector2:
+	var swing := 0.27 * sin(at * 0.93 - 0.6) + 0.075 * sin(at * 0.37 + 1.0)
+	return Vector2(_left() + _width() * (0.5 + swing), _y(_rise(at)))
+
+
+## Dove si trova sullo schermo un volo.
+func pin_at(id: int) -> Vector2:
+	return _spot(id)
+
+
+func _scroll_to(id: int) -> float:
+	return _rise(id) + _free().size.y * 0.06
+
+
+## In fondo la mappa non scende sotto il primo volo e non sale oltre l'ultimo.
+func _limit(to: float) -> float:
+	var half := _free().size.y * 0.5
+	var low := minf(half - 60.0, _rise(1))
+	return clampf(to, low, maxf(low, Sorties.PLACES.size() * _place_height() - half + 40.0))
+
+
+# ================= mani =================
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		_on_button(event)
+	elif event is InputEventMouseMotion and _held:
+		_dragged += absf(event.relative.y) + absf(event.relative.x)
+		if _dragged > DRAG:
+			_goal = NAN
+			_scroll = _limit(_scroll + event.relative.y)
+			_speed = lerpf(_speed, event.velocity.y, 0.5)
+			queue_redraw()
+
+
+func _on_button(event: InputEventMouseButton) -> void:
+	match event.button_index:
+		MOUSE_BUTTON_LEFT:
+			_held = event.pressed
+			if event.pressed:
+				_dragged = 0.0
+				_speed = 0.0
+			elif _dragged <= DRAG:
+				_tap(event.position)
+		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+			if event.pressed:
+				var from := _scroll if is_nan(_goal) else _goal
+				_goal = _limit(from + _step() * (1.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1.5))
+
+
+func _tap(at: Vector2) -> void:
+	var best := 0
+	var near := TOUCH
+	for id in _seen():
+		var d := pin_at(id).distance_to(at)
+		if d < near:
+			near = d
+			best = id
+	if best > 0:
+		flight_tapped.emit(best)
+
+
+## I voli che stanno sullo schermo, o appena fuori.
+func _seen() -> Array:
+	var low := ceili((_scroll - (size.y - _free().get_center().y) - 160.0) / _step() + 0.5)
+	var high := floori((_scroll + _free().get_center().y + 160.0) / _step() + 0.5)
+	return range(maxi(1, low), mini(Sorties.COUNT, high) + 1)
+
+
+func _process(delta: float) -> void:
+	if selected == 0 or not is_visible_in_tree():
 		return
-	var at := pin_at(place) + Vector2(0.0, PIN + 82.0)
-	var half := DOT_STEP * (Sorties.PER_PLACE - 1) / 2.0
-	at.x = clampf(at.x, half + 40.0, size.x - half - 40.0)
-	_route.draw_style_box(_plate(), Rect2(at.x - half - 34.0, at.y - 26.0, half * 2.0 + 68.0, 66.0))
-	for i in Sorties.PER_PLACE:
-		var id: int = Sorties.of_place(place)[i]
-		var stars: int = Profile.sortie_stars.get(id, 0)
-		var p := at + Vector2(i * DOT_STEP - half, 0.0)
-		_route.draw_circle(p, DOT, UiStyle.YELLOW if stars > 0 else (UiStyle.CREAM if Profile.sortie_open(id) else UiStyle.INK_SOFT), true, -1.0, true)
-		if stars == 0:
-			_route.draw_circle(p, DOT - 4.0, UiStyle.NAVY, true, -1.0, true)
-		StarRow.paint(_route, p + Vector2(0.0, 27.0), stars, 15.0)
+	if not Settings.reduced_motion:
+		_t += delta
+	if not is_nan(_goal):
+		_scroll = lerpf(_goal, _scroll, exp(-delta * 7.0))
+		if absf(_goal - _scroll) < 0.5:
+			_scroll = _goal
+			_goal = NAN
+	elif not _held and absf(_speed) > 8.0:
+		_scroll = _limit(_scroll + _speed * delta)
+		_speed *= pow(SLIDE, delta)
+	_plane_at = move_toward(_plane_at, _parked(), delta / FLIGHT_TIME)
+	queue_redraw()
 
 
-static var _box: StyleBoxFlat
+# ================= disegno =================
+
+func _draw() -> void:
+	if selected == 0:
+		return
+	var seen := _seen()
+	var first: int = (seen[0] - 1) / Sorties.PER_PLACE
+	var last := mini(Sorties.PLACES.size() - 1, (seen[-1] - 1) / Sorties.PER_PLACE + 1)
+	for s in range(first, last + 1):
+		_draw_place(s)
+	_forget_far(first, last)
+	_draw_shores()
+	for s in range(first, last + 1):
+		_draw_clouds(s)
+	var next := Profile.next_sortie()
+	for id: int in seen:
+		if id > 1:
+			_dash(id, UiStyle.NAVY, 15.0, 0.6)
+			_dash(id, UiStyle.YELLOW if id <= next else UiStyle.CREAM, 7.0, 1.0 if id <= next else 0.5)
+	for s in range(first, last + 1):
+		_draw_name(s)
+	for id: int in seen:
+		if id != selected:
+			_pin(id, next)
+	if selected in seen:
+		_pin(selected, next)
+	_aircraft()
+	# Sotto ai titoli e attorno alla scheda la mappa si spegne: si legge meglio.
+	UiStyle.shade(self, Rect2(0.0, 0.0, size.x, _free().position.y + 40.0), Color(UiStyle.NAVY, 0.88), Color(UiStyle.NAVY, 0.0))
+	if _free().end.y < size.y - 200.0:
+		UiStyle.shade(self, Rect2(0.0, _free().end.y - 40.0, size.x, 260.0), Color(UiStyle.NAVY, 0.0), Color(UiStyle.NAVY, 0.82))
+		draw_rect(Rect2(0.0, _free().end.y + 220.0, size.x, size.y), Color(UiStyle.NAVY, 0.82))
 
 
-static func _plate() -> StyleBoxFlat:
-	if _box == null:
-		_box = StyleBoxFlat.new()
-		_box.bg_color = Color(UiStyle.NAVY, 0.72)
-		_box.set_corner_radius_all(20)
-	return _box
+func _open_place(s: int) -> bool:
+	return Profile.sortie_open(s * Sorties.PER_PLACE + 1)
+
+
+## Un posto sfuma in quello sotto. Sotto al primo e sopra all'ultimo c'è lo stesso terreno, specchiato.
+func _draw_place(s: int) -> void:
+	var tex := _back(Sorties.PLACES[s])
+	var h := _place_height()
+	var top := _y((s + 1) * h)
+	var tint := Color.WHITE if _open_place(s) else CLOSED
+	if tex == null:
+		tint = Campaign.chapter(Sorties.chapter_of(s * Sorties.PER_PLACE + 1)).tint.darkened(0.55)
+	var soft := h * BLEND if s > 0 else 0.0
+	_slab(tex, top, h, 0.0, 1.0, tint, tint)
+	if soft > 0.0:
+		_slab(tex, top + h, soft, 1.0, 1.0 - BLEND, tint, Color(tint, 0.0))
+	if s == 0:
+		_slab(tex, top + h, h * 0.6, 1.0, 0.4, tint, tint)
+	if s == Sorties.PLACES.size() - 1:
+		_slab(tex, top - h * 0.5, h * 0.5, 0.5, 0.0, tint, tint)
+
+
+func _slab(tex: Texture2D, y: float, h: float, v0: float, v1: float, above: Color, below: Color) -> void:
+	var a := _left()
+	var b := a + _width()
+	draw_polygon(PackedVector2Array([Vector2(a, y), Vector2(b, y), Vector2(b, y + h), Vector2(a, y + h)]),
+		PackedColorArray([above, above, below, below]),
+		PackedVector2Array([Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), Vector2(0, v1)]), tex)
+
+
+func _back(place: int) -> Texture2D:
+	if not _backs.has(place):
+		var file := ART % place
+		_backs[place] = load(file) if ResourceLoader.exists(file) else null
+	return _backs[place]
+
+
+## In memoria restano solo i posti sullo schermo e i loro vicini.
+func _forget_far(first: int, last: int) -> void:
+	for place: int in _backs.keys():
+		var s := Sorties.PLACES.find(place)
+		if s < first - 1 or s > last + 1:
+			_backs.erase(place)
+
+
+## Quando la striscia non riempie lo schermo i suoi bordi hanno un'ombra, come un foglio posato.
+func _draw_shores() -> void:
+	for x: float in [_left(), _left() + _width()]:
+		if x > 1.0 and x < size.x - 1.0:
+			draw_line(Vector2(x, 0.0), Vector2(x, size.y), Color(UiStyle.NAVY, 0.55), 18.0)
+			draw_line(Vector2(x, 0.0), Vector2(x, size.y), Color(UiStyle.BRASS, 0.9), 4.0)
+
+
+## Un banco di nuvole tra un posto e l'altro. Dopo l'ultimo posto aperto è più fitto: di là non si sa ancora.
+func _draw_clouds(s: int) -> void:
+	if s == 0:
+		return
+	var y := _y(s * _place_height())
+	var k := _width() / 1080.0
+	var thick := 1.0 if _open_place(s) else 1.45
+	for i in CLOUDS.size():
+		var c := CLOUDS[(i + s) % CLOUDS.size()]
+		var tex := _clouds[(i + s) % _clouds.size()]
+		var box := tex.get_size() * c.z * k * thick
+		var x := _left() + _width() * (0.5 + c.x) + sin(_t * 0.16 + i * 1.7 + s) * 26.0
+		draw_texture_rect(tex, Rect2(Vector2(x, y + c.y * k) - box / 2.0, box), false, Color(1.0, 1.0, 1.0, 0.82))
+
+
+## Il nome del posto, sulle nuvole da cui si entra, dalla parte dove il sentiero non passa. Sotto, le stelle che ci si sono prese.
+func _draw_name(s: int) -> void:
+	var id := s * Sorties.PER_PLACE + 1
+	var side := -1.0 if _spot(id - 0.5).x > _left() + _width() * 0.5 else 1.0
+	var room := _width() * 0.48
+	var x := _left() + _width() * (0.5 + 0.23 * side)
+	var y := _y(s * _place_height()) + 8.0
+	var chapter := Campaign.chapter(Sorties.chapter_of(id))
+	var opens := chapter.places[0] == Sorties.PLACES[s]
+	var name_of := Campaign.stage(Sorties.PLACES[s]).place()
+	UiStyle.band(self, Rect2(x - room * 0.6, y - (104.0 if opens else 60.0), room * 1.2, 154.0 if opens else 110.0), Color(UiStyle.NAVY, 0.8))
+	if opens:
+		UiStyle.text(self, UiStyle.BOLD, Vector2(x, y - 58.0), "CHAPTER %d · %s" % [chapter.number, chapter.title], 34, UiStyle.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 10)
+	UiStyle.text(self, UiStyle.TITLE, Vector2(x, y), name_of, UiStyle.fit(UiStyle.TITLE, name_of, room, 58), UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 12)
+	if _open_place(s):
+		var won := 0
+		for other: int in range(id, id + Sorties.PER_PLACE):
+			won += Profile.sortie_stars.get(other, 0)
+		_icon(&"ui_star", Vector2(x - 56.0, y + 24.0), 32.0, UiStyle.YELLOW)
+		UiStyle.text(self, UiStyle.BOLD, Vector2(x - 32.0, y + 36.0), "%d / %d" % [won, Sorties.PER_PLACE * StarRow.MAX], 34, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_LEFT, 8)
+
+
+## Il tratto che arriva a un volo, a trattini.
+func _dash(id: int, color: Color, width: float, alpha: float) -> void:
+	for i in 5:
+		draw_line(_spot(id - 1 + (i + 0.12) / 5.0), _spot(id - 1 + (i + 0.72) / 5.0), Color(color, alpha), width, true)
+
+
+func _pin(id: int, next: int) -> void:
+	var p := pin_at(id)
+	var open := Profile.sortie_open(id)
+	var stars: int = Profile.sortie_stars.get(id, 0)
+	var goal := Sorties.goal(id)
+	var boss := goal.has(Sorties.Goal.BOSS)
+	var on := id == selected
+	var r := PIN * (1.24 if boss else 1.0) * (1.1 if on else 1.0)
+	if on or id == next:
+		var beat := fposmod(_t * 0.8, 1.0)
+		draw_arc(p, r + 8.0 + 26.0 * beat, 0, TAU, 40, Color(UiStyle.YELLOW, 0.85 * (1.0 - beat)), 6.0, true)
+	draw_circle(p + Vector2(3.0, 7.0), r + 3.0, Color(UiStyle.NAVY, 0.5), true, -1.0, true)
+	var rim := UiStyle.YELLOW if on else (UiStyle.CREAM if open else UiStyle.DIM.darkened(0.15))
+	draw_circle(p, r, rim, true, -1.0, true)
+	var inside := Color("3a4752")
+	if open:
+		inside = UiStyle.GREASE if goal.tier == Sorties.Tier.HARD else Color("2f6d8c") if stars > 0 else Color("1d4058")
+	draw_circle(p, r - 7.0, inside, true, -1.0, true)
+	# Un filo di luce in alto: il bottone è bombato, non un disco di carta.
+	draw_arc(p, r - 12.0, PI * 1.15, PI * 1.85, 20, Color(1.0, 1.0, 1.0, 0.32 if open else 0.12), 5.0, true)
+	if not open:
+		_icon(&"ui_lock", p, 44.0, UiStyle.DIM)
+		return
+	UiStyle.text(self, UiStyle.BOLD, p + Vector2(0.0, 18.0), str(id), 50 if id < 100 else 42, UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 0)
+	if stars > 0:
+		StarRow.paint(self, p + Vector2(0.0, r + 12.0), stars, 32.0)
+
+
+func _icon(id: StringName, at: Vector2, side: float, color: Color) -> void:
+	draw_texture_rect(UiStyle.icon(id), Rect2(at - Vector2(side, side) / 2.0, Vector2(side, side)), false, color)
+
+
+func _aircraft() -> void:
+	if _plane == null:
+		return
+	var at := _spot(_plane_at) + Vector2(0.0, sin(_t * 1.6) * 3.0)
+	var dir := _spot(_plane_at + 0.05) - _spot(_plane_at - 0.05)
+	var fw := _plane.texture.get_width() / float(_plane.frames)
+	var src := Rect2(_plane.level * fw, 0, fw, _plane.texture.get_height())
+	var s := src.size * (104.0 / fw)
+	draw_set_transform(at + Vector2(12, 22), dir.angle() + PI / 2.0)
+	draw_texture_rect_region(_plane.texture, Rect2(-s / 2.0, s), src, Color(0, 0, 0, 0.3))
+	draw_set_transform(at, dir.angle() + PI / 2.0)
+	draw_texture_rect_region(_plane.texture, Rect2(-s / 2.0, s), src)
+	draw_set_transform(Vector2.ZERO)

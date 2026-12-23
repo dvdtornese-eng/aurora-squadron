@@ -21,7 +21,6 @@ var _rung := 0
 
 func build() -> void:
 	var goal := Sorties.goal(args.sortie)
-	var short: int = args.amount - args.done
 	var back := Backdrop.create(&"victory" if args.won else &"defeat")
 	back.shade_top = 0.6
 	back.shade_bottom = 0.65
@@ -29,11 +28,11 @@ func build() -> void:
 	_head = column(2)
 	_head.draw.connect(func() -> void: UiStyle.band(_head, Rect2(Vector2(-60.0, 0.0), _head.size + Vector2(120.0, 0.0)), Color(UiStyle.NAVY, 0.62)))
 	add_child(_head)
-	var over := label("SORTIE %d · %s · %s" % [args.sortie, Campaign.stage(args.stage).place(), Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var over := label("MISSION %d · %s · %s" % [args.sortie, Campaign.stage(args.stage).place(), Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	over.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	_head.add_child(over)
 	# Chi ci è andato vicino deve saperlo: è la voglia di riprovare.
-	var title := label("SORTIE COMPLETE" if args.won else "SO CLOSE" if args.amount > 1 and short <= args.amount * 0.2 else "NOT THIS TIME", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var title := label("MISSION COMPLETE" if args.won else "SO CLOSE" if args.close else "NOT THIS TIME", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	title.add_theme_font_size_override(&"font_size", 104)
 	title.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.6))
 	title.add_theme_constant_override(&"shadow_outline_size", 12)
@@ -42,19 +41,19 @@ func build() -> void:
 	_head.add_child(title)
 	_stars = StarRow.create(0, 190.0)
 	add_child(_stars)
-	_build_report(goal, short)
+	_build_report(goal)
 	_build_menu()
 	enter([_head, _panel, _menu])
 	Audio.suona(&"ui_carta")
 
 
-func _build_report(goal: Sorties.Plan, short: int) -> void:
+func _build_report(goal: Sorties.Plan) -> void:
 	_panel = panel(&"PaperPanel")
 	add_child(_panel)
 	var c := column(8)
 	_panel.add_child(c)
 	c.add_child(label(goal.title, &"InkSmallLabel"))
-	var told := label("DONE" if args.won else goal.missing(short), &"InkLabel")
+	var told := label("DONE" if args.won else args.short, &"InkLabel")
 	told.add_theme_color_override(&"font_color", Color("3f7d3a") if args.won else UiStyle.GREASE)
 	told.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, told.text, 800.0, 72))
 	c.add_child(told)
@@ -95,7 +94,7 @@ func _build_menu() -> void:
 		_main = UiButton.create("MAP", to_map, true, &"", 166)
 	else:
 		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(args.sortie + 1), true, &"", 166)
-		_main.two_lines("NEXT SORTIE", Sorties.goal(args.sortie + 1).title)
+		_main.two_lines("NEXT MISSION", Sorties.goal(args.sortie + 1).title)
 	_main.sound = &"ui_avvia"
 	_menu.add_child(_main)
 	var r := row(18)

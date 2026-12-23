@@ -39,7 +39,7 @@ func build() -> void:
 			"title": "START OVER?", "text": "This run ends here. Your wave and score still count.",
 			"yes": "START OVER", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	elif sim.sortie != null:      # un minuto di volo: si rifà senza chiedere conferma
-		c.add_child(UiButton.create("RESTART SORTIE", func() -> void: ui.retry_requested.emit(), false, &"ui_retry"))
+		c.add_child(UiButton.create("RESTART MISSION", func() -> void: ui.retry_requested.emit(), false, &"ui_retry"))
 	else:
 		c.add_child(UiButton.create("RESTART STAGE", ui.open.bind(&"confirm", {
 			"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.",

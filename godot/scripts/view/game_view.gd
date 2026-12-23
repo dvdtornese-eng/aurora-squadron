@@ -47,7 +47,7 @@ var _light := Color(0, 0, 0, 0)
 ## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
 var _warm_up := WARM_FRAMES
 ## A che punto è `prepare`: quadro con lo scenario già pronto e passo dell'assaggio.
-var _prepared := 0
+var _prepared := ""
 var _warm_step := 0
 ## Legge le immagini del prossimo quadro.
 var _loader: StageLoader
@@ -189,9 +189,9 @@ func _on_run_started() -> void:
 ## Prepara un quadro mentre la schermata d'attesa copre il mondo, un pezzo per fotogramma: prima lo scenario, poi, la prima volta, un
 ## assaggio di tutto quello che la scheda grafica dovrà disegnare. Falso quando ha finito.
 func prepare(stage: StageData, pilot: PilotData) -> bool:
-	if _prepared != stage.number:
+	if _prepared != stage.look():
 		_load_scenery(stage)
-		_prepared = stage.number
+		_prepared = stage.look()
 		if _warm_up == WARM_FRAMES:
 			air_actors.add_child(AircraftView.new().setup(pilot.sprite, shadows))
 		return true
@@ -207,7 +207,7 @@ func prepare(stage: StageData, pilot: PilotData) -> bool:
 	if _warm_up < WARM_FRAMES:
 		return false
 	forget_prepared()
-	_prepared = stage.number
+	_prepared = stage.look()
 	_warm_up -= 1
 	return true
 
@@ -255,7 +255,7 @@ func _find_new_weather() -> void:
 
 ## Il giocatore è tornato indietro, oppure la preparazione è finita.
 func forget_prepared() -> void:
-	_prepared = 0
+	_prepared = ""
 	scenery.show()
 	Vfx.clear()
 	for v in air_actors.get_children():
@@ -265,10 +265,10 @@ func forget_prepared() -> void:
 
 func _load_scenery(stage: StageData) -> TerrainMap:
 	_fit()
-	if _prepared != stage.number:
-		scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery())
+	if _prepared != stage.look():
+		scenery.setup(stage.scenery_id(), _scenery_view(), auto_quality.scenery(), stage.light)
 		_find_new_weather()
-	_prepared = 0
+	_prepared = ""
 	_open_sea()
 	return SceneryTerrain.new(scenery.map)
 
@@ -296,7 +296,7 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
-	if stage.number <= 3:
+	if Campaign.chapter_of(stage.number) == 1:
 		ids.append(&"soldier")
 	for id in Roster.on_stage(stage):
 		for part in SpriteLibrary.set_of(id):
@@ -516,7 +516,7 @@ func _draw_shots() -> void:
 func _on_enemy_added(e: Enemy) -> void:
 	var v: ActorView
 	if e.is_ground():
-		v = GroundView.new().setup(e, sim.stage.number <= 3)
+		v = GroundView.new().setup(e, Campaign.chapter_of(sim.stage.number) == 1)
 		ground_actors.add_child(v)
 	elif e.kind == Enemy.Kind.ROCK:
 		v = RockView.new().setup(e, shadows)

@@ -93,8 +93,8 @@ func _build(stage: StageData) -> Array[Cue]:
 	else:
 		# La missione ha il suo tratto di strada: le azioni scritte prima e dopo si dividono quello che resta.
 		var length := stage.length()
-		var from := stage.mission.start / length
-		var to := (stage.mission.start + stage.mission.length) / length
+		var from := (stage.mission.start - stage.start) / length
+		var to := (stage.mission.start - stage.start + stage.mission.length) / length
 		_write_beats(beats, 0, cut, START, from)
 		_write_mission(from, to, length)
 		_write_beats(beats, cut + 1, beats.size(), to, END)
@@ -260,7 +260,9 @@ func _write_foe(a: float, s: float, id: StringName, count: int) -> void:
 	var before := _cast
 	if Roster.ready(id):
 		_give(id, [role])
-	_series(a, s, count, [role])
+	# I due mezzi pesanti non hanno una comparsa loro: sono la versione grossa di quella normale, che esce così da quando si conoscono.
+	var sent: Array[StringName] = [{&"hammer": &"gunship", &"tank_heavy": &"tank"}.get(role, role)]
+	_series(a, s, count, sent)
 	_cast = before
 
 
@@ -346,7 +348,7 @@ func _write_beat(a: float, s: float, arg: StringName) -> void:
 ## `far` è il punto del quadro, da 0 a 1.
 func _write_patrol(bi: int, far: float, a: float, s: float) -> void:
 	_beat = &"patrol"
-	if _stage.bonus:
+	if _stage.bonus or _stage.quiet:
 		_add(a + s * 0.6, &"rock")
 		return
 	var count := roundi(lerpf(2.0, _many(2, 4), far))

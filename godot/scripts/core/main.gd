@@ -23,7 +23,7 @@ func _ready() -> void:
 	ui = (load(INTERFACE) as PackedScene).instantiate()
 	add_child(ui)
 	ui.play_requested.connect(func(stage: int, pilot: StringName) -> void: Profile.select_pilot(pilot); _launch(stage, Game.start.bind(stage)))
-	ui.sortie_requested.connect(func(id: int) -> void: _launch(Sorties.place_of(id), Game.start_sortie.bind(id), id))
+	ui.sortie_requested.connect(_launch_sortie)
 	ui.map_requested.connect(func(id: int) -> void: Game.to_menu(); ui.open(&"sorties", {"sortie": id}))
 	ui.continue_requested.connect(func() -> void: _launch(int(Profile.checkpoint.get("stage", 1)), Game.resume_checkpoint))
 	ui.training_requested.connect(func() -> void: _launch(1, Game.start_training))
@@ -43,6 +43,15 @@ func _ready() -> void:
 	Game.story_began.connect(ui.show_story)
 	ui.story_over.connect(Game.end_story)
 	_on_state(Game.State.MENU)
+
+
+## Un volo della campagna lunga. Il primo di un capitolo, finché non lo si vince, comincia con la storia.
+func _launch_sortie(id: int) -> void:
+	var pages := Sorties.story(id)
+	if not pages.is_empty() and Profile.sortie_stars.get(id, 0) == 0 and not _launching:
+		ui.show_story(pages)
+		await ui.story_over
+	_launch(Sorties.place_of(id), Game.start_sortie.bind(id), id)
 
 
 ## Prima del decollo: sul web i pacchi che mancano, poi le immagini del quadro, a piccoli passi dietro alla schermata d'attesa.
@@ -92,10 +101,10 @@ func _open_view() -> void:
 
 
 func _on_run_ended(run: Dictionary) -> void:
-	if run.has("sortie"):
-		ui.show_sortie(run)
-	elif run.won and run.stage == Campaign.STAGE_COUNT:
+	if run.won and (run.sortie == Sorties.COUNT and run.new_stars == run.stars if run.has("sortie") else run.stage == Campaign.STAGE_COUNT):
 		ui.show_victory(run)
+	elif run.has("sortie"):
+		ui.show_sortie(run)
 	else:
 		ui.show_game_over(run)
 

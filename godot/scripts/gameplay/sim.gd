@@ -254,10 +254,14 @@ func start(number: int, from: Dictionary = {}, with_tutorial := false) -> void:
 	if from.has("boss"):
 		_skip_to_boss(from.boss)
 	elif with_tutorial and number == 1:
-		tutorial = Tutorial.new()
-		banner_t = 0.0
-		set_phase(Phase.TUTORIAL)
-		tutorial_changed.emit(tutorial.current())
+		_begin_tutorial()
+
+
+func _begin_tutorial() -> void:
+	tutorial = Tutorial.new()
+	banner_t = 0.0
+	set_phase(Phase.TUTORIAL)
+	tutorial_changed.emit(tutorial.current())
 
 
 ## La modalità a ondate al posto della campagna: un quadro solo, senza fine, senza punti di ripresa.
@@ -267,15 +271,18 @@ func start_survival() -> void:
 	_enter_stage(Survival.STAGE)
 
 
-## Una sortita: un volo breve con un obiettivo. Finisce lì, senza punti di ripresa.
-func start_sortie(id: int) -> void:
+## Un volo della campagna lunga: breve, con un obiettivo. Finisce lì, senza punti di ripresa. L'addestramento può aprire il primo.
+func start_sortie(id: int, with_tutorial := false) -> void:
 	playing = true
 	sortie = Sortie.new(id)
-	sortie.watch(self)
 	_enter_stage(Sorties.place_of(id))
+	sortie.watch(self)
 	if stage.has_boss():      # la strada prima del boss è troppo corta per armarsi
 		boost = BOSS_RETRY_GUN - 1
 		boost_t = boost_time + stage.seconds + BOSS_ENTRY
+	sortie.equip(self)
+	if with_tutorial:
+		_begin_tutorial()
 
 
 func _equip(from: Dictionary) -> void:
@@ -336,7 +343,7 @@ func boss_title() -> String:
 ## Un quadro senza boss finisce con la strada.
 func _reach_end() -> void:
 	if sortie != null:
-		sortie.fall_short(self)
+		sortie.reach_end(self)
 		return
 	enemy_shots.clear()
 	set_phase(Phase.CLEAR)
@@ -377,8 +384,9 @@ func _enter_stage(number: int) -> void:
 	from_boss = false
 	stage = Campaign.stage(number) if sortie == null else Sorties.card(sortie.id)
 	level = stage.level()
-	scroll = 0.0
-	stage_origin = 0.0
+	scroll = stage.start
+	stage_origin = stage.start
+	_distance_before -= stage.start
 	stage_length = stage.length()
 	intensity = 0.0
 	difficulty = Campaign.difficulty_min(level)
@@ -754,7 +762,7 @@ func announce(role: StringName) -> void:
 	if _seen.has(id) or tutorial != null:
 		return
 	_seen[id] = true
-	if id != Spawner.SQUAD_IDS[0] and Roster.first_stage(id) == stage.number and id not in stage.met:
+	if id != Spawner.SQUAD_IDS[0] and Roster.debuts(id, stage):
 		new_threat.emit(id)
 
 

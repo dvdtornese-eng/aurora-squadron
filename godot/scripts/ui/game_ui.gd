@@ -133,12 +133,15 @@ func show_game_over(run: Dictionary) -> void:
 
 
 func show_report(run: Dictionary) -> void:
+	if run.has("sortie"):
+		show_sortie(run)
+		return
 	hud.hide()
 	_clear()
 	open(&"debrief", run)
 
 
-## Una sortita non va né nella classifica del sito né nel rapporto della campagna.
+## Un volo della campagna lunga non va né nella classifica del sito né nel rapporto del volo lungo.
 func show_sortie(run: Dictionary) -> void:
 	hud.hide()
 	_clear()
@@ -147,7 +150,8 @@ func show_sortie(run: Dictionary) -> void:
 
 ## Prima il telegramma del comando, che poi apre il rapporto.
 func show_victory(run: Dictionary) -> void:
-	board.submit(run)
+	if not run.has("sortie"):
+		board.submit(run)
 	hud.hide()
 	_clear()
 	open(&"finale", run)

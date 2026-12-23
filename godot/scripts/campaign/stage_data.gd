@@ -38,9 +38,19 @@ enum World { ISLANDS, JUNGLE, OCEAN, RIVER, LAND, SPACE }
 ## Missione che interrompe il copione dove c'è la parola `mission`. Vuota: il quadro non ne ha.
 @export var mission: MissionData
 
-## Quale sortita è, e chi ci si è già incontrato in quelle prima: le riempie `Sorties.card`, nei file restano vuote.
+## Queste le riempie `Sorties.card` per i voli della campagna lunga; nei file restano vuote.
+## Quale volo è, e chi ci si è già incontrato in quelli prima.
 var sortie := 0
 var met: Array[StringName] = []
+## Da quale punto della mappa si parte, e con quale luce (`SceneryLight`).
+var start := 0.0
+var light := &"day"
+## Quanta vita ha il boss rispetto a quando è il boss del posto.
+var boss_share := 1.0
+## Tra un'azione e l'altra cadono massi, senza pattuglie.
+var quiet := false
+## Lunghezza decisa da una missione, al posto dei secondi di volo.
+var road := 0.0
 
 
 func scenery_id() -> StringName:
@@ -52,7 +62,7 @@ func level() -> int:
 
 
 func length() -> float:
-	return Campaign.stage_length(level(), seconds)
+	return road if road > 0.0 else Campaign.stage_length(level(), seconds)
 
 
 func has_boss() -> bool:
@@ -62,7 +72,7 @@ func has_boss() -> bool:
 ## Che quadro è, per i titoli: «STAGE 4 OF 11».
 func heading() -> String:
 	if sortie > 0:
-		return "SORTIE %d" % sortie
+		return "MISSION %d" % sortie
 	if number == Survival.STAGE:
 		return "ZOMBIE WAVES"
 	return "BONUS STAGE" if bonus else "STAGE %d OF %d" % [number, Campaign.STAGE_COUNT]
@@ -80,6 +90,11 @@ func song() -> StringName:
 
 func is_sea() -> bool:
 	return world == World.OCEAN
+
+
+## Il teatro con la sua luce: due voli che hanno lo stesso si preparano una volta sola.
+func look() -> String:
+	return "%s %s" % [scenery_id(), light]
 
 
 ## Niente sotto: né terra né mare.
@@ -102,6 +117,6 @@ func has_rail() -> bool:
 	return world == World.JUNGLE or world == World.RIVER
 
 
-## Il boss è una nave: sotto di lei ci deve essere mare aperto.
+## Il boss, o uno dei due, è una nave: sotto di lei ci deve essere mare aperto.
 func has_naval_boss() -> bool:
-	return has_boss() and BossBrain.for_type(boss_type).place == Boss.Place.SEA
+	return [boss_type, boss_after].any(func(b: StringName) -> bool: return b != &"" and BossBrain.for_type(b).place == Boss.Place.SEA)

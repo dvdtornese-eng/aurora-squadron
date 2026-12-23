@@ -121,6 +121,8 @@ func _decidi(s: Sim) -> void:
 			if e.dead or e.under or e.y < 10.0 or e.y > qui.y - 50.0:
 				continue
 			var c := absf(e.x - qui.x) + (qui.y - e.y) * 0.25
+			if s.sortie != null and _serve(s, e):
+				c = c * 0.5 - 30.0
 			if c < basso:
 				basso = c
 				voglia.x = e.x
@@ -135,6 +137,8 @@ func _decidi(s: Sim) -> void:
 	for it in s.pickups:
 		if it.y > 60.0 and (not premio.is_finite() or qui.distance_to(Vector2(it.x, it.y)) < qui.distance_to(premio)):
 			premio = Vector2(it.x, it.y)
+	if not premio.is_finite() and s.sortie != null:
+		premio = _da_prendere(s, qui)
 	if premio.is_finite():
 		voglia = premio
 		peso = 0.6
@@ -175,9 +179,39 @@ func _decidi(s: Sim) -> void:
 	# --- armi speciali: la bomba quando si sente chiuso, i missili quando c'è da colpire
 	if s.inv <= 0.0 and s.shield <= 0.0 and s.bombs > 0 and meglio > 450.0 and rng.randf() < (0.5 if s.lives <= 1 else 0.25):
 		s.use_bomb()
+	if s.sortie != null and s.sortie.goal.rule != &"" and s.air.size() + s.ground.size() >= 5 and s.time - _missili_da > 3.0:      # un carico è lì per essere usato
+		_missili_da = s.time
+		if s.sortie.goal.rule == &"bombs":
+			s.use_bomb()
+		elif s.sortie.goal.rule == &"missiles":
+			s.use_missiles()
 	var grosso := s.boss != null and s.boss.phase == Boss.Phase.FIGHT
 	for e in s.air:
 		grosso = grosso or (e.max_hp >= 7.0 and e.y > 20.0)
 	if grosso and s.missile_stock > 0 and s.time - _missili_da > 6.0 and rng.randf() < 0.15:
 		_missili_da = s.time
 		s.use_missiles()
+
+
+## Nei voli con un obiettivo cerca prima quello: chi gioca lo legge sullo schermo.
+func _serve(s: Sim, e: Enemy) -> bool:
+	for t in s.sortie.goal.tasks:
+		if t.kind == Sorties.Goal.DOWN and e.id == t.what and t.left() > 0 or t.kind == Sorties.Goal.ROCKS and e.kind == Enemy.Kind.ROCK \
+				or e.payload > 0 and t.kind in [Sorties.Goal.ESCORT, Sorties.Goal.DEFEND]:
+			return true
+	return false
+
+
+## Le gabbie in vista e, se l'obiettivo sono le monete, quella più comoda. INF se non c'è niente.
+func _da_prendere(s: Sim, qui: Vector2) -> Vector2:
+	if s.rescue != null:
+		for c in s.rescue.captives:
+			if c.seen and not c.freed and c.y > 60.0 and c.y < s.field_h - 60.0:
+				return Vector2(c.x, maxf(c.y, 200.0) + 30.0)
+	var meglio := Vector2.INF
+	if s.sortie.goal.tasks[0].kind == Sorties.Goal.COINS:
+		for c in s.coins:
+			var qua := Vector2(c.x, c.y)
+			if c.y > 180.0 and c.y < s.field_h - 40.0 and (not meglio.is_finite() or qui.distance_to(qua) < qui.distance_to(meglio)):
+				meglio = qua
+	return meglio

@@ -1,76 +1,86 @@
 class_name Sorties
 extends RefCounted
-## Le sortite: voli di circa un minuto con un obiettivo solo, cinque per ogni posto del capitolo 1 (docs/SORTITE.md).
-## Una sortita vola sul quadro del suo posto (scenario, nemici, boss) con un copione, una durata e una difficoltà suoi.
+## La campagna lunga: 200 voli di circa un minuto, dieci per ognuno dei venti posti (docs/SORTITE.md).
+## I voli sono scritti in `SortieBook`; quantità, soglie delle stelle e tratti di mappa li ha misurati la taratura (`SortieTuning`).
+## Un volo si fa sul quadro del suo posto (scenario, nemici, boss) con un copione, una luce, una durata e una difficoltà suoi.
 ## I numeri da 1 a `COUNT` sono la chiave delle stelle salvate: non si cambiano.
 
-enum Goal { SQUADS, COINS, DOWN, ANY, PRISONERS, BOSS }
-## Quanto è impegnativa, per chi sceglie: dopo una difficile ne viene sempre una facile.
+enum Goal { SQUADS, COINS, DOWN, ANY, PRISONERS, BOSS, ROCKS, COMBO, ESCORT, DEFEND, END }
+## Quanto è impegnativo, per chi sceglie: dopo uno difficile non ne viene mai un altro.
 enum Tier { EASY, MEDIUM, HARD }
 
-const PLACES: Array[int] = [1, 2, 3]
-const PER_PLACE := 5
-const COUNT := 15
+const PER_PLACE := 10
+const COUNT := 200
 const TIER_NAMES: Array[String] = ["EASY", "MEDIUM", "HARD"]
+## Le regole speciali, come le legge chi gioca.
+const RULES: Dictionary[StringName, String] = {
+	&"guns": "FULL GUNS FROM TAKEOFF", &"bombs": "LOADED WITH %d BOMBS" % Sortie.LOAD_BOMBS, &"missiles": "LOADED WITH %d MISSILES" % Sortie.LOAD_MISSILES,
+}
+## Secondi di volo: di solito, e prima di un boss.
+const SECONDS := 60.0
+const BOSS_ROAD := 20.0
+## Vita di un boss che ritorna a metà di un posto, e di ognuno dei due che arrivano di fila.
+const RETURN_SHARE := 0.55
+const DUEL_SHARE := 0.45
 
-## In ordine: obiettivo, nemico, quanti, parola per il contatore (uno, molti), titolo, impegno, secondi di volo, grado di difficoltà,
-## punti per la seconda e la terza stella, copione. Le quantità e le soglie vengono da `prova_sortite.gd -- misura=20`.
-const INFO: Array[Array] = [
-	# ---- Coral Sea ----
-	[Goal.SQUADS, &"", 7, "SQUADRON", "SQUADRONS", "DOWN 7 SQUADRONS", Tier.EASY, 60.0, 1, [9800, 12000],
-		"debut:hornet air:snake air:zig air:split"],
-	[Goal.COINS, &"", 80, "COIN", "COINS", "COLLECT 80 COINS", Tier.EASY, 60.0, 1, [13000, 18800],
-		"coins:line air:snake coins:wave air:zig coins:arc coins:wall air:swoop coins:wave"],
-	[Goal.DOWN, &"raptor", 12, "FIGHTER", "FIGHTERS", "DOWN 12 FIGHTERS", Tier.MEDIUM, 60.0, 1, [7500, 8950],
-		"debut:raptor jets air:zig jets jets"],
-	[Goal.DOWN, &"gunboat", 11, "GUNBOAT", "GUNBOATS", "SINK 11 GUNBOATS", Tier.HARD, 60.0, 2, [7500, 8400],
-		"debut:gunboat foe:gunboat:6 air:swoop foe:gunboat:7 jets"],
-	[Goal.BOSS, &"", 1, "AIRSHIP", "AIRSHIPS", "BRING DOWN THE IRON WHALE", Tier.MEDIUM, 22.0, 1, [10000, 12250],
-		"air:zig jets"],
-	# ---- Port Moresby ----
-	[Goal.DOWN, &"truck", 16, "TRUCK", "TRUCKS", "DESTROY 16 TRUCKS", Tier.EASY, 60.0, 2, [9000, 10900],
-		"debut:truck convoy air:snake convoy foe:truck:3"],
-	[Goal.PRISONERS, &"", 2, "PRISONER CAGE", "PRISONER CAGES", "FREE 2 PRISONER CAGES", Tier.MEDIUM, 60.0, 2, [13000, 16200],
-		"air:snake jets convoy air:zig jets"],
-	[Goal.DOWN, &"tank", 9, "TANK", "TANKS", "DESTROY 9 TANKS", Tier.MEDIUM, 60.0, 2, [9500, 11350],
-		"debut:tank foe:tank:3 column air:zig foe:tank:3 column"],
-	[Goal.DOWN, &"flak", 11, "FLAK NEST", "FLAK NESTS", "SILENCE 11 FLAK NESTS", Tier.HARD, 65.0, 5, [13500, 17200],
-		"debut:flak foe:flak:4 air:split foe:flak:5 ground"],
-	[Goal.BOSS, &"", 1, "JUGGERNAUT", "JUGGERNAUTS", "STOP THE JUGGERNAUT", Tier.MEDIUM, 22.0, 2, [8800, 10200],
-		"convoy jets"],
-	# ---- Midway ----
-	[Goal.SQUADS, &"", 9, "SQUADRON", "SQUADRONS", "DOWN 9 SQUADRONS", Tier.EASY, 60.0, 2, [12000, 14200],
-		"debut:wasp air:loop jets air:fan air:zig"],
-	[Goal.DOWN, &"torpedo_boat", 8, "TORPEDO BOAT", "TORPEDO BOATS", "SINK 8 TORPEDO BOATS", Tier.MEDIUM, 60.0, 3, [10300, 12500],
-		"debut:torpedo_boat flotilla air:loop flotilla foe:torpedo_boat:2"],
-	[Goal.DOWN, &"gunship", 5, "GUNSHIP", "GUNSHIPS", "DOWN 5 GUNSHIPS", Tier.MEDIUM, 60.0, 3, [7300, 8750],
-		"debut:gunship air:fan foe:gunship:2 jets foe:gunship:2"],
-	[Goal.ANY, &"", 100, "RAIDER", "RAIDERS", "DOWN 100 RAIDERS", Tier.HARD, 65.0, 4, [34000, 42500],
-		"air:fan jets flotilla air:loop mix naval finale"],
-	[Goal.BOSS, &"", 1, "FLAGSHIP", "FLAGSHIPS", "SINK THE BLACK TIDE", Tier.HARD, 22.0, 3, [14000, 16600],
-		"naval air:fan"],
-]
+## I posti in ordine di volo, dai capitoli.
+static var PLACES: Array[int] = _all_places()
 
 
-## L'obiettivo di una sortita, già pronto da leggere.
-class Plan extends RefCounted:
+## Una cosa da fare. Quasi ogni volo ne ha una sola, qualcuno due.
+class Task extends RefCounted:
 	var kind: Goal
 	## Quale nemico, se l'obiettivo ne chiede uno preciso (il suo nome in `Roster`).
 	var what: StringName
-	var amount: int
-	var title: String
-	var tier: Tier
-	## Punti per la seconda e la terza stella. La prima è l'obiettivo.
-	var stars: Array
-	var _one: String
-	var _many: String
+	var amount := 1
+	var done := 0
+	var verb: String
+	var one: String
+	var many: String
+
+	func left() -> int:
+		return amount - done
 
 	func noun(n: int) -> String:
-		return _one if n == 1 else _many
+		return one if n == 1 else many
+
+	## «SINK 8 GUNBOATS», o senza verbo quando viene dopo un'altra.
+	func words(with_verb := true) -> String:
+		match kind:
+			Goal.BOSS: return "%s %s" % [verb, one]
+			Goal.END: return "REACH THE END"
+			Goal.COMBO: return "HIT A COMBO OF %d" % amount
+		return ("%s %d %s" if with_verb else "%s%d %s") % [verb if with_verb else "", amount, noun(amount)]
 
 	## Quanto mancava: «2 GUNBOATS SHORT». Un boss non si conta.
-	func missing(n: int) -> String:
-		return "%s STILL FLYING" % _one if kind == Goal.BOSS else "%d %s SHORT" % [n, noun(n)]
+	func missing() -> String:
+		match kind:
+			Goal.BOSS: return "%s STILL FLYING" % one
+			Goal.END: return "NOT THERE YET"
+			Goal.COMBO: return "BEST COMBO %d OF %d" % [done, amount]
+			Goal.ESCORT: return "CONVOY LOST"
+			Goal.DEFEND: return "BASE LOST"
+		return "%d %s SHORT" % [left(), noun(left())]
+
+
+## L'obiettivo di un volo, già pronto da leggere.
+class Plan extends RefCounted:
+	var tasks: Array[Task] = []
+	var title: String
+	var tier: Tier
+	## Regola speciale: `guns`, `bombs`, `missiles` o niente.
+	var rule: StringName
+	## Punti per la seconda e la terza stella. La prima è l'obiettivo.
+	var stars: Array
+
+	func has(kind: Goal) -> bool:
+		return tasks.any(func(t: Task) -> bool: return t.kind == kind)
+
+	func left() -> int:
+		return tasks.reduce(func(n: int, t: Task) -> int: return n + t.left(), 0)
+
+	func missing() -> String:
+		return " · ".join(tasks.filter(func(t: Task) -> bool: return t.left() > 0).map(func(t: Task) -> String: return t.missing()))
 
 	## Che cosa serve per la stella dopo.
 	func next_star(have: int) -> String:
@@ -81,17 +91,30 @@ class Plan extends RefCounted:
 		return "ALL THREE STARS"
 
 
+static func _all_places() -> Array[int]:
+	var out: Array[int] = []
+	for c in range(1, Campaign.CHAPTER_COUNT + 1):
+		out.append_array(Campaign.chapter(c).places)
+	return out
+
+
+static func _row(id: int) -> Array:
+	return SortieBook.PLACES[place_of(id)].flights[(id - 1) % PER_PLACE]
+
+
 static func goal(id: int) -> Plan:
-	var r := INFO[id - 1]
+	var r := _row(id)
+	var tuned := SortieTuning.of(id)
 	var p := Plan.new()
-	p.kind = r[0]
-	p.what = r[1]
-	p.amount = r[2]
-	p._one = r[3]
-	p._many = r[4]
-	p.title = r[5]
-	p.tier = r[6]
-	p.stars = r[9]
+	for word: String in (r[0] as String).split(" ", false):
+		var t := SortieBook.task(word, place_of(id))
+		if p.tasks.size() < tuned.amounts.size():
+			t.amount = tuned.amounts[p.tasks.size()]
+		p.tasks.append(t)
+	p.title = p.tasks[0].words() + ("" if p.tasks.size() == 1 else " + " + p.tasks[1].words(false))
+	p.tier = r[1]
+	p.rule = r[3]
+	p.stars = tuned.stars
 	return p
 
 
@@ -104,30 +127,73 @@ static func of_place(place: int) -> Array:
 	return range(first, first + PER_PLACE)
 
 
-## La scheda del posto, rifatta per una sortita. Quella della campagna non si tocca.
+static func chapter_of(id: int) -> int:
+	return Campaign.chapter_of(place_of(id))
+
+
+## La storia che si legge prima del primo volo di un capitolo: la fine di quello prima e l'inizio di questo. Vuota per tutti gli altri.
+static func story(id: int) -> Array[Dictionary]:
+	var c := chapter_of(id)
+	var none: Array[Dictionary] = []
+	if id == 1 or chapter_of(id - 1) == c:
+		return none
+	return [{"chapter": c - 1, "ending": true}, {"chapter": c, "ending": false}]
+
+
+## Grado di difficoltà da 1 a 11, come nella campagna: sale con i posti; i voli facili stanno un gradino sotto e i difficili uno sopra.
+static func rank(id: int) -> int:
+	var along := ((id - 1) / PER_PLACE) / float(PLACES.size() - 1)
+	return clampi(roundi(1.0 + 9.4 * along) + int(_row(id)[1]) - 1 + SortieTuning.of(id).rank, 1, 11)
+
+
+## La scheda del posto, rifatta per un volo. Quella della campagna non si tocca.
 static func card(id: int) -> StageData:
 	var place := place_of(id)
 	var c: StageData = Campaign.stage(place).duplicate()
-	var r := INFO[id - 1]
+	var r := _row(id)
+	var words := (r[0] as String).split(" ", false)
 	c.sortie = id
-	c.seconds = r[7]
-	c.rank = r[8]
-	c.screenplay = r[10]
+	c.rank = rank(id)
+	c.seconds = SECONDS
+	c.light = r[2]
+	c.start = SortieTuning.of(id).start
+	c.screenplay = r[4]
+	c.quiet = "rocks" in c.screenplay
+	c.bonus = false
 	c.brief = "One goal, about a minute. Reach it early: the time, armor and bombs you save turn into points."
-	c.calls = PackedStringArray()
+	c.calls = SortieBook.calls(id)
 	c.mission = null
 	c.met = _met_before(id)
-	if r[0] != Goal.BOSS:
-		c.boss_type = &""
+	_set_boss(c, words)
+	for word in words:
+		if word in ["escort", "defend"]:
+			SortieBook.set_mission(c, MissionData.Kind.ESCORT if word == "escort" else MissionData.Kind.DEFEND)
 	return c
 
 
-## Chi si è già presentato nelle sortite prima, nello stesso posto. Quelli dei posti prima li conosce già `Roster.met`.
+## `boss` è quello del posto, `boss:nome` uno che ritorna con meno vita, `duel` i due del posto uno dopo l'altro.
+static func _set_boss(c: StageData, words: PackedStringArray) -> void:
+	for word in words:
+		if not word.begins_with("boss") and word != "duel":
+			continue
+		c.seconds = BOSS_ROAD
+		if word == "duel":
+			c.boss_share = DUEL_SHARE
+		elif word != "boss":
+			c.boss_type = StringName(word.get_slice(":", 1))
+			c.boss_name = SortieBook.BOSSES[c.boss_type]
+			c.boss_after = &""
+			c.boss_share = RETURN_SHARE
+		return
+	c.boss_type = &""
+	c.boss_after = &""
+
+
+## Chi si è già presentato nei voli prima.
 static func _met_before(id: int) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for other: int in of_place(place_of(id)):
-		if other < id:
-			out.append_array(debuts(INFO[other - 1][10]))
+	for other in range(1, id):
+		out.append_array(debuts(_row(other)[4]))
 	return out
 
 

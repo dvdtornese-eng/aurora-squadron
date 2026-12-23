@@ -7,7 +7,7 @@ extends SceneTree
 
 const SAVE := "user://foto_profilo.json"
 
-var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7"}
+var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "7", "vinti": "6"}
 var _main: Node
 
 
@@ -94,11 +94,12 @@ func _show(v: String) -> void:
 			packs._missing.assign([packs.FLIGHT])
 			ui.show_menu()
 			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
-		"sorties", "starred", "short":      # la mappa, una sortita vinta e una persa per poco
+		"sorties", "starred", "short":      # la mappa, un volo vinto e uno perso per poco
 			profile_sorties(root.get_node("Profile"))
 			var goal := Sorties.goal(4)
-			run.merge({"sortie": 4, "stage": 1, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "amount": goal.amount,
-				"done": goal.amount - (0 if v == "starred" else 2), "stage_points": 8240, "boss": false}, true)
+			goal.tasks[0].done = goal.tasks[0].amount - 2
+			run.merge({"sortie": 4, "stage": 1, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "close": true,
+				"short": "" if v == "starred" else goal.missing(), "stage_points": 8240, "boss": false}, true)
 			if v == "sorties":
 				ui.show_menu()
 				ui.open(&"sorties", {"sortie": int(_opt.sortita)})
@@ -162,8 +163,8 @@ func _show(v: String) -> void:
 
 
 func profile_sorties(profile: Node) -> void:
-	for id in range(1, 7):
-		profile.sortie_stars[id] = [3, 2, 3, 1, 2, 3][id - 1]
+	for id in range(1, int(_opt.vinti) + 1):
+		profile.sortie_stars[id] = [3, 2, 3, 1, 2, 3][(id - 1) % 6]
 		profile.sortie_best[id] = 8240 + id * 310
 
 
