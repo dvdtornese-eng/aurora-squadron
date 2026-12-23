@@ -9,7 +9,7 @@ D=LAVORO+'/src/usc'
 VOGLIO={
  'SSE_Library_AMBIENCE':['Jungle background 1','Jungle background 2','Jungle background 4','Night time jungle'],
  'SSE_Library_BELLS':['time bells','Submarine signal bell','Glass bell','Todd AO train bell','Bell buoy'],
- 'SSE_Library_ELECTRICITY':['switch','Switch','arcing','electrical arcs','Tesla','space gun','sparks'],
+ 'SSE_Library_ELECTRICITY':['switch','Switch','arcing','electrical arcs','Tesla','space gun','sparks','lightning explosions'],
  'GOLD_TAPE_32_Electricity':['Discharge','Sparks','Buzz','Force Field','Arc Welding'],
  'SSE_Library_MACHINES':['switch','Switch','telegraph','Telegraph','typewriter','Typewriter','generator','Generator'],
  'SSE_Library_CLOCKS':['lock'],

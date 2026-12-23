@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_pause.webp" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/bomb.webp" id="10"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/missile.webp" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_star.webp" id="15"]
 
 [sub_resource type="ShaderMaterial" id="Vignette"]
 shader = ExtResource("8")
@@ -94,6 +95,13 @@ anchors_preset = 0
 script = ExtResource("7")
 symbol = ExtResource("11")
 caption = "MISSILES"
+
+[node name="Special" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("7")
+symbol = ExtResource("15")
+caption = "SPECIAL"
 
 [node name="Pause" type="Control" parent="."]
 layout_mode = 3

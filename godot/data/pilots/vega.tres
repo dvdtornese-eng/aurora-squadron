@@ -20,3 +20,5 @@ speed = 1.05
 fire_rate = 1.05
 magnet = 150.0
 stats = PackedInt32Array(3, 3, 3, 3)
+special = &"strike"
+special_name = "SKY SQUADRON"

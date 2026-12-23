@@ -197,6 +197,9 @@ func _decidi(s: Sim) -> void:
 	if grosso and s.missile_stock > 0 and s.time - _missili_da > 6.0 and rng.randf() < 0.15:
 		_missili_da = s.time
 		s.use_missiles()
+	# la mossa speciale: appena c'è qualcosa che la merita, o per tirarsi fuori da un guaio
+	if s.charge >= 1.0 and (grosso or s.air.size() >= 5 or s.lives <= 1 and s.enemy_shots.size() > 4):
+		s.use_special()
 
 
 ## Al buio si vede solo vicino all'aereo; i colpi invece si vedono sempre.

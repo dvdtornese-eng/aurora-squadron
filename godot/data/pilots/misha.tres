@@ -24,3 +24,5 @@ armor = 5
 hit_radius = 7.4
 ground_mult = 2.0
 stats = PackedInt32Array(2, 2, 5, 5)
+special = &"strike"
+special_name = "IRON HAIL"

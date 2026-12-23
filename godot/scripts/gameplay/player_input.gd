@@ -99,6 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		sim.use_bomb()
 	elif Input.is_action_just_pressed_by_event(&"missiles", event):
 		sim.use_missiles()
+	elif Input.is_action_just_pressed_by_event(&"special", event):
+		sim.use_special()
 	elif event is InputEventScreenTouch:
 		_on_touch(event)
 	elif event is InputEventScreenDrag and event.index == _finger:
@@ -127,6 +129,8 @@ func _on_mouse(event: InputEventMouse) -> void:
 			sim.use_missiles()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			sim.use_bomb()
+		elif event.button_index == MOUSE_BUTTON_MIDDLE:
+			sim.use_special()
 
 
 static func _low() -> Vector2:

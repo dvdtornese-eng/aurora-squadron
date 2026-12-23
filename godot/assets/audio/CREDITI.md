@@ -11,7 +11,7 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### GOLD_TAPE_04_Aircraft-WWII_Fighters — CC0 1.0 (https://archive.org/details/GOLD_TAPE_04_Aircraft-WWII_Fighters)
 
-- `G04-03_P-51 Mustang By Fast.wav` → passaggio_aereo
+- `G04-03_P-51 Mustang By Fast.wav` → arma_mossa_strike, passaggio_aereo
 - `G04-12-Fighter Engine Pop and Dive.wav` → picchiata_nemico
 - `G04-13-Squadron Formation.wav` → motore_nemici_ciclo
 - `G04-14-TBF Avenger Engine Drone.wav` → motore_giocatore_ciclo, ui_avvia
@@ -85,7 +85,7 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 ### SSE_Library_AIRCRAFT — CC0 1.0 (https://archive.org/details/SSE_Library_AIRCRAFT)
 
 - `PROP/AEROProp_Small fighter prop motor sputters; dive_CS_USC.wav` → giocatore_abbattuto
-- `ROCKET/AERORckt_Small rocket launch_CS_USC.wav` → arma_missili
+- `ROCKET/AERORckt_Small rocket launch_CS_USC.wav` → arma_missili, arma_razzo
 
 ### SSE_Library_AMBIENCE — CC0 1.0 (https://archive.org/details/SSE_Library_AMBIENCE)
 
@@ -145,33 +145,36 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 ### SSE_Library_DOORS — CC0 1.0 (https://archive.org/details/SSE_Library_DOORS)
 
 - `HARDWARE/DOORHdwr_Short door latch_CS_USC.wav` → ui_errore
+- `METAL/DOORMetl_Elevator doors or large metal cabinet; latches_CS_USC.wav` → arma_finita, arma_presa
 
 ### SSE_Library_ELECTRICITY — CC0 1.0 (https://archive.org/details/SSE_Library_ELECTRICITY)
 
-- `ARC/ELECArc_Electrical arcing and sparking_CS_USC.wav` → morte_macchina
+- `ARC/ELECArc_Electrical arcing and sparking_CS_USC.wav` → arma_saetta, arma_sfrigolio, arma_tesla, morte_macchina
 - `ARC/ELECArc_Huge electrical arcs_CS_USC.wav` → raggio_fuoco
 - `BUZZ & HUM/ELECBuzz_Electronic noise modulation; space gun sweetener_CS_USC.wav` → sparo_macchina
 - `BUZZ & HUM/ELECBuzz_Tesla coil hum_CHS_USC.wav` → fabbrica_ciclo
-- `SPARKS/ELECSprk_Huge hissing electric sparks nearby_CS_USC.wav` → morte_macchina
-- `SPARKS/ELECSprk_Tesla coil sparking and humming_CHS_USC.wav` → raggio_carica
+- `SPARKS/ELECSprk_Huge hissing electric sparks nearby_CS_USC.wav` → arma_sfrigolio, morte_macchina
+- `SPARKS/ELECSprk_Tesla coil sparking and humming_CHS_USC.wav` → arma_mossa_storm, arma_tesla, raggio_carica
+- `ZAP/ELECZap_Machine made electrical lightning explosions_CS_USC.wav` → arma_mossa_storm, arma_saetta
 
 ### SSE_Library_EXPLOSIONS — CC0 1.0 (https://archive.org/details/SSE_Library_EXPLOSIONS)
 
-- `REAL/EXPLReal_2 small muffled explosions_CS_USC.wav` → morte_alieno, morte_macchina, morte_mutante, morte_zombie, nemico_contraerea, roccia, sferzata
+- `REAL/EXPLReal_2 small muffled explosions_CS_USC.wav` → impatto_abbattuto, morte_alieno, morte_macchina, morte_mutante, morte_zombie, nemico_contraerea, roccia, sferzata
 - `REAL/EXPLReal_Depth charge with water sounds_CS_USC.wav` → arma_siluro, esplosione_acqua
-- `REAL/EXPLReal_Dull explosion_CS_USC.wav` → esplosione_piccola
+- `REAL/EXPLReal_Dull explosion_CS_USC.wav` → esplosione_piccola, esplosione_razzo, impatto_tonfo
 - `REAL/EXPLReal_Dynamite explosion_CS_USC.wav` → esplosione_grande
-- `REAL/EXPLReal_Explosion with falling debris_CS_USC.wav` → esplosione_piccola
+- `REAL/EXPLReal_Explosion with falling debris_CS_USC.wav` → esplosione_piccola, esplosione_razzo
 - `REAL/EXPLReal_Explosion; bomb or shell_CHS_USC.wav` → esplosione_media
 - `REAL/EXPLReal_Grenade explodes_CHS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, esplosione_piccola
 - `REAL/EXPLReal_Hand grenade; 3 explosions_CHS_USC.wav` → esplosione_boss, esplosione_piccola
 - `REAL/EXPLReal_Heavy explosion with reverberation_CS_USC.wav` → esplosione_media
-- `REAL/EXPLReal_Heavy explosions; 2 takes_CS_USC.wav` → esplosione_boss
+- `REAL/EXPLReal_Heavy explosions; 2 takes_CS_USC.wav` → esplosione_boss, esplosione_razzo, impatto_abbattuto
+- `REAL/EXPLReal_Heavy sharp explosion with reverb_CS_USC.wav` → esplosione_razzo, impatto_abbattuto
 - `REAL/EXPLReal_Large explosion with debris_CS_USC.wav` → esplosione_grande, giocatore_abbattuto
 - `REAL/EXPLReal_Medium distant explosions; cluster_CS_USC.wav` → nemico_contraerea
 - `REAL/EXPLReal_Several large buildings exploding_CS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande
 - `REAL/EXPLReal_Single explosion; medium; with reverb_CS_USC.wav` → esplosione_boss, esplosione_media
-- `REAL/EXPLReal_Single heavy explosions 1_CS_USC.wav` → bomba_giocatore, esplosione_boss
+- `REAL/EXPLReal_Single heavy explosions 1_CS_USC.wav` → arma_mossa_lance, arma_mossa_nova, bomba_giocatore, esplosione_boss
 - `REAL/EXPLReal_Single heavy explosions 2_CS_USC.wav` → esplosione_boss, esplosione_media
 - `REAL/EXPLReal_Underwater explosions; 3 takes_CS_USC.wav` → esplosione_acqua
 - `REAL/EXPLReal_Violent explosion and debris; 2 takes_CHS_USC.wav` → bomba_giocatore, esplosione_boss, esplosione_grande, giocatore_abbattuto
@@ -179,7 +182,9 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 ### SSE_Library_FIRE — CC0 1.0 (https://archive.org/details/SSE_Library_FIRE)
 
 - `BURNING/FIREBurn_Fire burning in cornfield_CS_USC.wav` → fuoco_ciclo
-- `BURNING/FIREBurn_Heavy fire crackle_CS_USC.wav` → fuoco_ciclo
+- `BURNING/FIREBurn_Heavy fire crackle_CS_USC.wav` → arma_fiamma, fuoco_ciclo
+- `BURST/FIREBrst_Flame thrower_CS_USC.wav` → arma_fiamma
+- `SIZZLE/FIRESizz_Dynamic fuse burning_CS_USC.wav` → arma_sfrigolio
 
 ### SSE_Library_GEOTHERMAL — CC0 1.0 (https://archive.org/details/SSE_Library_GEOTHERMAL)
 
@@ -189,12 +194,14 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 ### SSE_Library_GUNS — CC0 1.0 (https://archive.org/details/SSE_Library_GUNS)
 
 - `ARTILLERY/GUNArtl_Bazooka shooting_CS_USC.wav` → arma_missili
-- `ARTILLERY/GUNArtl_Bazooka shot_CS_USC.wav` → arma_missili
+- `ARTILLERY/GUNArtl_Bazooka shot_CS_USC.wav` → arma_missili, arma_mossa_swarm, arma_razzo
 - `AUTOMATIC/GUNAuto_50 cal Browning machine gun_CS_USC.wav` → arma_mitragliatrice, arma_pesante, nemico_mitragliatrice
 - `AUTOMATIC/GUNAuto_50 cal machine gun with ricochets_CS_USC.wav` → arma_pesante
 - `AUTOMATIC/GUNAuto_Bren machine gun with canyon echo_CS_USC.wav` → nemico_mitragliatrice, sparo_zombie
+- `AUTOMATIC/GUNAuto_Light machine gun from optical_CS_USC.wav` → arma_gregari
 - `CANNON/GUNCano_6 inch navel cannon fired up close_CS_USC.wav` → nemico_cannone
 - `CANNON/GUNCano_8 inch navel cannon fired with shell whines_CS_USC.wav` → nemico_cannone
+- `MECHANISM/GUNMech_Cocking a rifle; indoors_CS_USC.wav` → arma_presa
 
 ### SSE_Library_MACHINES — CC0 1.0 (https://archive.org/details/SSE_Library_MACHINES)
 
@@ -239,6 +246,10 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 - `SPACESHIP/SCIShip_Flying saucer; in & steady_CS_USC.wav` → motore_alieno_ciclo, passaggio_alieno, sciame_alieno_ciclo
 - `SPACESHIP/SCIShip_Power drone for space ship interior_CS_USC.wav` → motore_alieno_ciclo, vuoto_ciclo
 
+### SSE_Library_SWOOSHES — CC0 1.0 (https://archive.org/details/SSE_Library_SWOOSHES)
+
+- `WHOOSH/WHSH-FIREWORKS_Fireworks launching swooshes_CS_USC.wav` → arma_mossa_swarm, arma_razzo
+
 ### SSE_Library_WATER — CC0 1.0 (https://archive.org/details/SSE_Library_WATER)
 
 - `SURF/WATRSurf_Medium surf on a flat beach_CS_USC.wav` → mare_ciclo
@@ -246,8 +257,10 @@ pubblicata su archive.org con licenza **CC0 1.0** (https://creativecommons.org/p
 
 ### SSE_Library_WEATHER — CC0 1.0 (https://archive.org/details/SSE_Library_WEATHER)
 
+- `THUNDER/THUN_Thunder claps with long ring out; variation_CS_USC.wav` → arma_saetta
 - `THUNDER/THUN_Thunder claps; Universal?s ?Castle Thunder?_CS_USC.wav` → tuono
 - `THUNDER/THUN_Thunder claps; variation edit of Universal?s_CS_USC.wav` → tuono
+- `THUNDER/THUN_Thunderclap; strong but dull; could be explo_CS_USC.wav` → arma_mossa_storm
 
 ### SSE_Library_WIND — CC0 1.0 (https://archive.org/details/SSE_Library_WIND)
 

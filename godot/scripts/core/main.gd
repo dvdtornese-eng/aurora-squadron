@@ -35,6 +35,7 @@ func _ready() -> void:
 	ui.menu_requested.connect(Game.to_menu)
 	ui.bomb_pressed.connect(func() -> void: Game.sim.use_bomb())
 	ui.missiles_pressed.connect(func() -> void: Game.sim.use_missiles())
+	ui.special_pressed.connect(func() -> void: Game.sim.use_special())
 	Game.run_started.connect(func() -> void:
 		ui.bind_sim(Game.sim)
 		view.bars.strip_end = ui.hud.strip_end)
