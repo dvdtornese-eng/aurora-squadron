@@ -29,6 +29,9 @@ func build() -> void:
 	_scroll.add_child(pad)
 	var c := column(4)
 	pad.add_child(c)
+	# In cima finché il gioco è solo per chi lo prova: in fondo all'elenco, sul telefono, non lo si trovava.
+	_section(c, "TESTING")
+	c.add_child(_switch("Unlock all, save nothing", &"unlock_all"))
 	_section(c, "SOUND")
 	_first = OptionRow.create(OptionRow.Kind.SWITCH, "Sound", 0.0 if Audio.e_muto() else 1.0, func(v: float) -> void: Audio.muto(v < 0.5))
 	c.add_child(_first)
@@ -54,10 +57,10 @@ func build() -> void:
 	c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, "Screen shake", Settings.screen_shake, func(v: float) -> void: Settings.screen_shake = v))
 	c.add_child(_switch("Reduce flashes", &"reduced_flashes"))
 	c.add_child(_switch("Reduce motion", &"reduced_motion"))
-	_section(c, "TESTING")
-	c.add_child(_switch("Unlock all, save nothing", &"unlock_all"))
 	_section(c, "ABOUT")
 	c.add_child(_button("CREDITS AND LICENSES", ui.open.bind(&"credits")))
+	if WebPage.version() != "":
+		c.add_child(label("Version " + WebPage.version(), &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if Game.state == Game.State.MENU:
 		c.add_child(_button("ERASE PROGRESS", ui.open.bind(&"confirm", {
 			"title": "ERASE ALL PROGRESS?", "text": "Stages, coins, upgrades and records on this device go back to zero. This cannot be undone.",

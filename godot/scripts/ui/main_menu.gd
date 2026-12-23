@@ -9,6 +9,7 @@ var _menu: VBoxContainer
 var _play: UiButton
 var _shop: UiButton
 var _touch: Label
+var _version: Label
 var _quick: QuickBar
 var _leave: UiButton
 var _t := 0.0
@@ -55,6 +56,12 @@ func build() -> void:
 	_touch.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	add_child(_touch)
 	_touch.visible = not ui.greeted
+	# Sulla copertina si legge quale versione è aperta: se il telefono ne ha una vecchia, si vede subito.
+	_version = label(WebPage.version(), &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_version.add_theme_font_size_override(&"font_size", 28)
+	_version.modulate.a = 0.6
+	add_child(_version)
+	_version.visible = not ui.greeted
 	_menu.visible = ui.greeted
 	_quick = QuickBar.new()
 	_quick.visible = ui.greeted
@@ -114,6 +121,7 @@ func _long_flight() -> void:
 
 func arrange() -> void:
 	call_to_shop(_shop)
+	place(_version, Rect2(area.position.x, area.end.y - 44.0, area.size.x, 36.0))
 	_arrange_corners()
 	var menu_h := tall(_menu)
 	var logo_h := Logo.HEIGHT
@@ -167,6 +175,7 @@ func _input(event: InputEvent) -> void:
 		ui.greeted = true
 		Audio.suona(&"ui_conferma")
 		_touch.hide()
+		_version.hide()
 		_menu.show()
 		_quick.show()
 		if _leave != null:
