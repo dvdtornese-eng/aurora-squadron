@@ -215,7 +215,10 @@ def cuoci(d):
         s, q = P.striscia([p for _, p, _ in pezzi], 2)
         voce['debris'] = dict(file=salva(s, '_debris'), scale=round(pxu * k, 3), parts=[dict(name=a, rect=r, x=c[0], y=c[1]) for (a, _, c), r in zip(pezzi, q)])
     if d.get('relitto'):
-        P.manifest(cart, nome + '_dead', dict(file=salva(bruciato(foto[len(foto) // 2]), '_dead'), w=d['w'], h=d['h'], scale=pxu, frames=1))
+        rotto = dict(file=salva(bruciato(foto[len(foto) // 2]), '_dead'), w=d['w'], h=d['h'], scale=pxu, frames=1)
+        if d.get('perno'):      # il rottame resta agganciato nello stesso punto
+            rotto['pivot'] = list(d['perno'])
+        P.manifest(cart, nome + '_dead', rotto)
     if d.get('rig'):
         voce['rig'] = d['rig']
     if d.get('perno'):
