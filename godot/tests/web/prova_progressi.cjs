@@ -100,26 +100,31 @@ async function prova(indirizzo) {
 	try {
 		const mac = await apri({ viewport: { width: 1280, height: 800 } });
 		await avviato(mac);
-		controlla('il computer si collega all\'account', ...await aspetta(mac, 0));
+		let prima = 0;      // la copia del sito può avere già i progressi di una prova precedente
+		if (vero) {
+			const conto = await (await mac.context().request.get(`${dove}/api/gestione.php?azione=giochi.salvataggio&app=aurora-squadron-2d`)).json();
+			prima = conto.dati ? conto.dati.profile.total_coins : 0;
+		}
+		controlla('il computer si collega all\'account', ...await aspetta(mac, prima));
 		await gioca(mac, 30);
 		const telefono = await apri({ ...devices['iPhone 15'], deviceScaleFactor: 1 });
 		await avviato(telefono);
-		controlla('aperto l\'iPhone, ci sono le monete del computer', ...await aspetta(telefono, 30));
+		controlla('aperto l\'iPhone, ci sono le monete del computer', ...await aspetta(telefono, prima + 30));
 		await gioca(telefono, 12);
 		await mac.reload();
 		await avviato(mac);
-		controlla('riaperto il computer, ci sono anche quelle dell\'iPhone', ...await aspetta(mac, 42));
+		controlla('riaperto il computer, ci sono anche quelle dell\'iPhone', ...await aspetta(mac, prima + 42));
 		if (!vero) {
 			conto.acceso = false;
 			await gioca(telefono, 5);
-			controlla('senza rete il gioco si apre e tiene tutto', ...await aspetta(telefono, 47));
+			controlla('senza rete il gioco si apre e tiene tutto', ...await aspetta(telefono, prima + 47));
 			conto.acceso = true;
 			await telefono.reload();
 			await avviato(telefono);
 			await telefono.waitForTimeout(3000);
 			await mac.reload();
 			await avviato(mac);
-			controlla('tornata la rete, arriva anche il resto', ...await aspetta(mac, 47));
+			controlla('tornata la rete, arriva anche il resto', ...await aspetta(mac, prima + 47));
 		}
 		if (process.env.FOTO) await telefono.screenshot({ path: process.env.FOTO });
 	} catch (errore) {

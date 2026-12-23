@@ -6,7 +6,7 @@ di ripresa, pilota, difficoltà, aerei dipinti e le preferenze che riguardano la
 ## Come funziona
 - Il gioco salva sempre e prima di tutto sul dispositivo (`user://profile.json`). Senza rete o senza accesso non cambia niente: ciò che manca parte
   alla prima occasione.
-- `CloudSave` fa un giro all'avvio, un secondo dopo ogni salvataggio, tornando alla pagina e, se il sito non ha risposto, ogni minuto: legge il
+- `CloudSave` fa un giro all'avvio, un attimo dopo ogni salvataggio, tornando alla pagina e, se il sito non ha risposto, ogni minuto: legge il
   salvataggio dell'account, lo unisce al proprio con `SaveMerge` e lo rimanda se è cambiato.
 - In volo e nelle altre schermate ciò che si è fatto parte lo stesso; ciò che arriva da un altro dispositivo aspetta il menu principale.
 - Il sito è `giochi.salvataggio` / `giochi.salva` di tornil (`/api/gestione.php`), che esisteva già: una riga per persona e un numero, il «giro».

@@ -15,7 +15,7 @@ const READ := "/api/gestione.php?azione=giochi.salvataggio&app=aurora-squadron-2
 const WRITE := "/api/gestione.php?azione=giochi.salva"
 const APP := "aurora-squadron-2d"
 ## Secondi fra un salvataggio e la partenza, e prima di riprovare se il sito non risponde.
-const SOON := 1.0
+const SOON := 0.3
 const LATER := 60.0
 ## Se fra un fotogramma e il successivo passa più di così, la pagina era nascosta: intanto si può aver giocato altrove.
 const AWAY_MS := 5000
