@@ -1,0 +1,322 @@
+extends SceneTree
+## L'aereo segue chi gioca? Nella scena vera, con eventi veri: levetta, tasti, mouse e dito, quanto ci mette da un bordo all'altro,
+## quanto resta indietro, e se la sensibilità cambia davvero ognuno di loro.
+## godot --headless --fixed-fps 60 --path . --script res://tests/ui/prova_comandi.gd   (mezzo minuto)
+
+const LEFT := Player.MARGIN
+const RIGHT := K.W - Player.MARGIN
+const Y := 420.0
+const FPS := 60.0
+const NEVER := 99.0
+
+var _errors := 0
+var game: Node
+var settings: Node
+var main: Node
+var s: Sim
+var _pointer := Vector2.ZERO
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	_errors += 0 if ok else 1
+	print("  ok  " if ok else "  NO  ", what)
+
+
+## Un fotogramma di volo, senza che un colpo o un quadro nuovo disturbino la misura.
+func _frame() -> void:
+	s.inv = 9.0
+	await process_frame
+
+
+func _put(x: float, y := Y) -> void:
+	s.player.x = x
+	s.player.y = y
+	s.input_target = Vector2.INF
+	await _frame()
+
+
+func _screen(field: Vector2) -> Vector2:
+	var view: Node = main.view
+	return (field - view.camera.position) * view.camera.zoom.x + root.get_visible_rect().size / 2.0
+
+
+## Manda l'evento come farebbe il sistema: in coordinate della finestra.
+func _send(e: InputEvent) -> void:
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _axis(axis: JoyAxis, v: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis
+	e.axis_value = v
+	_send(e)
+
+
+func _key(code: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = down
+	_send(e)
+
+
+func _mouse(to: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = to
+	e.global_position = to
+	e.relative = to - _pointer
+	_pointer = to
+	_send(e)
+
+
+func _touch(at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.position = at
+	e.pressed = down
+	_send(e)
+
+
+func _drag(at: Vector2, by: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.position = at
+	e.relative = by
+	_send(e)
+
+
+## Secondi perché l'aereo arrivi a `x`, tenendo fermo quello che c'è già.
+func _until(x: float) -> float:
+	for i in int(12.0 * FPS):
+		await _frame()
+		if absf(s.player.x - x) < 5.0:
+			return (i + 1) / FPS
+	return NEVER
+
+
+func _stick_time(push: float) -> float:
+	await _put(LEFT)
+	_axis(JOY_AXIS_LEFT_X, push)
+	var t: float = await _until(RIGHT)
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await _frame()
+	return t
+
+
+func _keys_time() -> float:
+	await _put(LEFT)
+	_key(KEY_RIGHT, true)
+	var t: float = await _until(RIGHT)
+	_key(KEY_RIGHT, false)
+	await _frame()
+	return t
+
+
+## Muove il puntatore in `frames` fotogrammi, di un tratto in unità del campo.
+func _slide(by: Vector2, frames: int) -> void:
+	var zoom: float = main.view.camera.zoom.x
+	for i in frames:
+		_mouse(_pointer + by * zoom / frames)
+		await _frame()
+
+
+func _settle() -> void:
+	for i in 40:
+		await _frame()
+
+
+## Strada dell'aereo quando la mano ne fa `by`, a gesto finito.
+func _travel(device: String, by: float) -> float:
+	await _put(K.W / 2.0)
+	if device == "mouse":
+		_mouse(_screen(Vector2(K.W / 2.0, Y)))
+		await _put(K.W / 2.0)
+		await _slide(Vector2(by, 0), 6)
+	else:
+		var zoom: float = main.view.camera.zoom.x
+		var at := _screen(Vector2(K.W / 2.0, Y + 60.0))
+		_touch(at, true)
+		for i in 6:
+			at.x += by * zoom / 6.0
+			_drag(at, Vector2(by * zoom / 6.0, 0))
+			await _frame()
+		_touch(at, false)
+	await _settle()
+	return s.player.x - K.W / 2.0
+
+
+func _start(size: Vector2i) -> void:
+	root.size = size
+	game.start(3)
+	for i in 240:
+		await process_frame
+		if game.sim != null and game.sim.playing and game.sim.phase == Sim.Phase.RUN:
+			break
+	s = game.sim
+	await _settle()      # i primi fotogrammi preparano gli effetti a schermo nero e il volo è fermo
+
+
+func _run() -> void:
+	game = root.get_node("Game")
+	settings = root.get_node("Settings")
+	settings.reduced_motion = true      # la vista ferma: le misure sono tutte dell'aereo
+	settings.sensitivity = 1.0
+	main = (load("res://scenes/boot/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	main.ui.greeted = true
+	await process_frame
+	await _start(Vector2i(1080, 2400))
+	await _stick()
+	await _finger()
+	await _sensitivity()
+	game.to_menu()
+	for i in 40:
+		await process_frame
+	await _start(Vector2i(3413, 1920))
+	await _pointer_test()
+	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
+	quit(mini(_errors, 1))
+
+
+func _stick() -> void:
+	print("Levetta e tasti (aereo %s, agilità %.2f)" % [s.pilot.id, s.pilot.speed])
+	var full: float = await _stick_time(1.0)
+	_check(full < 0.8, "levetta a fondo: da un bordo all'altro in %.2f s" % full)
+	var half: float = await _stick_time(0.6)
+	_check(half < 1.5, "levetta a poco più di metà: %.2f s" % half)
+	var light: float = await _stick_time(0.35)
+	_check(light < 3.5, "levetta appena spinta: %.2f s" % light)
+	var keys: float = await _keys_time()
+	_check(keys < 0.9, "frecce: %.2f s" % keys)
+	# Il più lento di tutti deve restare giocabile.
+	var agility := s.pilot.speed
+	s.pilot.speed = 0.8
+	var slow: float = await _stick_time(1.0)
+	_check(slow < 1.0, "con l'aereo più pesante: %.2f s" % slow)
+	s.pilot.speed = agility
+	# Una levetta tonda non arriva agli angoli: in diagonale si deve andare veloci quanto in orizzontale.
+	await _put(LEFT, 200.0)
+	_axis(JOY_AXIS_LEFT_X, 0.707)
+	_axis(JOY_AXIS_LEFT_Y, 0.707)
+	for i in 15:
+		await _frame()
+	var diagonal := s.player.x - LEFT
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await _put(LEFT)
+	_axis(JOY_AXIS_LEFT_X, 1.0)
+	for i in 15:
+		await _frame()
+	var straight := s.player.x - LEFT
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await _frame()
+	_check(diagonal > straight * 0.9, "in diagonale non rallenta (%.0f contro %.0f)" % [diagonal, straight])
+	# Lasciata la levetta l'aereo si ferma.
+	var stop := s.player.x
+	await _settle()
+	_check(absf(s.player.x - stop) < 12.0, "lasciata la levetta si ferma (%.1f)" % absf(s.player.x - stop))
+	# Una levetta consumata non sta mai proprio a zero: non deve muovere l'aereo né togliere i comandi al dito.
+	await _put(K.W / 2.0)
+	_axis(JOY_AXIS_LEFT_X, 0.1)
+	await _settle()
+	_check(absf(s.player.x - K.W / 2.0) < 1.0, "una levetta che non torna a zero non trascina l'aereo")
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await _frame()
+
+
+func _finger() -> void:
+	print("Dito")
+	# Da un bordo all'altro in un quarto di secondo: l'aereo deve stare con il dito, non arrivare dopo.
+	await _put(LEFT)
+	var zoom: float = main.view.camera.zoom.x
+	var at := _screen(Vector2(LEFT, Y + 60.0))
+	_touch(at, true)
+	var behind := 0.0
+	var way := RIGHT - LEFT
+	for i in 15:
+		at.x += way * zoom / 15.0
+		_drag(at, Vector2(way * zoom / 15.0, 0))
+		await _frame()
+		behind = maxf(behind, LEFT + way * (i + 1) / 15.0 - s.player.x)
+	var t: float = await _until(RIGHT)
+	_touch(at, false)
+	_check(behind < 60.0, "mentre il dito attraversa lo schermo l'aereo resta indietro di %.0f unità su %.0f" % [behind, way])
+	_check(t <= 0.1, "fermo il dito, arriva in %.2f s" % t)
+
+
+## La stessa impostazione, provata su tutto ciò con cui si gioca.
+func _sensitivity() -> void:
+	print("Sensibilità")
+	var seen := {}
+	for v: float in [0.5, 1.0, 2.0]:
+		settings.sensitivity = v
+		seen[v] = {"levetta": await _stick_time(1.0), "tasti": await _keys_time(), "dito": await _travel("dito", 60.0)}
+	settings.sensitivity = 1.0
+	for d: String in ["levetta", "tasti"]:
+		_check(seen[0.5][d] > seen[1.0][d] * 1.6 and seen[2.0][d] < seen[1.0][d] * 0.65,
+				"%s: al minimo %.2f s, a metà %.2f, al massimo %.2f" % [d, seen[0.5][d], seen[1.0][d], seen[2.0][d]])
+	_hand("dito", seen[0.5]["dito"], seen[1.0]["dito"], seen[2.0]["dito"])
+
+
+func _hand(device: String, low: float, middle: float, high: float) -> void:
+	_check(absf(low - 30.0) < 3.0 and absf(middle - 60.0) < 3.0 and absf(high - 120.0) < 4.0,
+			"%s: per 60 unità di mano l'aereo ne fa %.0f al minimo, %.0f a metà, %.0f al massimo" % [device, low, middle, high])
+
+
+## Sullo schermo largo il campo è un terzo della finestra, e il puntatore in volo non si vede.
+func _pointer_test() -> void:
+	print("Mouse e touchpad, schermo largo")
+	_mouse(_screen(Vector2(LEFT, Y)))
+	await _put(LEFT)
+	await _slide(Vector2(RIGHT - LEFT, 0), 9)
+	var t: float = await _until(RIGHT)
+	_check(t <= 0.1, "gesto da un bordo all'altro: finito il gesto, arriva in %.2f s" % t)
+	var seen: Array[float] = []
+	for v: float in [0.5, 1.0, 2.0]:
+		settings.sensitivity = v
+		seen.append(await _travel("mouse", 60.0))
+	settings.sensitivity = 1.0
+	_hand("mouse e touchpad", seen[0], seen[1], seen[2])
+	_mouse(_screen(Vector2(RIGHT, Y)))
+	await _put(RIGHT)
+	# Il puntatore finisce lontano, fuori dal campo: tornando indietro l'aereo deve rispondere subito.
+	await _slide(Vector2(300, 0), 6)
+	await _settle()
+	var from := s.player.x
+	await _slide(Vector2(-60, 0), 6)
+	await _settle()
+	_check(from - s.player.x > 50.0, "oltre il bordo e ritorno: per 60 unità di mano l'aereo ne fa %.0f" % (from - s.player.x))
+	# In pausa il puntatore va dove vuole: ripreso il volo l'aereo non salta.
+	await _put(K.W / 2.0)
+	game.pause()
+	await process_frame
+	_mouse(_screen(Vector2(-200.0, Y)))
+	await process_frame
+	game.resume()
+	await _frame()
+	_mouse(_pointer + Vector2(4, 0))
+	await _settle()
+	_check(absf(s.player.x - K.W / 2.0) < 12.0, "dopo la pausa l'aereo non salta (%.0f unità)" % absf(s.player.x - K.W / 2.0))
+	# Anche con la sensibilità al minimo, dovunque sia il puntatore, si arriva a tutti e due i bordi.
+	settings.sensitivity = 0.5
+	for edge: float in [1.0, 0.0, 1.0]:
+		var goal := root.get_visible_rect().size.x * edge
+		for i in 20:
+			_mouse(Vector2(lerpf(_pointer.x, goal, (i + 1) / 20.0), _pointer.y))
+			await _frame()
+		await _settle()
+		var side := RIGHT if edge > 0.5 else LEFT
+		_check(absf(s.player.x - side) < 6.0, "al minimo si arriva al bordo %s (%.0f)" % ["destro" if edge > 0.5 else "sinistro", s.player.x])
+	settings.sensitivity = 1.0
+	# Sopra un pulsante dell'HUD il volo continua.
+	await _put(K.W / 2.0, 300.0)
+	var button: Control = main.ui.hud.bomb_button
+	var centre := button.get_global_transform_with_canvas() * (button.size / 2.0)
+	_mouse(centre)
+	await _put(K.W / 2.0, 300.0)
+	_mouse(centre + Vector2(12, 0))
+	await _settle()
+	_check(s.player.x > K.W / 2.0 + 1.0, "con il puntatore sopra un pulsante l'aereo segue lo stesso (%.1f)" % (s.player.x - K.W / 2.0))

@@ -43,10 +43,12 @@ func build() -> void:
 	c.add_child(_switch("Show frame rate", &"show_fps"))
 	_section(c, "CONTROLS")
 	c.add_child(_button("SHOW AND CHANGE CONTROLS", ui.open.bind(&"controls")))
-	var sens := OptionRow.create(OptionRow.Kind.SLIDER, "Touch sensitivity", Settings.touch_sensitivity, func(v: float) -> void: Settings.touch_sensitivity = v)
-	sens.low = 0.6
-	sens.high = 2.0
+	var sens := OptionRow.create(OptionRow.Kind.SLIDER, "Plane sensitivity", Settings.sensitivity, func(v: float) -> void: Settings.sensitivity = v)
+	sens.low = Settings.SENSITIVITY_MIN
+	sens.high = Settings.SENSITIVITY_MAX
+	sens.percent = true
 	c.add_child(sens)
+	c.add_child(label("Finger, mouse, touchpad, stick and keys", &"SmallLabel"))
 	c.add_child(_switch("Left-handed buttons", &"left_handed"))
 	if Haptics.available():
 		c.add_child(_switch("Vibration", &"haptics"))

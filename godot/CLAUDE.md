@@ -22,6 +22,11 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 - Sul web l'audio si prova sull'esportazione (`tests/web/prova_suono.cjs`): le prove senza browser non sentono niente.
 - Un ritratto a bocca aperta cambia solo nelle zone `moves` di `Speaker.CAST`: un volto ridipinto intero, alternato, sembra finto.
 
+## Regole dei comandi, da non aggirare
+- L'aereo sta con la mano: le velocità sono in cima a `scripts/gameplay/player.gd`, i tempi massimi in `tests/ui/prova_comandi.gd`. Non si allungano.
+- `Settings.sensitivity` vale per ogni comando e la applica solo `PlayerInput`. Un'impostazione nuova nasce con la sua misura in `PROBES` di
+  `tests/ui/prova_impostazioni.gd`: se non cambia niente nel gioco non va mostrata.
+
 ## Verifica (tutte con `godot --headless --path . --script …`, si possono lanciare insieme)
 | Prova | Controlla |
 |---|---|
@@ -46,6 +51,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `python3 tests/platforms/controlla_differenze.py` (si lancia da solo) | computer e telefono hanno lo stesso gioco: ogni differenza nel codice è spiegata in `docs/PIATTAFORME.md` (un attimo) |
 | `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie, prigioniero, mezzi, navi e massi (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
+| `res://tests/ui/prova_comandi.gd` (con `--fixed-fps 60`) | l'aereo segue levetta, tasti, mouse e dito: secondi da un bordo all'altro, ritardo, sensibilità su ognuno (mezzo minuto) |
+| `res://tests/ui/prova_impostazioni.gd` (con `--fixed-fps 60`) | ogni riga delle impostazioni ha un effetto misurato in volo e resta salvata; una riga nuova senza misura la fa fallire (mezzo minuto) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/prova_boss.gd` | ogni boss cade con ogni pilota e ogni arma, avvisa prima di colpire, si muove, sta sul suo disegno |
 | `res://tests/collaudo/prova_specie.gd` | i nemici nuovi: niente sagome ferme in aria, niente salti, colpi vicini a quelli della parte |
