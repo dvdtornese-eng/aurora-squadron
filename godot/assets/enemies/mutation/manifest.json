@@ -921,7 +921,8 @@
     "lungo": 23,
     "sotto": true
    }
-  ]
+  ],
+  "piatto": 0.305
  },
  "manta_tail": {
   "file": "manta_tail.webp",

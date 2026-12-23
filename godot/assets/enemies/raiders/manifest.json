@@ -178,7 +178,8 @@
    0,
    -6,
    21
-  ]
+  ],
+  "piatto": 0.149
  },
  "flagship_catapult": {
   "file": "flagship_catapult.webp",
@@ -664,7 +665,8 @@
    0,
    10,
    21
-  ]
+  ],
+  "piatto": 0.135
  },
  "land_cruiser_dead": {
   "file": "land_cruiser_dead.webp",
@@ -1063,7 +1065,8 @@
     "moto": "gira",
     "ritmo": 3.6
    }
-  ]
+  ],
+  "piatto": 0.163
  },
  "zeppelin": {
   "file": "zeppelin.webp",
