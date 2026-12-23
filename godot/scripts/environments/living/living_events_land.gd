@@ -130,7 +130,7 @@ class Eruption extends Base:
 
 
 class Avalanche extends Base:
-	const POINTS := 15
+	const POINTS := 33
 	const CHUNKS := 13
 
 	var _rock: Texture2D
@@ -152,10 +152,15 @@ class Avalanche extends Base:
 		duration = 9.0
 		_rock = load("res://assets/enemies/rocks/rock_ice.webp")
 		var tilt := env.rng.randf_range(-0.28, 0.28)
+		# una frattura vera: pieghe grandi e, fra una e l'altra, denti piccoli
+		var bend := 0.0
 		for i in POINTS:
 			var u := i / float(POINTS - 1) - 0.5
-			_crack.append(Vector2(u * 190.0, u * 190.0 * tilt + env.rng.randf_range(-11.0, 11.0)))
-			_wide.append(maxf(0.0, 1.0 - 4.0 * u * u) * env.rng.randf_range(0.7, 1.25))
+			if i % 4 == 0:
+				bend = env.rng.randf_range(-13.0, 13.0)
+			var next := env.rng.randf_range(-4.5, 4.5)
+			_crack.append(Vector2(u * 190.0 + env.rng.randf_range(-2.0, 2.0), u * 190.0 * tilt + bend * (1.0 - 0.18 * (i % 4)) + next))
+			_wide.append(maxf(0.0, 1.0 - 4.0 * u * u) * env.rng.randf_range(0.55, 1.35))
 		_n = 7 if env.low() else CHUNKS
 		for i in _n:
 			_chunk.append(Vector2(env.rng.randf_range(-70, 70), env.rng.randf_range(8, 30)))
@@ -202,18 +207,27 @@ class Avalanche extends Base:
 			return
 		var open := 0.3 + 0.7 * smoothstep(1.2, 2.0, t)
 		var last := int(run * (POINTS - 1))
+		# il ghiaccio attorno si incrina e si ombreggia: niente contorno netto
+		for i in last:
+			var soft := _wide[i] * open
+			if i % 2 == 0 and soft > 0.1:
+				Kit.draw_glow(_crevasse, _crack[i], Vector2(13.0, 8.0) * (0.6 + soft), Color(0.10, 0.28, 0.46, 0.30))
 		for i in last:
 			var a := _crack[i]
 			var b := _crack[i + 1]
-			var wa := _wide[i] * 15.0 * open
-			var wb := _wide[i + 1] * 15.0 * open
-			var deep := Color(0.015, 0.05, 0.11)
-			var shade := Color(0.08, 0.23, 0.38)
-			var lit := Color(0.42, 0.70, 0.86)
-			_band(a + Vector2(0, -wa * 0.7), b + Vector2(0, -wb * 0.7), a, b, shade, deep)
+			var wa := _wide[i] * 8.5 * open
+			var wb := _wide[i + 1] * 8.5 * open
+			var deep := Color(0.015, 0.05, 0.11, 0.96)
+			var shade := Color(0.10, 0.27, 0.43, 0.9)
+			var lit := Color(0.45, 0.70, 0.86, 0.85)
+			_band(a + Vector2(0, -wa * 0.8), b + Vector2(0, -wb * 0.8), a, b, shade, deep)
 			_band(a, b, a + Vector2(0, wa), b + Vector2(0, wb), deep, lit)
-			_crevasse.draw_line(a + Vector2(0, -wa * 0.7), b + Vector2(0, -wb * 0.7), Color(0.20, 0.34, 0.50, 0.9), 1.2, true)
-			_crevasse.draw_line(a + Vector2(0, wa + 0.6), b + Vector2(0, wb + 0.6), Color(0.93, 0.97, 1.0, 0.95), 1.6, true)
+			_crevasse.draw_line(a + Vector2(0, wa + 0.4), b + Vector2(0, wb + 0.4), Color(0.90, 0.96, 1.0, 0.45), 0.7, true)
+			# le crepe sottili che partono di lato
+			if i % 5 == 2 and _wide[i] > 0.25:
+				var side := -1.0 if i % 2 == 0 else 1.0
+				var mid := a + Vector2(9.0, 9.0 * side) * open
+				_crevasse.draw_polyline(PackedVector2Array([a, mid, mid + Vector2(5.0, 11.0 * side) * open]), Color(0.08, 0.22, 0.38, 0.65), 1.0, true)
 
 	func _band(a: Vector2, b: Vector2, c: Vector2, d: Vector2, top: Color, bottom: Color) -> void:
 		if a.distance_to(c) < 0.3 and b.distance_to(d) < 0.3:
