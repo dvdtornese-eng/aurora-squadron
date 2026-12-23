@@ -6,6 +6,7 @@ import re
 import sys
 
 QUI = pathlib.Path(__file__).resolve().parents[2]
+# «mobile» non c'è: per Godot vale solo nelle app installate, nel browser è falso anche sul telefono
 SEGNI = re.compile(r"web_ios|web_android|phone_browser|is_touchscreen_available|audioSession|vibrat|userAgent|maxTouchPoints"
 	r"|ontouchstart|navigator\.platform|pointer:\s*coarse|hover:\s*none")
 CARTELLE = {"scripts": (".gd",), "scenes": (".gd", ".tscn"), "platforms/web": (".js", ".css", ".html")}
