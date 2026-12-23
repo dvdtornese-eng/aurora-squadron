@@ -16,8 +16,11 @@ var count := -1: set = _set_count
 var maximum := 0: set = _set_maximum
 ## Tasto o pulsante che fa la stessa cosa (vedi Glyph); null se si gioca con il dito.
 var hint: Variant = null: set = _set_hint
-## Richiama l'attenzione (addestramento).
+## Richiama l'attenzione (addestramento, mossa carica).
 var pulse := false
+## Da 0 a 1: l'anello che si riempie attorno al pulsante; negativo se non ce n'è.
+var charge := -1.0: set = _set_charge
+var tint := Color.WHITE
 var _t := 0.0
 var _press := 0.0
 var _ring: Texture2D = preload("res://assets/ui/kit/round.webp")
@@ -39,6 +42,12 @@ func _set_count(v: int) -> void:
 func _set_maximum(v: int) -> void:
 	if v != maximum:
 		maximum = v
+		queue_redraw()
+
+
+func _set_charge(v: float) -> void:
+	if absf(v - charge) > 0.004:
+		charge = v
 		queue_redraw()
 
 
@@ -106,6 +115,10 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, r * 0.82, a, a + one - 0.10, 12, Color(UiStyle.NAVY, 0.8), 15.0, true)
 			if i < count:
 				draw_arc(Vector2.ZERO, r * 0.82, a + 0.015, a + one - 0.115, 12, UiStyle.YELLOW, 9.0, true)
+	if charge >= 0.0:
+		draw_arc(Vector2.ZERO, r * 0.82, 0.0, TAU, 56, Color(UiStyle.NAVY, 0.8), 15.0, true)
+		if charge > 0.0:
+			draw_arc(Vector2.ZERO, r * 0.82, -PI / 2.0, -PI / 2.0 + TAU * minf(charge, 1.0), 56, tint if charge < 1.0 else UiStyle.YELLOW, 11.0, true)
 	if count >= 0:
 		var at := Vector2(0, r * 0.74)
 		draw_circle(at, 34.0, Color(UiStyle.NAVY, 0.92), true, -1.0, true)

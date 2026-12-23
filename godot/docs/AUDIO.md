@@ -117,6 +117,18 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 - **Colpi a segno:** `impatto_carne` (mutanti e zombie), `impatto_scudo` (alieni), `impatto_roccia` (asteroidi), se no metallo o corazza.
 - **Attacchi dei boss:** `raggio_carica` quando compare la linea di un raggio e `raggio_fuoco` quando brucia; `sferzata` quando un tentacolo o una
   chela si carica (il colpo cade dopo 0,86 secondi, come `BossBrain.WINDUP`). Ogni raffica si sente.
+- **Armi raccolte:** `arma_presa` quando si prende la cassa (niente suono dei potenziamenti), poi la voce dell'arma, e `arma_finita` quando si
+  esaurisce, non quando la toglie il quadro nuovo. Laser `arma_laser`, fiamma `arma_fiamma`, tesla `arma_tesla`, razzi `arma_razzo` e
+  `esplosione_razzo`, gregari `arma_gregari` (uno per volta, da sinistra e da destra, e all'arrivo un `passaggio_aereo`).
+- **Niente ronzii (regola di Davide):** raggio e fiamma si vedono continui, ma il suono è un colpo breve ogni tanto, mai un ciclo e mai a passo regolare
+  (`PULSES`). Feriscono dieci volte al secondo: al posto del rumore di un proiettile c'è `arma_sfrigolio`, anche lui a intervalli irregolari
+  (`SIZZLE`). Lo stesso vale per la mossa `lance`. Lo misura `prova_versi.gd`.
+- **Mosse speciali:** `arma_carica_pronta`, un lancio per tipo (`arma_mossa_lance`, `_strike`, `_storm`, `_chrono`, `_swarm`, `_nova`), lungo quanto la
+  mossa, e la fine: `arma_mossa_fine`, o `arma_mossa_ritorno` quando il tempo rallentato riparte. I fulmini di `storm` sono `arma_saetta`. I missili di
+  `swarm` stanno già nel suono del lancio. Sotto i lanci la musica si abbassa (`Audio.SOTTO`).
+- **Tonfi:** colpire un nemico medio o grande (mezzo lato da 16, o corazzato) e il boss aggiunge `impatto_tonfo`, al massimo tre o quattro al secondo;
+  abbatterlo aggiunge `impatto_abbattuto`. L'altoparlante di un telefono non rende i bassi: il tonfo ha anche legno e armoniche fra 350 e 900 Hz,
+  brevi. In quella banda un abbattimento sale di 3-8 dB rispetto al solo scoppio.
 - **Posto** (`PLACE_SOUND`, per scenario): palude, relitti, vento, fabbrica, pianeta, vuoto, lava, cimitero; se manca vale il mondo del quadro.
 - **Piloti:** Ooma ha `arma_energia` e `motore_alieno_ciclo`, Marsh `arma_onde`.
 - Una famiglia, un posto o un attacco in più: suono in `tools/audio/effetti/gen_capitoli.py`, riga in `catalogo.gd`, pacco in
@@ -125,9 +137,9 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 ## Peso e pacchi del web
 
 - I suoni fino a 0,6 secondi sono WAV (importati in QOA), quelli più lunghi e i cicli Ogg. Le musiche sono Ogg qualità 2
-  (`tools/audio/musica/monta.py`). In tutto 15 MB di musica e 5,4 di effetti.
+  (`tools/audio/musica/monta.py`). In tutto 15 MB di musica e 6,9 di effetti.
 - **Il web ha i suoi file**, rifatti dagli originali e non da questi Ogg: `musica_web/` (8,6 MB: menu 0,37, quadro 1 0,35) e
-  `effetti_web/` (solo i suoni lunghi, 2,3 MB). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
+  `effetti_web/` (solo i suoni lunghi, 2,5 MB). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
   `tools/audio/effetti/lib.py`: 32 kHz (i cicli dei suoni 44,1), qualità intorno a zero, le stesse durate. Il disturbo della
   compressione, pesato sull'orecchio, sale da 0,6 a circa 2,5 dB sulle musiche: dal telefono non dovrebbe notarsi `[DA VERIFICARE]`.
   Le altre versioni del gioco usano `musica/` ed `effetti/`; ogni profilo di esportazione lascia fuori i file che non usa.
@@ -140,7 +152,7 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 - Le musiche stanno nel pacco `music` (quadro 1, boss dei predoni, hangar, esiti) e in uno per capitolo, `music_1` … `music_4` e
   `music_zombies`: per decollare non si aspettano. Li apre `ExtraPack.open_songs()` a schermo nero, prima di caricare il quadro.
 - I suoni che il quadro 1 non usa (fuoco, giungla, tuoni; pioggia e vento no: servono già ai voli della campagna lunga) e le ultime varianti dei più ripetuti stanno nel pacco `chapter_1`;
-  quelli di una famiglia nel pacco del suo capitolo (o `zombies`), quelli di un aereo nel pacco dell'aereo.
+  armi raccolte, mosse e tonfi stanno in quello del volo (0,3 MB), perché servono dal primo quadro; quelli di una famiglia nel pacco del suo capitolo (o `zombies`), quelli di un aereo nel pacco dell'aereo.
 
 ## iPhone e iPad
 
@@ -195,10 +207,17 @@ godot --headless --audio-driver Dummy --path . --script res://tests/audio/prova_
 godot --path . res://tests/audio/banco_audio.tscn                                          # ascolto a mano
 ```
 
+Armi raccolte, mosse speciali e tonfi si provano nel browser vero, registrando ciò che esce (sei minuti, serve Playwright):
+
+```bash
+tests/web/prova_armi.sh /tmp/registrazioni     # ogni suono parte, l'uscita non taglia; un file WAV da ascoltare per ogni arma e mossa
+```
+
 Per regolare i volumi si registra una partita vera col pilota automatico, un file per bus in `user://mix/`, e si confrontano:
 
 ```bash
 godot --headless --audio-driver Dummy --path . --script res://tests/audio/registra_partita.gd -- quadro=1 secondi=60 salto=0.1
+# con arma=laser (flame, tesla, rockets, wings) si vola sempre con quell'arma, con mossa=8 si lancia la mossa ogni 8 secondi (pilota=marco)
 ```
 
 Per controllare un quadro intero, passaggi compresi (allarme, boss, vittoria, quadro dopo), si registra tutta la partita e la si misura:
