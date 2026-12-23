@@ -4,8 +4,8 @@ Richiesta di Davide del 22/12/2026: quattro capitoli, ognuno con un suo stile ch
 inventati al posto dei giapponesi. Questo documento è il punto d'incontro tra chi fa scenari, nemici, aerei e modalità zombie: **i nomi qui
 sotto sono quelli che la campagna usa**. Le regole della simulazione restano in `ARCHITETTURA.md`.
 
-Dal 23/12/2026 la campagna principale è quella lunga, voli brevi, dieci per posto (`SORTITE.md`). Quella descritta qui resta nel menu come
-**LONG FLIGHT**: undici quadri lunghi di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
+Dal 23/12/2026 la campagna principale è quella lunga, voli brevi, dieci per posto (`SORTITE.md`). Quella descritta qui si apre da dentro CAMPAIGN,
+pulsante **CHAPTERS**: undici quadri lunghi di fila, più i bonus. Storia, capitoli, scenari, nemici e boss sono gli stessi per tutt'e due.
 
 ## La storia
 

@@ -30,7 +30,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/prova_campagna.gd` | capitoli, bonus, attori e salvataggi (pochi secondi) |
 | `res://tests/prova_piloti.gd` | ogni pilota: scheda, immagini, bandiera, arma, abilità (pochi secondi) |
 | `res://tests/collaudo/prova_ondate.gd` | modalità zombie: ondate, premi, marea, primato (pochi secondi); `-- misura=6` per la difficoltà |
-| `res://tests/collaudo/prova_sortite.gd` | campagna lunga, 200 voli: obiettivi raggiungibili, luci e tratti diversi, stelle, gran finale, salvataggi, volo lungo intatto; `-- passo=1` li vola tutti |
+| `res://tests/collaudo/prova_sortite.gd` | campagna lunga, 200 voli: tutto aperto finché il gioco è in prova (`game/everything_open`), obiettivi raggiungibili, luci e tratti diversi, stelle, gran finale, salvataggi, volo lungo intatto; `-- passo=1` li vola tutti |
 | `tools/tara_voli.py <copia> tratti conta prova` | tara quantità e stelle dei voli con il giocatore simulato (`docs/SORTITE.md`) |
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
 | `res://tests/prova_officina.gd` | officina: aerei da aprire, grado, allestimento, mappe di vernice, salvataggi (pochi secondi) |

@@ -29,9 +29,6 @@ func build() -> void:
 	_scroll.add_child(pad)
 	var c := column(4)
 	pad.add_child(c)
-	# In cima finché il gioco è solo per chi lo prova: in fondo all'elenco, sul telefono, non lo si trovava.
-	_section(c, "TESTING")
-	c.add_child(_switch("Unlock all, save nothing", &"unlock_all"))
 	_section(c, "SOUND")
 	_first = OptionRow.create(OptionRow.Kind.SWITCH, "Sound", 0.0 if Audio.e_muto() else 1.0, func(v: float) -> void: Audio.muto(v < 0.5))
 	c.add_child(_first)

@@ -2,7 +2,7 @@
 
 Davide, 22/12/2026: adattare Candy Crush Saga «come filosofia di gioco», senza caramelle. 23/12: «una campagna lunghissima di quadri (modello
 candy crush saga e metal slug)». Il gioco resta uno sparatutto verticale: cambia il giro. Il quadro completo è in `SPECIFICA.md`.
-Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La campagna di prima resta nel menu come **LONG FLIGHT**.
+Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. Nel menu i modi sono due, **CAMPAIGN** (questi voli) e **ZOMBIE**; la campagna di prima si apre da dentro CAMPAIGN, pulsante **CHAPTERS**.
 
 ## Come si gioca
 - **Ogni posto ha dieci voli**, e ogni capitolo almeno cinque posti (220 voli, 22 posti). Ognuno dura circa un minuto e dice l'obiettivo prima di
@@ -20,7 +20,7 @@ Nel codice un volo si chiama ancora `sortie`; chi gioca legge **MISSION**. La ca
 - **Aerei.** Dodici voli portano un aereo nuovo (`Garage.FLEET_AT`): la mappa mostra il ritratto del pilota accanto al volo, la scheda e il
   risultato dicono quale aereo è. Chi giocava già prima dell'officina li ha tutti e non vede premi.
 - Monete e potenziamenti valgono come sempre. Primati, registro, ripresa e classifica del sito del volo lungo non si toccano.
-- **Modo di prova** (Impostazioni → TESTING, «Unlock all, save nothing»): apre ogni volo e ogni quadro e aggiunge sulla mappa i salti di dieci.
+- **Tutto aperto finché il gioco è in prova** (`game/everything_open` in `project.godot`): ogni volo, quadro, bonus, aereo e pezzo d'officina si apre dall'avvio, senza lucchetti, e la mappa ha i salti di dieci. I progressi si salvano lo stesso. Si mette a falso quando Davide dice che il gioco è pubblicabile (insieme alla prima regola di `_prova` in `tests/collaudo/prova_sortite.gd`).
   Finché è acceso nei progressi non si scrive niente. **Prima di aprire il gioco a tutti va tolto**: oggi entrano solo gli amministratori.
 
 ## Dove sta

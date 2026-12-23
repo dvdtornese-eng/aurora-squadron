@@ -26,6 +26,7 @@ func _vai() -> void:
 		_misura()
 		quit()
 		return
+	root.get_node("Profile").everything_open = false      # qui si provano i lucchetti: il gioco in prova li tiene aperti (vedi Profile.everything_open)
 	_schede()
 	_bersagli()
 	_vinta()
@@ -450,24 +451,25 @@ func _profilo() -> void:
 	_regola(p.next_sortie() == Sorties.last(), "Finite tutte, si resta sull'ultima", p.next_sortie())
 
 
-## Il modo di prova delle impostazioni: tutto aperto, niente scritto, e spegnendolo torna tutto com'era.
+## Finché il gioco è in prova è tutto aperto, senza accendere niente, e si salva come sempre; spento, tornano i lucchetti.
+## Il giorno che Davide lo dice pubblicabile si cambiano insieme project.godot e la prima riga qui sotto.
 func _prova() -> void:
 	var p := root.get_node("Profile")
-	var imp := root.get_node("Settings")
-	var prima: bool = imp.unlock_all
+	_regola(bool(ProjectSettings.get_setting("game/everything_open", false)), "Il gioco parte con tutto aperto", ProjectSettings.get_setting("game/everything_open"))
 	_pulisci()
 	p.load_from(SAVE)
-	imp.unlock_all = true
-	_regola(p.sortie_open(Sorties.last()) and Campaign.ORDER.all(func(n: int) -> bool: return p.is_open(n)), "In prova è aperto tutto", p.next_sortie())
+	p.everything_open = true
+	_regola(range(1, Sorties.COUNT + 1).all(func(n: int) -> bool: return p.sortie_open(Sorties.at(n))), "Ogni missione si può volare", Sorties.COUNT)
+	_regola(Campaign.ORDER.all(func(n: int) -> bool: return p.is_open(n)), "Ogni quadro e ogni bonus si può scegliere", Campaign.ORDER.size())
+	_regola(Campaign.PILOT_IDS.all(func(id: StringName) -> bool: return p.can_fly(id)), "Ogni aereo si può prendere", Campaign.PILOT_IDS.size())
+	_regola(Garage.SLOTS.keys().all(func(slot: StringName) -> bool: return Garage.SLOTS[slot].all(func(e: Array) -> bool: return p.allows(e[2])))
+			and Garage.TUNING.all(func(t: Array) -> bool: return p.allows(t[1])), "In officina si monta tutto", p.grade())
+	p.add_coins(50)                     # le monete restano in mano fino al prossimo salvataggio
 	p.record_sortie(5, 3, 5000)
-	p.reach_stage(7, {"stage": 7, "points": 1})
-	p.add_coins(50)
-	p.add_career(50)
-	_regola(p.sortie_stars.is_empty() and p.stage_reached == 1 and p.checkpoint.is_empty() and p.total_coins == 0 and p.career == 0,
-			"In prova non si scrive niente", [p.sortie_stars, p.stage_reached, p.total_coins])
-	imp.unlock_all = false
-	_regola(not p.sortie_open(Sorties.last()) and not p.is_open(Campaign.STAGE_COUNT), "Spenta la prova si torna com'era", p.stage_reached)
-	imp.unlock_all = prima
+	p.load_from(SAVE)
+	_regola(p.sortie_stars.get(5, 0) == 3 and p.total_coins == 50, "I progressi si salvano lo stesso", [p.sortie_stars, p.total_coins])
+	p.everything_open = false
+	_regola(not p.sortie_open(Sorties.last()) and not p.is_open(Campaign.STAGE_COUNT), "Spento, tornano i lucchetti", p.next_sortie())
 	_pulisci()
 
 
