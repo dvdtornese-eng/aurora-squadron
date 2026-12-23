@@ -338,6 +338,8 @@ func _draw_name(s: int) -> void:
 	var room := _width() * 0.48
 	var x := _left() + _width() * (0.5 + 0.23 * side)
 	var y := _y(s * _place_height()) + 8.0
+	if not _readable(y - 40.0):
+		return
 	var chapter := Campaign.chapter(Campaign.chapter_of(Sorties.PLACES[s]))
 	var opens := chapter.places[0] == Sorties.PLACES[s]
 	var name_of := Campaign.stage(Sorties.PLACES[s]).place()
@@ -363,6 +365,8 @@ func _dash(n: int, color: Color, width: float, alpha: float) -> void:
 ## Il nome del quadro e che tipo di volo è, accanto al suo numero, dalla parte dove c'è più posto.
 func _draw_label(id: int) -> void:
 	var p := pin_at(id)
+	if not _readable(p.y):
+		return
 	var goal := Sorties.goal(id)
 	var side := _roomy_side(p)
 	var room := _width() * 0.42
@@ -373,6 +377,11 @@ func _draw_label(id: int) -> void:
 	UiStyle.band(self, Rect2(x - 40.0 if side > 0.0 else x - long - 50.0, p.y - 42.0, long + 90.0, 84.0), Color(UiStyle.NAVY, 0.72))
 	UiStyle.text(self, UiStyle.BOLD, Vector2(x, p.y - 2.0), goal.name, UiStyle.fit(UiStyle.BOLD, goal.name, room, 36), Color(UiStyle.CREAM, tone), align, 8)
 	UiStyle.text(self, UiStyle.BOLD, Vector2(x, p.y + 30.0), goal.type_name(), 26, Color(UiStyle.BRASS.lightened(0.2), tone), align, 8)
+
+
+## Falso dove stanno il titolo e i pulsanti: lì sotto una scritta si confonde con le loro.
+func _readable(y: float) -> bool:
+	return y > _free().position.y and y < _free().end.y
 
 
 func _roomy_side(p: Vector2) -> float:
