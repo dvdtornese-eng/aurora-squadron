@@ -91,7 +91,7 @@ const RAY_WARN := 1.25
 const RAY_LIVE := 0.6
 const RAY_WIDTH := 9.0
 const RAY_SWEEP := 0.3
-## Dal quale quadro i nemici comuni sparano raggi.
+## Dal quale quadro i nemici comuni sparano raggi: il primo della campagna è senza.
 const RAY_FROM := 2
 
 
@@ -215,7 +215,7 @@ func step_shots(s: Sim, dt: float) -> void:
 static func _grade(s: Sim) -> int:
 	if s.survival != null:
 		return s.survival.wave + 1
-	return s.stage.sortie if s.stage.sortie > 0 else s.stage.number
+	return Sorties.number(s.stage.sortie) if s.stage.sortie > 0 else s.stage.number
 
 
 ## I raggi dei nemici comuni: ne parte uno ogni tanto, da chi è in vista e ne è capace.
