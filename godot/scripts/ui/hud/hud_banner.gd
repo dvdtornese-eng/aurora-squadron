@@ -88,10 +88,10 @@ func _draw_sortie() -> void:
 	var k := _ease()
 	var won := s.state == Sortie.State.WON
 	UiStyle.band(self, Rect2(centre - 540.0, y - 190.0, 1080.0, 330.0 if won else 200.0), Color(UiStyle.NAVY, 0.62 * k))
-	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 5), Vector2(centre, y - 124.0), s.goal.title, 34, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
+	UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 5), Vector2(centre, y - 124.0), s.goal.name, 34, Color(UiStyle.BRASS, k), HORIZONTAL_ALIGNMENT_CENTER, 8)
 	if not won:
 		UiStyle.text(self, UiStyle.spaced(UiStyle.TITLE, 4), Vector2(centre, y - 44.0), s.lost_title(), 88, Color(UiStyle.CREAM, k), HORIZONTAL_ALIGNMENT_CENTER, 14)
-		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 4), Vector2(centre, y - 8.0), s.missing(), 40, Color(UiStyle.YELLOW, k), HORIZONTAL_ALIGNMENT_CENTER, 10)
+		UiStyle.text(self, UiStyle.spaced(UiStyle.BOLD, 4), Vector2(centre, y - 8.0), s.why_lost(), 40, Color(UiStyle.YELLOW, k), HORIZONTAL_ALIGNMENT_CENTER, 10)
 		return
 	_stars = move_toward(_stars, s.stars(sim), get_process_delta_time() * 3.0)
 	StarRow.paint(self, Vector2(centre, y - 22.0), _stars, 150.0, k)

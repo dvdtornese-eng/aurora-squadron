@@ -10,6 +10,9 @@ extends RefCounted
 ##
 ## Il copione chiede delle parti (`raptor`, `flak`…): chi le fa cambia di capitolo in capitolo, con il debutto di ogni attore
 ## (`Roster`). Ogni comparsa porta con sé il cast del suo momento.
+##
+## Le parole con la chiocciola non sono azioni e non prendono tempo: `@rush`, `@dark`, `@jam`, `@bolts` cambiano le regole da lì fino a `@clear`
+## (`Twist`), `@ace` fa arrivare l'asso.
 
 const START := 0.02
 const END := 0.965
@@ -25,6 +28,8 @@ const SHIPS := {
 	&"gunboat": Enemy.Ship.GUNBOAT, &"torpedo_boat": Enemy.Ship.TORPEDO,
 	&"destroyer": Enemy.Ship.DESTROYER, &"submarine": Enemy.Ship.SUBMARINE,
 }
+## In corsa si passa sulla strada quasi al doppio dell'andatura: le azioni ne prendono di più, così durano come le altre.
+const RUSH_ROAD := 1.7
 ## In mare aperto ogni mezzo diventa la nave corrispondente, e nel vuoto mezzi e navi diventano aerei.
 const AT_SEA := {&"tank": &"torpedo_boat", &"flak": &"destroyer", &"truck": &"gunboat"}
 const IN_SPACE := {
@@ -48,6 +53,34 @@ class Cue extends RefCounted:
 	var top: bool
 	## Chi fa ogni parte in questo momento: { parte: attore }.
 	var cast: Dictionary[StringName, StringName]
+
+
+	## Quanti nemici con quel nome porta, più o meno: serve a contare gli ordini di un quadro (`Sorties._amount_of`).
+	func brings(who: StringName, stage: StageData) -> float:
+		var n := 0.0
+		match action:
+			&"formation":
+				var size := float(arg2) if arg2 > 0 else 5.0 + 6.0 * Campaign.difficulty_max(stage.level())
+				return size * (2.0 if arg in [&"cross", &"twin"] else 1.0) if _plays(&"hornet") == who else 0.0
+			&"jet": n = 1.0 if _plays(&"raptor") == who else 0.0
+			&"pair": n = 2.0 if _plays(&"raptor") == who else 0.0
+			&"dart": n = 1.0 if _plays(&"lancer") == who else 0.0
+			&"fighter": n = 1.0 if _plays(&"viper") == who else 0.0
+			&"bomber": n = 1.0 if _plays(&"titan") == who else 0.0
+			&"heli": n = 1.0 if who in [_plays(&"gunship"), _plays(&"hammer")] else 0.0
+			&"ground":
+				n = 1.0 if _plays({&"turret": &"flak"}.get(arg, arg)) == who else 0.0
+				if arg == &"truck":
+					n *= 2.5
+			&"column": n = (arg if who == _plays(&"truck") else 0) + (arg2 if who == _plays(&"tank") else 0)
+			&"ship": n = 1.0 if _plays(SHIPS.find_key(arg)) == who else 0.0
+			&"pirate": n = 1.0 if arg == who else 0.0
+			&"tentacle": n = 1.0 if action == who else 0.0
+		return n
+
+
+	func _plays(role: StringName) -> StringName:
+		return cast.get(role, role)
 
 
 var _rng: Mulberry
@@ -109,11 +142,37 @@ func _learn(id: StringName) -> void:
 		_known[role] = true
 
 
-## Le azioni da `first` a `last` (escluso) si dividono in parti uguali il tratto da `from` a `to`.
-func _write_beats(beats: PackedStringArray, first: int, last: int, from: float, to: float) -> void:
-	var span := (to - from) / maxi(1, last - first)
+## Quanta strada in più vuole un copione per le sue corse, rispetto a uno senza: 1 se non ne ha.
+static func stretch(screenplay: String) -> float:
+	var beats := screenplay.split(" ", false)
+	var roads := _roads(beats, 0, beats.size())
+	return roads.reduce(func(sum: float, r: float) -> float: return sum + r, 0.0) / maxi(1, roads.size() - roads.count(0.0))
+
+
+## La strada che prende ogni parola, in azioni: niente per le svolte.
+static func _roads(beats: PackedStringArray, first: int, last: int) -> Array[float]:
+	var out: Array[float] = []
+	var pace := 1.0
 	for bi in range(first, last):
-		var a := from + (bi - first) * span
+		if beats[bi] in [Twist.WORD % Twist.RUSH, Twist.WORD % Twist.CLEAR]:
+			pace = RUSH_ROAD if beats[bi] == Twist.WORD % Twist.RUSH else 1.0
+		out.append(0.0 if beats[bi].begins_with("@") else pace)
+	return out
+
+
+## Le azioni da `first` a `last` (escluso) si dividono il tratto da `from` a `to`, in parti uguali se non ci sono corse.
+func _write_beats(beats: PackedStringArray, first: int, last: int, from: float, to: float) -> void:
+	var roads := _roads(beats, first, last)
+	var unit: float = (to - from) / maxf(1.0, roads.reduce(func(sum: float, r: float) -> float: return sum + r, 0.0))
+	var done := 0.0
+	for bi in range(first, last):
+		var a := from + done * unit
+		var span := roads[bi - first] * unit
+		done += roads[bi - first]
+		if beats[bi].begins_with("@"):
+			_beat = &"twist"
+			_add(a, &"twist", StringName(beats[bi].trim_prefix("@")))
+			continue
 		var word := beats[bi].split(":")
 		var arg := StringName(word[1] if word.size() > 1 else "")
 		_beat = StringName(word[0])
@@ -126,6 +185,8 @@ func _write_beats(beats: PackedStringArray, first: int, last: int, from: float, 
 		_write_beat(a, span, arg)
 		if _beat != &"lull":
 			_write_patrol(bi, bi / maxf(1.0, beats.size() - 1.0), a, span)
+		if _stage.sortie > 0 and bi > 0:
+			_write_reserves(bi, a, span)
 
 
 ## Le ondate della missione, a intervalli uguali tra l'arrivo degli alleati e gli ultimi secondi.
@@ -374,3 +435,16 @@ func _write_patrol(bi: int, far: float, a: float, s: float) -> void:
 				_one(at, &"truck" if _stage.is_sea() else &"tank")
 			&"guard":
 				_one(at, &"tank" if _stage.is_sea() or bi % 2 == 0 else &"flak")
+
+
+## Nella campagna, sopra a tutto questo, le riserve: chi sta in panchina a ogni azione. Quante ne entrano lo decide `Pacer.enters`.
+func _write_reserves(bi: int, a: float, s: float) -> void:
+	_beat = &"reserve"
+	for i in Pacer.BENCH:
+		var at := a + s * (0.10 + (i + 0.5) * 0.86 / Pacer.BENCH)
+		match (bi * 5 + i) % 6:
+			0, 3: _one(at, &"raptor")
+			1: _mini(at, MINI_PATHS[(bi + i) % 4])
+			2: _one(at, &"lancer")
+			4: _one(at, &"viper")
+			5: _one(at, &"flak")

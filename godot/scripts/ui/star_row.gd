@@ -30,11 +30,21 @@ static func paint(ci: CanvasItem, centre: Vector2, stars: float, star_side: floa
 	var star := UiStyle.icon(&"ui_star")
 	for i in MAX:
 		var at := centre + Vector2((i - (MAX - 1) / 2.0) * star_side * 1.08, 0.0)
-		var on := clampf(stars - i, 0.0, 1.0)
-		_star(ci, star, at + Vector2(0.0, star_side * 0.05), star_side * 1.1, Color(UiStyle.NAVY, 0.6 * alpha))
-		_star(ci, star, at, star_side * 0.94, Color(OFF, alpha))
-		if on > 0.0:
-			_star(ci, star, at, star_side * lerpf(1.7, 1.0, on), Color(UiStyle.YELLOW, on * alpha))
+		_one(ci, star, at, clampf(stars - i, 0.0, 1.0), star_side, alpha)
+
+
+## In volo: ogni stella per conto suo, accesa se la si prenderebbe arrivando in fondo adesso.
+static func paint_marks(ci: CanvasItem, centre: Vector2, marks: Array[bool], star_side: float) -> void:
+	for i in marks.size():
+		var at := centre + Vector2((i - (marks.size() - 1) / 2.0) * star_side * 1.08, 0.0)
+		_one(ci, UiStyle.icon(&"ui_star"), at, 1.0 if marks[i] else 0.0, star_side, 1.0)
+
+
+static func _one(ci: CanvasItem, star: Texture2D, at: Vector2, on: float, star_side: float, alpha: float) -> void:
+	_star(ci, star, at + Vector2(0.0, star_side * 0.05), star_side * 1.1, Color(UiStyle.NAVY, 0.6 * alpha))
+	_star(ci, star, at, star_side * 0.94, Color(OFF, alpha))
+	if on > 0.0:
+		_star(ci, star, at, star_side * lerpf(1.7, 1.0, on), Color(UiStyle.YELLOW, on * alpha))
 
 
 static func _star(ci: CanvasItem, star: Texture2D, at: Vector2, star_side: float, color: Color) -> void:
