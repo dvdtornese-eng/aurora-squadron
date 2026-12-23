@@ -9,6 +9,12 @@ on:
       dove:
         description: 'safari, telefono (motore di Safari con il profilo di un iPhone) o iphone (simulato); vuoto: i primi due'
         default: ''
+      versione:
+        description: 'commit da provare; vuoto: quello del ramo. Serve a confrontare una versione di ieri con quella di oggi'
+        default: ''
+      giri:
+        description: 'per ripetere il giro sulla stessa versione: 1,2,3,4. Un guasto che capita ogni tanto si conta così'
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/aurora-2d-safari.yml'
@@ -17,7 +23,7 @@ on:
       - 'godot/tools/esporta_web.sh'
 
 concurrency:
-  group: aurora-2d-safari-${{ github.ref }}
+  group: aurora-2d-safari-${{ github.ref }}-${{ inputs.versione }}
   cancel-in-progress: true
 
 permissions:
@@ -29,6 +35,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.versione }}
       - uses: actions/cache@v4
         with:
           path: |
@@ -49,10 +57,13 @@ jobs:
           retention-days: 1
 
   safari:
+    name: safari (${{ matrix.dove }}${{ inputs.giri && format(', giro {0}', matrix.giro) || '' }})
     needs: sito
     strategy:
       fail-fast: false
+      max-parallel: 2      # i Mac di GitHub sono pochi e servono anche agli altri lavori
       matrix:
+        giro: ${{ fromJSON(format('[{0}]', inputs.giri || '1')) }}
         dove: ${{ fromJSON(inputs.dove && format('["{0}"]', inputs.dove) || '["safari", "telefono"]') }}
     runs-on: macos-latest
     timeout-minutes: 40
@@ -70,6 +81,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: foto-${{ matrix.dove }}
+          name: foto-${{ matrix.dove }}${{ inputs.giri && format('-{0}', matrix.giro) || '' }}
           path: foto
           retention-days: 3

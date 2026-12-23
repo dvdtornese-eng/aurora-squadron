@@ -71,7 +71,7 @@ gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
 	requestAnimationFrame(draw);
 })();`;
 
-const run = (...command) => execFileSync(command[0], command.slice(1), { encoding: 'utf8' });
+const run = (...command) => execFileSync(command[0], command.slice(1), { encoding: 'utf8', maxBuffer: 64 << 20 });
 // La foto al telefono simulato può durare un minuto: intanto il sito deve continuare a rispondere.
 const later = (...command) => new Promise((resolve, reject) => { execFile(command[0], command.slice(1), (error) => (error ? reject(error) : resolve())); });
 const errors = [];
@@ -130,6 +130,34 @@ const server = http.createServer((request, response) => {
 	}
 });
 
+// Se Safari ha perso la scheda grafica, i processi caduti sul Mac (quello che disegna per la pagina, il telefono simulato) scrivono perché.
+function faults() {
+	const reports = path.join(require('os').homedir(), 'Library/Logs/DiagnosticReports');
+	for (const name of fs.existsSync(reports) ? fs.readdirSync(reports).filter((n) => /WebKit|SimMetal/.test(n)) : []) {
+		const text = fs.readFileSync(path.join(reports, name), 'utf8');
+		const report = JSON.parse(text.slice(text.indexOf('\n')));
+		const thread = (report.threads || []).find((t) => t.triggered) || { frames: [] };
+		console.log('guasto: ' + [name, JSON.stringify(report.exception), JSON.stringify(report.termination), JSON.stringify(report.asi)].join(' '));
+		console.log(thread.frames.slice(0, 25).map((f) => '    ' + (f.symbol || f.imageOffset)).join('\n'));
+	}
+	if (!losses) return;
+	// Senza un processo caduto, il perché sta nel registro del Mac: scheda grafica ripartita, comando troppo lungo, memoria finita.
+	const words = ['GPU', 'Metal', 'context', 'jetsam', 'memorystatus'].map((w) => `eventMessage CONTAINS[c] "${w}"`).join(' OR ');
+	const text = run('log', 'show', '--style', 'compact', '--last', '12m', '--predicate',
+		`(process CONTAINS "WebKit" OR process == "kernel" OR process == "Playwright") AND messageType IN {error, fault} AND (${words})`);
+	const lines = text.split('\n').map((l) => l.slice(0, 260));
+	console.log(lines.length > 80 ? lines.slice(0, 40).concat('…', lines.slice(-40)).join('\n') : lines.join('\n'));
+}
+
+// Quanta memoria (MB) tengono i processi del motore di Safari: la pagina e chi disegna per lei. Se cresce di quadro in quadro, prima o poi cade.
+function memory() {
+	execFile('ps', ['-axo', 'rss=,comm='], (error, text) => {
+		if (error) return;
+		const all = text.split('\n').map((l) => l.trim().match(/^(\d+) .*WebKit\.?(GPU|WebContent)/)).filter(Boolean);
+		console.log('GIRO memoria ' + all.map((m) => m[2] + ' ' + Math.round(m[1] / 1024)).join(', '));
+	});
+}
+
 const OPEN = {
 	async chromium(url) {
 		const { chromium } = require('playwright');
@@ -146,7 +174,8 @@ const OPEN = {
 		const page = await (await app.newContext(devices['iPhone 15'])).newPage();
 		shoot = (name) => page.screenshot({ path: name + '.jpg', type: 'jpeg', quality: 80 });
 		await page.goto(url);
-		return () => app.close();
+		setInterval(memory, 5000).unref();
+		return async () => { await app.close(); try { faults(); } catch (error) { console.log('registro: ' + error.message); } };
 	},
 	async safari(url) {
 		shoot = async (name) => run('screencapture', '-x', '-t', 'jpg', name + '.jpg');
@@ -176,15 +205,7 @@ const OPEN = {
 			finish(false);
 		}
 		return () => {
-			// Se Safari ha perso la scheda grafica, il telefono simulato e il Mac che disegna per lui scrivono perché.
-			const reports = path.join(require('os').homedir(), 'Library/Logs/DiagnosticReports');
-			for (const name of fs.existsSync(reports) ? fs.readdirSync(reports).filter((n) => /WebKit|SimMetal/.test(n)) : []) {
-				const text = fs.readFileSync(path.join(reports, name), 'utf8');
-				const report = JSON.parse(text.slice(text.indexOf('\n')));
-				const thread = (report.threads || []).find((t) => t.triggered) || { frames: [] };
-				console.log('guasto: ' + [name, JSON.stringify(report.exception), JSON.stringify(report.termination), JSON.stringify(report.asi)].join(' '));
-				console.log(thread.frames.slice(0, 25).map((f) => '    ' + (f.symbol || f.imageOffset)).join('\n'));
-			}
+			faults();
 			run('xcrun', 'simctl', 'shutdown', phone.udid);
 		};
 	},
