@@ -9,6 +9,10 @@ const LIVELLI := {
 	&"esperto": {"ritardo": 0.21, "avanti": 1.1, "occhio": 22, "errore": 3.0, "ritmo": 12.0, "mano": 1000.0},
 }
 
+## Velocità su cui misura gli spostamenti che prende in esame. Non è quella dell'aereo: con un aereo più pronto la mano non prova mosse
+## più lunghe, altrimenti gli restano solo salti grandi e difende peggio di prima.
+const PASSO := 420.0
+
 var o: Dictionary
 var rng := RandomNumberGenerator.new()
 var _visto: Dictionary[Shot, float] = {}
@@ -150,7 +154,7 @@ func _decidi(s: Sim) -> void:
 
 	# --- sceglie tra qualche spostamento possibile
 	var r := s.pilot.hit_radius
-	var corsa: float = minf(o.mano, Player.FOLLOW_SPEED * s.pilot.speed) * o.avanti * 0.6
+	var corsa: float = minf(o.mano, PASSO * s.pilot.speed) * o.avanti * 0.6
 	var meglio := INF
 	var scelta := voglia
 	var candidati: Array[Vector2] = [qui, voglia.clamp(qui - Vector2(corsa, corsa), qui + Vector2(corsa, corsa))]
