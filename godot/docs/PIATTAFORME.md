@@ -36,7 +36,8 @@ non c'è, o se qui ne resta uno che non esiste più. Una riga nuova vuole un mot
 | `scripts/ui/haptics.gd` | `vibrat` | la vibrazione parte solo se la pagina dice che si può | vedi la riga sotto |
 | `platforms/web/shell.js` | `vibrat` | si vibra solo dove il browser lo permette | dove manca, la voce «Vibration» non compare |
 
-Salvataggi e impostazioni stanno nel browser di ogni dispositivo: progressi, aerei e regolazioni fatti sul computer non passano al telefono.
+Progressi, aerei e preferenze sono gli stessi ovunque si apra il gioco con lo stesso accesso a tornil.it (`docs/SALVATAGGI.md`). Restano di ogni
+dispositivo volumi, qualità, schermo intero, contatore dei fotogrammi, sensibilità, vibrazione e tasti scelti: dipendono da ciò che si ha in mano.
 
 ## Che cosa cambia da un dispositivo all'altro
 Lo decide `scripts/services/device_profile.gd`; la qualità automatica vera e propria sta in `scripts/view/auto_quality.gd`.

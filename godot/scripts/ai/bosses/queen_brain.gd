@@ -10,6 +10,7 @@ func _init() -> void:
 	health = 1.35
 	hover_y = 144.0
 	hint = "TEAR OFF THE WINGS!"
+	special_name = "ROYAL DIVE"
 
 
 func setup(b: Boss) -> void:
@@ -60,6 +61,20 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		b.launched += 1
 		for side: float in [-1.0, 1.0]:
 			Species.hatch(s, &"stinger", 2, b.x + side * 34.0, b.y - 50.0, 92.0, b.launched * 1.9 + side)
+
+
+## La regina si raccoglie e piomba; dove arriva si allarga un'onda di veleno.
+func special(s: Sim, b: Boss) -> float:
+	b.cooldowns[&"diving"] = 0.0
+	var at := Vector2(clampf(s.player.x, 60.0, K.W - 60.0), 390.0)
+	for i in 1 + b.stage_n:
+		var side := 1.0 if i % 2 == 0 else -1.0
+		b.add_ring(at, 34.0, 135.0 * b.shot_speed, PI / 2.0 + side * 0.75, 0.4, DIVE_WARN + 0.5 + i * 0.6, 0.85)
+	return 2.6 + b.stage_n * 0.6
+
+
+func can_special(b: Boss) -> bool:
+	return b.beams.is_empty() and b.cooldowns.get(&"diving", -1.0) < 0.0
 
 
 func hull_hit(b: Boss, x: float, y: float) -> bool:

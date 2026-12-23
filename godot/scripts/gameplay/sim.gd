@@ -25,6 +25,10 @@ signal boss_enraged(b: Boss)
 signal boss_part_destroyed(b: Boss, p: Boss.Part)
 signal boss_dying(b: Boss)
 signal boss_destroyed(b: Boss)
+## Il boss passa a una nuova fase (1 corazza saltata, 2 furia), lancia il suo attacco speciale, una sua bomba scoppia.
+signal boss_phase(b: Boss, stage: int)
+signal boss_special(b: Boss, title: String)
+signal boss_blast(at: Vector2, radius: float)
 # ---- missioni ----
 signal mission_started(m: Mission)
 signal mission_ended(m: Mission)

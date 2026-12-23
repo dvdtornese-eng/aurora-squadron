@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `ARMI.md` (armi raccolte e mosse speciali), `OFFICINA.md` (personalizzazione), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `ARMI.md` (armi raccolte e mosse speciali), `OFFICINA.md` (personalizzazione), `SALVATAGGI.md` (progressi in comune fra i dispositivi), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -26,6 +26,11 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 - L'aereo sta con la mano: le velocità sono in cima a `scripts/gameplay/player.gd`, i tempi massimi in `tests/ui/prova_comandi.gd`. Non si allungano.
 - `Settings.sensitivity` vale per ogni comando e la applica solo `PlayerInput`. Un'impostazione nuova nasce con la sua misura in `PROBES` di
   `tests/ui/prova_impostazioni.gd`: se non cambia niente nel gioco non va mostrata.
+
+## Regole dei salvataggi, da non aggirare
+- Un campo nuovo in `Profile.snapshot()` vuole la sua regola in `SaveMerge.RULES`: dice come si uniscono due dispositivi. `VERSION` cresce se cambia
+  il significato di un campo che c'è già, e `Profile._fill()` porta avanti quelli vecchi.
+- I progressi arrivati dall'account entrano solo dal menu principale (`CloudSave.can_adopt`): mai in volo né sotto a una schermata che li mostra.
 
 ## Verifica (tutte con `godot --headless --path . --script …`, si possono lanciare insieme)
 | Prova | Controlla |
@@ -54,6 +59,8 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `python3 tests/platforms/controlla_differenze.py` (si lancia da solo) | computer e telefono hanno lo stesso gioco: ogni differenza nel codice è spiegata in `docs/PIATTAFORME.md` (un attimo) |
 | `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie, prigioniero, mezzi, navi e massi (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
+| `res://tests/prova_salvataggi.gd` | due dispositivi con lo stesso accesso: niente si perde e niente si conta due volte, anche senza rete, in volo, azzerando, con due persone (15 secondi) |
+| `node tests/web/prova_progressi.cjs <cartella esportata>` (Playwright) | nel browser vero le monete fatte sul computer arrivano sull'iPhone e viceversa (un minuto); con l'indirizzo di una copia locale di tornil prova anche il sito |
 | `res://tests/ui/prova_comandi.gd` (con `--fixed-fps 60`) | l'aereo segue levetta, tasti, mouse e dito: secondi da un bordo all'altro, ritardo, sensibilità su ognuno (mezzo minuto) |
 | `res://tests/ui/prova_impostazioni.gd` (con `--fixed-fps 60`) | ogni riga delle impostazioni ha un effetto misurato in volo e resta salvata; una riga nuova senza misura la fa fallire (mezzo minuto) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |

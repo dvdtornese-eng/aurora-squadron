@@ -11,6 +11,7 @@ func _init() -> void:
 	crowd = 2
 	hover_y = 144.0
 	hint = "CUT THE NODES TO OPEN THE SHELL!"
+	special_name = "NOVA PULSE"
 
 
 func setup(b: Boss) -> void:
@@ -54,3 +55,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if b.beams.is_empty() and ready(b.cooldowns, &"spiral", 0.42, dt):
 		for i in 2:
 			bullet(s, eye.x, eye.y, b.t * 1.3 + i * PI, sp * 0.6)
+
+
+## Tre onde dalla nave madre: il varco gira, e va seguito.
+func special(s: Sim, b: Boss) -> float:
+	rings(s, b, Vector2(b.x, b.y + b.core_y), 3 + b.stage_n, 130.0, 0.72, 0.2, 0.23)
+	return 2.4 + b.stage_n * 0.7

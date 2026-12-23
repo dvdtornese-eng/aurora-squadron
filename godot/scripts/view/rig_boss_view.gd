@@ -163,6 +163,8 @@ func update(delta: float) -> void:
 	elif delta > 0.0:
 		_lean = lerpf(_lean, clampf(-moved.x / delta * 0.0011, -0.13, 0.13), 1.0 - exp(-delta * 4.0))
 		rotation = _lean if boss.place == Boss.Place.AIR else _lean * 0.3
+	if boss.phase == Boss.Phase.DYING:
+		_founder()
 	if _shadow != null:
 		_shadow.position = at + (HIGH if boss.place == Boss.Place.AIR else LOW)
 		_shadow.rotation = rotation
@@ -178,6 +180,22 @@ func update(delta: float) -> void:
 	_hull.set_instance_shader_parameter(&"damage", worn)
 	_update_rays()
 	_marks.queue_redraw()
+
+
+## Colpito a morte: si piega sempre di più, e in volo perde quota.
+func _founder() -> void:
+	var k := clampf(boss.death_t / BossShow.DEATH, 0.0, 1.0)
+	var air := boss.place == Boss.Place.AIR
+	rotation = (_lean if air else 0.0) + (0.26 if air else 0.07) * k * k * (1.0 if int(boss.max_hp) % 2 == 0 else -1.0)
+	if air:
+		scale = Vector2.ONE * (1.0 - 0.1 * k * k)
+	if not Settings.reduced_motion:
+		position += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * (0.6 + 2.2 * k)
+
+
+## Fuoco e fumo che restano sullo scafo, dove è saltata la corazza.
+func scorch(at: Vector2, size: float) -> void:
+	_burn(self, at, size)
 
 
 ## Sale dal mare: piccola e scura sott'acqua, poi a galla fra gli spruzzi.
@@ -343,7 +361,10 @@ func _drop_ray(m: Boss.Beam) -> void:
 
 func _show_hits() -> void:
 	# Su un boss tutto d'un pezzo il lampo pieno abbaglierebbe: basta un accenno.
-	_hull.set_instance_shader_parameter(&"hit_flash", 0.16 if boss.flash > 0.0 else 0.0)
+	var lit := 0.16 if boss.flash > 0.0 else 0.0
+	if boss.phase == Boss.Phase.DYING and not Settings.reduced_flashes:      # scoppi dentro lo scafo
+		lit = 0.55 * maxf(0.0, sin(boss.death_t * (14.0 + 9.0 * boss.death_t)) - 0.55)
+	_hull.set_instance_shader_parameter(&"hit_flash", lit)
 	for i in boss.parts.size():
 		if boss.parts[i].flash > 0.0 and boss.parts[i].alive and _rig != null:
 			_rig.flash(i)

@@ -8,6 +8,7 @@ func _init() -> void:
 	health = 1.15
 	hover_y = 128.0
 	hint = "SHOOT THE ENGINES, THEN THE GONDOLA!"
+	special_name = "BOMB RUN"
 
 
 func setup(b: Boss) -> void:
@@ -44,3 +45,15 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 	if b.enraged and ready(b.cooldowns, &"launch", 6.0, dt) and Species.brood(s, &"raptor") < 2:
 		b.launched += 1
 		Spawner.carrier_jet(s, b.x + (-30.0 if b.launched % 2 == 1 else 30.0), b.y - 60.0, 76.0, b.launched * 1.9)
+
+
+## Tre file di bombe che scendono il campo: la corsia libera si sposta di fila in fila.
+func special(s: Sim, b: Boss) -> float:
+	var from := Vector2(b.x, b.y + 40.0)
+	var lane := near_lane(s, b.launched)
+	b.launched += 1
+	var rows := 3 + b.stage_n
+	for i in rows:
+		bomb_row(s, b, s.field_h - 300.0 + i * (270.0 / (rows - 1)), from, lane, i * 0.5)
+		lane = clampi(lane + (1 if (lane == 0 or b.launched % 2 == 0 and lane < 4) else -1), 0, 4)
+	return 1.4 + rows * 0.5
