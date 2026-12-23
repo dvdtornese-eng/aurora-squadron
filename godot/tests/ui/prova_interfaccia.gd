@@ -4,7 +4,7 @@ extends SceneTree
 
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
-const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920"
+const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920,4155x1920@390"
 const SCREENS: Array[StringName] = [&"main", &"campaign", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"sorties", &"sortie_result"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
@@ -96,7 +96,8 @@ func _run() -> void:
 
 func _layout(m: String) -> void:
 	print("Schermo ", m)
-	var wh := m.split("x")
+	var wh := m.get_slice("@", 0).split("x")
+	WebPage.tall_as = float(m.get_slice("@", 1)) if "@" in m else 0.0      # un telefono in orizzontale: pagine ingrandite
 	root.size = Vector2i(int(wh[0]), int(wh[1]))
 	await _wait()
 	var view := root.get_visible_rect().size
@@ -1125,6 +1126,11 @@ func _upgrades() -> void:
 
 func _flight_signs() -> void:
 	print("Strumenti in volo")
+	# Come si presentano davvero: Safari su iPhone, Chrome, e chi non dice niente.
+	for pad: Array in [["DualSense Wireless Controller Extended Gamepad", Glyph.Family.PLAYSTATION], ["DUALSHOCK 4 Wireless Controller Extended Gamepad", Glyph.Family.PLAYSTATION],
+			["Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)", Glyph.Family.PLAYSTATION], ["Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)", Glyph.Family.NINTENDO],
+			["Xbox Wireless Controller Extended Gamepad", Glyph.Family.XBOX], ["", Glyph.Family.XBOX]]:
+		_check(Glyph.family_of(pad[0]) == pad[1], "tasti giusti per «%s»" % pad[0])
 	for how: String in ["VIEW", "TAB", "pausa"]:
 		profile.tutorial_done = false
 		game.start_training()

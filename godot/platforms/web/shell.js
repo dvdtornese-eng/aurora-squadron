@@ -29,6 +29,13 @@
 		oneCanvas() {
 			try { return localStorage.getItem('aurora-una-tela') === '1'; } catch (e) { return false; }
 		},
+		// Altezza della pagina come la vede chi guarda: sui telefoni in orizzontale i menu si ingrandiscono (GameUI._magnify).
+		tall() { return window.innerHeight || 1; },
+		// Il nome vero del controller: Godot nel browser li chiama tutti allo stesso modo, e i tasti disegnati erano quelli dell'Xbox (Glyph).
+		padName(index) {
+			const pad = navigator.getGamepads ? navigator.getGamepads()[index] : null;
+			return pad ? pad.id : '';
+		},
 		// Tacca e barra di casa: sinistra, alto, destra, basso, in frazioni della pagina (lo legge GameUI.safe_area).
 		safe() {
 			const p = getComputedStyle(edge);

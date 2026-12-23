@@ -3,6 +3,12 @@
 Menu, campagna, hangar, potenziamenti, impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
 regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `Game`.
 
+## Telefono in orizzontale
+Sotto i 520 punti di altezza `GameUI._magnify` ingrandisce di un quarto pagine, suggerimenti e HUD: disegnati per il monitor, lì diventavano illeggibili.
+Le schermate non se ne accorgono: usano `size` e `page_area()`, che sono già nelle loro misure. Chi legge posizioni del mondo le converte (`HudPops`).
+Nelle prove: `misure=4155x1920@390`, nelle foto `punti=390`. I pulsanti del controller li sceglie `Glyph.family_of`; nel browser il nome vero lo dà
+la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stesso modo.
+
 ## Dove sta
 | Cosa | File |
 |---|---|
@@ -61,6 +67,8 @@ regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `
 - Levetta e tasti muovono l'aereo a `Player.STICK_SPEED` per l'agilità dell'aereo: con la levetta a fondo circa mezzo secondo da un bordo
   all'altro, appena spinta poco più di due. Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
   vede e sugli schermi larghi uscirebbe dal campo. Vicino al bordo della finestra il mouse rende di più, così si arriva sempre in fondo.
+- La vista accompagna l'aereo ai lati (`GameView.SWAY`, spenta da «Reduce motion»); il dito porta l'aereo con sé anche mentre la vista si sposta.
+  Oltre 16 unità si vedrebbero nascere i nemici di fianco e sparire i colpi.
 - «Plane sensitivity» (da 50% a 200%) moltiplica tutti: velocità di levetta e tasti, strada di dito, mouse e touchpad.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.
 - L'addestramento si salta con il pulsante SKIP, con Tab, con il pulsante VIEW del controller o dal menu di pausa.

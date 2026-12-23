@@ -20,6 +20,9 @@ var shade_bottom := 0.7
 ## Punto del quadro (0..1) che resta fermo quando si ritaglia.
 var focus := Vector2(0.5, 0.5)
 var zoom := 1.05
+## Per far cadere un punto del quadro (0..1) in un posto preciso dello schermo: il quadro cresce quanto serve a coprirlo tutto.
+var pin := Vector2.ZERO
+var pin_to := Vector2.ZERO
 
 var _tex: Texture2D
 var _picture := TextureRect.new()
@@ -93,6 +96,9 @@ func _rect() -> Rect2:
 	var ts := _tex.get_size()
 	var k := maxf(size.x / ts.x, size.y / ts.y) * (zoom + 0.012 * sin(_t * 0.13))
 	var s := ts * k
+	if pin != Vector2.ZERO:
+		s *= maxf(1.0, maxf(pin_to.x / (pin.x * s.x), (size.x - pin_to.x) / ((1.0 - pin.x) * s.x)))
+		return Rect2((pin_to - pin * s).clamp(size - s, Vector2.ZERO), s)
 	var free := size - s
 	var sway := Vector2(sin(_t * 0.11), cos(_t * 0.09)) * 0.12
 	return Rect2(free * (focus + sway).clamp(Vector2.ZERO, Vector2.ONE), s)

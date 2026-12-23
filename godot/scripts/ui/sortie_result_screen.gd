@@ -131,10 +131,12 @@ func _build_menu() -> void:
 
 func arrange() -> void:
 	call_to_shop(_shop)
-	big = minf(big, 1.15)
-	var w := minf(940.0 * big, area.size.x - 90.0)
 	var gap := 40.0
 	var parts: Array[Control] = [_head, _stars, _panel, _menu]
+	# In altezza ci deve stare tutto: qui si ingrandisce solo quanto basta.
+	var bare := parts.reduce(func(sum: float, p: Control) -> float: return sum + p.get_combined_minimum_size().y, 0.0) as float
+	big = minf(minf(big, 1.15), (area.size.y - gap * 3.0 - 48.0) / bare)
+	var w := minf(940.0 * big, area.size.x - 90.0)
 	var h := parts.reduce(func(sum: float, p: Control) -> float: return sum + tall(p), gap * 3.0) as float
 	var x := size.x / 2.0 - w / 2.0
 	var y := area.position.y + maxf(24.0, (area.size.y - h) * 0.5)
