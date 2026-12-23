@@ -19,7 +19,7 @@ import aereo as A
 import banco as B
 from tela import Tela, rumore
 
-LAMIERA, MUFFA, CARNE, RUGGINE, NERO = '#6f7a62', '#39432f', '#8d3f38', '#7a4a2a', '#15140f'
+LAMIERA, MUFFA, CARNE, RUGGINE, NERO = '#8a9478', '#39432f', '#8d3f38', '#7a4a2a', '#15140f'
 VERDE, BRACE, ROSSO = '#8dff4a', '#ff7a1e', '#ff2412'
 
 
@@ -44,7 +44,7 @@ class Pelle(Tela):
         self.poligono(fuori, NERO, .75, r * .12)
         self.poligono(fuori, CARNE, .85, r * .05)
         self.poligono(dentro, NERO)
-        ImageDraw.Draw(self.brilla).line(self.pp(dentro + dentro[:1]), fill=150, width=max(2, int(r * .22 * self.ppm)), joint='curve')
+        ImageDraw.Draw(self.brilla).line(self.pp(dentro + dentro[:1]), fill=70, width=max(2, int(r * .16 * self.ppm)), joint='curve')
         ImageDraw.Draw(self.pieno).polygon(self.pp(dentro), fill=0)
 
     def morsi(self, bordo, passo, fondo, seme, verso=1):
@@ -147,12 +147,12 @@ class Corpo(A.Materiali):
 
     def __init__(s, luce=VERDE, grana=2.2):
         super().__init__()
-        s.osso = vernice_ossa('osso', '#d3c89e', '#5d5236', grana)
-        s.osso_scuro = B.materiale('osso_scuro', '#8f8361', .6)
+        s.osso = vernice_ossa('osso', '#aaa078', '#463d28', grana)
+        s.osso_scuro = B.materiale('osso_scuro', '#6f654a', .6)
         s.carne = B.materiale('carne', '#7c2f2b', .32, 0, .7)
         s.gola = B.materiale('gola', '#160a0a', .6)
-        s.benda = vernice_ossa('benda', '#d8c995', '#6b5c3a', 5.0)
-        s.benda_scura = vernice_ossa('benda_scura', '#b3a271', '#4f4228', 6.0)
+        s.benda = vernice_ossa('benda', '#968761', '#3f3420', 5.0)
+        s.benda_scura = vernice_ossa('benda_scura', '#70623f', '#2a2214', 6.0)
         s.luce = B.materiale('luce', luce, .3, luce_propria=2.6 if luce == ROSSO else 5.5)
         s.alone = B.materiale('alone', luce, .3, luce_propria=1.6)
         s.sacca = B.materiale('sacca', '#7f9a2c', .16, 0, 1.0, luce_propria=.16)
@@ -220,19 +220,48 @@ def centine(M, stazioni, xs, r=.055, mat=None, k=(.06, .97)):
             A._nastro([(s * x, p(x)[0] - (p(x)[0] - p(x)[1]) * f, p(x)[2] + .03) for x in np.linspace(xs[0] * .5, xs[-1] * 1.04, 10)], r * 2 * rr, mat or M.osso)
 
 
+def dorso(M, stazioni, xs, grosso=.2):
+    """Le ossa cresciute sopra la lamiera: il bordo d'entrata e delle nervature in rilievo, che all'ala danno un dorso."""
+    q = np.array([s[:5] for s in stazioni], float)
+
+    def su(x, f):
+        le, te, z, tc = (np.interp(x, q[:, 0], q[:, i]) for i in (1, 2, 3, 4))
+        c = le - te
+        gobba = 5 * (.2969 * np.sqrt(f) - .1260 * f - .3516 * f ** 2 + .2843 * f ** 3 - .1036 * f ** 4)
+        return (le - c * f, z + c * (gobba * tc + .07 * 4 * f * (1 - f)))
+    for s in (-1, 1):
+        pts = [(s * x, *su(x, .08)) for x in np.linspace(xs[0] * .6, xs[-1], 9)]
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            F.cilindro(a, b, grosso * (1 - .5 * i / 8), M.osso_scuro, r2=grosso * (1 - .5 * (i + 1) / 8), lati=12, nome='longherone')
+            F.sfera(*a, grosso * (1.15 - .5 * i / 8), M.osso, seg=10)
+        for x in xs[1::2]:
+            A._nastro([(s * x, *su(x, f)) for f in np.linspace(.08, .7, 7)], grosso * .9, M.osso_scuro)
+
+
 # ---------- bende e corde ----------
 def striscia(pts, largo, mat, seme=0, nome='benda'):
-    """Benda piatta lungo i punti: larghezza irregolare, ruotata verso chi guarda dall'alto."""
+    """Benda avvolta lungo i punti: larghezza irregolare, grossa e a dorso tondo, cosi' prende luce da un lato e ombra dall'altro."""
     rng = np.random.default_rng(seme)
     p = np.array(pts, float)
+    # piu' punti di quelli dati, per farci le grinze
+    u = np.linspace(0, len(p) - 1, max(len(p) * 3, 12))
+    p = np.stack([np.interp(u, np.arange(len(p)), p[:, i]) for i in range(3)], 1)
     d = np.gradient(p, axis=0)
     lato = np.cross(d, (0, 0, 1.0))
     lato /= np.maximum(np.linalg.norm(lato, axis=1, keepdims=True), 1e-9)
-    w = largo / 2 * rng.uniform(.55, 1.15, len(p))[:, None]
-    p = p + lato * rng.uniform(-.25, .25, len(p))[:, None] * largo      # la tela e' allentata e fa le grinze
-    righe = [[tuple(a), tuple(b)] for a, b in zip(p + lato * w, p - lato * w)]
-    v, f = F._griglia(righe, chiudi_giro=False)
-    return F._maglia(nome, v, f, mat, liscio=False)
+    w = largo / 2 * np.interp(u, np.arange(len(pts)), rng.uniform(.6, 1.05, len(pts)))
+    w[[0, -1]] *= .45
+    righe = []
+    for i, (c, l, k) in enumerate(zip(p, lato, w)):
+        piega = 1 + .45 * np.sin(i * 2.3 + seme)          # le pieghe della tela tirata
+        giro = []
+        for t in np.linspace(0, 2 * np.pi, 10, endpoint=False):
+            x, z = np.cos(t), np.sin(t)
+            giro.append(tuple(c + l * x * k + np.array((0, 0, z * k * (.62 if z > 0 else .2) * piega))))
+        righe.append(giro)
+    v, f = F._griglia(righe)
+    f += [tuple(range(10)), tuple(range(len(v) - 1, len(v) - 11, -1))]
+    return F._maglia(nome, v, f, mat)
 
 
 def fascia_ala(M, stazioni, a, b, largo, seme=0, n=14, alto=.12):
@@ -245,7 +274,7 @@ def fascia_ala(M, stazioni, a, b, largo, seme=0, n=14, alto=.12):
         le, te, z, tc = (np.interp(abs(x), q[:, 0], q[:, i]) for i in (1, 2, 3, 4))
         pts.append((x + rng.uniform(-.05, .05), y, z + tc * (le - te) * .5 + alto))
     x, y, z = pts[-1]
-    pts += [(x + rng.uniform(-.2, .2), y - .35, z - .1), (x + rng.uniform(-.35, .35), y - .8, z - .3)]
+    pts += [(x + rng.uniform(-.2, .2), y - .25, z - .15), (x + rng.uniform(-.3, .3), y - .5, z - .45)]
     striscia(pts, largo * .72, M.benda, seme)
     # accanto, un secondo giro piu' stretto e sfasato: sembra fasciato, non un cerotto
     d = largo * (.75 if seme % 2 else -.75)
@@ -268,7 +297,7 @@ def avvolgi(M, sezione, y0, y1, giri, largo, seme=0, x0=0.0):
 META = dict(id='husk', cartella='zombies', nome='HUSK', apertura_m=11.6, apertura_u=40, riquadro_u=(46, 42), verso=-1, tonneau=True, pxu=5,
             eliche=[], bocche=[(0, 4.6)], punte_ala=[(-5.5, .4), (5.5, .4)], scarichi=[(0, -4.4, .1)], fumo=[(.6, 1.4)])
 META_WRAITH = dict(META, id='wraith', nome='WRAITH', tonneau=False)
-ALA_HUSK = F.pianta_trapezia(5.8, 2.9, 1.35, 2.35, freccia=.75, diedro=5, z0=-.30, spess=(.15, .10), punta=.14)
+ALA_HUSK = F.pianta_trapezia(5.8, 2.9, 1.35, 2.35, freccia=.75, diedro=7, z0=-.30, spess=(.24, .17), punta=.14)
 
 
 def pelle_husk(ossa=False):
@@ -281,13 +310,13 @@ def pelle_husk(ossa=False):
         t.pannello([(s * .5, 1.35), (s * 5.6, .8)])
         t.graffi([(s * .6, 2.4), (s * 5.6, 1.6), (s * 5.6, 1.2), (s * .6, 1.8)], .4)
         t.fuliggine(s * .7, 2.4, 3.4, .22, .8)
-        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_HUSK], [q[2] for q in ALA_HUSK])) for x in np.linspace(.9, 5.7, 14)], .62, .62, 72 + s)
+        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_HUSK], [q[2] for q in ALA_HUSK])) for x in np.linspace(.9, 5.7, 14)], .62, .34, 72 + s)
         t.morsi([(s * 2.6, -5.0), (s * .4, -5.0)], .45, .5, 78 + s)
     # i due lati non sono uguali: un'ala ha perso la punta
-    t.buco(3.35, .75, .72, 73, .62)
-    t.buco(-2.1, .55, .55, 74, .75)
-    t.buco(-4.3, .65, .50, 75, .42)
-    t.buco(1.75, -.05, .38, 76)
+    t.buco(3.35, .75, .46, 73, .40)
+    t.buco(-2.1, .55, .34, 74, .46)
+    t.buco(-4.3, .65, .30, 75, .26)
+    t.buco(1.75, -.05, .24, 76)
     ImageDraw.Draw(t.pieno).polygon(t.pp([(4.75, 3), (5.0, 1.3), (4.65, .9), (5.05, .5), (4.5, -.2), (4.7, -2), (7, -2), (7, 3)]), fill=0)
     t.vene(18, 77)
     t.vene(16, 770, '#101a08', .07, 1.5, brilla=230)
@@ -321,8 +350,9 @@ def caccia(ossa=False, stato=None):
     if not ossa:
         F.fusoliera([(3.7, .56, .52, -.50, 2.0), (2.6, .62, .62, -.62, 2.2), (1.4, .60, .60, -.66, 2.2), (.2, .52, .50, -.6, 2.2), (-1.0, .42, .44, -.5, 2.0),
                      (-2.2, .30, .40, -.34, 2.0), (-3.4, .18, .34, -.12, 2.0), (-4.6, .05, .2, .02, 2.0)], v)
-    F.ala(ALA_HUSK, v)
-    F.ala(F.pianta_trapezia(2.5, 1.45, .7, -3.05, freccia=.6, diedro=2, z0=.18, spess=(.10, .07), punta=.3), v, camber=0)
+    F.ala(ALA_HUSK, v, camber=.07)
+    dorso(M, ALA_HUSK, (1.1, 2.0, 2.9, 3.8, 4.7))
+    F.ala(F.pianta_trapezia(2.5, 1.45, .7, -3.05, freccia=.6, diedro=5, z0=.18, spess=(.22, .15), punta=.3), v, camber=.07)
     F.ala([(z, le, te, 0, .09) for z, le, te in ((.1, -2.9, -4.5), (.5, -3.2, -4.75), (.9, -3.6, -4.85), (1.25, -4.0, -4.7))], v if not ossa else M.osso, specchia=False, verticale=True, nome='deriva')
     centine(M, ALA_HUSK, (1.1, 2.0, 2.9, 3.8, 4.7, 5.35))
     for s in (-1, 1):
@@ -346,7 +376,7 @@ def caccia(ossa=False, stato=None):
     corpo = [(4.2, .70, .66, 0), (2.6, .66, .66, 0), (1.4, .62, .64, -.02), (-1.0, .44, .46, -.02), (-2.2, .32, .38, .03), (-4.6, .10, .15, .1)]
     avvolgi(M, corpo, 3.45, 2.75, 1.6, .34, 3)
     avvolgi(M, corpo, -.9, -3.6, 3.2, .30, 5)
-    for i, (a, b) in enumerate((((-4.3, 1.9), (-3.0, -.2)), ((-3.2, 1.7), (-4.0, -.4)), ((1.6, 2.0), (2.7, -.3)), ((4.2, 1.6), (4.7, .1)), ((-1.3, 2.3), (-.9, -.2)))):
+    for i, (a, b) in enumerate((((-4.3, 1.9), (-3.0, -.2)), ((1.6, 2.0), (2.7, -.3)))):
         fascia_ala(M, ALA_HUSK, a, b, .46, 11 + i)
     tel = B.materiale('telaio', '#4a4638', .7, .4)
     for y, h in ((1.6, .82), (.1, 1.0), (-.5, .86)):
@@ -358,6 +388,31 @@ def caccia(ossa=False, stato=None):
 META_SHRIEKER = dict(id='shrieker', cartella='zombies', nome='SHRIEKER', apertura_m=9.0, apertura_u=36, riquadro_u=(42, 46), verso=-1, tonneau=False, pxu=5,
                      eliche=[], bocche=[(0, 4.9)], punte_ala=[(-4.3, -2.0), (4.3, -2.0)], scarichi=[(0, -4.2, .1)], fumo=[(0, 0)])
 DITA = [((0.5, 1.7), (2.3, 2.6), (4.45, .9)), ((.5, 1.5), (2.3, 2.6), (3.7, -1.9)), ((.5, 1.3), (2.0, 1.7), (2.35, -2.6)), ((.4, .9), (1.1, .4), (1.1, -2.7))]
+
+
+def tesa(pianta, dita, mat, fondo=.55, passo=.09):
+    """Membrana tesa fra le ossa: alta sulle dita, insaccata in mezzo, con il dorso che prende luce a onde."""
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+    P = np.array(pianta, float)
+    orlo = []
+    for a, b in zip(P, np.roll(P, -1, 0)):
+        n = max(1, int(np.linalg.norm(b - a) / passo))
+        orlo += [a + (b - a) * t / n for t in range(n)]
+    n0 = len(orlo)
+    gx, gy = np.meshgrid(np.arange(P[:, 0].min(), P[:, 0].max(), passo), np.arange(P[:, 1].min(), P[:, 1].max(), passo))
+    q = np.concatenate([np.array(orlo), np.column_stack([gx.ravel(), gy.ravel()])])
+    # solo i punti dentro la pianta: li sceglie la triangolazione
+    v2, _e, tri, *_ = delaunay_2d_cdt([Vector(p) for p in q], [(i, (i + 1) % n0) for i in range(n0)], [list(range(n0))], 1, 1e-5)
+    q = np.array([tuple(p) for p in v2], float)
+    d = np.full(len(q), 1e9)
+    for osso_ in dita:
+        for a, b in zip(np.array(osso_, float), np.array(osso_, float)[1:]):
+            ab = b - a
+            t = np.clip(((q - a) @ ab) / max(ab @ ab, 1e-9), 0, 1)
+            d = np.minimum(d, np.linalg.norm(q - a - t[:, None] * ab, axis=1))
+    z = .08 - fondo * np.sin(np.clip(d / 1.1, 0, 1) * np.pi / 2)
+    return F._maglia('membrana', [(x, y, h) for (x, y), h in zip(q, z)], [tuple(t) for t in tri], mat)
 
 
 def shrieker(stato=None):
@@ -381,7 +436,7 @@ def shrieker(stato=None):
             m = (a + b) / 2 + np.array([0, 1.15])
             bordo += [tuple(a * (1 - q) ** 2 + 2 * m * q * (1 - q) + b * q * q) for q in np.linspace(.12, 1, 8)]
         pianta = [(.35, 1.75), (2.3, 2.62)] + bordo + [(.2, -1.6)]
-        me = F.prisma([(s * x, y) for x, y in (pianta if s < 0 else pianta[::-1])][::-1], -.02, .03, v, 0, 'membrana')
+        tesa([(s * x, y) for x, y in pianta], [[(s * p[0], p[1]) for p in ((0.4, 1.2),) + d] for d in DITA], v)
         for d, r in zip(DITA, (.12, .085, .075, .065)):
             A._nastro([(s * p[0], p[1], .10) for p in (d if d[0] != d[1] else d[1:])], r * 2, M.osso)
             F.sfera(s * d[1][0], d[1][1], .1, r * 1.7, M.osso, seg=10)
@@ -416,7 +471,7 @@ def shrieker(stato=None):
 META_BLOATER = dict(id='bloater', cartella='zombies', nome='BLOATER', apertura_m=17.5, apertura_u=70, riquadro_u=(78, 72), verso=-1, tonneau=False, pxu=4,
                     virate=[-30, -20, -10, 0, 10, 20, 30], eliche=[], bocche=[(0, 7.5)], punte_ala=[(-8.6, .4), (8.6, .4)],
                     scarichi=[(-4.6, .4, .3), (4.6, .4, .3)], fumo=[(-4.6, 2.2, .3), (4.6, 2.2, .3)])
-ALA_BLOATER = F.pianta_trapezia(8.75, 4.2, 2.1, 3.1, freccia=1.0, diedro=4, z0=-.1, spess=(.16, .10), punta=.12)
+ALA_BLOATER = F.pianta_trapezia(8.75, 4.2, 2.1, 3.1, freccia=1.0, diedro=6, z0=-.1, spess=(.23, .16), punta=.12)
 SACCHE = [(0, 2.7, 1.5, 1.30), (1.35, .8, 1.25, 1.05), (-1.45, .4, 1.3, 1.15), (.35, -1.3, 1.45, 1.15), (-.9, -2.8, .95, .8), (.95, -3.2, .8, .7), (1.5, 3.3, .75, .7), (-1.45, 3.5, .8, .75),
           (3.1, .9, .55, .62), (-3.0, 1.3, .55, .7), (6.6, 1.2, .5, .55), (-6.2, .7, .5, .5)]
 
@@ -430,7 +485,7 @@ def bloater(stato=None):
         for x in (2.4, 3.6, 5.6, 6.8, 7.8):
             t.pannello([(s * x, 3), (s * x, -1.4)], larghezza=.05, forza=.5)
         t.pannello([(s * 2, 1.6), (s * 8.4, 1.0)], larghezza=.05)
-        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_BLOATER], [q[2] for q in ALA_BLOATER])) for x in np.linspace(2.4, 8.6, 14)], .85, .75, 92 + s)
+        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_BLOATER], [q[2] for q in ALA_BLOATER])) for x in np.linspace(2.4, 8.6, 14)], .85, .42, 92 + s)
         t.fuliggine(s * 4.6, 2.0, 4.2, .5, .8)
     t.buco(6.0, .9, .75, 95, .85)
     t.buco(-7.3, .8, .65, 96, .8)
@@ -445,9 +500,10 @@ def bloater(stato=None):
     v = pelle('pelle', t, None, l)
     F.fusoliera([(6.6, 1.05, .95, -1.0, 2.0), (5.6, 1.45, 1.25, -1.3, 2.1), (4.2, 1.95, 1.5, -1.6, 2.2), (2.2, 2.45, 1.75, -1.8, 2.2), (0, 2.5, 1.7, -1.8, 2.2), (-2.2, 2.0, 1.4, -1.4, 2.1),
                  (-4.0, 1.1, 1.0, -.8, 2.0), (-5.8, .5, .8, -.1, 2.0), (-7.4, .12, .5, .2, 2.0)], v)
-    F.ala(ALA_BLOATER, v)
+    F.ala(ALA_BLOATER, v, camber=.07)
+    dorso(M, ALA_BLOATER, (2.9, 3.9, 5.2, 6.1, 7.2, 8.0), .3)
     centine(M, ALA_BLOATER, (2.9, 3.9, 5.2, 6.1, 7.2, 8.0), .09)
-    F.ala(F.pianta_trapezia(3.7, 2.0, 1.0, -5.1, freccia=.8, diedro=0, z0=.35, spess=(.11, .08), punta=.3), v, camber=0)
+    F.ala(F.pianta_trapezia(3.7, 2.0, 1.0, -5.1, freccia=.8, diedro=6, z0=.35, spess=(.22, .15), punta=.3), v, camber=.07)
     F.ala([(z, le, te, 0, .10) for z, le, te in ((.3, -4.7, -7.2), (1.0, -5.3, -7.5), (1.8, -6.1, -7.6), (2.2, -6.7, -7.4))], v, specchia=False, verticale=True, nome='deriva')
     for s in (-1, 1):
         A.motore_radiale(M, 4.3, .85, 2.3, v, x=s * 4.6, z=.15, ogiva=None, cilindri=7)
@@ -468,7 +524,7 @@ def bloater(stato=None):
     corpo = [(6.6, 1.10, 1.0, 0), (4.2, 2.0, 1.56, 0), (2.2, 2.5, 1.8, 0), (0, 2.55, 1.75, 0), (-2.2, 2.05, 1.45, 0), (-4.0, 1.15, 1.05, .1), (-7.4, .2, .3, .35)]
     avvolgi(M, corpo, 6.0, 4.6, 1.3, .55, 2)
     avvolgi(M, corpo, -3.7, -6.4, 2.4, .50, 6)
-    for i, (a, b) in enumerate((((-7.6, 1.9), (-6.0, -.6)), ((-5.8, 1.9), (-7.2, -.5)), ((3.0, 2.6), (4.0, -.9)), ((6.8, 1.6), (7.9, -.1)))):
+    for i, (a, b) in enumerate((((-7.6, 1.9), (-6.0, -.6)), ((3.0, 2.6), (4.0, -.9)))):
         fascia_ala(M, ALA_BLOATER, a, b, .80, 31 + i, alto=.2)
     fauci(M, 6.7, -.05, .92, 11, .8)
     occhi(M, .62, 5.75, 1.16, .20)
@@ -478,7 +534,7 @@ def bloater(stato=None):
 # ---------- spitter ----------
 META_SPITTER = dict(id='spitter', cartella='zombies', nome='SPITTER', apertura_m=13.4, apertura_u=52, riquadro_u=(58, 54), verso=-1, tonneau=False, pxu=4.5,
                     eliche=[], bocche=[(0, 5.1)], punte_ala=[(-6.5, .3), (6.5, .3)], scarichi=[(-2.7, -1.2, .3), (2.7, -1.2, .3)], fumo=[(2.7, 1.2, .3)])
-ALA_SPITTER = F.pianta_trapezia(6.7, 2.6, 1.0, 1.5, freccia=.5, diedro=5, z0=-.05, spess=(.15, .10), punta=.14)
+ALA_SPITTER = F.pianta_trapezia(6.7, 2.6, 1.0, 1.5, freccia=.5, diedro=7, z0=-.05, spess=(.24, .17), punta=.14)
 ACIDO = '#ffd21e'
 
 
@@ -490,7 +546,7 @@ def spitter(stato=None):
     for s in (-1, 1):
         for x in (1.2, 2.1, 3.5, 4.4, 5.3, 6.1):
             t.pannello([(s * x, 1.5), (s * x, -1)], larghezza=.04, forza=.5)
-        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_SPITTER], [q[2] for q in ALA_SPITTER])) for x in np.linspace(.9, 6.6, 15)], .62, .55, 62 + s)
+        t.morsi([(s * x, np.interp(x, [q[0] for q in ALA_SPITTER], [q[2] for q in ALA_SPITTER])) for x in np.linspace(.9, 6.6, 15)], .62, .32, 62 + s)
         t.fuliggine(s * 2.7, 1.2, 4.6, .3, .85)
         t.buco(s * 4.5, .35, .48, 64 + s, .5)
     t.buco(-5.6, .3, .35, 67, .4)
@@ -502,7 +558,8 @@ def spitter(stato=None):
     l.marcio(600, .9)
     l.invecchia(1.2)
     v = pelle('pelle', t, None, l, ACIDO)
-    F.ala(ALA_SPITTER, v)
+    F.ala(ALA_SPITTER, v, camber=.07)
+    dorso(M, ALA_SPITTER, (1.4, 3.5, 4.3, 5.1, 5.9), .22)
     centine(M, ALA_SPITTER, (1.4, 3.5, 4.3, 5.1, 5.9), .065)
     for s in (-1, 1):      # due travi: davanti carlinga, dietro vertebre
         F.fusoliera([(2.9, .34, .42, -.30, 2), (2.2, .46, .56, -.42, 2.1), (.6, .44, .52, -.42, 2.1), (-1.0, .30, .42, -.24, 2), (-2.2, .18, .34, -.06, 2)], v, x0=s * 2.7, nome='trave')
@@ -520,7 +577,7 @@ def spitter(stato=None):
         F.sfera(x, y, .72, r * 1.08, M.carne, (1, 1, .72), 'bordo_sacca', 22)
         F.sfera(x, y, .80, r * .95, M.sacca, (1, 1, .80), 'sacca', 22)
         F.sfera(x, y, .92, r * .60, M.sacca_viva, (1, 1, .85), 'cuore_sacca', 16)
-    for i, (a, b) in enumerate((((-5.9, 1.0), (-4.4, -.4)), ((-4.6, 1.1), (-5.6, -.3)), ((1.0, 1.6), (2.0, -.8)), ((3.6, 1.3), (4.0, -.3)), ((5.6, .9), (6.3, -.1)))):
+    for i, (a, b) in enumerate((((-5.9, 1.0), (-4.4, -.4)), ((3.6, 1.3), (4.0, -.3)))):
         fascia_ala(M, ALA_SPITTER, a, b, .52, 41 + i)
     for s in (-1, 1):
         avvolgi(M, [(2.9, .38, .46, .07), (.6, .48, .56, .07), (-2.2, .22, .26, .11)], 1.8, -1.6, 2.6, .28, 7 + s, x0=s * 2.7)

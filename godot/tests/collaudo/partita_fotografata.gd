@@ -2,14 +2,14 @@ extends SceneTree
 ## Gioca un quadro intero nella scena vera, boss e passaggio al quadro dopo compresi, e lo fotografa: ogni tanti secondi e a ogni fatto importante.
 ## xvfb-run -a godot --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/collaudo/partita_fotografata.gd -- quadro=3 cartella=/tmp/foto
 ##   pilota=vega livello=esperto ogni=8 misura=1080x1920 seme=7 mortale=0 da=0.0 arma=0 dopo=6 (secondi del quadro dopo) max=900
-## quadro=20 sono le ondate: ondata=5 comincia dalla quinta.
+## quadro=20 sono le ondate: ondata=5 comincia dalla quinta. sortita=4 vola quella sortita, fino al suo risultato.
 ## Stampa una riga «FATTO <secondi> <avanzamento> …» per ogni cosa che succede. Il disegno si accende solo attorno alle foto.
 
 const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const PRIMA := 0.6
 
 var _opt := {"quadro": "1", "pilota": "vega", "livello": "esperto", "ogni": "8", "misura": "1080x1920", "seme": "7", "mortale": "0",
-	"da": "0", "arma": "0", "dopo": "6", "max": "900", "ondata": "1", "cartella": "/tmp/foto"}
+	"da": "0", "arma": "0", "dopo": "6", "max": "900", "ondata": "1", "sortita": "0", "cartella": "/tmp/foto"}
 var _u: RefCounted
 var _t := 0.0
 var _prossima := 0.0
@@ -42,7 +42,11 @@ func _avvia() -> void:
 	profilo.load_from("user://collaudo_%s.json" % OS.get_process_id())
 	profilo.pilot = StringName(_opt.pilota)
 	profilo.tutorial_done = true
-	game.start(int(_opt.quadro))
+	if int(_opt.sortita) > 0:
+		_opt.quadro = str(Sorties.place_of(int(_opt.sortita)))
+		game.start_sortie(int(_opt.sortita))
+	else:
+		game.start(int(_opt.quadro))
 	_s = game.sim
 	_s.rng.seed = int(_opt.seme)
 	_u = Umano.new(StringName(_opt.livello), int(_opt.seme))

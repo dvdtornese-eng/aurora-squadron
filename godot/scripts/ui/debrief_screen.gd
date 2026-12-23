@@ -70,6 +70,8 @@ func _build_report(stage: StageData) -> void:
 		rows[0] = ["Zombies down", K.fmt_int(args.kills)]
 		rows[2] = ["Best wave", str(Profile.survival.wave)]
 		rows[5] = ["Best score", K.fmt_int(Profile.survival.score)]
+	if int(args.get("grade_up", 0)) > 0:      # un grado nuovo apre pezzi in officina
+		rows.insert(rows.size() - 1, ["Promoted", Garage.GRADE_NAMES[int(args.grade_up) - 1].capitalize()])
 	for r in rows:
 		var h := row(8)
 		h.add_child(label(r[0], &"TypedLabel"))

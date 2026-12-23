@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_place"]
+
+[resource]
+script = ExtResource("1_place")
+number = 25
+title = "NIGHT CAPE · LIGHTS OUT"
+brief = "Every lamp on the coast is off. The only lights up there are theirs."
+world = 0
+scenery = &"cape_esperance"
+music = &"teatro_10"
+boss_type = &"arachne"
+boss_name = "ARACHNE"
+boss_after = &"harvester"
+boss_after_name = "THE HARVESTER"

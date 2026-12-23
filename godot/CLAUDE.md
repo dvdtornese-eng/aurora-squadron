@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `OFFICINA.md` (personalizzazione), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -29,13 +29,17 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `res://tests/collaudo/prova_campagna.gd` | capitoli, bonus, attori e salvataggi (pochi secondi) |
 | `res://tests/prova_piloti.gd` | ogni pilota: scheda, immagini, bandiera, arma, abilità (pochi secondi) |
 | `res://tests/collaudo/prova_ondate.gd` | modalità zombie: ondate, premi, marea, primato (pochi secondi); `-- misura=6` per la difficoltà |
+| `res://tests/collaudo/prova_sortite.gd` | campagna lunga, 200 voli: obiettivi raggiungibili, luci e tratti diversi, stelle, gran finale, salvataggi, volo lungo intatto; `-- passo=1` li vola tutti |
+| `tools/tara_voli.py <copia> tratti conta prova` | tara quantità e stelle dei voli con il giocatore simulato (`docs/SORTITE.md`) |
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
+| `res://tests/prova_officina.gd` | officina: aerei da aprire, grado, allestimento, mappe di vernice, salvataggi (pochi secondi) |
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |
 | `res://tests/prova_prestazioni.gd -- quadro=11` (con `--fixed-fps 60`) | tempo di calcolo per fotogramma |
 | `res://tests/ui/prova_interfaccia.gd` (con `--fixed-fps 60`) | ogni schermata su sei formati, frecce e controller, tasto indietro, più dita |
 | `res://tests/collaudo/prova_missioni.gd` | scorta e difesa: rotta, durata, siluri, esito, premio; `-- misura=5` per regolare le ondate |
 | `res://tests/ui/prova_voci.gd` | i personaggi che parlano: battute brevi, non in ogni quadro, una alla volta, senza coprire niente; parlando si muove solo la bocca, al passo di una voce (30 secondi) |
 | `res://tests/audio/prova_silenzio.gd` (con `--audio-driver Dummy`) | motore, mare, nemici e allarme si sentono solo mentre si vola: mai in pausa, nella storia, nei caricamenti, sul rapporto (un minuto) |
+| `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie e prigioniero (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
 | `res://tests/ui/prova_vibrazione.gd` | chi vibra, telefono o controller, quando e quanto |
 | `res://tests/collaudo/prova_boss.gd` | ogni boss cade con ogni pilota e ogni arma, avvisa prima di colpire, si muove, sta sul suo disegno |

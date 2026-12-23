@@ -13,6 +13,8 @@ const CAGES: Dictionary[int, Array] = {
 	8: [0.36, 0.59],
 	10: [0.34, 0.55],
 }
+## Nei voli della campagna lunga che le chiedono: la seconda arriva in tempo per liberarla prima che finisca la strada.
+const SORTIE: Array = [0.3, 0.66]
 ## Quanto vicino deve stare l'aereo, e per quanti secondi.
 const RADIUS := 64.0
 const HOLD := 1.4
@@ -26,12 +28,12 @@ var _at: Array = []
 var _next := 0
 
 
-## Nullo nei quadri senza gabbie.
+## Nullo nei quadri senza gabbie e nei voli che hanno un altro obiettivo.
 static func of(stage: StageData) -> Rescue:
-	if not CAGES.has(stage.number):
+	if not CAGES.has(stage.number) if stage.sortie == 0 else not Sorties.goal(stage.sortie).has(Sorties.Goal.PRISONERS):
 		return null
 	var r := Rescue.new()
-	r._at = CAGES[stage.number]
+	r._at = CAGES[stage.number] if stage.sortie == 0 else SORTIE
 	return r
 
 
@@ -71,7 +73,7 @@ func _step_captive(s: Sim, c: Captive, dt: float) -> void:
 
 ## Il posto è sempre lo stesso a ogni partita: terra libera, altrimenti mare aperto, lontano dai bordi e dai mezzi già lì.
 func _place(s: Sim, index: int) -> Captive:
-	var rng := Mulberry.new(s.stage.number * 6113 + index * 977 + 5)
+	var rng := Mulberry.new(s.stage.number * 6113 + s.stage.sortie * 7717 + index * 977 + 5)
 	var line := s.spawn_line()
 	var fallback: Captive = null
 	for attempt in 60:

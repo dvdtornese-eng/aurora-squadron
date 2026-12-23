@@ -21,6 +21,8 @@ const TORPEDO_SPEED := 62.0
 ## Punti per ogni alleato salvato, da moltiplicare per il quadro; se sono tutti salvi valgono il doppio.
 const REWARD := 500
 const COINS := 5
+## Che edifici sono, in una base senza posizioni scritte.
+const SITES: Array[StringName] = [&"hangar", &"fuel", &"barracks", &"hangar", &"fuel"]
 ## Griglia con cui si cerca la rotta: passo lungo la strada e di lato.
 const ROW := 16.0
 const CELL := 8.0
@@ -52,6 +54,8 @@ func _init(mission: MissionData, terrain: TerrainMap) -> void:
 	data = mission
 	if data.kind == MissionData.Kind.ESCORT:
 		_find_route(terrain, data.start - K.MAX_FIELD_H, data.start + data.length + K.H * 2.0)
+	elif data.sites.is_empty():
+		_find_sites(terrain)
 
 
 func step(s: Sim, dt: float) -> void:
@@ -73,6 +77,23 @@ func saved() -> int:
 ## Da 0 a 1.
 func progress(s: Sim) -> float:
 	return clampf((s.scroll - data.start) / data.length, 0.0, 1.0)
+
+
+## Il posto degli edifici quando la scheda non lo dice: terra libera a distanze uguali, un po' di qua e un po' di là. Dove non ce n'è, uno in meno.
+func _find_sites(terrain: TerrainMap) -> void:
+	for i in SITES.size():
+		var row := data.start + 690.0 + i * data.length * 0.62 / (SITES.size() - 1)
+		var side := 96.0 if i % 2 == 0 else 264.0
+		var best := Vector2.INF
+		for dy in range(-64, 65, 16):
+			for x in range(48, int(K.W) - 47, 12):
+				var at := Vector2(x, row + dy)
+				if at.distance_to(Vector2(side, row)) < best.distance_to(Vector2(side, row)) and terrain.room_for_vehicle(x, at.y) \
+						and terrain.room_for_vehicle(x - 14.0, at.y) and terrain.room_for_vehicle(x + 14.0, at.y):
+					best = at
+		if best.is_finite():
+			data.sites.append(best)
+			data.site_ids.append(SITES[i])
 
 
 # ================= inizio e fine =================

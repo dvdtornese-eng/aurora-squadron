@@ -64,7 +64,7 @@ func _turn_page(at_once: bool) -> void:
 	_art.shade_top = 0.5
 	_art.focus = Vector2(0.5, 0.0)
 	# Un capitolo non ancora raggiunto si intravede appena.
-	var light := Color.WHITE if Profile.is_open(_chapter.stages[0]) else Color(0.42, 0.45, 0.52)
+	var light := Color.WHITE if _open(_chapter.stages[0]) else Color(0.42, 0.45, 0.52)
 	_art.modulate = light
 	add_child(_art)
 	move_child(_art, _route.get_index())
@@ -86,6 +86,11 @@ func _stops() -> Array[int]:
 	if _chapter.bonus > 0 and _chapter.bonus not in Campaign.drafts:
 		out.append(_chapter.bonus)
 	return out
+
+
+## Ci si può già volare.
+func _open(stage: int) -> bool:
+	return Profile.is_open(stage)
 
 
 ## Dove si trova sullo schermo la bandierina di un quadro del capitolo aperto.
@@ -137,16 +142,16 @@ func _draw_route() -> void:
 	if _chapter == null:
 		return
 	for stage in _stops():
-		var open := Profile.is_open(stage)
+		var open := _open(stage)
 		_dash(stage, 1.0, Color(UiStyle.NAVY, 0.55), 13.0)
 		_dash(stage, 1.0, Color(UiStyle.CREAM, 0.95 if open else 0.35), 6.0)
-	if Profile.is_open(selected):
+	if _open(selected):
 		_dash(selected, _ease(_fly), UiStyle.YELLOW, 8.0)
 	for stage in _stops():
 		if stage != selected:
 			_pin(stage)
 	_pin(selected)
-	if _fly < 1.0 and Profile.is_open(selected):
+	if _fly < 1.0 and _open(selected):
 		_aircraft()
 
 
@@ -161,7 +166,7 @@ func _dash(stage: int, part: float, color: Color, width: float) -> void:
 
 func _pin(stage: int) -> void:
 	var p := pin_at(stage)
-	var open := Profile.is_open(stage)
+	var open := _open(stage)
 	var on := stage == selected
 	var r := PIN * (1.18 if on else 1.0)
 	if on:

@@ -85,7 +85,8 @@
     "z": 6,
     "moto": "mira"
    }
-  ]
+  ],
+  "piatto": 0.119
  },
  "bloom_dead": {
   "file": "bloom_dead.webp",
@@ -102,7 +103,8 @@
   "frames": 1,
   "level": 0,
   "span": 14.0,
-  "length": 18.4
+  "length": 18.4,
+  "piatto": 0.077
  },
  "bloom_petals": {
   "file": "bloom_petals.webp",
@@ -112,7 +114,8 @@
   "frames": 1,
   "level": 0,
   "span": 29.2,
-  "length": 31.2
+  "length": 31.2,
+  "piatto": 0.034
  },
  "crawler": {
   "file": "crawler.webp",
@@ -284,7 +287,8 @@
     "z": 6,
     "moto": "mira"
    }
-  ]
+  ],
+  "piatto": 0.15
  },
  "crawler_claw": {
   "file": "crawler_claw.webp",
@@ -298,7 +302,8 @@
   "pivot": [
    -1.5,
    8.5
-  ]
+  ],
+  "piatto": 0.075
  },
  "crawler_dead": {
   "file": "crawler_dead.webp",
@@ -315,7 +320,8 @@
   "frames": 1,
   "level": 0,
   "span": 11.4,
-  "length": 16.8
+  "length": 16.8,
+  "piatto": 0.045
  },
  "crawler_leg": {
   "file": "crawler_leg.webp",
@@ -329,7 +335,8 @@
   "pivot": [
    -7,
    0
-  ]
+  ],
+  "piatto": 0.035
  },
  "drowned_king": {
   "file": "drowned_king.webp",
@@ -339,7 +346,7 @@
   "frames": 1,
   "level": 0,
   "span": 128.7,
-  "length": 220.3,
+  "length": 220.7,
   "debris": {
    "file": "drowned_king_debris.webp",
    "scale": 1.8,
@@ -361,10 +368,10 @@
       173,
       2,
       91,
-      176
+      177
      ],
      "x": 0.17,
-     "y": -11.17
+     "y": -10.83
     },
     {
      "name": "nose",
@@ -394,10 +401,10 @@
       435,
       2,
       83,
-      250
+      251
      ],
      "x": -41.83,
-     "y": -32.17
+     "y": -32.0
     }
    ]
   },
@@ -522,7 +529,8 @@
    0,
    14,
    18
-  ]
+  ],
+  "piatto": 0.111
  },
  "king_arm": {
   "file": "king_arm.webp",
@@ -532,7 +540,8 @@
   "frames": 1,
   "level": 0,
   "span": 80.7,
-  "length": 18.7
+  "length": 18.7,
+  "piatto": 0.063
  },
  "king_claw": {
   "file": "king_claw.webp",
@@ -546,7 +555,8 @@
   "pivot": [
    0,
    25
-  ]
+  ],
+  "piatto": 0.116
  },
  "king_leg": {
   "file": "king_leg.webp",
@@ -560,7 +570,8 @@
   "pivot": [
    -21,
    0
-  ]
+  ],
+  "piatto": 0.077
  },
  "king_turret": {
   "file": "king_turret.webp",
@@ -570,7 +581,8 @@
   "frames": 1,
   "level": 0,
   "span": 25.3,
-  "length": 34.0
+  "length": 34.0,
+  "piatto": 0.127
  },
  "king_turret_dead": {
   "file": "king_turret_dead.webp",
@@ -580,7 +592,8 @@
   "frames": 1,
   "level": 0,
   "span": 25.3,
-  "length": 30.3
+  "length": 30.3,
+  "piatto": 0.147
  },
  "magnatoll": {
   "file": "magnatoll.webp",
@@ -636,7 +649,8 @@
    0,
    72,
    20
-  ]
+  ],
+  "piatto": 0.019
  },
  "magnatoll_arm": {
   "file": "magnatoll_arm.webp",
@@ -646,7 +660,8 @@
   "frames": 1,
   "level": 0,
   "span": 119.0,
-  "length": 31.3
+  "length": 31.3,
+  "piatto": 0.069
  },
  "magnatoll_hand": {
   "file": "magnatoll_hand.webp",
@@ -660,7 +675,8 @@
   "pivot": [
    0,
    26
-  ]
+  ],
+  "piatto": 0.047
  },
  "magnatoll_lure": {
   "file": "magnatoll_lure.webp",
@@ -674,7 +690,8 @@
   "pivot": [
    -14,
    -32
-  ]
+  ],
+  "piatto": 0.103
  },
  "manta": {
   "file": "manta.webp",
@@ -789,7 +806,8 @@
     "lungo": 23,
     "sotto": true
    }
-  ]
+  ],
+  "piatto": 0.298
  },
  "manta_tail": {
   "file": "manta_tail.webp",
@@ -799,7 +817,8 @@
   "frames": 1,
   "level": 0,
   "span": 26.0,
-  "length": 3.5
+  "length": 3.5,
+  "piatto": 0.174
  },
  "manta_tip": {
   "file": "manta_tip.webp",
@@ -813,7 +832,8 @@
   "pivot": [
    -7.5,
    0.5
-  ]
+  ],
+  "piatto": 0.407
  },
  "maw": {
   "file": "maw.webp",
@@ -951,7 +971,8 @@
     "ampiezza": 0.14,
     "scala": 0.74
    }
-  ]
+  ],
+  "piatto": 0.059
  },
  "maw_sac": {
   "file": "maw_sac.webp",
@@ -961,7 +982,8 @@
   "frames": 1,
   "level": 0,
   "span": 14.0,
-  "length": 14.0
+  "length": 14.0,
+  "piatto": 0.0
  },
  "maw_wing": {
   "file": "maw_wing.webp",
@@ -975,7 +997,8 @@
   "pivot": [
    -17,
    -3
-  ]
+  ],
+  "piatto": 0.15
  },
  "queen": {
   "file": "queen.webp",
@@ -1213,7 +1236,8 @@
    0,
    44,
    17
-  ]
+  ],
+  "piatto": 0.071
  },
  "queen_abdomen": {
   "file": "queen_abdomen.webp",
@@ -1227,7 +1251,8 @@
   "pivot": [
    0,
    42
-  ]
+  ],
+  "piatto": 0.064
  },
  "queen_leg": {
   "file": "queen_leg.webp",
@@ -1241,7 +1266,8 @@
   "pivot": [
    -23,
    -4
-  ]
+  ],
+  "piatto": 0.08
  },
  "queen_wing": {
   "file": "queen_wing.webp",
@@ -1255,7 +1281,8 @@
   "pivot": [
    -38,
    0
-  ]
+  ],
+  "piatto": 0.102
  },
  "serpent": {
   "file": "serpent.webp",
@@ -1373,7 +1400,8 @@
     "ampiezza": 0.2,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.115
  },
  "serpent_body": {
   "file": "serpent_body.webp",
@@ -1384,7 +1412,8 @@
   "level": 0,
   "span": 22.4,
   "length": 16.4,
-  "catena": "serpent"
+  "catena": "serpent",
+  "piatto": 0.1
  },
  "serpent_fin": {
   "file": "serpent_fin.webp",
@@ -1398,7 +1427,8 @@
   "pivot": [
    -5.5,
    0
-  ]
+  ],
+  "piatto": 0.231
  },
  "serpent_tail": {
   "file": "serpent_tail.webp",
@@ -1409,7 +1439,8 @@
   "level": 0,
   "span": 15.2,
   "length": 26.6,
-  "catena": "serpent"
+  "catena": "serpent",
+  "piatto": 0.067
  },
  "spore": {
   "file": "spore.webp",
@@ -1533,7 +1564,8 @@
     "ampiezza": 0.28,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.133
  },
  "spore_petal": {
   "file": "spore_petal.webp",
@@ -1547,7 +1579,8 @@
   "pivot": [
    0,
    5.5
-  ]
+  ],
+  "piatto": 0.051
  },
  "stinger": {
   "file": "stinger.webp",
@@ -1556,7 +1589,7 @@
   "scale": 5,
   "frames": 5,
   "level": 2,
-  "span": 43.8,
+  "span": 44.0,
   "length": 25.6,
   "roll_deg": [
    -34,
@@ -1585,27 +1618,27 @@
      "rect": [
       215,
       2,
-      86,
+      87,
       71
      ],
-     "x": 0.2,
+     "x": 0.1,
      "y": -4.5
     },
     {
      "name": "nose",
      "rect": [
-      305,
+      306,
       2,
-      78,
+      79,
       43
      ],
-     "x": 0.0,
+     "x": 0.1,
      "y": -12.1
     },
     {
      "name": "wing_r",
      "rect": [
-      387,
+      389,
       2,
       84,
       36
@@ -1616,7 +1649,7 @@
     {
      "name": "wing_l",
      "rect": [
-      475,
+      477,
       2,
       79,
       71
@@ -1687,7 +1720,8 @@
     "ampiezza": 11,
     "sotto": true
    }
-  ]
+  ],
+  "piatto": 0.217
  },
  "stinger_abdomen": {
   "file": "stinger_abdomen.webp",
@@ -1701,7 +1735,8 @@
   "pivot": [
    0,
    -9.5
-  ]
+  ],
+  "piatto": 0.012
  },
  "stinger_vela": {
   "file": "stinger_vela.webp",
@@ -1715,6 +1750,7 @@
   "pivot": [
    -10.5,
    1.5
-  ]
+  ],
+  "piatto": 0.436
  }
 }

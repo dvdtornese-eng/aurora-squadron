@@ -7,6 +7,8 @@ var target: Node2D
 var offset: Vector2
 var preset: VfxEmitterPreset
 var scale: float = 1.0
+## Colore del nastro al posto di quello del preset (le scie dell'officina); trasparente = quello del preset.
+var tint := Color(0, 0, 0, 0)
 var stopped: bool = false
 
 var _last: Vector2 = Vector2.INF
@@ -70,7 +72,8 @@ func _push_ribbon(stage: VfxStage, here: Vector2, now: float) -> void:
 		_ribbon.joint_mode = Line2D.LINE_JOINT_ROUND
 		_ribbon.width_curve = _taper(preset.ribbon_tail)
 		_ribbon.gradient = Gradient.new()
-		_ribbon.gradient.colors = PackedColorArray([Color(preset.ribbon_color, 0.0), preset.ribbon_color])
+		var color := tint if tint.a > 0.0 else preset.ribbon_color
+		_ribbon.gradient.colors = PackedColorArray([Color(color, 0.0), color])
 		if preset.ribbon_shader:
 			_ribbon.texture_mode = Line2D.LINE_TEXTURE_STRETCH      # senza, le UV lungo il nastro restano a zero
 			_ribbon.material = ShaderMaterial.new()

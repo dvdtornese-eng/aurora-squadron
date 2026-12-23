@@ -15,4 +15,5 @@ if grep -q "ERROR\|WARNING" "$pacchi/esito.txt" || ! grep -q "^FINE" "$pacchi/es
 	echo "ERRORI"
 	exit 1
 fi
+echo "$(grep -c "^quadro" "$pacchi/esito.txt") quadri e $(grep -c "^volo" "$pacchi/esito.txt") voli con i soli pacchi scaricati"
 echo "TUTTO BENE"

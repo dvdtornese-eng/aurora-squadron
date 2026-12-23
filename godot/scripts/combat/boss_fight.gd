@@ -16,11 +16,11 @@ static func begin(s: Sim) -> void:
 	b.hover_y = brain.hover_y
 	b.place = brain.place
 	b.shot_speed = s.mode.shot_speed * brain.haste
-	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health)
+	b.max_hp = roundf(brain.health * (250 + (s.level - 1) * 8) * s.mode.boss_health * s.stage.boss_share)
 	brain.setup(b)
 	var total := 0.0
 	for p in b.parts:
-		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health)
+		p.hp = roundf(p.hp * 1.4 * s.mode.boss_health * s.stage.boss_share)
 		p.max_hp = p.hp
 		total += p.hp
 	if b.sum_parts:
@@ -121,7 +121,7 @@ static func _die(s: Sim, b: Boss, dt: float) -> void:
 		s.boss_destroyed.emit(b)
 		if s.survival == null and not s.second_boss and s.stage.boss_after != &"":
 			s.next_boss()
-		else:
+		elif s.sortie == null:      # una sortita la chiude da sé, contando il boss
 			_reward(s)
 
 

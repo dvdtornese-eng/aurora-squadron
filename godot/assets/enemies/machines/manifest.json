@@ -6,7 +6,7 @@
   "scale": 3,
   "frames": 1,
   "level": 0,
-  "span": 66.7,
+  "span": 68.0,
   "length": 132.7,
   "rig": [
    {
@@ -198,7 +198,8 @@
    0,
    40,
    17
-  ]
+  ],
+  "piatto": 0.156
  },
  "arachne_gun": {
   "file": "arachne_gun.webp",
@@ -208,7 +209,8 @@
   "frames": 1,
   "level": 0,
   "span": 22.7,
-  "length": 42.7
+  "length": 42.7,
+  "piatto": 0.261
  },
  "arachne_joint": {
   "file": "arachne_joint.webp",
@@ -217,8 +219,9 @@
   "scale": 3,
   "frames": 1,
   "level": 0,
-  "span": 24.7,
-  "length": 24.7
+  "span": 26.0,
+  "length": 26.0,
+  "piatto": 0.0
  },
  "arachne_joint_dead": {
   "file": "arachne_joint_dead.webp",
@@ -227,8 +230,9 @@
   "scale": 3,
   "frames": 1,
   "level": 0,
-  "span": 20.7,
-  "length": 22.0
+  "span": 21.0,
+  "length": 22.0,
+  "piatto": 0.035
  },
  "arachne_leg": {
   "file": "arachne_leg.webp",
@@ -238,11 +242,12 @@
   "frames": 1,
   "level": 0,
   "span": 93.7,
-  "length": 16.3,
+  "length": 17.0,
   "pivot": [
    -45,
    0
-  ]
+  ],
+  "piatto": 0.228
  },
  "drone": {
   "file": "drone.webp",
@@ -373,7 +378,8 @@
     "ampiezza": 0.22,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.408
  },
  "foundry": {
   "file": "foundry.webp",
@@ -383,7 +389,7 @@
   "frames": 5,
   "level": 2,
   "span": 94.7,
-  "length": 80.0,
+  "length": 80.3,
   "roll_deg": [
    -20,
    -10,
@@ -401,10 +407,10 @@
       2,
       2,
       173,
-      56
+      57
      ],
      "x": 0.0,
-     "y": 23.67
+     "y": 24.17
     },
     {
      "name": "mid",
@@ -412,10 +418,10 @@
       179,
       2,
       70,
-      71
+      72
      ],
      "x": 0.0,
-     "y": -5.17
+     "y": -5.0
     },
     {
      "name": "nose",
@@ -500,7 +506,8 @@
     "ampiezza": 0.16,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.344
  },
  "gyro": {
   "file": "gyro.webp",
@@ -609,7 +616,8 @@
     "ampiezza": 0.22,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.072
  },
  "gyro_heavy": {
   "file": "gyro_heavy.webp",
@@ -619,7 +627,7 @@
   "frames": 5,
   "level": 2,
   "span": 80.0,
-  "length": 68.8,
+  "length": 69.0,
   "roll_deg": [
    -34,
    -17,
@@ -637,10 +645,10 @@
       2,
       2,
       164,
-      105
+      104
      ],
      "x": 0.0,
-     "y": 21.88
+     "y": 22.0
     },
     {
      "name": "mid",
@@ -648,26 +656,26 @@
       170,
       2,
       126,
-      132
+      133
      ],
      "x": -0.25,
-     "y": -3.5
+     "y": -3.38
     },
     {
      "name": "nose",
      "rect": [
       300,
       2,
-      86,
-      76
+      90,
+      77
      ],
      "x": 0.0,
-     "y": -25.5
+     "y": -25.38
     },
     {
      "name": "wing_r",
      "rect": [
-      390,
+      394,
       2,
       116,
       82
@@ -678,7 +686,7 @@
     {
      "name": "wing_l",
      "rect": [
-      510,
+      514,
       2,
       118,
       82
@@ -743,7 +751,8 @@
     "somma": true,
     "fase": 0.5
    }
-  ]
+  ],
+  "piatto": 0.081
  },
  "hammer_pod": {
   "file": "hammer_pod.webp",
@@ -753,7 +762,8 @@
   "frames": 1,
   "level": 0,
   "span": 20.7,
-  "length": 31.3
+  "length": 32.0,
+  "piatto": 0.255
  },
  "hammer_pod_dead": {
   "file": "hammer_pod_dead.webp",
@@ -763,7 +773,8 @@
   "frames": 1,
   "level": 0,
   "span": 22.3,
-  "length": 21.7
+  "length": 21.7,
+  "piatto": 0.035
  },
  "hammerhead": {
   "file": "hammerhead.webp",
@@ -773,7 +784,7 @@
   "frames": 1,
   "level": 0,
   "span": 186.0,
-  "length": 159.7,
+  "length": 160.0,
   "rig": [
    {
     "sprite": "rotor_big",
@@ -875,7 +886,8 @@
    0,
    52,
    15
-  ]
+  ],
+  "piatto": 0.031
  },
  "overseer": {
   "file": "overseer.webp",
@@ -1001,7 +1013,8 @@
    0,
    14,
    21
-  ]
+  ],
+  "piatto": 0.247
  },
  "overseer_fan_dead": {
   "file": "overseer_fan_dead.webp",
@@ -1011,7 +1024,8 @@
   "frames": 1,
   "level": 0,
   "span": 60.7,
-  "length": 63.3
+  "length": 63.3,
+  "piatto": 0.972
  },
  "overseer_ring": {
   "file": "overseer_ring.webp",
@@ -1021,7 +1035,8 @@
   "frames": 1,
   "level": 0,
   "span": 50.0,
-  "length": 50.0
+  "length": 50.0,
+  "piatto": 0.146
  },
  "pylon": {
   "file": "pylon.webp",
@@ -1111,7 +1126,8 @@
     "moto": "spara",
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.102
  },
  "pylon_dead": {
   "file": "pylon_dead.webp",
@@ -1127,8 +1143,9 @@
   "scale": 5,
   "frames": 1,
   "level": 0,
-  "span": 13.6,
-  "length": 29.0
+  "span": 14.8,
+  "length": 29.0,
+  "piatto": 0.162
  },
  "razor": {
   "file": "razor.webp",
@@ -1138,7 +1155,7 @@
   "frames": 5,
   "level": 2,
   "span": 42.0,
-  "length": 40.4,
+  "length": 40.6,
   "roll_deg": [
    -34,
    -17,
@@ -1155,16 +1172,16 @@
      "rect": [
       2,
       2,
-      214,
-      80
+      215,
+      79
      ],
-     "x": 0.0,
-     "y": 11.4
+     "x": 0.1,
+     "y": 11.5
     },
     {
      "name": "mid",
      "rect": [
-      220,
+      221,
       2,
       85,
       103
@@ -1175,35 +1192,35 @@
     {
      "name": "nose",
      "rect": [
-      309,
+      310,
       2,
       36,
-      57
+      58
      ],
      "x": 0.0,
-     "y": -16.5
+     "y": -16.4
     },
     {
      "name": "wing_r",
      "rect": [
-      349,
+      350,
       2,
-      51,
-      60
+      52,
+      66
      ],
-     "x": 10.5,
-     "y": 0.0
+     "x": 10.6,
+     "y": 0.6
     },
     {
      "name": "wing_l",
      "rect": [
-      404,
+      406,
       2,
-      50,
-      60
+      51,
+      64
      ],
-     "x": -11.0,
-     "y": 0.4
+     "x": -11.1,
+     "y": 0.8
     }
    ]
   },
@@ -1243,7 +1260,8 @@
     "ampiezza": 0.22,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.089
  },
  "skimmer": {
   "file": "skimmer.webp",
@@ -1352,7 +1370,8 @@
     "ampiezza": 0.22,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.0
  },
  "skimmer_dead": {
   "file": "skimmer_dead.webp",
@@ -1368,8 +1387,9 @@
   "scale": 5,
   "frames": 1,
   "level": 0,
-  "span": 10.4,
-  "length": 17.0
+  "span": 11.2,
+  "length": 17.4,
+  "piatto": 0.028
  },
  "walker": {
   "file": "walker.webp",
@@ -1390,10 +1410,10 @@
       2,
       2,
       114,
-      59
+      60
      ],
      "x": 0.0,
-     "y": 7.9
+     "y": 8.0
     },
     {
      "name": "mid",
@@ -1423,10 +1443,10 @@
       232,
       2,
       44,
-      98
+      99
      ],
      "x": 7.0,
-     "y": -4.0
+     "y": -4.1
     },
     {
      "name": "wing_l",
@@ -1434,10 +1454,10 @@
       280,
       2,
       47,
-      96
+      97
      ],
      "x": -6.7,
-     "y": -4.2
+     "y": -4.3
     }
    ]
   },
@@ -1512,7 +1532,8 @@
     "ampiezza": 0.22,
     "somma": true
    }
-  ]
+  ],
+  "piatto": 0.34
  },
  "walker_dead": {
   "file": "walker_dead.webp",
@@ -1529,7 +1550,8 @@
   "frames": 1,
   "level": 0,
   "span": 12.0,
-  "length": 18.8
+  "length": 18.8,
+  "piatto": 0.315
  },
  "walker_leg": {
   "file": "walker_leg.webp",
@@ -1543,6 +1565,7 @@
   "pivot": [
    -9,
    0
-  ]
+  ],
+  "piatto": 0.171
  }
 }

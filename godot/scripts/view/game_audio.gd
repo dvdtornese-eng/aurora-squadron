@@ -230,6 +230,8 @@ func _on_phase(p: Sim.Phase) -> void:
 		Sim.Phase.CLEAR:
 			if sim.stage.number == Campaign.STAGE_COUNT:
 				Audio.musica(&"finale", &"subito", &"vittoria")
+			elif sim.sortie != null and sim.sortie.state == Sortie.State.LOST:
+				Audio.musica(&"sconfitta", &"subito")
 			else:
 				Audio.musica(&"vittoria", &"subito")
 

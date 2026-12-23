@@ -16,6 +16,15 @@ nazione vera. La Marea Nera è antracite e arancio con l'onda nera; mutanti, mac
   occlusione dentro lo sprite sì; **ombra a terra no** (la disegna Godot dalla sagoma).
 - Sfondo trasparente, alfa dritto, bordi puliti (niente alone scuro o bianco).
 
+## Volume: mai più cartone (Davide, 23/12/2026)
+Vale per tutto ciò che si vede in gioco: nemici, boss, pezzi, prigionieri, oggetti a terra.
+- Si modella e si illumina (`strumenti/bestiario`, `strumenti/sprite`), mai disegnare a tratti nel codice né ritagliare sagome piatte.
+- Almeno tre toni per massa (luce, mezza tinta, ombra), spessore che si vede (fianchi, orli tondi, pezzi sopra altri pezzi), materia riconoscibile.
+- Lastre, ali e membrane sono bombate o a conca (`kit.piastra`, `gonfio`), le bende sono corpi, non nastri.
+- Dopo ogni cottura: `python strumenti/bestiario/rilievo.py` scrive `piatto` nei manifest (parte del contorno che guarda dritta in su).
+  `tests/collaudo/prova_volume.gd` rifiuta chi non ha la misura o supera 0,45. La misura non basta da sola: si guarda nel gioco, alla
+  misura vera, accanto a un aereo dei piloti.
+
 ## Misure
 - 1 unità = 1 pixel logico (campo largo 360). Gli sprite si cuociono a **4 px per unità** (`w` = lato logico del riquadro).
   I boss e le navi oltre 150 unità a 3 px per unità.
