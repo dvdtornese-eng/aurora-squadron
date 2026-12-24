@@ -243,7 +243,7 @@ static func raid(s: Sim, rng: Mulberry, what: StringName, count: int) -> void:
 		if e.torpedo:
 			# Gli aerosiluranti vengono di fianco, un po' da una parte e un po' dall'altra: bisogna scegliere chi fermare.
 			var from_left := left == (i % 2 == 0)
-			e.x = -36.0 if from_left else K.W + 36.0      # fuori anche dalla vista spostata di lato (GameView.SWAY)
+			e.x = -K.FOE_IN if from_left else K.W + K.FOE_IN
 			e.y = maxf(40.0, prey.y - 40.0 - where * 90.0)
 			e.aim = 0.0 if from_left else PI
 		else:

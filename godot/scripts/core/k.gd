@@ -7,6 +7,11 @@ const W := 360.0
 const H := 640.0
 ## Il campo visibile può allungarsi verso il basso sui telefoni alti (Sim.field_h), mai oltre questo valore.
 const MAX_FIELD_H := 800.0
+## Quanto si può vedere oltre i lati del campo quando la vista segue l'aereo (GameView). Colpi e nemici nascono e spariscono più in là.
+const SIDE_VIEW := 30.0
+const SHOT_OUT := SIDE_VIEW + 10.0
+const FOE_IN := SIDE_VIEW + 24.0
+const FOE_OUT := SIDE_VIEW + 46.0
 const BOOST_TIME := 20.0
 const SHIELD_TIME := 14.0
 const COMBO_TIME := 1.8

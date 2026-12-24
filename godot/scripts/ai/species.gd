@@ -71,7 +71,7 @@ static func fly(s: Sim, e: Enemy, dt: float) -> bool:
 		_: return false
 	e.t += dt
 	e.stance_t += dt
-	if e.y > s.field_h + 60.0 or e.t > 1.5 and (e.x < -70.0 or e.x > K.W + 70.0 or e.y < -90.0):
+	if e.y > s.field_h + 60.0 or e.t > 1.5 and (e.x < -K.FOE_OUT or e.x > K.W + K.FOE_OUT or e.y < -90.0):
 		e.gone = true
 	return true
 

@@ -777,7 +777,7 @@ func _step_shots(list: Array[Shot], dt: float) -> void:
 		b.x += b.drift() * dt
 		b.y += b.vy * dt
 		b.age += dt
-		if b.y > -20.0 and b.y < field_h + 20.0 and b.x > -20.0 and b.x < K.W + 20.0:
+		if b.y > -20.0 and b.y < field_h + 20.0 and b.x > -K.SHOT_OUT and b.x < K.W + K.SHOT_OUT:
 			list[kept] = b
 			kept += 1
 	list.resize(kept)
