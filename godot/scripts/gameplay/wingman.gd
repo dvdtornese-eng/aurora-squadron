@@ -62,7 +62,14 @@ static func special(s: Sim) -> bool:
 	return flying(s) and Specials.use(s, true)
 
 
-static func _drop_weapon(s: Sim) -> void:
+## Se il suo aereo esce, quello che era suo finisce con lui: arma, mossa speciale e salva non passano al primo.
+static func _drop(s: Sim) -> void:
+	if s.special_by_mate:
+		Specials.stop(s)
+		s.special_by_mate = false
+	if s.salvo_by_mate:
+		s.salvo_left = 0
+		s.salvo_by_mate = false
 	if s.weapon_by_mate:
 		Arsenal.drop_weapon(s)
 		s.weapon_by_mate = false
