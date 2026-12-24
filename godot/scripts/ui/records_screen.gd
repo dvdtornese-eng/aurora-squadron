@@ -3,7 +3,8 @@ extends UiScreen
 ## Registro di volo: grado, primati e migliori partite, battuti a macchina su carta.
 ## Sul sito c'è anche la classifica condivisa, con i trofei vinti.
 
-const RANKS := [[11, "SQUADRON LEGEND"], [8, "ACE COMMANDER"], [5, "FLIGHT ACE"]]
+## Il grado sale con le missioni della campagna vinte: [quante ne servono, nome], dal più alto.
+const RANKS := [[50, "SQUADRON LEGEND"], [35, "ACE COMMANDER"], [20, "FLIGHT ACE"], [5, "VETERAN"], [0, "ROOKIE"]]
 
 var _head: HBoxContainer
 var _rank: PanelContainer
@@ -63,10 +64,8 @@ func build() -> void:
 
 
 static func rank_name() -> String:
-	for r: Array in RANKS:
-		if Profile.stage_reached >= r[0]:
-			return r[1]
-	return "VETERAN" if Profile.runs_played >= 5 else "ROOKIE"
+	var won := Profile.missions_cleared()
+	return RANKS.filter(func(r: Array) -> bool: return won >= r[0])[0][1]
 
 
 func _switch(shared: bool) -> void:
