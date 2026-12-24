@@ -26,12 +26,12 @@ func _ready() -> void:
 
 ## A gioco fermo si ascolta solo il tasto pausa; il resto di quello che fa intanto si butta.
 func _process(_delta: float) -> void:
-	if not get_tree().paused or not source.is_valid() or _last.size() < FIELDS:
+	if not get_tree().paused or not source.is_valid():
 		return
 	var now := _read()
 	if now.size() < FIELDS:
 		return
-	var tapped := now[5] > _last[5]
+	var tapped := _last.size() == FIELDS and now[5] > _last[5]
 	_last = now
 	if tapped:
 		pause_pressed.emit()
@@ -54,8 +54,8 @@ func feed(sim: Sim) -> void:
 	_last = now
 	if before.size() < FIELDS:
 		return
-	# La sensibilità vale per ogni comando, anche per il dito dell'amico.
-	Wingman.drag(sim, Vector2(now[0] - before[0], now[1] - before[1]) * K.W * Settings.sensitivity)
+	# La sensibilità del suo dito la sceglie lui, sul suo telefono: quella di chi ospita non la tocca.
+	Wingman.drag(sim, Vector2(now[0] - before[0], now[1] - before[1]) * K.W)
 	if now[2] > before[2]:
 		Wingman.bomb(sim)
 	if now[3] > before[3]:

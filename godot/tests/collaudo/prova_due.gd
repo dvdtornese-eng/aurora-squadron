@@ -126,6 +126,13 @@ func _collects(s: Sim) -> void:
 	Arsenal.step(s, DT)
 	_check(s.beam_end < s.mate.y and s.pickups.is_empty(), "il suo laser parte dal suo aereo")
 	Arsenal.drop_weapon(s)
+	s.charge = 1.0
+	s.missile_stock = 1
+	Wingman.special(s)
+	Wingman.missiles(s)
+	Wingman.leave(s)
+	_check(s.special_t <= 0.0 and s.salvo_left == 0, "se esce a metà, speciale e salva finiscono con lui")
+	Wingman.join(s)
 	var coins := s.coin_count
 	s.coins.append(Coin.new(s.mate.x, s.mate.y, 0.0, 0.0, 0.0))
 	Combat.step_coins(s, DT)

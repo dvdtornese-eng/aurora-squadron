@@ -26,7 +26,7 @@ da joystick: 2P → «Use this phone as the joystick».
 - Nel gioco: `scripts/gameplay/wingman.gd` (regole) e `scripts/services/remote_pad.gd`, che legge `window.auroraDue`. Senza
   nessuno collegato la partita è quella di sempre.
 - Il secondo aereo ha tre vite sue (rientra dopo 6 s), spara da solo al 60% della forza. Colpi e speronamenti lo feriscono.
-  La sensibilità delle impostazioni vale anche per il suo dito. Un volo in due non va in classifica.
+  La sensibilità del suo dito si regola sul suo telefono. Un volo in due non va in classifica.
 - Raccoglie monete, bonus, armi e prigionieri. Potenza, bombe, missili, monete e carica speciale sono della squadra; l'arma
   raccolta, la vita e lo scudo vanno a chi li prende. Bombe, missili e speciale lanciati da lui partono dal suo aereo.
 - Prova nel browser: `node tests/web/prova_due.cjs <cartella esportata>` (due pagine e un punto d'incontro finto).

@@ -25,7 +25,7 @@ static func leave(s: Sim) -> void:
 	s.mate = null
 	s.mate_goal = Vector2.INF
 	s.mate_shield = 0.0
-	_drop_weapon(s)
+	_drop(s)
 
 
 ## Rientra accanto al primo aereo, dalla parte dove c'è più posto.
@@ -114,7 +114,7 @@ static func hurt(s: Sim) -> void:
 	s.mate_inv = 2.2
 	if s.mate_lives <= 0:
 		s.mate.dead = true
-		_drop_weapon(s)
+		_drop(s)
 		s.mate_back_t = BACK_AFTER
 		s.mate_downed.emit(Vector2(s.mate.x, s.mate.y))
 	else:
