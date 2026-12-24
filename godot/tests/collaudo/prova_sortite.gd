@@ -652,8 +652,13 @@ func _partita() -> void:
 	_regola(p.sortie_stars.get(22, 0) == r.stars and r.new_stars == r.stars, "Le stelle sono salvate", p.sortie_stars)
 	_regola(p.pace[&"normal"].flights == 4, "e il gioco ha imparato da questo volo", p.pace)
 	_regola(p.total_coins == s.coin_count, "Le monete vanno nel borsellino", p.total_coins)
-	_regola(p.stage_reached == 1 and p.stage_best.is_empty() and p.top_runs.is_empty() and p.best_score == 0 and p.checkpoint.is_empty(),
-			"Capitoli, primati e punto di ripresa restano com'erano", [p.stage_reached, p.stage_best, p.top_runs, p.checkpoint])
+	_regola(p.stage_reached == 1 and p.stage_best.is_empty() and p.checkpoint.is_empty() and not p.campaign_won,
+			"Capitoli e punto di ripresa restano com'erano", [p.stage_reached, p.stage_best, p.checkpoint])
+	_regola(p.runs_played == 1 and p.best_score == r.stage_points and p.top_runs.size() == 1 and p.top_runs[0].sortie == 22 and p.top_runs[0].score == r.stage_points,
+			"La missione conta nei voli, nel primato e nel registro", [p.runs_played, p.best_score, p.top_runs])
+	var written: Array = p.top_runs.duplicate(true)
+	p.load_from(SAVE)
+	_regola(p.top_runs == written, "e la riga si rilegge uguale", [written, p.top_runs])
 	g.retry_stage()
 	await process_frame
 	_regola(g.sim != s and g.sim.sortie != null and g.sim.sortie.id == 22 and g.sim.coin_count == 0, "«Rifai» ricomincia lo stesso quadro", g.sim.sortie.id)

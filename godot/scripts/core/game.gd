@@ -236,6 +236,11 @@ func _record(won: bool) -> void:
 		# L'aereo conquistato proprio con questo volo.
 		var wings := Garage.unlocked_by(Profile.missions_cleared()) if Profile.missions_cleared() > flown and not Profile.fleet_all and not Profile.everything_open else &""
 		last_run.wings = String(wings)
+		# Nei primati e nel registro la missione vale con i punti che si leggono nel risultato.
+		var line := {"score": points, "sortie": sim.sortie.id}
+		for key: String in ["distance", "gun", "stage", "pilot", "combo", "coins", "won", "mode"]:
+			line[key] = last_run[key]
+		Profile.record_run(line)
 		return
 	last_run.record = Profile.record_run(last_run, _log_line)
 	if _log_line.is_empty() or last_run.score >= _log_line.score:

@@ -112,6 +112,8 @@ func _fill(d: Dictionary) -> void:
 				top_runs[-1].pilot = str(r.get("pilot", ""))
 				top_runs[-1].mode = String(_mode(r, "mode"))
 				top_runs[-1].won = r.get("won") is bool and r.won
+				if r.has("sortie"):
+					top_runs[-1].sortie = _count(r, "sortie")
 	var waves: Variant = d.get("survival")
 	survival = NO_SURVIVAL.duplicate()
 	if waves is Dictionary:
@@ -314,7 +316,9 @@ func record_run(run: Dictionary, line: Dictionary = {}) -> bool:
 	best_score = maxi(best_score, run.score)
 	best_distance = maxi(best_distance, run.distance)
 	best_combo = maxi(best_combo, run.combo)
-	campaign_won = campaign_won or bool(run.get("won", false))
+	# Vinta e punto di ripresa riguardano solo il volo lungo, non una missione della campagna.
+	var won_long: bool = run.get("won", false) and not run.has("sortie")
+	campaign_won = campaign_won or won_long
 	if line.is_empty():
 		runs_played += 1
 	if line.is_empty() or run.score >= line.score:
@@ -323,7 +327,7 @@ func record_run(run: Dictionary, line: Dictionary = {}) -> bool:
 	top_runs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.score > b.score)
 	if top_runs.size() > 10:
 		top_runs.resize(10)
-	if run.get("won", false):
+	if won_long:
 		checkpoint = {}
 	save()
 	return record
