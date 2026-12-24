@@ -97,7 +97,7 @@ func _fill() -> void:
 		var r: Dictionary = Profile.top_runs[i]
 		var mode := Difficulty.of(StringName(str(r.get("mode", ""))))
 		_line(i + 1, int(r.score), Campaign.pilot(StringName(str(r.get("pilot", "")))).plane_name + ("" if mode.id == &"normal" else " · " + mode.title),
-				int(r.get("stage", 1)), false)
+				"M%d" % Sorties.number(int(r.sortie)) if r.has("sortie") else _stage_tag(int(r.get("stage", 1))), false)
 
 
 func _fill_board() -> void:
@@ -108,7 +108,7 @@ func _fill_board() -> void:
 	for i in b.rows.size():
 		var r: Dictionary = b.rows[i]
 		var who := str(r.get("nome", ""))
-		_line(i + 1, int(r.get("best", 0)), "PILOT" if who == "" else who.left(16), int(r.get("lvl", 1)), i + 1 == b.place)
+		_line(i + 1, int(r.get("best", 0)), "PILOT" if who == "" else who.left(16), _stage_tag(int(r.get("lvl", 1))), i + 1 == b.place)
 	var honors := label("", &"TypedLabel")
 	honors.add_theme_font_size_override(&"font_size", 28)
 	honors.add_theme_color_override(&"font_color", UiStyle.GREASE)
@@ -121,10 +121,14 @@ func _fill_board() -> void:
 	write(honors, words, _paper_width() / big - 100.0)
 
 
-func _line(n: int, score: int, who: String, stage: int, mine: bool) -> void:
+static func _stage_tag(stage: int) -> String:
+	return "BONUS" if Campaign.is_bonus(stage) else "S%d" % stage
+
+
+func _line(n: int, score: int, who: String, tag: String, mine: bool) -> void:
 	var h := row(16)
 	for part: Array in [["%d." % n, 62, HORIZONTAL_ALIGNMENT_RIGHT], [K.fmt_int(score), 200, HORIZONTAL_ALIGNMENT_RIGHT],
-			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], ["BONUS" if Campaign.is_bonus(stage) else "S%d" % stage, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
+			[who, 0, HORIZONTAL_ALIGNMENT_LEFT], [tag, 70, HORIZONTAL_ALIGNMENT_RIGHT]]:
 		var l := label(part[0], &"TypedLabel", part[2])
 		l.add_theme_font_size_override(&"font_size", 32)
 		if mine:

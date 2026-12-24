@@ -851,7 +851,8 @@ func _sorties() -> void:
 	ui.top()._select(b)
 	_check(_named(ui.top(), "LOCKED") != null and _named(ui.top(), "LOCKED").disabled, "il secondo volo è ancora chiuso")
 	ui.top()._select(a)
-	var before: Array = [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint.duplicate()]
+	var before: Array = [profile.stage_reached, profile.checkpoint.duplicate()]
+	var flights: int = profile.runs_played
 	_named(ui.top(), "LAUNCH").pressed.emit()
 	await _until_flying()
 	var sim: Sim = game.sim
@@ -865,7 +866,8 @@ func _sorties() -> void:
 	await _until_result()
 	var s: Control = ui.top()
 	_check(_top() == "sortie_result" and _words(s).contains("MISSION COMPLETE") and _words(s).contains(Sorties.goal(a).name), "vinto, si vede il risultato: " + _words(s))
-	_check(before == [profile.best_score, profile.stage_reached, profile.top_runs.size(), profile.checkpoint], "il volo lungo e i suoi primati restano com'erano")
+	_check(before == [profile.stage_reached, profile.checkpoint], "il volo lungo resta dov'era")
+	_check(profile.runs_played == flights + 1, "e la missione conta fra i voli")
 	_check(not ui.board.sending, "e alla classifica del sito non va niente")
 	_check(root.gui_get_focus_owner() == _named(s, "NEXT MISSION"), "NEXT MISSION è già scelto")
 	_named(s, "NEXT MISSION").pressed.emit()
@@ -1066,6 +1068,7 @@ func _chapter_turn() -> void:
 		ui.open(&"records")
 		await _wait()
 		_check(_words(ui.top()).contains("CURRENT RANK | %s |" % step[1]), "con %d missioni vinte il grado è %s" % [step[0], step[1]])
+	_check(_words(ui.top()).contains("| M1 |") or _words(ui.top()).contains("| M11 |"), "e il registro dei voli nomina le missioni: " + _words(ui.top()))
 
 
 func _until_result() -> void:
