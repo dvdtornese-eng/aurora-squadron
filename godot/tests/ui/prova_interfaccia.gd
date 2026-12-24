@@ -1058,6 +1058,14 @@ func _chapter_turn() -> void:
 	await _wait()
 	_check(_top() == "sortie_result" and _named(ui.top(), "MAP") != null, "e poi il risultato: " + _top())
 	_check(profile.stage_reached == reached, "e il volo lungo non va avanti")
+	for step: Array in [[0, "ROOKIE"], [4, "ROOKIE"], [5, "VETERAN"], [20, "FLIGHT ACE"], [35, "ACE COMMANDER"], [49, "ACE COMMANDER"], [50, "SQUADRON LEGEND"]]:
+		profile.sortie_stars = {} as Dictionary[int, int]
+		for n in range(1, step[0] + 1):
+			profile.sortie_stars[Sorties.at(n)] = 1
+		ui.show_menu()
+		ui.open(&"records")
+		await _wait()
+		_check(_words(ui.top()).contains("CURRENT RANK | %s |" % step[1]), "con %d missioni vinte il grado è %s" % [step[0], step[1]])
 
 
 func _until_result() -> void:
