@@ -20,8 +20,7 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 | Scelta della difficoltà e il pulsante che la apre (menu, rapporto) | `scripts/ui/difficulty_screen.gd`, `mode_button.gd` |
 | Colori, caratteri, tema, testo disegnato | `scripts/ui/ui_style.gd` |
 | Sfondi che si muovono, aereo del menu, aereo dell'hangar | `backdrop.gd`, `flight_view.gd`, `aircraft_spin.gd` |
-| Mappa del volo lungo, una pagina per capitolo | `campaign_screen.gd`, `chapter_view.gd` |
-| Storia tra un capitolo e l'altro, nel volo lungo | `story_screen.gd`, aperta da `Game.story_began` |
+| Storia tra un capitolo e l'altro (solo il volo lungo, che dai menu non si apre più) | `story_screen.gd`, aperta da `Game.story_began` |
 | Scene fra i luoghi della campagna | `scene_screen.gd` con lo sfondo `crossing.gd`; si aprono con `await ui.play_scene(nome)` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
@@ -32,7 +31,7 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 | Classifica condivisa e trofei del sito | `scripts/services/squadron_board.gd` |
 
 ## Segnali e metodi di `GameUI`
-`play_requested(quadro, pilota)`, `continue_requested`, `training_requested`, `tutorial_skipped`, `retry_requested`,
+`play_requested(quadro, pilota)`, `training_requested`, `tutorial_skipped`, `retry_requested`,
 `boss_retry_requested`, `pause_requested`, `resume_requested`, `menu_requested`, `bomb_pressed`,
 `missiles_pressed`, `story_over`. Metodi: `bind_sim`, `show_menu`, `show_hud`, `show_pause`, `show_game_over(run)`, `show_victory(run)`, `show_story(pagine)`; dalle schermate `open(id, dati)` e `back()`.
 
