@@ -57,8 +57,10 @@ La decide il gioco, in gradi da 1 a 11 (`Pacer`). Tre pezzi che si sommano:
 (`Pacer.read`). A ogni punto della campagna se ne aspetta uno (`Pacer.target`): da 0,88 all'inizio a 0,64 alla fine. È lo stesso metro per il taglio
 e per il passo: voto più alto, il gioco si fa più duro; più basso, più dolce. Mai più di 0,8 gradi in un volo, e dal disegno al massimo 5 gradi in su e 5 in giù.
 Le prime volte impara in fretta, poi si muove piano; chi perde di fila lo stesso quadro trova sollievo in più.
-Campagna intera simulata il 23/12/2026, dopo le armi a tempo e i boss a fasi (6 partite, 50 quadri, giocatore finto): principiante, medio ed esperto vincono
-94, 95 e 95 tentativi su 100, con passo finale -3,5, +3,9 e +4,9. Non è una persona vera: serve a confrontare una taratura con la prossima.
+Campagna intera simulata il 24/12/2026, con la scala di armi e colpi (4 partite, 50 quadri, giocatore finto): principiante, medio ed esperto vincono
+93, 95 e 98 tentativi su 100. Non è una persona vera: serve a confrontare una taratura con la prossima.
+Sotto il primo grado la difficoltà interna si ferma a zero: fino al 24/12 diventava negativa, la pausa fra due colpi non era più un numero e a chi
+perdeva spesso il cielo si riempiva di colpi (lo controlla `prova_sortite`, «col passo più dolce»).
 
 **Che cosa cambia con il grado.** Cadenza dei colpi (`HEAT`), quanto reggono i nemici (`HIDE`), quante riserve entrano a dare man forte (`CROWD`), più
 velocità e andatura come nei capitoli. Contro i boss: vita e furia. Copione, ordini e posto dei nemici non cambiano: chi riprova ritrova il suo quadro.

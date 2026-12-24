@@ -89,7 +89,7 @@ static func briskness(n: float) -> float:
 
 ## Da 0 a 1: velocità e fuoco dei nemici, aerei per squadriglia. Ogni quadro riparte un po' sotto la fine del precedente.
 static func difficulty_min(n: float) -> float:
-	return 0.45 * ramp(n)
+	return maxf(0.0, 0.45 * ramp(n))      # sotto il primo grado si ferma a zero: un valore negativo toglierebbe la pausa fra due colpi (`Sim.fire_pause`)
 
 
 static func difficulty_max(n: float) -> float:
