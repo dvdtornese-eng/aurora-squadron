@@ -4,7 +4,6 @@ extends CanvasLayer
 ## Non tocca le regole: avvisa con i segnali e `scripts/core/main.gd` li collega a Game.
 
 signal play_requested(stage: int, pilot: StringName)
-signal continue_requested
 signal sortie_requested(id: int)
 ## Dal volo di una sortita, o dal suo risultato, si torna alla sua mappa.
 signal map_requested(id: int)
@@ -25,7 +24,6 @@ signal device_changed(device: PlayerInput.Device)
 
 const SCREENS := {
 	&"main": "res://scenes/menus/main_menu.tscn",
-	&"campaign": "res://scenes/menus/campaign.tscn",
 	&"hangar": "res://scenes/menus/hangar.tscn",
 	&"upgrades": "res://scenes/menus/upgrades.tscn",
 	&"workshop": "res://scenes/menus/workshop.tscn",
@@ -49,7 +47,7 @@ const SCREENS := {
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"workshop": &"hangar", &"credits": &"finale", &"finale": &"finale"}
 ## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
 const PACKS: Dictionary[StringName, StringName] = {
-	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"workshop": ExtraPack.HANGAR, &"campaign": ExtraPack.CHARTS, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
+	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"workshop": ExtraPack.HANGAR, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
 	&"sorties": ExtraPack.SAGA, &"sortie_result": ExtraPack.CHARTS,
 }
 const FADE := 0.16
