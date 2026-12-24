@@ -350,8 +350,10 @@ func _play_together(r: TogetherRule) -> void:
 # ================= disegno =================
 
 func _shot(at: Vector2, way: Vector2, color: Color) -> void:
-	_shapes.strip([at - way * 13.0, at], Color(color, 0.55), 3.6)
-	_shapes.strip([at - way * 9.0, at], Color(1, 1, 1, 0.95), 1.4)
+	for layer: Array in [[4.6, 15.0, Color(color, 0.28)], [3.0, 13.0, Color(color, 0.9)], [1.5, 9.0, Color(1, 1, 1, 0.95)]]:
+		_shapes.disc(at, layer[0] / 2.0, layer[2], 10)
+		_shapes.disc(at - way * layer[1], layer[0] / 2.0, layer[2], 10)
+		_shapes.strip([at - way * layer[1], at], layer[2], layer[0])
 
 
 func _draw_back() -> void:

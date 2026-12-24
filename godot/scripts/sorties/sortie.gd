@@ -24,6 +24,8 @@ const LOST_TIME := 2.8
 var id: int
 var goal: Sorties.Plan
 var state := State.FLYING
+## La scritta di vittoria.
+var cheer := "MISSION COMPLETE"
 var _wait := READ_TIME
 var _over_at := 0.0
 ## Ordini di cui si è già detto che sono finiti.
@@ -101,7 +103,7 @@ func win(s: Sim) -> void:
 	s.foe.clear()
 	s.set_phase(Sim.Phase.CLEAR)
 	s.add_points(s.lives * ARMOR_POINTS)
-	s.show_banner("MISSION COMPLETE", goal.name, READ_TIME)
+	s.show_banner(cheer, goal.name, READ_TIME)
 
 
 ## La strada è finita. Una missione che sta finendo si aspetta.

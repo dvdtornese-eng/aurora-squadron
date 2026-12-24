@@ -5,8 +5,8 @@ extends DuoRule
 const TITLES: Array[String] = ["CASTOR", "POLLUX"]
 const ENTER := 0.2
 const RETURN := 7.0
-const HP := 190.0
-const HP_PER_LEVEL := 14.0
+const HP := 280.0
+const HP_PER_LEVEL := 18.0
 ## Con quanta vita torna chi viene riportato in volo: ogni volta un po' meno.
 const AGAIN: Array[float] = [0.45, 0.35, 0.25]
 

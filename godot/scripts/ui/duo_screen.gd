@@ -249,16 +249,17 @@ func _pin_at(i: int) -> Vector2:
 
 
 func _draw_pins() -> void:
-	var r := minf(42.0, _pins.size.x / DuoBook.MATCHES.size() * 0.42)
+	var full := minf(42.0, _pins.size.x / DuoBook.MATCHES.size() * 0.42)
 	for i in DuoBook.MATCHES.size():
 		var id := DuoBook.FIRST + i
 		var at := _pin_at(i)
 		var stars: int = Profile.duo_stars.get(id, 0)
 		var on := id == sortie
 		if i > 0:
-			_pins.draw_line(_pin_at(i - 1) + Vector2(r, 0.0), at - Vector2(r, 0.0), Color(UiStyle.CREAM, 0.5), 4.0)
+			_pins.draw_line(_pin_at(i - 1) + Vector2(full, 0.0), at - Vector2(full, 0.0), Color(UiStyle.CREAM, 0.5), 4.0)
+		var r := full * (1.12 if on else 0.92)
 		_pins.draw_circle(at + Vector2(0.0, 4.0), r + 5.0, Color(UiStyle.NAVY, 0.6), true, -1.0, true)
-		_pins.draw_circle(at, r + 4.0, UiStyle.YELLOW if on else UiStyle.CREAM, true, -1.0, true)
+		_pins.draw_circle(at, r + (7.0 if on else 4.0), UiStyle.YELLOW if on else UiStyle.CREAM, true, -1.0, true)
 		# mezzo P1 e mezzo P2: il bottone di chi gioca in due
 		_pins.draw_circle(at, r, Duo.TINTS[0].darkened(0.45), true, -1.0, true)
 		var half := PackedVector2Array()
@@ -266,11 +267,11 @@ func _draw_pins() -> void:
 			half.append(at + Vector2.from_angle(-PI / 4.0 + PI * k / 16.0) * r)
 		_pins.draw_colored_polygon(half, Duo.TINTS[1].darkened(0.35))
 		if Profile.sortie_open(id):
-			UiStyle.text(_pins, UiStyle.TITLE, at + Vector2(0.0, r * 0.38), str(i + 1), roundi(r * 1.05), UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 10)
+			UiStyle.text(_pins, UiStyle.TITLE, at + Vector2(0.0, r * 0.38), str(i + 1), roundi(r * 1.05), UiStyle.YELLOW if on else UiStyle.CREAM, HORIZONTAL_ALIGNMENT_CENTER, 10)
 		else:
 			_pins.draw_texture_rect(UiStyle.icon(&"ui_lock"), Rect2(at - Vector2.ONE * r * 0.5, Vector2.ONE * r), false, UiStyle.CREAM)
 		if stars > 0:
-			StarRow.paint(_pins, at + Vector2(0.0, r + 24.0), stars, 24.0)
+			StarRow.paint(_pins, at + Vector2(0.0, full + 28.0), stars, 24.0)
 
 
 # ================= comandi =================

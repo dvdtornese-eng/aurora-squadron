@@ -15,6 +15,10 @@ func _headline() -> String:
 	return "PERFECT DUET" if args.stars == StarRow.MAX else "DUET COMPLETE"
 
 
+func _won_line() -> String:
+	return "MATCH WON"
+
+
 func _hits_line(goal: Sorties.Plan) -> String:
 	var falls: int = args.duet.falls
 	return "%s, %d AT MOST" % ["NOBODY FELL" if falls == 0 else "ONE FALL" if falls == 1 else "%d FALLS" % falls, goal.hits]
@@ -30,9 +34,13 @@ func _add_news(c: VBoxContainer) -> void:
 	_versus(c, "P1", "", "P2" if duet.friend else "P2 · COMPUTER", 0, 0, true)
 	for r: Array in [["PLANES DOWN", duet.kills], ["COINS", duet.coins], ["RESCUES", duet.saves]]:
 		_versus(c, str(r[1][0]), r[0], str(r[1][1]), r[1][0], r[1][1], false)
+	var cups := GridContainer.new()      # a coppie, per restare bassi anche con quattro medaglie
+	cups.columns = 2
+	c.add_child(cups)
 	for m: Dictionary in duet.medals:
 		var h := row(12)
 		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cup := TextureRect.new()
 		cup.texture = UiStyle.icon(&"ui_trophy")
 		cup.modulate = STAR_ON
@@ -43,7 +51,7 @@ func _add_news(c: VBoxContainer) -> void:
 		var words := label("%s · %s" % [m.title, "BOTH" if m.who == Duo.BOTH else Duo.NAMES[m.who]], &"InkSmallLabel")
 		words.add_theme_color_override(&"font_color", Color("a8670f") if m.who == Duo.BOTH else INKS[m.who])
 		h.add_child(words)
-		c.add_child(h)
+		cups.add_child(h)
 
 
 func _versus(to: VBoxContainer, one: String, what: String, two: String, a: int, b: int, title: bool) -> void:
@@ -54,7 +62,7 @@ func _versus(to: VBoxContainer, one: String, what: String, two: String, a: int, 
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		l.custom_minimum_size.x = 250.0
 		if side[2] >= 0:
-			l.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, l.text, 250.0, 44 if title or not side[1] or a == b else 56))
+			l.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, l.text, 250.0, 40 if title or not side[1] or a == b else 48))
 			l.add_theme_color_override(&"font_color", INKS[side[2]])
 		h.add_child(l)
 	to.add_child(h)

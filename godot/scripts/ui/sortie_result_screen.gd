@@ -58,6 +58,10 @@ func _headline() -> String:
 	return "MISSION COMPLETE" if args.won else "SO CLOSE" if args.close else "NOT THIS TIME"
 
 
+func _won_line() -> String:
+	return "MISSION COMPLETE"
+
+
 func _hits_line(goal: Sorties.Plan) -> String:
 	return "%s, %d AT MOST" % ["NO HITS TAKEN" if args.hits == 0 else "1 HIT TAKEN" if args.hits == 1 else "%d HITS TAKEN" % args.hits, goal.hits]
 
@@ -93,7 +97,7 @@ func _build_report(goal: Sorties.Plan) -> void:
 	told.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, told.text, 800.0, 72))
 	c.add_child(told)
 	var orders: Array = args.orders
-	var told_of: Array[String] = ["MISSION COMPLETE" if args.won else goal.main.words(),
+	var told_of: Array[String] = [_won_line() if args.won else goal.main.words(),
 		" · ".join(orders.map(func(o: Dictionary) -> String: return o.text)), _hits_line(goal)]
 	for i in told_of.size():
 		c.add_child(star_line(told_of[i], STAR_ON if args.won and args.marks[i] else STAR_OFF, &"InkSmallLabel", 820.0))

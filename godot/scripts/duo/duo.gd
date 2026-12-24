@@ -47,6 +47,7 @@ var saves: Array[int] = [0, 0]
 
 func _init(number: int) -> void:
 	super(number)
+	cheer = "DUET COMPLETE"
 	rule = DuoRule.of(DuoBook.row(number).rule)
 	copilot = Copilot.new(TWO, number * 31)
 

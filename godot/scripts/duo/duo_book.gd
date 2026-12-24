@@ -10,7 +10,7 @@ const FIRST := 901
 const TYPE := &"duo"
 
 const MATCHES: Array[Dictionary] = [
-	{"name": "LIVE WIRE", "rule": &"wire", "place": 1, "like": 12, "light": &"day", "grade": 1.6, "order": [40, "ZAP", "RAIDER", "RAIDERS"], "falls": 0,
+	{"name": "LIVE WIRE", "rule": &"wire", "place": 1, "like": 12, "light": &"day", "grade": 1.6, "order": [15, "ZAP", "RAIDER", "RAIDERS"], "falls": 0,
 		"how": ["Fly close and a live wire joins your planes.", "Drag it through the raiders."],
 		"brief": "Doc Fizz bolted a battery on each plane. Do not ask. Fly close and see what happens.",
 		"calls": ["start nova Two planes, one plan. Welcome to Operation Duet!", "14 doc My wire works best when you fly side by side. Try it!", "62 nova Beautiful. You two should do this for a living."],
@@ -20,7 +20,7 @@ const MATCHES: Array[Dictionary] = [
 		"brief": "The Black Tide locks its supplies with two keys, so no thief can work alone. You are not alone.",
 		"calls": ["start nova Their locks need two keys at the same moment. Good thing there are two of you.", "50 bolt Swap sides without bumping noses, please."],
 		"script": "air:snake convoy jets air:split coins:line column air:zig jets"},
-	{"name": "TREASURE RACE", "rule": &"race", "place": 12, "like": 122, "light": &"dusk", "grade": 3.0, "order": [170, "COLLECT", "COIN TOGETHER", "COINS TOGETHER"], "falls": 1,
+	{"name": "TREASURE RACE", "rule": &"race", "place": 12, "like": 122, "light": &"dusk", "grade": 3.0, "order": [260, "COLLECT", "COIN TOGETHER", "COINS TOGETHER"], "falls": 1,
 		"how": ["Grab more coins than your friend.", "Whoever is behind earns double."],
 		"brief": "Friends share everything. Except this treasure. The one behind counts double, so it is never over.",
 		"calls": ["start bolt Friendly race! The crown goes to the richest pilot.", "50 bolt Halfway. Look at who is wearing the crown!", "85 nova Last coins! Play nice."],
@@ -30,7 +30,7 @@ const MATCHES: Array[Dictionary] = [
 		"brief": "Captain Rook left you a present, and it is ticking. Pass it on. Then pass it back.",
 		"calls": ["start nova Rook left a bomb on your wing. Do not keep it.", "55 bolt Four passes and I can launch it at THEM. Keep going!"],
 		"script": "jets air:snake air:zig foe:gunship:2 air:split jets air:swoop foe:gunship:2"},
-	{"name": "SWORD AND SHIELD", "rule": &"shield", "place": 26, "like": 261, "light": &"dawn", "grade": 4.6, "order": [45, "SEND BACK", "SHOT", "SHOTS"], "falls": 1,
+	{"name": "SWORD AND SHIELD", "rule": &"shield", "place": 26, "like": 261, "light": &"dawn", "grade": 4.6, "order": [30, "SEND BACK", "SHOT", "SHOTS"], "falls": 1,
 		"how": ["One plane shoots for two, the other blocks for two.", "Shots that hit the shield fly back. Then you swap."],
 		"brief": "The old castle taught it to its best knights: one attacks, one protects, and nobody keeps the same job for long.",
 		"calls": ["start nova One of you is the sword, the other is the shield. Stay together!", "50 nova Swap! The shield goes in front."],

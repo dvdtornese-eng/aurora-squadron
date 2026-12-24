@@ -5,13 +5,13 @@ extends SceneTree
 ## punti=390 finge un telefono alto 390 punti (menu ingranditi in orizzontale).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
 ## Officina: vernice=paint:crimson,pattern:flames (allestimento del pilota), scheda=0…5, carriera=punti, flotta=chiusa.
-## Viste: cover main hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio scene sorties starred short
+## Viste: cover main hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio scene sorties starred short duo duet apart
 ## scena=8 il luogo della vista scene (o end), battuta=2 quale delle sue battute.
 
 const SAVE := "user://foto_profilo.json"
 
 var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "22", "vinti": "6",
-		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta", "punti": "0", "scena": "8", "battuta": "1"}
+		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta", "punti": "0", "scena": "8", "battuta": "1", "coppia": "904"}
 var _main: Node
 
 
@@ -133,6 +133,22 @@ func _show(v: String) -> void:
 			if v == "sorties":
 				ui.show_menu()
 				ui.open(&"sorties", {"sortie": int(_opt.sortita)})
+			else:
+				ui.show_sortie(run)
+		"duo", "duet", "apart":      # la scelta delle partite per due (coppia=901…910), una vinta e una persa
+			var id := int(_opt.coppia)
+			var kept := root.get_node("Profile")
+			kept.duo_stars.assign({901: 3, 902: 2, 903: 1})
+			kept.duo_best.assign({901: 12450, 902: 9120, 903: 7300, id: 9860})
+			var goal := DuoBook.goal(id)
+			goal.orders[0].done = goal.orders[0].amount if v == "duet" else 1
+			run.merge({"sortie": id, "stage": Sorties.place_of(id), "won": v == "duet", "stars": 3 if v == "duet" else 0, "new_stars": 3, "close": v == "apart", "short": "" if v == "duet" else "BOTH PLANES DOWN",
+				"marks": [v == "duet", v == "duet", v == "duet"], "hits": 1, "orders": goal.orders.map(func(k: Sorties.Task) -> Dictionary: return {"text": k.result(), "done": k.left() == 0}), "stage_points": 9860, "boss": false,
+				"duet": {"kills": [34, 41], "coins": [28, 19], "saves": [2, 0], "falls": 1 if v == "duet" else 5, "friend": v == "duet",
+					"medals": [{"title": "SHARPSHOOTER", "who": 1}, {"title": "COIN KING", "who": 0}, {"title": "GUARDIAN ANGEL", "who": 0}] if v == "duet" else []}}, true)
+			if v == "duo":
+				ui.show_menu()
+				ui.open(&"duo", {"sortie": id})
 			else:
 				ui.show_sortie(run)
 		"overrun":

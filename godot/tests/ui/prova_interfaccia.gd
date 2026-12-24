@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920,4155x1920@390"
-const SCREENS: Array[StringName] = [&"main", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"sorties", &"sortie_result"]
+const SCREENS: Array[StringName] = [&"main", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"sorties", &"sortie_result", &"duo", &"duo_result"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -85,6 +85,7 @@ func _run() -> void:
 		await _modes()
 		await _waves()
 		await _sorties()
+		await _duets()
 		await _upgrades()
 		await _flight_signs()
 		await _packs()
@@ -104,7 +105,7 @@ func _layout(m: String) -> void:
 	_check(view.is_equal_approx(Vector2(int(wh[0]), int(wh[1]))), "la misura è quella giusta")
 	for id in SCREENS:
 		var bad: Array[String] = []
-		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 10) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (Sorties.ORDER.filter(func(n: int) -> bool: return Sorties.number(n) % 6 == 1 or Ladder.PRIZES.has(n) or n == Sorties.last() or Sorties.goal(n).orders_text().length() > 50) if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else (["1", "4", "8", "end"] if id == &"scene" else [0]))))))))
+		var variants: Array = Campaign.PILOT_IDS if id == &"hangar" else (range(6) if id == &"story" else (range(4) if id == &"controls" else (range(-1, 10) if id == &"wait" else ([false, true, "wave"] if id == &"debrief" else (Sorties.ORDER.filter(func(n: int) -> bool: return Sorties.number(n) % 6 == 1 or Ladder.PRIZES.has(n) or n == Sorties.last() or Sorties.goal(n).orders_text().length() > 50) if id == &"sorties" else (range(4) if id == &"sortie_result" else (range(6) if id == &"workshop" else (["1", "4", "8", "end"] if id == &"scene" else (DuoBook.ids() if id == &"duo" else (range(4) if id == &"duo_result" else [0]))))))))))
 		for v: Variant in variants:
 			if id == &"hangar":
 				profile.pilot = StringName(v)
@@ -143,8 +144,10 @@ func _open(id: StringName, v: Variant) -> Control:
 			return ui.open(id, RUN)
 		&"scene":
 			return ui.open(id, {"scene": StringName(v if v is String else "1")})
-		&"sorties":
+		&"sorties", &"duo":
 			return ui.open(id, {"sortie": v})
+		&"duo_result":
+			return ui.open(id, _duet_run(DuoBook.FIRST + v * 3, v))
 		&"sortie_result":      # quante stelle; due è il quadro che dà insieme aereo e arma, tre l'ultimo
 			return ui.open(id, _sortie_run(Sorties.last() if v == 3 else 252 if v == 2 else 122, v))
 		&"story":
@@ -166,6 +169,11 @@ func _sortie_run(n: int, stars: int) -> Dictionary:
 	return RUN.merged({"sortie": n, "stage": Sorties.place_of(n), "won": stars > 0, "stars": stars, "new_stars": stars, "close": stars == 0, "wings": "zyx" if stars == 2 else "", "grade_up": 3 if stars == 2 else 0,
 		"short": "" if stars > 0 else "SHOT DOWN", "marks": [stars > 0, stars > 1, stars > 2], "hits": 2,
 		"orders": goal.orders.map(func(t: Sorties.Task) -> Dictionary: return {"text": t.result(), "done": false}), "stage_points": 123456}, true)
+
+
+func _duet_run(n: int, stars: int) -> Dictionary:
+	return _sortie_run(n, stars).merged({"duet": {"kills": [134, 128], "coins": [212, 45], "saves": [3, 3], "falls": 3 - stars, "friend": stars == 1,
+		"medals": [{"title": "SHARPSHOOTER", "who": 0}, {"title": "COIN KING", "who": 0}, {"title": "GUARDIAN ANGEL", "who": 1}, {"title": "UNSINKABLE PAIR", "who": Duo.BOTH}] if stars == 3 else []}}, true)
 
 
 ## Nome della schermata in cima. Qui non si nominano le classi dell'interfaccia: usano gli autoload, che in una prova nascono dopo.
@@ -833,11 +841,11 @@ func _sorties() -> void:
 	await _wait()
 	var play: Button = _named(ui.top(), "CAMPAIGN")
 	_check(play != null and root.gui_get_focus_owner() == play and _words(play).contains("MISSION 1"), "il pulsante più grande del menu è la campagna e porta al prossimo volo: " + _words(ui.top()))
-	_check(_named(ui.top(), "ZOMBIE") != null and _named(ui.top(), "LONG FLIGHT") == null and _named(ui.top(), "STAGES") == null, "nel menu due modi soli, campagna e zombie: " + _words(ui.top()))
+	_check(_named(ui.top(), "ZOMBIE") != null and _named(ui.top(), "LONG FLIGHT") == null and _named(ui.top(), "STAGES") == null, "nel menu tre modi, campagna, zombie e partite per due: " + _words(ui.top()))
 	if play == null:
 		return
 	_check(_dim(ui.top()).is_empty(), "nessun pulsante del menu sembra spento: " + str(_dim(ui.top())))
-	for words: String in ["CAMPAIGN", "ZOMBIE"]:
+	for words: String in ["CAMPAIGN", "ZOMBIE", "TWO PLAYERS"]:
 		var button: Button = _named(ui.top(), words)
 		var wide: float = button._main.get_minimum_size().x
 		_check(wide < button.size.x - 40.0, "«%s» sta dentro il suo pulsante: %d in %d" % [words, wide, button.size.x])
@@ -911,6 +919,63 @@ func _sorties() -> void:
 	await _new_wings()
 	await _chapter_turn()
 	profile.sortie_stars = {} as Dictionary[int, int]
+	game.to_menu()
+	await _wait(40)
+
+
+## Le partite per due: dal menu al risultato, coi loro primati a parte.
+func _duets() -> void:
+	print("Partite per due")
+	profile.duo_stars = {} as Dictionary[int, int]
+	profile.duo_best = {} as Dictionary[int, int]
+	ui.show_menu()
+	await _wait()
+	_named(ui.top(), "TWO PLAYERS").pressed.emit()
+	await _wait()
+	var s: Control = ui.top()
+	_check(_top() == "duo" and root.gui_get_focus_owner() == _named(s, "LAUNCH"), "TWO PLAYERS apre la scelta, pronta a partire")
+	_check(_words(s).contains("LIVE WIRE") and _words(s).contains(DuoBook.row(DuoBook.FIRST).how[0].get_slice(" ", 0)), "e dice come si gioca: " + _words(s))
+	_check(_words(s).contains("COMPUTER"), "e che senza amico il secondo aereo lo guida il computer")
+	_tip(s, "Next match").pressed.emit()
+	_check(_words(s).contains("TWO KEYS"), "la freccia passa alla seconda")
+	_check(_named(s, "LAUNCH") == null, "che si apre vincendo la prima")
+	_key(KEY_PAGEUP)
+	await _wait()
+	_check(_words(s).contains("LIVE WIRE"), "PAG SU torna indietro")
+	var missions: int = profile.missions_cleared()
+	var flights: int = profile.runs_played
+	_named(s, "LAUNCH").pressed.emit()
+	await _until_flying()
+	var sim: Sim = game.sim
+	_check(sim.duo != null and sim.duo.id == DuoBook.FIRST and sim.mate != null and _top() == "", "LAUNCH fa partire la partita con tutti e due gli aerei")
+	game.pause()
+	await _wait()
+	_check(_words(ui.top()).contains("DUET 1") and _named(ui.top(), "RESTART DUET") != null, "la pausa parla della partita: " + _words(ui.top()))
+	game.resume()
+	sim.sortie.win(sim)
+	await _until_result()
+	s = ui.top()
+	_check(_top() == "duo_result" and _words(s).contains("DUET COMPLETE") or _words(s).contains("PERFECT DUET"), "vinta, il risultato è di tutti e due: " + _words(s))
+	_check(_words(s).contains("P1") and _words(s).contains("P2") and _words(s).contains("PLANES DOWN"), "coi numeri di ognuno")
+	_check(profile.duo_stars.get(DuoBook.FIRST, 0) > 0 and not profile.sortie_stars.has(DuoBook.FIRST), "le stelle stanno a parte")
+	_check(profile.missions_cleared() == missions and profile.runs_played == flights, "e non contano come missioni della campagna")
+	_named(s, "NEXT DUET").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim.duo != null and game.sim.duo.id == DuoBook.FIRST + 1, "NEXT DUET porta alla seconda")
+	game.sim.lose()
+	_check(game.sim.playing and game.sim.duo.down[Duo.ONE], "cade uno solo: si continua")
+	game.sim.lose()
+	await _until_result()
+	_named(ui.top(), "MATCHES").pressed.emit()
+	await _wait(40)
+	_check(_top() == "duo" and _words(ui.top()).contains("TWO KEYS"), "MATCHES torna alla scelta, sulla stessa partita: " + _words(ui.top()))
+	sim = game.sim
+	_named(ui.top(), "HANGAR").pressed.emit()
+	await _wait()
+	_named(ui.top(), "LAUNCH").pressed.emit()
+	await _until_new(sim)
+	_check(game.sim.duo != null and game.sim.duo.id == DuoBook.FIRST + 1, "si parte anche passando dall'hangar")
+	profile.duo_stars = {} as Dictionary[int, int]
 	game.to_menu()
 	await _wait(40)
 
@@ -1074,7 +1139,7 @@ func _chapter_turn() -> void:
 func _until_result() -> void:
 	for i in 1200:
 		await process_frame
-		if _top() == "sortie_result":
+		if _top() in ["sortie_result", "duo_result"]:
 			return
 
 
