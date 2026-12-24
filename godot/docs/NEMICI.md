@@ -90,10 +90,6 @@ braccio (il polso piega poco). Lo usano Magnatoll, il Re Annegato e Octopus; val
 - Nel copione: `tentacles` (`tentacles:pair` a due per volta), `corsairs`, `debut:` e `foe:` con `sloop`, `galleon`, `tentacle`.
   Disegni: `strumenti/bestiario/pirati.py`.
 
-## Uomini a terra
-Nei primi tre quadri soldati della Black Tide camminano attorno alle contraeree e ai carri (`GroundView.CREW`): sono solo disegno, non si
-colpiscono e non sparano.
-
 ## Aggiungerne uno
 Disegno e manifest (bestiario), voce in `Roster.INFO`, misura in `Species.RADIUS`, modo in `Species.fly` o `shoot`; per un boss il cervello, la
 riga in `BossBrain.for_type` e `boss_type` nella scheda del quadro (la musica e il verso li dà il capitolo). Le immagini vanno nella cartella del

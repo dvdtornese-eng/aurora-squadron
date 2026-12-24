@@ -1,6 +1,6 @@
 class_name LivingLayer
 extends Node2D
-## Base di un pezzo di vita dello scenario (battaglie lontane, bersagli, eventi): vedi docs/SCENARI.md, «I quadri vivi».
+## Base di un pezzo di vita dello scenario (bersagli, eventi): vedi docs/SCENARI.md, «I quadri vivi».
 ## Regole di tutti: non ferisce e non aiuta nessuno, non ferma i colpi, non usa il caso della partita (`sim.rng`), si legge sotto
 ## aerei e colpi senza confondersi con loro. Le coordinate sono quelle del campo (x 0..360, y verso il basso).
 

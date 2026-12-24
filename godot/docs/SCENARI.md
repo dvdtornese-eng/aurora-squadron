@@ -152,25 +152,6 @@ volo, anche ripetendo lo stesso quadro. Si vedono e basta: stanno sotto aerei e 
   `PLACES`. Per vederlo subito: `force_at = 2.0` e `force_kind`.
 - Prova: `tests/collaudo/prova_vivi_eventi.gd` (`-- dettagli` per la tabella con i tempi).
 
-## Le battaglie sullo sfondo
-`scripts/environments/living/living_battle*.gd` (`LivingBattle`): sotto l'aereo c'è sempre una guerra, o una vita, in corso. Una regia
-sceglie le scene di ogni posto (`living_battle_places.gd`) e le mette dove il terreno è adatto (mare, terra, aria bassa), in ordine diverso
-a ogni volo. Si vedono e basta: stanno sotto aerei e colpi, hanno un caso loro e non toccano la partita; durante un boss non ne nascono.
-
-| Posto | Che cosa succede sotto |
-|---|---|
-| coral_sea · midway · santa_cruz | squadre navali che si cannoneggiano, aerosiluranti; balene, batterie di costa, navi in fiamme secondo il posto |
-| port_moresby · guadalcanal | artiglierie, carri, colonne di camion, incendi, bombardamenti, navi al largo |
-| ironbottom_sound · cape_esperance · aleutians | scontri di notte con riflettori fra i relitti; flotta contro sommergibili e balene |
-| toxic_bay · mutant_jungle · dead_fleet | mante e serpenti contro barche, meduse, mandrie di bestie, sciami, relitti |
-| scrap_desert · ruined_city · machine_core | camminatori contro carri, combattimenti di strada, convogli di droni fra vapore e scintille |
-| volcano · glacier · moon | eruzioni e colonne in fuga; mandrie e balene; meteore, camion e camminatori |
-| alien_shore · hive_world · deep_space | mandrie aliene, creature contro macchine, flotte di navi aliene a raggi fra gli asteroidi |
-| castle · eastern_solomons | assedio con trabucchi, torri e cortei; bordate fra velieri e Kraken |
-| rotten_skies | zattere di superstiti assalite e motosiluranti che le soccorrono |
-
-- Le misure: lontano vuol dire più piccolo e velato. Niente puntini gialli, arancio o bianchi che sembrino colpi nemici o monete.
-- Un disegno nuovo di una scena deve stare nel pacco di quel capitolo (`platforms/web/pacchi.json`): la prova lo controlla. Quelli
-  nostri in `assets/environments/living/` si rifanno con `tools/environments/vita.py` e arrivano col pacco `flight`.
-- In qualità `LOW` le scene sono più rade; con «movimento ridotto» e «meno lampi» si calmano avvitamenti e bagliori.
-- Prova: `tests/collaudo/prova_vivi_battaglie.gd` (`-- dettagli` per la tabella dei posti).
+## Niente figure piccole di sfondo
+Soldatini, aerei, carri e navi minuscoli che si muovono nello scenario confondono: non se ne mettono. Quello che si vede muoversi
+è un nemico, un bersaglio da distruggere o un evento del luogo.
