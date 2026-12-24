@@ -1,9 +1,10 @@
-"""I colpi nemici: undici proiettili 3D, otto fotogrammi l'uno, in un foglio solo (assets/effects/foe_shots.webp).
+"""I colpi nemici: dodici proiettili 3D, otto fotogrammi l'uno, in un foglio solo (assets/effects/foe_shots.webp).
 
     python colpi.py            # il foglio del gioco
+    python colpi.py --solo orb # rifa' solo quella riga, le altre restano come sono
     python colpi.py --prova    # ingrandito su quattro fondi, in /tmp/colpi.png
 
-Ogni riga e' un tipo, nell'ordine di `EnemyFire.Look` (scripts/combat/enemy_fire.gd). Ogni corpo ha il contorno scuro, perche' un pericolo
+Ogni riga e' un tipo, nell'ordine di `FoeFire.Look` (scripts/combat/foe_fire.gd). Ogni corpo ha il contorno scuro, perche' un pericolo
 si riconosca su sabbia, schiuma e neve; l'alone e il battito li aggiunge shaders/view/foe_shot.gdshader. Niente giallo ne' oro: quelli sono
 di monete e colpi del giocatore. Quelli che volano di punta (dardo, cristallo, cometa, pungiglione) si disegnano col muso in alto e la luce
 girata, come i nemici: il gioco li ruota verso dove vanno.
@@ -101,7 +102,7 @@ def disturba(ob, forza, scala, seme):
         v.co *= 1 + forza * n
 
 
-# ---------- gli undici colpi; f = 0..1 lungo il giro ----------
+# ---------- i dodici colpi; f = 0..1 lungo il giro ----------
 def dart(f):
     acciaio, punta = mat('#5b6672', .28, .9), mat('#ff2f55', .3, .2, 1.1)
     cono(.36, .36, 1.1, acciaio, (0, -.12, 0), (0, 1, 0))
@@ -245,7 +246,14 @@ def plasma(f):
     palla(.2, mat('#ffffff', .3, 0, 2.5), (-.1, .12, .5), suddivisioni=2)
 
 
-TIPI = [dart, mine, crystal, comet, ball, slime, bolt, saw, stinger, void, plasma]
+def orb(f):
+    """Il puntino rosso, il colpo di base di tutti: una goccia di brace lucida, col cuore chiaro che batte."""
+    batte = .5 + .5 * np.sin(f * 2 * np.pi)
+    palla(.7, mat('#ff1f2e', .1, 0, 1.0 + .35 * batte, 1.0))
+    palla(.27 + .05 * batte, mat('#ffe1d6', .3, 0, 2.6), (-.05, .1, .62), (1, 1, .5), suddivisioni=3)
+
+
+TIPI = [dart, mine, crystal, comet, ball, slime, bolt, saw, stinger, void, plasma, orb]
 
 
 def scatta(fn, f):
@@ -277,8 +285,14 @@ def contorno(im):
 
 
 def main():
+    dove = os.path.join(QUI, '..', '..', 'assets', 'effects', 'foe_shots.webp')
     righe = []
-    for fn in TIPI:
+    solo = sys.argv[sys.argv.index('--solo') + 1:] if '--solo' in sys.argv else []
+    vecchio = Image.open(dove).convert('RGBA') if solo else None
+    for y, fn in enumerate(TIPI):
+        if solo and fn.__name__ not in solo:
+            righe.append([vecchio.crop((x * CELLA, y * CELLA, (x + 1) * CELLA, (y + 1) * CELLA)) for x in range(FOTOGRAMMI)])
+            continue
         righe.append([scatta(fn, i / FOTOGRAMMI) for i in range(FOTOGRAMMI)])
         print(fn.__name__, flush=True)
     foglio = Image.new('RGBA', (CELLA * FOTOGRAMMI, CELLA * len(TIPI)), (0, 0, 0, 0))
@@ -294,7 +308,6 @@ def main():
             tela.paste(q, ((i % 2) * foglio.width, (i // 2) * foglio.height))
         tela.save('/tmp/colpi.png', compress_level=1)
         return
-    dove = os.path.join(QUI, '..', '..', 'assets', 'effects', 'foe_shots.webp')
     foglio.save(dove, quality=90, alpha_quality=100, method=5)
     print(dove, os.path.getsize(dove))
 

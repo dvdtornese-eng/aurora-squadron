@@ -96,10 +96,13 @@ riga in `BossBrain.for_type` e `boss_type` nella scheda del quadro (la musica e 
 capitolo: il pacco web (`platforms/web/pacchi.json`) le prende da lì. Poi le due prove qui sopra e `prova_difficolta.gd`.
 
 ## Colpi e raggi (`scripts/combat/foe_fire.gd`)
-- Undici forme 3D in un foglio solo, `assets/effects/foe_shots.webp` (si rifà con `strumenti/arte/colpi.py`), disegnate in una chiamata da
-  `scripts/view/foe_view.gd` e `shaders/view/foe_shot.gdshader`. Ogni forma ha contorno scuro e alone; niente giallo né oro.
-- Chi spara che cosa sta in `GUNS` (una scarica su tre cambia forma) e `BOSS_GUNS`. Un nemico nuovo va aggiunto lì.
+- Dodici forme 3D in un foglio solo, `assets/effects/foe_shots.webp` (si rifà con `strumenti/arte/colpi.py`, `--solo orb` per una riga),
+  disegnate in una chiamata da `scripts/view/foe_view.gd` e `shaders/view/foe_shot.gdshader`. Contorno scuro e alone; niente giallo né oro.
+- **Tutti sparano puntini rossi** (`Look.ORB`). Ogni nemico ha in più una forma sua, una sola (`GUNS`, `BOSS_GUNS` per i boss): la usa ogni tanto, e solo
+  da quando la campagna l'ha insegnata. Quando, quanto spesso e quante insieme lo dice `Ladder` (`SORTITE.md`, «La scala»).
+- **Ogni forma fa sempre la stessa cosa** (`WAYS`): il cristallo si spacca, il vuoto svanisce, la sega curva. Un nemico nuovo prende una forma che c'è già,
+  o ne porta una nuova con il suo gradino nella scala.
 - Modi: colpi che svaniscono (trasparenti non feriscono, lampeggiano prima di tornare), che accelerano, che piegano, che serpeggiano,
-  mine che lampeggiano e si spaccano in tre (mai addosso al giocatore).
-- Raggi dei nemici comuni (`RAY_OWNERS`, dal quadro 2): avviso di 1,25 s con la linea dove bruceranno, mira fissata all'inizio, al massimo
+  mine che lampeggiano e si spaccano in tre (mai addosso al giocatore). Gli zombie hanno la loro tabella (`UNDEAD`).
+- Raggi dei nemici comuni (`RAY_OWNERS`, dal quadro 13; girano dal 34): avviso di 1,25 s con la linea dove bruceranno, mira fissata all'inizio, al massimo
   due insieme, si spengono abbattendo chi li carica. Il giocatore simulato li schiva (`tests/collaudo/pilota_umano.gd`).

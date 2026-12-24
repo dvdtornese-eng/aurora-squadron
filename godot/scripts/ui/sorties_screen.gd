@@ -260,9 +260,13 @@ func _show(at_once: bool) -> void:
 	_scene.visible = SceneBook.before(sortie) != &""
 	_title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, goal.name, (840.0 if not wide else 760.0) - (138.0 if _scene.visible else 0.0), 72))
 	var who := _map.prize(sortie)
-	_prize.visible = who != &""
+	var prizes: Array[String] = []
+	if Ladder.PRIZES.has(sortie):
+		prizes.append(Ladder.prize_name(Ladder.PRIZES[sortie]))
 	if who != &"":
-		_prize.text = "WIN IT TO GET THE %s" % Campaign.pilot(who).plane_name
+		prizes.append("THE %s" % Campaign.pilot(who).plane_name)
+	_prize.visible = not prizes.is_empty()
+	_prize.text = "WIN IT TO GET %s" % "\nAND ".join(prizes)
 	_stars.lit = stars
 	_best.text = "BEST  %s" % K.fmt_int(best) if best > 0 else ""
 	var open := Profile.sortie_open(sortie)

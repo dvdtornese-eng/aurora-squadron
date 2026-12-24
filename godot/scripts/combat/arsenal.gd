@@ -1,7 +1,8 @@
 class_name Arsenal
 extends RefCounted
 ## Armi speciali che si raccolgono in volo: arrivano col paracadute, sostituiscono per qualche secondo le mitragliatrici
-## (i WINGMEN invece si aggiungono) e poi finiscono. Tutte valgono per tutti i piloti. Regole e numeri: docs/ARMI.md.
+## (i WINGMEN invece si aggiungono) e poi finiscono. Tutte valgono per tutti i piloti. Nella campagna sono premi: quali arrivano, e ogni quanto,
+## lo dice `Ladder`. Regole e numeri: docs/ARMI.md.
 
 const IDS: Array[StringName] = [&"laser", &"flame", &"tesla", &"rockets", &"wings"]
 const PREFIX := "wpn_"
@@ -14,9 +15,10 @@ const COLORS: Dictionary[StringName, Color] = {
 }
 ## Quanto dura un'arma raccolta.
 const SECONDS := 12.0
-## La prima cassa di un quadro arriva dopo tanti secondi di volo, le altre a questo passo (più un po' di caso).
+## Quanto dura in più col premio LONGER WEAPONS.
+const LONG_BURN := 1.35
+## La prima cassa di un quadro arriva dopo tanti secondi di volo, le altre al passo di `Ladder.CRATE_EVERY` (più un po' di caso).
 const FIRST_CRATE := 9.0
-const CRATE_EVERY := 24.0
 const CRATE_SPREAD := 10.0
 
 const TICK := 0.1
@@ -33,7 +35,8 @@ const ROCKET_EVERY := 0.5
 const ROCKET_SPEED := 300.0
 const SPLASH := 58.0
 const WING_EVERY := 0.17
-const WING_AT := Vector2(36.0, 16.0)
+## Dove volano i gregari rispetto all'aereo: i primi due, e gli altri due del premio FOUR WINGMEN.
+const WING_AT: Array[Vector2] = [Vector2(-36.0, 16.0), Vector2(36.0, 16.0), Vector2(-68.0, 34.0), Vector2(68.0, 34.0)]
 
 
 ## Il tipo di bonus di un'arma («wpn_laser»), e l'arma di un bonus (vuota se non è una cassa d'armi).
@@ -52,11 +55,16 @@ static func replaces_gun(s: Sim) -> bool:
 
 static func take(s: Sim, id: StringName) -> void:
 	s.weapon = id
-	s.weapon_t = SECONDS * s.pilot.boost_mult
+	s.weapon_t = SECONDS * s.pilot.boost_mult * (LONG_BURN if has(s, &"long_burn") else 1.0)
 	s.weapon_time = s.weapon_t
 	s.weapon_cd = 0.0
 	s.beam_end = 0.0
 	s.weapon_taken.emit(id)
+
+
+## Vero se il premio è già arrivato. Tra gli zombie la campagna non conta: le armi ci sono tutte, le migliorie no.
+static func has(s: Sim, prize: StringName) -> bool:
+	return s.survival == null and prize in Ladder.prizes(s.stage)
 
 
 static func drop_weapon(s: Sim) -> void:
@@ -114,7 +122,7 @@ static func power(s: Sim) -> float:
 
 
 static func _crate_due(s: Sim) -> bool:
-	return s.tutorial == null and s.playing and (s.phase == Sim.Phase.RUN or s.phase == Sim.Phase.BOSS)
+	return s.tutorial == null and s.playing and not s.arsenal.is_empty() and (s.phase == Sim.Phase.RUN or s.phase == Sim.Phase.BOSS)
 
 
 static func _step_crates(s: Sim, dt: float) -> void:
@@ -126,16 +134,17 @@ static func _step_crates(s: Sim, dt: float) -> void:
 	if s.weapon != &"" or s.pickups.any(func(it: Pickup) -> bool: return weapon_of(it.kind) != &""):
 		s.crate_t = 4.0
 		return
-	var pool := IDS.filter(func(id: StringName) -> bool: return id != s.last_crate)
-	s.last_crate = pool[s.arsenal_rng.randi() % pool.size()]
-	send_crate(s, s.last_crate, 60.0 + s.arsenal_rng.randf() * (K.W - 120.0))
-	s.crate_t = CRATE_EVERY + s.arsenal_rng.randf() * CRATE_SPREAD
+	var fresh := Ladder.fresh(s.stage) if s.last_crate == &"" else &""
+	var pool := s.arsenal.filter(func(id: StringName) -> bool: return id != s.last_crate or s.arsenal.size() == 1)
+	s.last_crate = fresh if fresh != &"" else pool[s.arsenal_rng.randi() % pool.size()]
+	send_crate(s, s.last_crate, 60.0 + s.arsenal_rng.randf() * (K.W - 120.0), fresh != &"")
+	s.crate_t = Ladder.CRATE_EVERY[Ladder.chapter(s.stage) - 1] + s.arsenal_rng.randf() * CRATE_SPREAD
 
 
-static func send_crate(s: Sim, id: StringName, x: float) -> void:
+static func send_crate(s: Sim, id: StringName, x: float, fresh := false) -> void:
 	s.add_pickup(pickup_of(id), x, -24.0, true)
 	s.pickups[-1].fall = 52.0
-	s.pop(K.W / 2.0, 146.0, "WEAPON DROP", COLORS[id], 13, 1.0)
+	s.pop(K.W / 2.0, 146.0, "NEW WEAPON" if fresh else "WEAPON DROP", COLORS[id], 13, 1.0)
 
 
 ## Chi si può colpire in questo momento.
@@ -267,12 +276,14 @@ static func burst(s: Sim, at: Vector2) -> void:
 				break
 
 
-## Dove volano i due gregari.
+## Dove volano i gregari: due, o quattro col premio FOUR WINGMEN.
 static func wingmen(s: Sim) -> PackedVector2Array:
 	if s.weapon != &"wings":
 		return PackedVector2Array()
-	var p := Vector2(s.player.x, s.player.y)
-	return PackedVector2Array([p + Vector2(-WING_AT.x, WING_AT.y), p + WING_AT])
+	var out := PackedVector2Array()
+	for at in WING_AT.slice(0, 4 if has(s, &"escort") else 2):
+		out.append(Vector2(s.player.x, s.player.y) + at)
+	return out
 
 
 static func _wing_fire(s: Sim) -> void:

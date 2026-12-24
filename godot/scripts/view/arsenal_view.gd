@@ -1,7 +1,7 @@
 class_name ArsenalView
 extends Node2D
 ## Le armi raccolte, a video: il raggio del SOLAR LASER, la fiammata del DRAGON FLAME, le saette della TESLA COIL, i lampi dei
-## THUNDER ROCKETS e i due gregari di WINGMEN. Legge la simulazione e non la tocca; i razzi in volo li disegna ItemsLayer.
+## THUNDER ROCKETS e i gregari di WINGMEN. Legge la simulazione e non la tocca; i razzi in volo li disegna ItemsLayer.
 
 const BEAM := preload("res://shaders/view/beam.gdshader")
 const FLAME := preload("res://shaders/view/flame_jet.gdshader")
@@ -146,8 +146,8 @@ func _update_wings(delta: float) -> void:
 	var away := 1.0 - (1.0 - pow(1.0 - _wing_t, 3.0))
 	var p := Vector2(sim.player.x, sim.player.y)
 	for i in _wings.size():
-		var side := -1.0 if i == 0 else 1.0
-		var at := p + Vector2(side * Arsenal.WING_AT.x, Arsenal.WING_AT.y)
+		var side := signf(Arsenal.WING_AT[i].x)
+		var at := p + Arsenal.WING_AT[i]
 		at += Vector2(side * 170.0, 190.0) * away
 		at.y += 0.0 if Settings.reduced_motion else sin(sim.time * 3.1 + i * 2.4) * 1.6
 		var plane := _wings[i]
@@ -159,7 +159,7 @@ func _make_wings() -> void:
 	var setup := Profile.setup_of(sim.pilot.id)
 	var paint := PaintJob.material(sim.pilot.sprite, setup)
 	_wing_t = 0.0
-	for i in 2:
+	for i in Arsenal.wingmen(sim).size():
 		var plane := AircraftView.new().setup(sim.pilot.sprite, _shadows, 0.9)
 		_flight.add_child(plane)
 		plane.shadow.scale *= WING_SCALE

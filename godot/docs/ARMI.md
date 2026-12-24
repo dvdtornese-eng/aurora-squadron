@@ -3,8 +3,9 @@
 Richiesta di Davide del 23/12/2026: più lavoro, ambizioso e fatto bene. Armi nuove e ben diverse, una mossa per pilota, colpi che si sentono.
 
 ## Armi a tempo (`scripts/combat/arsenal.gd`)
-Arrivano in una cassa col paracadute: la prima dopo 9 secondi di volo, poi ogni 24-34. Durano 12 secondi per la durata del pilota.
-Crescono con il livello del cannone. Tutte aperte a tutti, fin dal primo volo. Nel tratto inceppato (`Twist.JAM`) tacciono anche loro.
+**Nella campagna sono premi**: si vincono finendo certi quadri e si sommano a quelle di prima (`Ladder`, tabella in `SORTITE.md`, «La scala»).
+Gli zombie le hanno tutte. Arrivano in una cassa col paracadute: la prima dopo 9 secondi di volo, poi ogni 38-48 nel primo capitolo e fino a 24-34
+nell'ultimo. Durano 12 secondi per la durata del pilota, un terzo in più col premio LONGER WEAPONS. Crescono con il livello del cannone. Nel tratto inceppato (`Twist.JAM`) tacciono anche loro.
 
 | Arma | Che cosa fa |
 |---|---|
@@ -12,7 +13,7 @@ Crescono con il livello del cannone. Tutte aperte a tutti, fin dal primo volo. N
 | DRAGON FLAME | fiammata corta e larga, il danno più alto, bisogna avvicinarsi |
 | TESLA COIL | fulmini che saltano da un nemico all'altro (fino a quattro), senza mirare |
 | THUNDER ROCKETS | razzi pesanti che scoppiano in un raggio largo |
-| WINGMEN | due gregari ai fianchi; le mitragliatrici dell'aereo restano |
+| WINGMEN | due gregari ai fianchi, quattro col premio FOUR WINGMEN; le mitragliatrici dell'aereo restano |
 
 ## Mosse speciali (`scripts/combat/specials.gd`)
 La carica parte a metà, sale abbattendo (circa 30 nemici piccoli) e col boss. Comando: pulsante SPECIAL, tasto C o V, triangolo o R1,
