@@ -11,12 +11,14 @@ static func step(s: Sim, dt: float) -> void:
 			tr.v *= pow(0.25, dt)
 		tr.wy += tr.v * dt
 	for e in s.ground:
+		s.shooter = e
 		_move(s, e, dt)
 		e.y = K.H - (e.wy - s.scroll)
 		if e.kind == Kind.TRUCK or e.kind == Kind.TORPEDO or (e.kind == Kind.RAIL and e.id != &"flak_car"):
 			continue
 		e.aim = K.lerp_ang(e.aim, atan2(s.player.y - e.y, s.player.x - e.x), 1.0 - exp(-dt * 3.0))
 		_fire(s, e, dt, e.x > 0.0 and e.x < K.W and e.y > 30.0 and e.y < s.player.y - 50.0 and s.enemies_may_fire and s.phase == Sim.Phase.RUN)
+	s.shooter = null
 
 
 static func _move(s: Sim, e: Enemy, dt: float) -> void:

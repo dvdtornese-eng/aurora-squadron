@@ -98,6 +98,7 @@ func _tell_orders(s: Sim) -> void:
 func win(s: Sim) -> void:
 	state = State.WON
 	s.enemy_shots.clear()
+	s.foe.clear()
 	s.set_phase(Sim.Phase.CLEAR)
 	s.add_points(s.lives * ARMOR_POINTS)
 	s.show_banner("MISSION COMPLETE", goal.name, READ_TIME)
@@ -116,6 +117,7 @@ func reach_end(s: Sim) -> void:
 func fall_short(s: Sim) -> void:
 	state = State.LOST
 	s.enemy_shots.clear()
+	s.foe.clear()
 	s.set_phase(Sim.Phase.CLEAR)
 	s.show_banner(lost_title(), why_lost(), LOST_TIME)
 

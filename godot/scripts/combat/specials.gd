@@ -104,6 +104,7 @@ static func _power(s: Sim) -> float:
 static func _lance(s: Sim) -> void:
 	var x := s.player.x
 	s.enemy_shots = s.enemy_shots.filter(func(b: Shot) -> bool: return absf(b.x - x) > LANCE_HALF or b.y > s.player.y)
+	s.foe.sweep(func(at: Vector2) -> bool: return absf(at.x - x) < LANCE_HALF and at.y < s.player.y)
 	if s.special_cd > 0.0:
 		return
 	s.special_cd += Arsenal.TICK
@@ -130,6 +131,7 @@ static func strike_y(s: Sim) -> float:
 static func _strike(s: Sim) -> void:
 	var y := strike_y(s)
 	s.enemy_shots = s.enemy_shots.filter(func(b: Shot) -> bool: return b.y < y)
+	s.foe.sweep(func(at: Vector2) -> bool: return at.y >= y)
 	for e in Arsenal.targets(s):
 		if e.y >= y and not s.special_hit.has(e.uid):
 			s.special_hit[e.uid] = true
@@ -163,6 +165,7 @@ static func _storm(s: Sim) -> void:
 	elif on_boss:
 		Arsenal.wound_boss(s, at, 9.0 * _power(s))
 	s.enemy_shots = s.enemy_shots.filter(func(b: Shot) -> bool: return at.distance_to(Vector2(b.x, b.y)) > 60.0)
+	s.foe.sweep(func(from: Vector2) -> bool: return at.distance_to(from) <= 60.0)
 
 
 static func _swarm(s: Sim) -> void:
@@ -190,6 +193,7 @@ static func _nova(s: Sim) -> void:
 	var at := Vector2(w.x, w.y)
 	var radius := maxf(w.z, 40.0)
 	s.enemy_shots = s.enemy_shots.filter(func(b: Shot) -> bool: return at.distance_to(Vector2(b.x, b.y)) > radius)
+	s.foe.sweep(func(from: Vector2) -> bool: return at.distance_to(from) <= radius)
 	for e in Arsenal.targets(s):
 		if at.distance_to(Vector2(e.x, e.y)) < radius and not s.special_hit.has(e.uid):
 			s.special_hit[e.uid] = true
