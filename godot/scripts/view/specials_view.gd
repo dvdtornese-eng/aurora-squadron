@@ -138,7 +138,7 @@ func _update_veil(delta: float) -> void:
 	_veil.position = field.position
 	_veil.size = field.size
 	Fx.set_param(_veil, &"size", field.size)
-	Fx.set_param(_veil, &"centre", Vector2(sim.player.x, sim.player.y) - field.position)
+	Fx.set_param(_veil, &"centre", Vector2(sim.special_plane().x, sim.special_plane().y) - field.position)
 	Fx.set_param(_veil, &"time", sim.time)
 	Fx.set_param(_veil, &"power", _veil_power)
 	Fx.set_param(_veil, &"motion", 0.0 if Settings.reduced_motion else 1.0)
@@ -151,7 +151,7 @@ func _update_lance(delta: float) -> void:
 	if not _lance.visible:
 		return
 	var half := Specials.LANCE_HALF / 0.80
-	var nose := Vector2(sim.player.x, sim.player.y - 14.0)
+	var nose := Vector2(sim.special_plane().x, sim.special_plane().y - 14.0)
 	_lance.position = Vector2(nose.x - half, -34.0)
 	_lance.size = Vector2(half * 2.0, maxf(8.0, nose.y + 34.0))
 	Fx.set_param(_lance, &"size", _lance.size)
@@ -250,7 +250,7 @@ func _on_used(kind: StringName, _title: String) -> void:
 	_cast = 1.0
 	_drop_flight()
 	_bombs.clear()
-	var at := Vector2(sim.player.x, sim.player.y)
+	var at := Vector2(sim.special_plane().x, sim.special_plane().y)
 	Vfx.shake(0.3)
 	if kind == &"nova":
 		Vfx.shockwave(at, Specials.NOVA_RADIUS * 0.75, 0.034, 1.0)
@@ -261,8 +261,8 @@ func _on_used(kind: StringName, _title: String) -> void:
 
 func _on_missiles() -> void:
 	if Specials.active(sim, &"swarm"):
-		Vfx.play(&"muzzle_flash_heavy", Vector2(sim.player.x, sim.player.y - 8.0), 1.8, _rng.randf_range(-1.6, 1.6))
-		Vfx.play(&"smoke_puff", Vector2(sim.player.x, sim.player.y + 8.0), 1.6)
+		Vfx.play(&"muzzle_flash_heavy", Vector2(sim.special_plane().x, sim.special_plane().y - 8.0), 1.8, _rng.randf_range(-1.6, 1.6))
+		Vfx.play(&"smoke_puff", Vector2(sim.special_plane().x, sim.special_plane().y + 8.0), 1.6)
 
 
 func _draw_bombs() -> void:
@@ -282,7 +282,7 @@ func _draw_glow() -> void:
 	if sim == null or not sim.playing:
 		return
 	var spot := Fx.spot()
-	var p := Vector2(sim.player.x, sim.player.y)
+	var p := Vector2(sim.special_plane().x, sim.special_plane().y)
 	var tint := sim.pilot.accent
 	if _cast > 0.0:
 		var r := 20.0 + 90.0 * (1.0 - _cast)

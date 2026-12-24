@@ -84,11 +84,11 @@ func update(delta: float, light: Color) -> void:
 
 
 func _nose() -> Vector2:
-	return Vector2(sim.player.x, sim.player.y - 20.0)
+	return Vector2(sim.weapon_plane().x, sim.weapon_plane().y - 20.0)
 
 
 func _update_beam(kind: StringName, delta: float) -> void:
-	_beam.visible = kind == &"laser" and sim.beam_end < sim.player.y - 30.0
+	_beam.visible = kind == &"laser" and sim.beam_end < sim.weapon_plane().y - 30.0
 	if not _beam.visible:
 		return
 	var nose := _nose()
@@ -144,14 +144,14 @@ func _update_wings(delta: float) -> void:
 		return
 	# Entrano dai fianchi e da sotto, e se ne vanno per la stessa strada.
 	var away := 1.0 - (1.0 - pow(1.0 - _wing_t, 3.0))
-	var p := Vector2(sim.player.x, sim.player.y)
+	var p := Vector2(sim.weapon_plane().x, sim.weapon_plane().y)
 	for i in _wings.size():
 		var side := signf(Arsenal.WING_AT[i].x)
 		var at := p + Arsenal.WING_AT[i]
 		at += Vector2(side * 170.0, 190.0) * away
 		at.y += 0.0 if Settings.reduced_motion else sin(sim.time * 3.1 + i * 2.4) * 1.6
 		var plane := _wings[i]
-		plane.place(at, side * away * -0.35 + sim.player.bank * 0.1, sim.player.bank * 30.0 - side * away * 30.0, delta)
+		plane.place(at, side * away * -0.35 + sim.weapon_plane().bank * 0.1, sim.weapon_plane().bank * 30.0 - side * away * 30.0, delta)
 		plane.scale = Vector2.ONE * WING_SCALE
 
 
@@ -165,7 +165,7 @@ func _make_wings() -> void:
 		plane.shadow.scale *= WING_SCALE
 		if paint != null:
 			plane.sprite.material = paint
-		plane.place(Vector2(sim.player.x, sim.field_h + 120.0), 0.0, 0.0, 0.0)
+		plane.place(Vector2(sim.weapon_plane().x, sim.field_h + 120.0), 0.0, 0.0, 0.0)
 		_wings.append(plane)
 
 
@@ -180,7 +180,7 @@ func _drop_wings() -> void:
 func _on_taken(id: StringName) -> void:
 	_flare = 1.0
 	_flare_color = Arsenal.COLORS[id]
-	Vfx.shockwave(Vector2(sim.player.x, sim.player.y), 70.0, 0.012, 0.35)
+	Vfx.shockwave(Vector2(sim.weapon_plane().x, sim.weapon_plane().y), 70.0, 0.012, 0.35)
 
 
 func _on_ended(id: StringName) -> void:
@@ -214,7 +214,7 @@ func _draw_glow() -> void:
 	if sim == null:
 		return
 	var spot := Fx.spot()
-	var p := Vector2(sim.player.x, sim.player.y)
+	var p := Vector2(sim.weapon_plane().x, sim.weapon_plane().y)
 	if _flare > 0.0:
 		var r := 16.0 + 54.0 * (1.0 - _flare)
 		_glow.draw_arc(p, r, 0.0, TAU, 48, Color(_flare_color, _flare), 1.0 + 4.0 * _flare, true)
@@ -227,7 +227,7 @@ func _draw_glow() -> void:
 		_blob(spot, nose + Vector2(0.0, -1.0), 17.0 * beat, Color(Arsenal.COLORS[&"laser"], _power))
 		_blob(spot, nose + Vector2(0.0, -1.0), 7.0 * beat, Color(1.0, 0.96, 0.9, _power))
 		if sim.beam_end > -20.0:
-			var hit := Vector2(sim.player.x, sim.beam_end)
+			var hit := Vector2(sim.weapon_plane().x, sim.beam_end)
 			_blob(spot, hit, 26.0 * beat, Color(Arsenal.COLORS[&"laser"], _power))
 			_blob(spot, hit, 11.0 * beat, Color(1.0, 0.95, 0.85, _power))
 	elif _flame.visible:

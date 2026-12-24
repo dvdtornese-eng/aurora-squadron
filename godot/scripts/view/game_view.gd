@@ -104,6 +104,7 @@ func _ready() -> void:
 	Vfx.tracers.add_sibling(foes)
 	input.to_field = screen_to_field
 	add_child(pad)
+	pad.pause_pressed.connect(_on_mate_pause)
 	get_viewport().size_changed.connect(_fit)
 	Settings.changed.connect(_on_setting)
 	auto_quality.level_changed.connect(_apply_settings)
@@ -751,6 +752,14 @@ func _on_boss_destroyed(_b: Boss) -> void:
 
 
 ## Lo stesso aereo del primo giocatore, con un'altra tinta: le immagini ci sono già di sicuro.
+## La pausa dal telefono del secondo giocatore ferma e fa ripartire la partita di tutti e due.
+func _on_mate_pause() -> void:
+	if Game.state == Game.State.PLAY:
+		Game.pause()
+	elif Game.state == Game.State.PAUSE:
+		Game.resume()
+
+
 func _update_mate(dt: float) -> void:
 	if sim.mate == null:
 		_drop_mate()

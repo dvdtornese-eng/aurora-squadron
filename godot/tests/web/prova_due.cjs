@@ -1,5 +1,5 @@
 // Il secondo giocatore nel browser: due pagine, un punto d'incontro finto (quello vero è in tornil, incontro.php).
-// Chi gioca apre la stanza, l'altro scrive il codice, la levetta arriva e, alzato il dito, torna al centro.
+// Chi gioca apre la stanza, l'altro scrive il codice; poi arrivano la strada del dito (quanta ne fa, non di più) e i tasti.
 //   node godot/tests/web/prova_due.cjs <cartella esportata> [cartella delle foto]
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -62,17 +62,30 @@ server.listen(0, async () => {
 	controlla('i due si collegano col codice', true);
 	const dita = await contesto.newCDPSession(amico);
 	const tocco = (type, x, y) => dita.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-	await tocco('touchStart', 200, 500);
-	await tocco('touchMove', 290, 500);
+	const riga = () => chi.evaluate(() => window.auroraDue.read().split(',').map(Number));
+	const vale = (r, atteso) => r.length === 6 && r.every((n, i) => Math.abs(n - atteso[i]) < 0.002);
+	await tocco('touchStart', 150, 400);
+	await tocco('touchMove', 228, 400);      // un quinto dello schermo (390 punti)
 	await chi.waitForTimeout(500);
-	controlla('la levetta arriva', await chi.evaluate(() => window.auroraDue.read()) === '1.00,0.00');
+	controlla('la strada del dito arriva, tale e quale', vale(await riga(), [0.2, 0, 0, 0, 0, 0]));
 	if (foto) {
 		await amico.screenshot({ path: path.join(foto, 'joy.jpg') });
 		await chi.screenshot({ path: path.join(foto, 'invito.jpg') });
 	}
 	await tocco('touchEnd');
+	await tocco('touchStart', 300, 300);
+	await tocco('touchEnd');
+	await chi.waitForTimeout(400);
+	controlla('rimettendo il dito altrove l\'aereo non salta', vale(await riga(), [0.2, 0, 0, 0, 0, 0]));
+	for (const tasto of ['#bomb', '#missiles', '#missiles', '#special', '#pause']) await amico.tap(tasto);
 	await chi.waitForTimeout(500);
-	controlla('alzato il dito torna al centro', await chi.evaluate(() => window.auroraDue.read()) === '0.00,0.00');
+	controlla('i tasti arrivano, contati', vale(await riga(), [0.2, 0, 1, 2, 1, 1]));
+	await amico.fill('#sens', '2');
+	await tocco('touchStart', 100, 400);
+	await tocco('touchMove', 139, 400);      // un decimo, con sensibilità doppia
+	await tocco('touchEnd');
+	await chi.waitForTimeout(400);
+	controlla('la sensibilità del telefono moltiplica la strada', vale(await riga(), [0.4, 0, 1, 2, 1, 1]));
 	await amico.close();
 	await chi.waitForTimeout(2500);
 	controlla('chiusa la pagina, il secondo se ne va', await chi.evaluate(() => window.auroraDue.read()) === '');
