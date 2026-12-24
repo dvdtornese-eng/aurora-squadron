@@ -10,12 +10,14 @@ Il pulsante 2P compare solo dove `incontro.php` risponde.
 3. I due telefoni stanno sulla **stessa Wi-Fi**.
 
 L'amico entra su tornil.it con un accesso suo e deve poter vedere il gioco (Regia → App Manager → Vetrina). Quando il sito avrà
-gli account «solo un'app», uno di quelli su Aurora Squadron 2D basta. Dal link pubblico `/p/…` il pulsante non compare.
+gli account «solo un'app», uno di quelli su Aurora Squadron 2D basta. Dal link pubblico `/p/…` (senza account) si può fare solo
+da joystick: 2P → «Use this phone as the joystick».
 
 ## Com'è fatto
 - Niente Bluetooth: Safari su iPhone non ha Web Bluetooth. I telefoni si parlano con WebRTC (canale dati, solo l'ultima posizione).
 - Il punto d'incontro è `platforms/web/incontro.php`, pubblicato accanto al gioco (stanze da 10 minuti fra i dati privati del
-  sito): ci passa solo lo scambio iniziale. Il sito lo esegue dietro il suo accesso; dal link pubblico rifiuta. Protocollo: POST
+  sito): ci passa solo lo scambio iniziale. Dal link pubblico accetta solo chi entra con il codice
+  (`offer`, `read`); aprire la stanza e rispondere restano a chi ha l'accesso. Protocollo: POST
   JSON con intestazione `X-Aurora-Due: 1`; `open`, `offer`, `answer`, `read`.
 - Pagine: `platforms/web/due.js` (chi gioca), `joy.html`/`joy.js` (l'amico).
 - Nel gioco: `scripts/gameplay/wingman.gd` (regole) e `scripts/services/remote_pad.gd`, che legge `window.auroraDue`. Senza
