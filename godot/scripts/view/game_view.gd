@@ -27,8 +27,8 @@ const HEAVY_HP := 16.0
 @onready var air_actors: Node2D = $Air/Actors
 ## Bende, corde e acqua che ribolle degli zombie, sotto gli aerei.
 var rags := RagsLayer.new()
-## La vita dello scenario (docs/SCENARI.md, «I quadri vivi»): battaglie lontane e bersagli sul terreno, eventi sopra le nuvole basse.
-var living: Array[LivingLayer] = [LivingBattle.new(), LivingTargets.new(), LivingEvents.new()]
+## La vita dello scenario (docs/SCENARI.md, «I quadri vivi»): bersagli sul terreno, eventi sopra le nuvole basse.
+var living: Array[LivingLayer] = [LivingTargets.new(), LivingEvents.new()]
 ## Buio, fulmini e corsa dei quadri che cambiano regola a metà.
 var twists := TwistLayer.new()
 ## Le mosse speciali e le armi raccolte, sopra i nemici e sotto l'aereo.
@@ -84,9 +84,8 @@ func _ready() -> void:
 	for layer in living:
 		layer.name = StringName(layer.get_script().get_global_name())
 		ground.add_child(layer)
-	# battaglie e bersagli sotto relitti e mezzi, gli eventi sopra
+	# i bersagli sotto relitti e mezzi, gli eventi sopra
 	ground.move_child(living[0], 0)
-	ground.move_child(living[1], 1)
 	air_actors.add_sibling(rags)
 	rags.get_parent().move_child(rags, air_actors.get_index())
 	rags.z_index = falling.z_index
@@ -344,8 +343,6 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
-	if Campaign.chapter_of(stage.number) == 1:
-		ids.append(&"soldier")
 	if Rescue.of(stage) != null:
 		ids.append_array(CaptiveView.SPRITES)
 	if stage.number == Survival.STAGE:
@@ -586,7 +583,7 @@ func _draw_shots() -> void:
 func _on_enemy_added(e: Enemy) -> void:
 	var v: ActorView
 	if e.is_ground():
-		v = GroundView.new().setup(e, Campaign.chapter_of(sim.stage.number) == 1)
+		v = GroundView.new().setup(e)
 		ground_actors.add_child(v)
 	elif e.kind == Enemy.Kind.TENTACLE:
 		v = TentacleView.new().setup(e)
