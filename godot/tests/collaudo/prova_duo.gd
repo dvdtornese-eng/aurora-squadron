@@ -20,7 +20,7 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	if args.has("misura"):
-		_measure(int(args.misura), int(args.get("abile", "1")), args.get("partite", ""), float(args.get("passo", "0")))
+		_measure(int(args.misura), int(args.get("abile", "1")), args.get("partite", ""), float(args.get("passo", "0")), args.has("umano"))
 		quit()
 		return
 	_cards()
@@ -170,7 +170,7 @@ func _keys() -> void:
 		if r.keys.live:
 			_put(s, r.keys.at[0], r.keys.at[1])
 		s.step(DT)
-	_check(s.duo.goal.orders[0].done == 1 and not s.coins.is_empty(), "tenuti insieme aprono la serratura e lasciano monete")
+	_check(s.duo.goal.orders[0].done == 1 and s.coins.size() + s.coin_count > 0, "tenuti insieme aprono la serratura e lasciano monete")
 
 
 func _race() -> void:
@@ -319,13 +319,13 @@ func _together() -> void:
 
 # ================= misura =================
 
-func _measure(flights: int, skill: int, only: String, pace: float) -> void:
+func _measure(flights: int, skill: int, only: String, pace: float, umano: bool) -> void:
 	var hand := SKILL[skill]
 	for id in DuoBook.ids():
 		if only != "" and str(id) not in only.split(","):
 			continue
 		var won := 0
-		var sum := {"falls": 0.0, "order": 0.0, "time": 0.0, "p1": 0.0, "p2": 0.0, "coins": 0.0, "stars": 0.0}
+		var sum := {"falls": 0.0, "order": 0.0, "time": 0.0, "p1": 0.0, "p2": 0.0, "coins": 0.0, "stars": 0.0, "h1": 0.0, "h2": 0.0}
 		var notes := []
 		for n in flights:
 			var s := Sim.new(Campaign.pilot(Campaign.PILOT_IDS[0]))
@@ -336,14 +336,23 @@ func _measure(flights: int, skill: int, only: String, pace: float) -> void:
 			for c: Copilot in [one, s.duo.copilot]:
 				c.late = hand.x
 				c.shaky = hand.y
+			var human: RefCounted = load("res://tests/collaudo/pilota_umano.gd").new([&"novizio", &"medio", &"esperto"][skill], n) if umano else null
+			var hurt := [0]
+			s.mate_hurt.connect(func(_at: Vector2) -> void: hurt[0] += 1)
 			var t := 0.0
 			while s.playing and s.sortie.state == Sortie.State.FLYING and t < 400.0:
-				s.input_axis = one.steer(s, s.duo, DT)
+				if human != null and not s.duo.down[0]:
+					human.muovi(s, DT)
+				else:
+					s.input_target = Vector2.INF
+					s.input_axis = one.steer(s, s.duo, DT)
 				s.step(DT)
 				t += DT
 			var ok := s.sortie.state == Sortie.State.WON
 			won += int(ok)
 			sum.falls += s.duo.falls
+			sum.h1 += s.hits
+			sum.h2 += hurt[0]
 			sum.order += s.duo.goal.orders[0].done / float(s.duo.goal.orders[0].amount)
 			sum.time += t
 			sum.p1 += s.duo.kills[0]
@@ -353,5 +362,5 @@ func _measure(flights: int, skill: int, only: String, pace: float) -> void:
 			notes.append("%s%d%%" % ["" if ok else "x", s.progress() * 100.0])
 		for k: String in sum:
 			sum[k] /= flights
-		print("%d %-22s vinte %d/%d  cadute %.1f  ordine %3d%%  %3d s  abbattuti %d+%d  monete %d  stelle %.1f  %s" % [id, DuoBook.row(id).name, won, flights,
-			sum.falls, sum.order * 100.0, sum.time, sum.p1, sum.p2, sum.coins, sum.stars, " ".join(notes)])
+		print("%d %-22s vinte %d/%d  cadute %.1f (colpi %.1f+%.1f)  ordine %3d%%  %3d s  abbattuti %d+%d  monete %d  stelle %.1f  %s" % [id, DuoBook.row(id).name, won, flights,
+			sum.falls, sum.h1, sum.h2, sum.order * 100.0, sum.time, sum.p1, sum.p2, sum.coins, sum.stars, " ".join(notes)])

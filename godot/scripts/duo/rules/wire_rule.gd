@@ -10,7 +10,7 @@ func step(s: Sim, d: Duo, dt: float) -> void:
 
 
 func guns(_who: int) -> float:
-	return 0.6
+	return 0.4
 
 
 ## In coppia, uno per lato del nemico più vicino.

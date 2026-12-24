@@ -2,8 +2,8 @@ class_name TogetherRule
 extends DuoRule
 ## TOGETHER: da soli il Kraken si graffia appena. Tenendo insieme i due anelli si accende il filo e per qualche secondo si colpisce davvero.
 
-const ALONE := 0.4
-const DUET := 2.1
+const ALONE := 0.2
+const DUET := 1.1
 const LASTS := 9.0
 const EVERY := 4.0
 

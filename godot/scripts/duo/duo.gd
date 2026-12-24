@@ -22,8 +22,9 @@ const RESCUED := 2
 ## Quanto vicini per toccarsi, e quanto piano va la bolla verso il compagno.
 const TOUCH := 36.0
 const DRIFT := 34.0
-## Contro due aerei i nemici reggono un po' di più.
-const HIDE := 1.25
+## Contro due aerei i nemici reggono di più e sparano più fitto.
+const HIDE := 3.0
+const HEAT := 2.2
 const SAVE_POINTS := 1000
 
 var rule: DuoRule

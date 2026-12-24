@@ -487,7 +487,7 @@ func _enter_stage(number: int) -> void:
 	level = stage.level()
 	grade = float(level) if stage.grade == 0.0 else maxf(0.5, stage.grade + pace)
 	boss_grade = pace + (0.0 if sortie == null else SortieTuning.TRIM.get(sortie.id, 0.0))
-	heat = 1.0 if sortie == null else Pacer.heat(grade)
+	heat = 1.0 if sortie == null else Pacer.heat(grade) * (Duo.HEAT if duo != null else 1.0)
 	hide = 1.0 if sortie == null else Pacer.hide(grade) * (Duo.HIDE if duo != null else 1.0)
 	arsenal = Arsenal.IDS if survival != null else Ladder.weapons(stage)
 	foe.enter(stage)

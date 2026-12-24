@@ -6,7 +6,7 @@ const LINK := 135.0
 const BREAK := 215.0
 const TICK := 0.1
 ## Danno a ogni scossa, prima della resistenza dei nemici.
-const DAMAGE := 4.0
+const DAMAGE := 9.0
 const HULL := 5.0
 ## Accanto agli aerei non protegge: lì si schiva.
 const BARE := 20.0
