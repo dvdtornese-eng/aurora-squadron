@@ -16,7 +16,7 @@ var _sim: Sim
 var _world := Node2D.new()
 var _back := Node2D.new()      ## buio, ombre e colpi, sotto agli aerei
 var _foes := Node2D.new()
-var _layer := DuoLayer.new()
+var _layer: DuoLayer      ## nasce col pacco del volo
 var _planes: Array[Sprite2D] = []
 var _shadows: Array[Sprite2D] = []
 var _was: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
@@ -75,6 +75,7 @@ func show_match(id: int) -> void:
 			var plane := ActorView.make_sprite(look, _world, false)
 			plane.self_modulate = Color.WHITE if who == 0 else Color(1.0, 0.86, 0.58)
 			_planes.append(plane)
+		_layer = DuoLayer.new()
 		_world.add_child(_layer)
 		_layer.z_index = 0
 	_layer.sim = _sim
