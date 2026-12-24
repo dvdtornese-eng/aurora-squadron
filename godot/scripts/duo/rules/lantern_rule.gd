@@ -47,7 +47,7 @@ func _give(s: Sim, d: Duo, who: int) -> void:
 	left = BURNS
 	armed = false
 	var p := d.at(s, who)
-	s.pop(p.x, p.y - 40.0, "%s HAS THE LIGHT" % Duo.NAMES[who], Color("ffe9a8"), 14, 1.0)
+	s.pop(p.x, p.y - 62.0, "%s HAS THE LIGHT" % Duo.NAMES[who], Color("ffe9a8"), 14, 1.0)
 	d.happened.emit(&"pass", p)
 
 

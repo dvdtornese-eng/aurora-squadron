@@ -125,7 +125,7 @@ func _foe(i: int, at: Vector2) -> void:
 	while _foes.get_child_count() <= i:
 		ActorView.make_sprite(SpriteLibrary.get_entry(FOE), _foes, false).rotation = PI
 	var s: Sprite2D = _foes.get_child(i)
-	s.show()
+	s.visible = at.y > 0.0      # più su c'è la testata della schermata
 	s.position = at
 
 
