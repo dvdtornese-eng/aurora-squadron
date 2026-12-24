@@ -18,12 +18,12 @@ func _regola(vero: bool, testo: String) -> void:
 	print("%s  %s" % ["ok " if vero else "NO ", testo])
 
 
-func _nuova() -> Sim:
+func _nuova(quadro := 113) -> Sim:
 	var game := root.get_node("Game")
 	var profilo := root.get_node("Profile")
 	profilo.load_from("user://fuoco_%d.json" % OS.get_process_id())
 	profilo.tutorial_done = true
-	game.start_sortie(12)
+	game.start_sortie(quadro)
 	var s: Sim = game.sim
 	s.air.clear()
 	s.ground.clear()
@@ -31,6 +31,29 @@ func _nuova() -> Sim:
 	s.player.x = 180.0
 	s.player.y = 500.0
 	return s
+
+
+## Quanta parte dei colpi di un quadro sono puntini rossi (x) e quante altre forme ci si incontra (y), facendo sparare chi ci si trova.
+func _puntini(id: int) -> Vector2:
+	var s := _nuova(id)
+	var visti := {}
+	var tutti := 0.0
+	var rossi := 0.0
+	for chi in Roster.on_stage(s.stage):
+		if not FoeFire.GUNS.has(chi):
+			continue
+		var e := _nemico(s, chi)
+		s.shooter = e
+		for i in 24:
+			s.time += 0.1
+			s.add_enemy_shot(e.x, e.y, 0.0, 100.0)
+			var look := s.enemy_shots[-1].look
+			tutti += 1.0
+			rossi += 1.0 if look == FoeFire.Look.ORB else 0.0
+			visti[look] = true
+	s.shooter = null
+	visti.erase(FoeFire.Look.ORB)
+	return Vector2(rossi / maxf(1.0, tutti), visti.size())
 
 
 func _nemico(s: Sim, id: StringName, x := 180.0, y := 120.0) -> Enemy:
@@ -43,24 +66,28 @@ func _nemico(s: Sim, id: StringName, x := 180.0, y := 120.0) -> Enemy:
 
 func _prova() -> void:
 	var s := _nuova()
-	# aspetti
-	var visti := {}
-	var svaniscono := 0
-	for i in 12:
-		var e := _nemico(s, &"hornet")
-		s.shooter = e
-		s.time += 0.1
-		s.add_enemy_shot(e.x, e.y, 0.0, 100.0)
-		visti[s.enemy_shots[-1].look] = true
-		svaniscono += 1 if s.enemy_shots[-1].phases else 0
-	s.shooter = null
-	_regola(visti.size() >= 2, "già il primo caccia spara forme diverse (%d)" % visti.size())
-	_regola(svaniscono > 0 and svaniscono < 6, "solo alcuni colpi svaniscono (%d su 12)" % svaniscono)
+	# la scala: si comincia coi puntini rossi, una forma nuova alla volta, e i puntini restano sempre la base
 	var forme := {}
 	for id: StringName in FoeFire.GUNS:
-		forme[FoeFire.GUNS[id][0]] = true
-		forme[FoeFire.GUNS[id][1]] = true
-	_regola(forme.size() == FoeFire.Look.size(), "tutte le %d forme sono in mano a qualcuno" % FoeFire.Look.size())
+		forme[FoeFire.GUNS[id]] = true
+	for id: StringName in FoeFire.BOSS_GUNS:
+		_regola(FoeFire.BOSS_GUNS[id] in Ladder.FIRE.values(), "la forma di %s si impara nella campagna" % id)
+	_regola(Ladder.FIRE.values().all(func(l: FoeFire.Look) -> bool: return forme.has(l)) and forme.size() == Ladder.FIRE.size(),
+			"tutte le %d forme sono in mano a qualcuno, e nessuna arriva prima della sua lezione" % forme.size())
+	var note := 0
+	for n in range(1, Sorties.COUNT + 1):
+		var id := Sorties.at(n)
+		var ora := Ladder.learned(Sorties.card(id)).size() + (1 if n >= Sorties.number(Ladder.RAYS) else 0) + (1 if n >= Sorties.number(Ladder.SWEEPS) else 0)
+		if ora - note > 1:
+			_regola(false, "MISSION %d porta %d novità insieme" % [n, ora - note])
+		note = ora
+		var quota := _puntini(id)
+		var minimo: float = [0.7, 0.6, 0.6, 0.45][Sorties.chapter_of(id) - 1]
+		if Ladder.FIRE.has(id) and Ladder.FIRE[id] not in Ladder.fire(Sorties.card(id)):
+			_regola(false, "MISSION %d: la forma nuova non la spara nessuno" % n)
+		if quota.x < minimo or quota.y > 4.0 or n <= 2 and quota.x < 1.0:
+			_regola(false, "MISSION %d: puntini rossi %.0f%%, altre forme %d" % [n, quota.x * 100.0, quota.y])
+	_regola(note == Ladder.FIRE.size() + 2, "%d novità in tutta la campagna, mai due insieme" % note)
 	var disegno: Dictionary = (load("res://scripts/view/foe_view.gd") as GDScript).get_script_constant_map()
 	_regola(disegno.GLOW.size() == FoeFire.Look.size() and disegno.SIZE.size() == FoeFire.Look.size(), "ogni forma ha alone e misura")
 
@@ -100,7 +127,7 @@ func _prova() -> void:
 	_regola(s.enemy_shots.size() == 1, "non si spacca in faccia al giocatore")
 
 	# raggi
-	s = _nuova()
+	s = _nuova(32)
 	var pilone := _nemico(s, &"raptor")
 	var m := s.foe.add_ray(s, pilone)
 	var mira := m.angle
@@ -126,6 +153,13 @@ func _prova() -> void:
 	pilone.dead = true
 	s.foe.step_rays(s, 0.02)
 	_regola(s.foe.rays.is_empty(), "abbattuto chi lo carica, il raggio non parte")
+	s = _nuova(23)
+	s.enemies_may_fire = true
+	_nemico(s, &"raptor", 180.0, 90.0)
+	s.foe._ray_wait = 0.0
+	for i in 200:
+		s.foe.step_rays(s, 0.02)
+	_regola(s.foe.rays.is_empty(), "prima del quadro dei raggi nessun nemico comune ne spara")
 	s = _nuova()
 	s.enemies_may_fire = true
 	var piu := 0

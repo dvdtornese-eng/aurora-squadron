@@ -5,65 +5,45 @@ extends RefCounted
 ## I colpi restano gli `Shot` di `Sim.enemy_shots`: qui ognuno riceve un aspetto (`Look`) e a volte un modo di fare (`Trait`), secondo
 ## chi spara. Ogni modo è leale: un colpo svanito non ferisce, una mina lampeggia prima di spaccarsi, un raggio si annuncia con una linea.
 
-## Le righe di `assets/effects/foe_shots.webp`, nello stesso ordine di `strumenti/arte/colpi.py`.
-enum Look { DART, MINE, CRYSTAL, COMET, BALL, SLIME, BOLT, SAW, STINGER, VOID, PLASMA }
+## Le righe di `assets/effects/foe_shots.webp`, nello stesso ordine di `strumenti/arte/colpi.py`. ORB è il puntino rosso.
+enum Look { DART, MINE, CRYSTAL, COMET, BALL, SLIME, BOLT, SAW, STINGER, VOID, PLASMA, ORB }
 ## PHASE svanisce e ricompare; BOOST parte piano e accelera; CURVE piega; SPLIT è una mina che si spacca in tre; WAVE serpeggia.
 enum Trait { PLAIN, PHASE, BOOST, CURVE, SPLIT, WAVE }
 ## Tinte dei raggi.
 enum Tint { RAIDER, MACHINE, ALIEN, MUTANT }
 
-## Chi spara: [aspetto, aspetto di una scarica su tre, come si comporta quella, come si comporta di solito].
-const GUNS: Dictionary[StringName, Array] = {
-	&"hornet": [Look.DART, Look.PLASMA, Trait.PHASE],
-	&"raptor": [Look.BOLT, Look.SAW, Trait.CURVE],
-	&"gunboat": [Look.BALL, Look.MINE, Trait.SPLIT],
-	&"torpedo_boat": [Look.DART, Look.DART, Trait.BOOST],
-	&"destroyer": [Look.BALL, Look.MINE, Trait.SPLIT],
-	&"submarine": [Look.MINE, Look.PLASMA, Trait.PHASE],
-	&"gunship": [Look.BOLT, Look.DART, Trait.BOOST],
-	&"flak": [Look.MINE, Look.COMET, Trait.BOOST, Trait.SPLIT],
-	&"tank": [Look.COMET, Look.BALL, Trait.PLAIN],
-	&"train": [Look.BALL, Look.COMET, Trait.BOOST],
-	&"wasp": [Look.STINGER, Look.PLASMA, Trait.WAVE],
-	&"hornet_mk2": [Look.BOLT, Look.VOID, Trait.PHASE],
-	&"raptor_mk2": [Look.SAW, Look.BOLT, Trait.PLAIN, Trait.CURVE],
-	&"spore": [Look.SLIME, Look.VOID, Trait.PHASE, Trait.WAVE],
-	&"stinger": [Look.STINGER, Look.SLIME, Trait.WAVE, Trait.BOOST],
-	&"serpent": [Look.SLIME, Look.MINE, Trait.SPLIT, Trait.WAVE],
-	&"manta": [Look.VOID, Look.CRYSTAL, Trait.PLAIN, Trait.PHASE],
-	&"crawler": [Look.SAW, Look.SLIME, Trait.WAVE, Trait.CURVE],
-	&"bloom": [Look.SLIME, Look.STINGER, Trait.BOOST],
-	&"maw": [Look.VOID, Look.SLIME, Trait.WAVE, Trait.PHASE],
-	&"drone": [Look.BOLT, Look.PLASMA, Trait.PHASE],
-	&"gyro": [Look.SAW, Look.BOLT, Trait.PLAIN, Trait.CURVE],
-	&"razor": [Look.DART, Look.SAW, Trait.CURVE, Trait.BOOST],
-	&"walker": [Look.COMET, Look.MINE, Trait.SPLIT],
-	&"pylon": [Look.BOLT, Look.CRYSTAL, Trait.BOOST],
-	&"gyro_heavy": [Look.SAW, Look.DART, Trait.BOOST, Trait.CURVE],
-	&"foundry": [Look.SAW, Look.MINE, Trait.SPLIT, Trait.CURVE],
-	&"skimmer": [Look.BOLT, Look.DART, Trait.BOOST],
-	&"wisp": [Look.PLASMA, Look.BOLT, Trait.WAVE, Trait.PHASE],
-	&"saucer": [Look.PLASMA, Look.CRYSTAL, Trait.BOOST, Trait.WAVE],
-	&"strider": [Look.CRYSTAL, Look.VOID, Trait.PHASE, Trait.BOOST],
-	&"obelisk": [Look.CRYSTAL, Look.VOID, Trait.PHASE],
-	&"orbiter": [Look.PLASMA, Look.SAW, Trait.CURVE],
-	&"lance": [Look.CRYSTAL, Look.VOID, Trait.PHASE, Trait.BOOST],
-	&"reaver": [Look.VOID, Look.CRYSTAL, Trait.BOOST, Trait.PHASE],
-	&"sloop": [Look.BALL, Look.COMET, Trait.PLAIN],
-	&"galleon": [Look.BALL, Look.COMET, Trait.BOOST],
-	&"husk": [Look.SLIME, Look.VOID, Trait.PHASE],
+## Ogni forma fa sempre la stessa cosa: chi l'ha incontrata una volta sa che cosa aspettarsi.
+const WAYS: Dictionary[Look, Trait] = {
+	Look.ORB: Trait.PLAIN, Look.COMET: Trait.BOOST, Look.DART: Trait.CURVE, Look.MINE: Trait.SPLIT,
+	Look.SLIME: Trait.WAVE, Look.STINGER: Trait.BOOST, Look.VOID: Trait.PHASE, Look.BALL: Trait.PLAIN,
+	Look.SAW: Trait.CURVE, Look.BOLT: Trait.BOOST, Look.PLASMA: Trait.WAVE, Look.CRYSTAL: Trait.SPLIT,
+}
+## Tutti sparano puntini rossi. Questa è l'altra forma di ognuno, una sola: la usa ogni tanto, da quando la campagna l'ha insegnata (`Ladder`).
+const GUNS: Dictionary[StringName, Look] = {
+	&"hornet": Look.DART, &"raptor": Look.DART, &"wasp": Look.DART, &"gunship": Look.DART,
+	&"tank": Look.COMET, &"train": Look.COMET, &"flak": Look.MINE,
+	&"gunboat": Look.MINE, &"torpedo_boat": Look.MINE, &"destroyer": Look.MINE, &"submarine": Look.MINE,
+	&"spore": Look.SLIME, &"serpent": Look.SLIME, &"crawler": Look.SLIME, &"maw": Look.SLIME,
+	&"stinger": Look.STINGER, &"bloom": Look.STINGER, &"manta": Look.STINGER,
+	&"hornet_mk2": Look.VOID, &"raptor_mk2": Look.VOID, &"sloop": Look.BALL, &"galleon": Look.BALL,
+	&"drone": Look.SAW, &"gyro": Look.SAW, &"gyro_heavy": Look.SAW, &"foundry": Look.SAW,
+	&"razor": Look.BOLT, &"pylon": Look.BOLT, &"skimmer": Look.BOLT, &"walker": Look.COMET,
+	&"wisp": Look.PLASMA, &"saucer": Look.PLASMA, &"orbiter": Look.PLASMA,
+	&"obelisk": Look.CRYSTAL, &"lance": Look.CRYSTAL, &"strider": Look.CRYSTAL, &"reaver": Look.VOID,
+}
+## Gli zombie, fuori dalla campagna, sputano sempre a modo loro: [aspetto, aspetto di una scarica su tre, come si comporta quella, come di solito].
+const UNDEAD: Dictionary[StringName, Array] = {
+	&"husk": [Look.SLIME, Look.VOID, Trait.PHASE, Trait.PLAIN],
 	&"shrieker": [Look.STINGER, Look.VOID, Trait.PHASE, Trait.WAVE],
-	&"bloater": [Look.SLIME, Look.SLIME, Trait.WAVE],
+	&"bloater": [Look.SLIME, Look.SLIME, Trait.WAVE, Trait.PLAIN],
 	&"spitter": [Look.SLIME, Look.STINGER, Trait.BOOST, Trait.WAVE],
 	&"wraith": [Look.VOID, Look.PLASMA, Trait.WAVE, Trait.PHASE],
 }
-## I boss alternano due forme loro, una scarica ciascuna; i loro attacchi speciali restano quelli disegnati per ognuno.
-const BOSS_GUNS: Dictionary[StringName, Array] = {
-	&"flagship": [Look.BALL, Look.DART], &"land_cruiser": [Look.COMET, Look.BALL], &"zeppelin": [Look.MINE, Look.BOLT],
-	&"magnatoll": [Look.COMET, Look.SLIME], &"queen": [Look.STINGER, Look.SLIME], &"drowned_king": [Look.VOID, Look.BALL],
-	&"hammerhead": [Look.BOLT, Look.SAW], &"arachne": [Look.SLIME, Look.SAW], &"overseer": [Look.BOLT, Look.MINE],
-	&"harvester": [Look.SAW, Look.CRYSTAL], &"hive_mind": [Look.CRYSTAL, Look.PLASMA], &"octopus": [Look.VOID, Look.PLASMA],
-	&"kraken": [Look.VOID, Look.SLIME],
+## I boss alternano puntini rossi e la forma loro; gli attacchi speciali restano quelli disegnati per ognuno.
+const BOSS_GUNS: Dictionary[StringName, Look] = {
+	&"flagship": Look.MINE, &"land_cruiser": Look.COMET, &"zeppelin": Look.MINE, &"magnatoll": Look.SLIME, &"queen": Look.STINGER,
+	&"drowned_king": Look.BALL, &"kraken": Look.VOID, &"hammerhead": Look.BOLT, &"arachne": Look.SAW, &"overseer": Look.BOLT,
+	&"harvester": Look.PLASMA, &"hive_mind": Look.CRYSTAL, &"octopus": Look.VOID,
 }
 ## Chi, oltre ai boss, sa sparare un raggio, e di che tinta.
 const RAY_OWNERS: Dictionary[StringName, Tint] = {
@@ -91,8 +71,6 @@ const RAY_WARN := 1.25
 const RAY_LIVE := 0.6
 const RAY_WIDTH := 9.0
 const RAY_SWEEP := 0.3
-## Dal quale quadro i nemici comuni sparano raggi: il primo della campagna è senza.
-const RAY_FROM := 2
 
 
 class Ray extends RefCounted:
@@ -114,10 +92,21 @@ class Ray extends RefCounted:
 
 
 var rays: Array[Ray] = []
+## Che cosa la campagna permette in questo quadro (`Ladder`): le forme dei nemici, quella del boss, una scarica su quante è diversa.
+var _forms: Array[Look] = []
+var _learned: Array[Look] = []
+var _one_in := 1
 var _ray_wait := 4.0
 var _count := 0
 ## Per ogni nemico: istante dell'ultima scarica e quante ne ha fatte.
 var _salvos: Dictionary[int, Vector2] = {}
+
+
+## Da chiamare entrando in un quadro.
+func enter(stage: StageData) -> void:
+	_forms = Ladder.fire(stage)
+	_learned = Ladder.learned(stage)
+	_one_in = Ladder.ONE_IN[Ladder.chapter(stage) - 1]
 
 
 func clear() -> void:
@@ -133,25 +122,31 @@ func sweep(hit: Callable) -> void:
 
 ## Dà aspetto e modo di fare a un colpo appena creato. `shooter` è nullo per i colpi senza un nemico dietro (boss, scoppi).
 func dress(s: Sim, b: Shot, shooter: Enemy) -> void:
-	var gun: Array
-	var first := false
-	if b.boss and s.boss != null and BOSS_GUNS.has(s.boss.type):
-		var pair: Array = BOSS_GUNS[s.boss.type]
-		b.look = pair[int(s.time / 1.6) % 2]
+	b.look = Look.ORB if s.survival == null else Look.SLIME
+	if b.boss and s.boss != null:
+		var own: Look = BOSS_GUNS.get(s.boss.type, Look.ORB)
+		if int(s.time / 1.6) % 2 == 1 and own in _learned:
+			b.look = own
 		return
 	if shooter == null:
-		b.look = Look.SLIME if s.survival != null else Look.MINE
 		return
-	gun = GUNS.get(shooter.id, [Look.DART, Look.PLASMA, Trait.PHASE])
+	var first := false
 	var seen: Vector2 = _salvos.get(shooter.uid, Vector2(-1.0, float(shooter.uid)))
 	if not is_equal_approx(seen.x, s.time):
 		seen = Vector2(s.time, seen.y + 1.0)
 		_salvos[shooter.uid] = seen
 		first = true
-	var odd := int(seen.y) % 3 == 0
-	b.look = gun[1] if odd else gun[0]
-	var way: Trait = gun[2] if odd else (gun[3] if gun.size() > 3 else Trait.PLAIN)
-	_apply(b, way, first, int(seen.y))
+	var salvo := int(seen.y)
+	if UNDEAD.has(shooter.id):
+		var gun := UNDEAD[shooter.id]
+		var odd := salvo % 3 == 0
+		b.look = gun[1] if odd else gun[0]
+		_apply(b, gun[2] if odd else gun[3], first, salvo)
+		return
+	var own: Look = GUNS.get(shooter.id, Look.ORB)
+	if own in _forms and salvo % _one_in == 0:
+		b.look = own
+		_apply(b, WAYS[own], first, salvo)
 
 
 func _apply(b: Shot, way: Trait, first: bool, salvo: int) -> void:
@@ -171,8 +166,6 @@ func _apply(b: Shot, way: Trait, first: bool, salvo: int) -> void:
 				b.r = maxf(b.r, 5.0)
 				b.vx *= 0.8
 				b.vy *= 0.8
-			else:
-				b.look = Look.MINE
 		Trait.WAVE:
 			b.sway = 9.0 if salvo % 2 == 0 else -9.0
 			b.beat = 5.5
@@ -211,11 +204,9 @@ func step_shots(s: Sim, dt: float) -> void:
 	s.enemy_shots.append_array(born)
 
 
-## Quadro a cui si è arrivati, per decidere se i raggi sono già in scena.
-static func _grade(s: Sim) -> int:
-	if s.survival != null:
-		return s.survival.wave + 1
-	return Sorties.number(s.stage.sortie) if s.stage.sortie > 0 else s.stage.number
+## I raggi entrano in scena a un certo quadro; tra gli zombie dalla seconda ondata, cioè da quando `wave` è 1.
+static func _rays_known(s: Sim) -> bool:
+	return s.survival.wave >= 1 if s.survival != null else Ladder.reached(Ladder.RAYS, s.stage)
 
 
 ## I raggi dei nemici comuni: ne parte uno ogni tanto, da chi è in vista e ne è capace.
@@ -239,7 +230,7 @@ func step_rays(s: Sim, dt: float) -> void:
 				Combat.hurt_player(s)
 			if Wingman.flying(s) and m.distance(Vector2(s.mate.x, s.mate.y)) < reach:
 				Wingman.hurt(s)
-	if not s.enemies_may_fire or s.boss != null or s.tutorial != null or _grade(s) < RAY_FROM:
+	if not s.enemies_may_fire or s.boss != null or s.tutorial != null or not _rays_known(s):
 		return
 	_ray_wait -= dt
 	if _ray_wait > 0.0 or rays.size() >= (1 if s.difficulty < 0.65 else 2):
@@ -266,7 +257,7 @@ func add_ray(s: Sim, who: Enemy) -> Ray:
 	m.tint = RAY_OWNERS.get(who.id, Tint.RAIDER)
 	# la mira si fissa adesso: la linea dell'avviso è dove brucerà
 	m.angle = atan2(s.player.y - who.y, s.player.x - who.x)
-	if who.id in SWEEPERS:
+	if who.id in SWEEPERS and Ladder.reached(Ladder.SWEEPS, s.stage):
 		var side := 1.0 if s.player.x < K.W / 2.0 else -1.0
 		m.angle += side * 0.22
 		m.turn = -side * RAY_SWEEP

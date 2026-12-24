@@ -124,10 +124,10 @@ func _show(v: String) -> void:
 			packs.wait([packs.FLIGHT] as Array[StringName], int(_opt.quadro))
 		"sorties", "starred", "short":      # la mappa, un volo vinto e uno perso per poco
 			profile_sorties(root.get_node("Profile"))
-			var goal := Sorties.goal(22)
+			var goal := Sorties.goal(23 if v == "starred" else 22)
 			goal.orders[0].done = goal.orders[0].amount
-			goal.orders[1].done = goal.orders[1].amount - 2
-			run.merge({"sortie": 22, "stage": 2, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "close": true,
+			goal.orders[-1].done = goal.orders[-1].amount
+			run.merge({"sortie": 23 if v == "starred" else 22, "stage": 2, "won": v == "starred", "stars": 2 if v == "starred" else 0, "new_stars": 2, "close": true,
 				"short": "" if v == "starred" else "SHOT DOWN", "marks": [v == "starred", false, true], "hits": 1,
 				"orders": goal.orders.map(func(t: Sorties.Task) -> Dictionary: return {"text": t.result(), "done": t.left() == 0}), "stage_points": 8240, "boss": false}, true)
 			if v == "sorties":

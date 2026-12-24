@@ -76,8 +76,13 @@ func _build_report(goal: Sorties.Plan) -> void:
 	if int(args.get("grade_up", 0)) > 0:      # un grado nuovo apre pezzi in officina
 		_line(c, "Promoted", Garage.GRADE_NAMES[int(args.grade_up) - 1].capitalize())
 	var wings := StringName(args.get("wings", ""))
+	var news: Array[String] = []
 	if wings != &"":
-		var won := label("NEW PLANE: %s" % Campaign.pilot(wings).plane_name, &"InkLabel")
+		news.append("NEW PLANE: %s" % Campaign.pilot(wings).plane_name)
+	if args.won and Ladder.PRIZES.has(args.sortie):
+		news.append("%s: %s" % ["UPGRADE" if Ladder.PRIZES[args.sortie] in Ladder.UPGRADES else "NEW WEAPON", Ladder.prize_name(Ladder.PRIZES[args.sortie])])
+	for words in news:
+		var won := label(words, &"InkLabel")
 		won.add_theme_color_override(&"font_color", Color("a8670f"))
 		won.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, won.text, 800.0, 54))
 		c.add_child(won)

@@ -38,6 +38,25 @@ func _sim(pilot := &"vega") -> Sim:
 	return s
 
 
+## Un quadro della campagna vuoto, con le sue casse.
+func _flight(id: int) -> Sim:
+	var s := Sim.new(Campaign.pilot(&"vega"))
+	s.start_sortie(id)
+	s.script_cues.clear()
+	s.fade = 0.0
+	s.fade_dir = 0
+	s.inv = 999.0
+	return s
+
+
+func _drops(s: Sim) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for it in s.pickups:
+		if Arsenal.weapon_of(it.kind) != &"":
+			out.append(Arsenal.weapon_of(it.kind))
+	return out
+
+
 func _target(s: Sim, x: float, y: float, hp: float) -> Enemy:
 	var e := Enemy.new()
 	e.kind = Enemy.Kind.ROCK      # sta fermo dov'è messo
@@ -79,7 +98,29 @@ func _cards() -> void:
 
 func _crates() -> void:
 	print("Casse")
-	var s := _sim()
+	var bare := _flight(12)
+	_run_for(bare, 90.0)
+	_check(bare.arsenal.is_empty() and _drops(bare).is_empty(), "nei primi quadri niente casse: le armi si vincono")
+	for id: int in Ladder.PRIZES:
+		var next := _flight(Sorties.after(id))
+		var fresh := Ladder.fresh(next.stage)
+		_run_for(next, Arsenal.FIRST_CRATE + 0.2)
+		var first := _drops(next)
+		_check(first.size() == 1 and first[0] in next.arsenal and (fresh == &"" or first[0] == fresh),
+				"dopo «%s» la prima cassa porta %s" % [Sorties.goal(id).name, first])
+	var alone := _flight(211)
+	Arsenal.take(alone, &"rockets")
+	Arsenal.drop_weapon(alone)
+	alone.last_crate = &"rockets"
+	alone.crate_t = 0.1
+	_run_for(alone, 0.3)
+	_check(_drops(alone) == [&"rockets"], "con un'arma sola continua ad arrivare quella")
+	var last := _flight(Sorties.last())
+	Arsenal.take(last, &"wings")
+	_check(Arsenal.wingmen(last).size() == 4 and last.weapon_t > Arsenal.SECONDS * last.pilot.boost_mult, "alla fine quattro gregari, e le armi durano di più")
+	Arsenal.drop_weapon(last)
+
+	var s := _flight(Sorties.last())
 	s.crate_t = Arsenal.FIRST_CRATE
 	_run_for(s, Arsenal.FIRST_CRATE + 0.2)
 	var crates := s.pickups.filter(func(it: Pickup) -> bool: return Arsenal.weapon_of(it.kind) != &"")
@@ -97,7 +138,7 @@ func _weapons() -> void:
 	print("Armi")
 	for id in Arsenal.IDS:
 		var s := _sim()
-		var near := _target(s, s.player.x + (0.0 if id != &"wings" else Arsenal.WING_AT.x), s.player.y - 90.0, 100000.0)
+		var near := _target(s, s.player.x + (0.0 if id != &"wings" else Arsenal.WING_AT[1].x), s.player.y - 90.0, 100000.0)
 		var far := _target(s, near.x, s.player.y - 200.0 if id == &"flame" else s.player.y - (140.0 if id == &"rockets" else 190.0), 100000.0)
 		Arsenal.take(s, id)
 		var foes: Array[Enemy] = [near, far]

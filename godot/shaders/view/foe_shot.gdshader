@@ -5,7 +5,7 @@ render_mode unshaded, blend_premul_alpha, skip_vertex_transform;
 
 uniform sampler2D atlas : filter_linear_mipmap;
 uniform float now = 0.0;
-uniform vec3 glow[11];
+uniform vec3 glow[12];
 varying flat vec4 v_info;   // riga, fotogramma, stato (0 pieno, 1 svanito, 2 torna, 3 si spacca), seme
 varying vec2 v_p;
 
@@ -22,9 +22,9 @@ void fragment() {
 	vec3 tint = glow[row];
 	vec2 cell = v_p * MARGIN + 0.5;
 	float inside = step(abs(cell.x - 0.5), 0.5) * step(abs(cell.y - 0.5), 0.5);
-	vec2 at = (clamp(cell, 0.0, 1.0) + vec2(floor(v_info.y + 0.5), float(row))) / vec2(8.0, 11.0);
+	vec2 at = (clamp(cell, 0.0, 1.0) + vec2(floor(v_info.y + 0.5), float(row))) / vec2(8.0, 12.0);
 	// le derivate vengono dalle coordinate non tagliate: così il mipmap non salta sul bordo
-	vec2 smooth_at = v_p * MARGIN / vec2(8.0, 11.0);
+	vec2 smooth_at = v_p * MARGIN / vec2(8.0, 12.0);
 	vec4 tex = textureGrad(atlas, at, dFdx(smooth_at), dFdy(smooth_at)) * inside;
 	float d = length(v_p) * 2.0;
 	float pulse = 0.8 + 0.2 * sin(now * 13.0 + v_info.w);

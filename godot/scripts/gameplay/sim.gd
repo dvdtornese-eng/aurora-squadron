@@ -247,6 +247,8 @@ var beam_end := -20.0
 ## Secondi alla prossima cassa d'armi, e l'ultima arrivata.
 var crate_t := Arsenal.FIRST_CRATE
 var last_crate: StringName = &""
+## Le armi che possono arrivare in questo quadro (`Ladder`).
+var arsenal: Array[StringName] = []
 ## Il caso delle armi è a parte: non sposta quello dei nemici e dei bonus.
 var arsenal_rng := RandomNumberGenerator.new()
 ## Carica della mossa speciale, da 0 a 1; secondi rimasti e durata di quella in corso.
@@ -476,6 +478,8 @@ func _enter_stage(number: int) -> void:
 	boss_grade = pace + (0.0 if sortie == null else SortieTuning.TRIM.get(sortie.id, 0.0))
 	heat = 1.0 if sortie == null else Pacer.heat(grade)
 	hide = 1.0 if sortie == null else Pacer.hide(grade)
+	arsenal = Arsenal.IDS if survival != null else Ladder.weapons(stage)
+	foe.enter(stage)
 	twist = Twist.new(stage.sortie)
 	filler = Filler.new(stage.sortie)
 	scroll = stage.start
@@ -585,6 +589,7 @@ func _clear_field() -> void:
 	Arsenal.drop_weapon(self)
 	Specials.stop(self)
 	crate_t = Arsenal.FIRST_CRATE
+	last_crate = &""
 	recent_kills.clear()
 
 

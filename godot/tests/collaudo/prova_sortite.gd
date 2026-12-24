@@ -24,6 +24,7 @@ func _vai() -> void:
 	_schede()
 	_crescendo()
 	_passo()
+	_respiro()
 	_bersagli()
 	_vinta()
 	_memoria()
@@ -212,6 +213,23 @@ func _passo() -> void:
 
 
 ## Volando senza sparare si contano i bersagli che arrivano: devono bastare agli ordini, e nessuno deve arrivare prima della sua presentazione.
+## Chi è in difficoltà trova il quadro più facile, mai più duro: sotto il primo grado la pausa fra due colpi spariva e il cielo si riempiva.
+func _respiro() -> void:
+	var rotti := []
+	var fitti := [0]
+	for n in range(1, Sorties.COUNT + 1):
+		var s := Sim.new(Campaign.pilot(&"vega"))
+		s.rng.seed = 5
+		s.pace = Pacer.LEAST
+		s.start_sortie(Sorties.at(n))
+		var guasto := func() -> bool:
+			fitti[0] = maxi(fitti[0], s.enemy_shots.size())
+			return s.time > 0.0 and not (is_finite(s.fire_pause) and s.fire_pause > 0.2) or s.enemy_shots.size() > 200
+		if _fino_a(s, guasto, 30.0) >= 0.0:
+			rotti.append(n)
+	_regola(rotti.is_empty(), "Col passo più dolce chi spara aspetta sempre fra un colpo e l'altro, e in cielo non sono mai più di 200", [fitti[0], rotti])
+
+
 func _bersagli() -> void:
 	for n in range(1, Sorties.COUNT + 1, int(_opt.passo)):
 		var id := Sorties.at(n)

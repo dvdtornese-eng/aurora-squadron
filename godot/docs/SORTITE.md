@@ -23,6 +23,27 @@ apre più dai menu (24/12/2026).
   dall'avvio, e i progressi si salvano lo stesso. Si mette a falso quando Davide dice che il gioco è pubblicabile, insieme alla prima regola di
   `_prova` in `tests/collaudo/prova_sortite.gd`.
 
+## La scala (`scripts/campaign/ladder.gd`)
+Davide, 24/12/2026: «la varietà delle armi avversarie va aggiunta quadro dopo quadro capitolo dopo capitolo altrimenti diventa una zuppa senza
+senso», e le sue armi e i bonus «sono premi per ogni capitolo che arrivano e si sommano a quelli di prima in un crescendo graduale e misurato».
+Tutto sta in una tabella sola, `Ladder`; `n` è il «MISSION n» che si legge.
+
+| Capitolo | I nemici imparano (dal quadro) | Chi gioca vince (finendo il quadro) |
+|---|---|---|
+| Pacific, 1-15 | solo puntini rossi (1), bolidi che accelerano (3), razzetti che curvano (6), mine che si spaccano (8), raggi (13) | THUNDER ROCKETS (5), WINGMEN (15) |
+| Mutation, 16-28 | melma che ondeggia (16), pungiglioni (18), colpi che svaniscono (22), palle di cannone (24) | DRAGON FLAME (23), TESLA COIL (28) |
+| Machines, 29-39 | seghe che curvano (29), saette che accelerano (31), raggi che girano (34) | SOLAR LASER (35), LONGER WEAPONS (39): ogni arma dura un terzo in più |
+| Invasion, 40-50 | plasma che ondeggia (40), cristalli che si spaccano (44) | FOUR WINGMEN (45): i gregari diventano quattro |
+
+- **Il puntino rosso resta la base**, per tutti e fino alla fine: è di forma diversa una scarica su quattro nel primo capitolo, su tre nel secondo e nel
+  terzo, su due nell'ultimo (`ONE_IN`). In un quadro si incontrano al massimo tre o quattro forme oltre al puntino, le più nuove (`AT_ONCE`).
+- **Le casse** prima del quadro 6 non arrivano; poi sono sempre più fitte (`CRATE_EVERY`). Nel quadro dopo un premio la prima cassa è quella nuova.
+- Conta **il posto del quadro**, non i progressi di chi gioca: così col gioco tutto aperto un quadro avanzato ha già i premi che lo precedono.
+- Il premio si legge prima di partire, sulla scheda del quadro, e nel risultato. NON-STOP segue la stessa scala, posto per posto; gli zombie no.
+- Bonus lasciati dai nemici, bombe, missili e mosse speciali ci sono dal primo quadro.
+
+Le regole le controllano `prova_fuoco.gd` e `prova_arsenale.gd`. Spostare un gradino cambia la difficoltà: si rifà il taglio.
+
 ## La difficoltà
 La decide il gioco, in gradi da 1 a 11 (`Pacer`). Tre pezzi che si sommano:
 
@@ -36,8 +57,10 @@ La decide il gioco, in gradi da 1 a 11 (`Pacer`). Tre pezzi che si sommano:
 (`Pacer.read`). A ogni punto della campagna se ne aspetta uno (`Pacer.target`): da 0,88 all'inizio a 0,64 alla fine. È lo stesso metro per il taglio
 e per il passo: voto più alto, il gioco si fa più duro; più basso, più dolce. Mai più di 0,8 gradi in un volo, e dal disegno al massimo 5 gradi in su e 5 in giù.
 Le prime volte impara in fretta, poi si muove piano; chi perde di fila lo stesso quadro trova sollievo in più.
-Campagna intera simulata il 23/12/2026, dopo le armi a tempo e i boss a fasi (6 partite, 50 quadri, giocatore finto): principiante, medio ed esperto vincono
-94, 95 e 95 tentativi su 100, con passo finale -3,5, +3,9 e +4,9. Non è una persona vera: serve a confrontare una taratura con la prossima.
+Campagna intera simulata il 24/12/2026, con la scala di armi e colpi (4 partite, 50 quadri, giocatore finto): principiante, medio ed esperto vincono
+93, 95 e 98 tentativi su 100. Non è una persona vera: serve a confrontare una taratura con la prossima.
+Sotto il primo grado la difficoltà interna si ferma a zero: fino al 24/12 diventava negativa, la pausa fra due colpi non era più un numero e a chi
+perdeva spesso il cielo si riempiva di colpi (lo controlla `prova_sortite`, «col passo più dolce»).
 
 **Che cosa cambia con il grado.** Cadenza dei colpi (`HEAT`), quanto reggono i nemici (`HIDE`), quante riserve entrano a dare man forte (`CROWD`), più
 velocità e andatura come nei capitoli. Contro i boss: vita e furia. Copione, ordini e posto dei nemici non cambiano: chi riprova ritrova il suo quadro.

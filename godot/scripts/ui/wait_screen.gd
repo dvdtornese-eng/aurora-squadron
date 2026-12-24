@@ -12,6 +12,7 @@ const WORDS: Dictionary[StringName, String] = {
 ## Icona, titolo, testo. Ogni frase segue le regole in `scripts/combat`: se cambiano, vanno cambiate anche qui.
 const TIPS: Array = [
 	[&"power", "STACK THE CRATES", "Every power crate adds guns for a while. At power x4 homing rockets join in."],
+	[&"ui_trophy", "WEAPONS ARE PRIZES", "Win certain missions and a new weapon joins the parachute crates. It keeps coming in every mission after that."],
 	[&"ui_star", "KEEP THE COMBO ALIVE", "Hit after hit the multiplier climbs to x4. Two quiet seconds, or one hit taken, and it is gone."],
 	[&"bomb", "BOMBS SAVE LIVES", "A bomb wipes every enemy shot off the screen. Drop it before you are cornered, not after."],
 	[&"shield", "SHIELDS TAKE ONE HIT", "A shield stops a single hit, then it breaks. Use it to reach what the others leave behind."],

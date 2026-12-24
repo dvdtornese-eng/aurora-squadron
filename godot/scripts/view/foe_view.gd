@@ -9,11 +9,11 @@ const STRIDE := 16
 const CAPACITY := 1024
 const RAYS := 4
 ## Grandezza di ogni riga rispetto al raggio del colpo, e fotogrammi al secondo del suo giro.
-const SIZE: Array[float] = [1.2, 1.08, 1.2, 1.22, 1.0, 1.0, 1.1, 1.08, 1.2, 1.05, 1.05]
-const SPEED: Array[float] = [14.0, 9.0, 8.0, 10.0, 8.0, 10.0, 18.0, 20.0, 8.0, 10.0, 12.0]
+const SIZE: Array[float] = [1.2, 1.08, 1.2, 1.22, 1.0, 1.0, 1.1, 1.08, 1.2, 1.05, 1.05, 1.0]
+const SPEED: Array[float] = [14.0, 9.0, 8.0, 10.0, 8.0, 10.0, 18.0, 20.0, 8.0, 10.0, 12.0, 10.0]
 const GLOW: Array[Color] = [Color(1.0, 0.16, 0.3), Color(1.0, 0.12, 0.62), Color(0.55, 0.3, 1.0), Color(1.0, 0.36, 0.06),
 		Color(1.0, 0.22, 0.16), Color(0.36, 0.95, 0.08), Color(0.1, 0.72, 1.0), Color(1.0, 0.14, 0.2), Color(0.55, 0.9, 0.3),
-		Color(0.72, 0.28, 1.0), Color(1.0, 0.14, 0.66)]
+		Color(0.72, 0.28, 1.0), Color(1.0, 0.14, 0.66), Color(1.0, 0.1, 0.14)]
 const DIRECTIONAL: Array[int] = [FoeFire.Look.DART, FoeFire.Look.CRYSTAL, FoeFire.Look.COMET, FoeFire.Look.STINGER]
 ## Per ogni tinta di raggio: colore, e la sfera che si carica.
 const RAY_COLOR: Array[Color] = [Color(1.0, 0.17, 0.24), Color(0.12, 0.74, 1.0), Color(0.72, 0.3, 1.0), Color(0.4, 0.95, 0.12)]
