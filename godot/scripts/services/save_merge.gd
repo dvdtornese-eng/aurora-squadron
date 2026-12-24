@@ -24,7 +24,7 @@ enum Rule {
 ## Ogni campo di `Profile.snapshot()` deve stare qui: `tests/prova_salvataggi.gd` fallisce se ne manca uno.
 const RULES: Dictionary[String, Rule] = {
 	"version": Rule.MOST, "stage_reached": Rule.MOST, "best_score": Rule.MOST, "best_distance": Rule.MOST, "best_combo": Rule.MOST,
-	"stage_best": Rule.MOST_EACH, "mission_best": Rule.MOST_EACH, "sortie_stars": Rule.MOST_EACH, "sortie_best": Rule.MOST_EACH, "upgrades": Rule.MOST_EACH,
+	"stage_best": Rule.MOST_EACH, "mission_best": Rule.MOST_EACH, "sortie_stars": Rule.MOST_EACH, "sortie_best": Rule.MOST_EACH, "duo_stars": Rule.MOST_EACH, "duo_best": Rule.MOST_EACH, "upgrades": Rule.MOST_EACH,
 	"tutorial_done": Rule.EVER, "campaign_won": Rule.EVER,
 	"scenes_seen": Rule.UNION,
 	"runs_played": Rule.SUM, "total_coins": Rule.SUM, "career": Rule.SUM,

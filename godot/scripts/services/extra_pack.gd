@@ -106,7 +106,7 @@ func open_songs(stage: int) -> void:
 
 ## Un pacco che non si aspetta, ma che adesso serve più degli altri.
 func hurry(pack: StringName) -> void:
-	if not has(pack):
+	if _page != null and not has(pack):
 		_page.want(String(pack))
 
 

@@ -170,6 +170,8 @@ var rescue: Rescue
 var survival: Survival
 ## Il quadro della campagna che si sta volando; nullo nei capitoli e nelle ondate.
 var sortie: Sortie
+## Lo stesso quadro, se è una partita per due; altrimenti nullo.
+var duo: Duo
 ## La regola che è cambiata in questo tratto.
 var twist := Twist.new(0)
 ## Tiene vivo il cielo quando il copione tace. Solo nella campagna.
@@ -184,6 +186,8 @@ var from_boss := false
 
 # ---- in campo ----
 var player := Player.new()
+## A chi mira il nemico che sta pensando: il giocatore, e nelle partite per due a volte l'altro.
+var prey := player
 var air: Array[Enemy] = []
 var ground: Array[Enemy] = []
 var trains: Array[Enemy.Train] = []
@@ -372,7 +376,8 @@ func start_survival() -> void:
 ## Un quadro della campagna. Finisce lì, senza punti di ripresa. L'addestramento può aprire il primo.
 func start_sortie(id: int, with_tutorial := false) -> void:
 	playing = true
-	sortie = Sortie.new(id)
+	duo = Duo.new(id) if DuoBook.has(id) else null
+	sortie = duo if duo != null else Sortie.new(id)
 	_enter_stage(Sorties.place_of(id))
 	sortie.watch(self)
 	if with_tutorial:
@@ -482,8 +487,8 @@ func _enter_stage(number: int) -> void:
 	level = stage.level()
 	grade = float(level) if stage.grade == 0.0 else maxf(0.5, stage.grade + pace)
 	boss_grade = pace + (0.0 if sortie == null else SortieTuning.TRIM.get(sortie.id, 0.0))
-	heat = 1.0 if sortie == null else Pacer.heat(grade)
-	hide = 1.0 if sortie == null else Pacer.hide(grade)
+	heat = 1.0 if sortie == null else Pacer.heat(grade) * (Duo.HEAT if duo != null else 1.0)
+	hide = 1.0 if sortie == null else Pacer.hide(grade) * (Duo.HIDE if duo != null else 1.0)
 	arsenal = Arsenal.IDS if survival != null else Ladder.weapons(stage)
 	foe.enter(stage)
 	twist = Twist.new(stage.sortie)
@@ -618,7 +623,10 @@ func step(dt: float) -> void:
 		fire_pause /= heat
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
-		player.move(dt, input_axis, input_target, pilot.speed, field_h)
+		if duo != null:
+			duo.steer(self, dt)
+		if duo == null or not duo.down[Duo.ONE]:
+			player.move(dt, input_axis, input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
 		Wingman.step(self, dt)
 		Arsenal.step(self, dt)
@@ -628,6 +636,8 @@ func step(dt: float) -> void:
 		_run_script()
 		twist.step(self, dt)
 		filler.step(self, dt)
+		if duo != null:
+			duo.tick(self, dt)
 		if boss != null:
 			BossFight.step(self, foe_dt)
 	if mission != null:
@@ -880,9 +890,15 @@ func add_enemy_shot(x: float, y: float, vx: float, vy: float, r := 4.0, from_bos
 	enemy_shots.append(b)
 
 
+## Sceglie a chi mira un nemico (nullo: il boss).
+func look_for_prey(e: Enemy) -> void:
+	if duo != null:
+		prey = duo.prey(self, e)
+
+
 ## Colpo di un nemico verso il giocatore.
 func aimed_shot(e: Enemy, x: float, y: float, v: float, r := 4.0, spread := 0.0) -> void:
-	var a := atan2(player.y - y, player.x - x) + spread
+	var a := atan2(prey.y - y, prey.x - x) + spread
 	add_enemy_shot(x, y, cos(a) * v, sin(a) * v, r)
 	enemy_fired.emit(Vector2(x, y), a, e)
 
@@ -916,15 +932,15 @@ func pop(x: float, y: float, text: String, color := Color.WHITE, size := 13, lif
 
 
 ## Le monete prese di fila fanno una scritta sola, di fianco all'aereo, che somma: una per moneta si ammucchiavano.
-func pop_coins(points: int) -> void:
+func pop_coins(points: int, p := player) -> void:
 	if not pops.has(_purse) or _purse.t > 0.45:
-		pop(player.x, player.y, "", Color("ffd84a"), 12, 0.8)
+		pop(p.x, p.y, "", Color("ffd84a"), 12, 0.8)
 		_purse = pops[-1]
 		_purse_sum = 0
 	_purse_sum += points
 	_purse.text = "+" + K.fmt_int(_purse_sum)
-	_purse.x = clampf(player.x + 34.0, 24.0, K.W - 24.0)
-	_purse.y = player.y - 6.0
+	_purse.x = clampf(p.x + 34.0, 24.0, K.W - 24.0)
+	_purse.y = p.y - 6.0
 	_purse.t = minf(_purse.t, 0.12)      # ogni moneta la tiene accesa
 
 
@@ -947,7 +963,7 @@ func take_defeat() -> bool:
 
 
 func lose() -> void:
-	if survival != null and survival.revive(self):
+	if survival != null and survival.revive(self) or duo != null and duo.fall(self, Duo.ONE):
 		return
 	playing = false
 	player.dead = true
@@ -974,18 +990,25 @@ func special_plane() -> Player:
 
 ## L'aereo in volo più vicino a quel punto: è lui che raccoglie.
 func nearest_plane(at: Vector2) -> Player:
+	if duo != null and duo.down[Duo.ONE]:
+		return mate
 	return plane_of(Wingman.flying(self) and at.distance_squared_to(Vector2(mate.x, mate.y)) < at.distance_squared_to(Vector2(player.x, player.y)))
 
 
 # ================= comandi del giocatore =================
 
 func use_special() -> bool:
-	return Specials.use(self)
+	return not _grounded() and Specials.use(self)
 
 
 func use_bomb() -> bool:
-	return Combat.use_bomb(self)
+	return not _grounded() and Combat.use_bomb(self)
 
 
 func use_missiles() -> bool:
-	return Combat.use_missiles(self)
+	return not _grounded() and Combat.use_missiles(self)
+
+
+## Vero se il primo giocatore è nella bolla, in una partita per due.
+func _grounded() -> bool:
+	return duo != null and duo.down[Duo.ONE]

@@ -31,11 +31,11 @@ func build() -> void:
 	_head = column(2)
 	_head.draw.connect(func() -> void: UiStyle.band(_head, Rect2(Vector2(-60.0, 0.0), _head.size + Vector2(120.0, 0.0)), Color(UiStyle.NAVY, 0.62)))
 	add_child(_head)
-	var over := label("MISSION %d · %s · %s" % [Sorties.number(args.sortie), Campaign.stage(args.stage).place(), Difficulty.of(StringName(args.mode)).title], &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var over := label(_over(), &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	over.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	_head.add_child(over)
 	# Chi ci è andato vicino deve saperlo: è la voglia di riprovare.
-	var title := label("MISSION COMPLETE" if args.won else "SO CLOSE" if args.close else "NOT THIS TIME", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	var title := label(_headline(), &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	title.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, title.text, 860.0, 104))
 	title.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.6))
 	title.add_theme_constant_override(&"shadow_outline_size", 12)
@@ -50,6 +50,42 @@ func build() -> void:
 	Audio.suona(&"ui_carta")
 
 
+func _over() -> String:
+	return "MISSION %d · %s · %s" % [Sorties.number(args.sortie), Campaign.stage(args.stage).place(), Difficulty.of(StringName(args.mode)).title]
+
+
+func _headline() -> String:
+	return "MISSION COMPLETE" if args.won else "SO CLOSE" if args.close else "NOT THIS TIME"
+
+
+func _won_line() -> String:
+	return "MISSION COMPLETE"
+
+
+func _hits_line(goal: Sorties.Plan) -> String:
+	return "%s, %d AT MOST" % ["NO HITS TAKEN" if args.hits == 0 else "1 HIT TAKEN" if args.hits == 1 else "%d HITS TAKEN" % args.hits, goal.hits]
+
+
+func _map_name() -> String:
+	return "MAP"
+
+
+func _next_name() -> String:
+	return "NEXT MISSION"
+
+
+func _is_last() -> bool:
+	return args.sortie == Sorties.last()
+
+
+func _next() -> int:
+	return Sorties.after(args.sortie)
+
+
+func _best_points() -> int:
+	return Profile.sortie_best.get(args.sortie, 0)
+
+
 func _build_report(goal: Sorties.Plan) -> void:
 	_panel = panel(&"PaperPanel")
 	add_child(_panel)
@@ -61,8 +97,8 @@ func _build_report(goal: Sorties.Plan) -> void:
 	told.add_theme_font_size_override(&"font_size", UiStyle.fit(UiStyle.TITLE, told.text, 800.0, 72))
 	c.add_child(told)
 	var orders: Array = args.orders
-	var told_of: Array[String] = ["MISSION COMPLETE" if args.won else goal.main.words(),
-		" · ".join(orders.map(func(o: Dictionary) -> String: return o.text)), "%s, %d AT MOST" % ["NO HITS TAKEN" if args.hits == 0 else "1 HIT TAKEN" if args.hits == 1 else "%d HITS TAKEN" % args.hits, goal.hits]]
+	var told_of: Array[String] = [_won_line() if args.won else goal.main.words(),
+		" · ".join(orders.map(func(o: Dictionary) -> String: return o.text)), _hits_line(goal)]
 	for i in told_of.size():
 		c.add_child(star_line(told_of[i], STAR_ON if args.won and args.marks[i] else STAR_OFF, &"InkSmallLabel", 820.0))
 	var line := ColorRect.new()
@@ -71,10 +107,15 @@ func _build_report(goal: Sorties.Plan) -> void:
 	c.add_child(line)
 	_score = _line(c, "Points", "0")
 	if args.won:
-		_line(c, "Best", K.fmt_int(Profile.sortie_best.get(args.sortie, 0)) + (" · NEW" if args.record else ""))
+		_line(c, "Best", K.fmt_int(_best_points()) + (" · NEW" if args.record else ""))
 	_line(c, "Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())])
 	if int(args.get("grade_up", 0)) > 0:      # un grado nuovo apre pezzi in officina
 		_line(c, "Promoted", Garage.GRADE_NAMES[int(args.grade_up) - 1].capitalize())
+	_add_news(c)
+
+
+## Che cosa si è vinto con questo volo.
+func _add_news(c: VBoxContainer) -> void:
 	var wings := StringName(args.get("wings", ""))
 	var news: Array[String] = []
 	if wings != &"":
@@ -107,14 +148,14 @@ func _build_menu() -> void:
 	add_child(_menu)
 	var again := func() -> void: ui.retry_requested.emit()
 	var to_map := func() -> void: ui.map_requested.emit(args.sortie)
-	var last: bool = args.sortie == Sorties.last()
+	var last := _is_last()
 	if not args.won:
 		_main = UiButton.create("FLY AGAIN", again, true, &"ui_retry", 166)
 	elif last:
-		_main = UiButton.create("MAP", to_map, true, &"", 166)
+		_main = UiButton.create(_map_name(), to_map, true, &"", 166)
 	else:
-		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(Sorties.after(args.sortie)), true, &"", 166)
-		_main.two_lines("NEXT MISSION", Sorties.goal(Sorties.after(args.sortie)).name)
+		_main = UiButton.create("", func() -> void: ui.sortie_requested.emit(_next()), true, &"", 166)
+		_main.two_lines(_next_name(), Sorties.goal(_next()).name)
 	_main.sound = &"ui_avvia"
 	var fly := row(18)
 	fly.add_child(fly_beside(args.sortie, -1, 166))
@@ -126,7 +167,7 @@ func _build_menu() -> void:
 	if args.won:
 		r.add_child(UiButton.create("FLY AGAIN", again))
 	if not (args.won and last):
-		r.add_child(UiButton.create("MAP", to_map))
+		r.add_child(UiButton.create(_map_name(), to_map))
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": args.stage, "sortie": args.sortie}))
 	r.add_child(_shop)
 	if not args.won:

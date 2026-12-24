@@ -2,6 +2,8 @@
 
 Richiesta di Davide del 23/12/2026: un amico usa il proprio telefono come secondo joystick nella stessa partita.
 
+Le dieci partite fatte apposta per due sono in `DUO.md`.
+
 Il pulsante 2P compare solo dove `incontro.php` risponde.
 
 ## Come si gioca

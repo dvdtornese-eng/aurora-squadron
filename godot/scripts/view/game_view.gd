@@ -36,6 +36,8 @@ var twists := TwistLayer.new()
 ## Le mosse speciali e le armi raccolte, sopra i nemici e sotto l'aereo.
 var specials := SpecialsView.new()
 var arsenal := ArsenalView.new()
+## Il gioco delle partite per due.
+var duet := DuoLayer.new()
 @onready var falling: FallingLayer = $Air/Falling
 @onready var items: ItemsLayer = $Air/Items
 @onready var bars: BarsLayer = $Air/Bars
@@ -97,8 +99,9 @@ func _ready() -> void:
 	air_actors.add_sibling(twists)
 	twists.add_sibling(specials)
 	specials.add_sibling(arsenal)
+	arsenal.add_sibling(duet)
 	Vfx.bind(ground, air, camera)
-	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic"]:
+	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic", &"ally"]:
 		_style[id] = Vfx.tracers.style(id)
 	foes.z_index = 2
 	Vfx.tracers.add_sibling(foes)
@@ -172,6 +175,7 @@ func show_menu() -> void:
 	arsenal.sim = null
 	rags.sim = null
 	twists.sim = null
+	duet.bind(null)
 	rags.queue_redraw()
 	_blacken(0.0)
 	sound.menu()
@@ -187,9 +191,6 @@ func _on_run_started() -> void:
 	_clear_actors()
 	sim = Game.sim
 	sim.terrain_factory = _load_scenery
-	var bolt := sim.pilot.bolt_color
-	Vfx.tracers.paint(_style[&"player"], bolt)
-	Vfx.tracers.paint(_style[&"player_heavy"], Color.from_hsv(bolt.h, minf(1.0, bolt.s * 1.2), bolt.v))
 	input.sim = sim
 	input.release()
 	items.sim = sim
@@ -331,14 +332,31 @@ func _on_stage_started(_n: int) -> void:
 	_clear_actors()
 	SpriteLibrary.prepare(stage_sprites(sim.stage, sim.pilot))
 	boss_show.prepare(sim.stage)
+	duet.bind(sim)
+	_paint_guns()
 	_loader = null
 	for layer in living:
 		layer.begin(sim, scenery)
 	player = PlayerView.new().setup(sim, shadows)
-	player.z_index = 1 - air_actors.z_index      # il giocatore si vede sempre, anche dentro al fumo
+	player.z_index = _planes_z()      # il giocatore si vede sempre, anche dentro al fumo
 	air_actors.add_child(player)
 	_weather = &""
 	auto_quality.restart()
+
+
+## Gli aerei dei giocatori stanno sopra al fumo; quando la lanterna è una sola, anche sopra al buio.
+func _planes_z() -> int:
+	return (2 if sim.duo != null and sim.duo.rule is LanternRule else 1) - air_actors.z_index
+
+
+## Ogni pilota ha i suoi traccianti; in due ognuno spara del suo colore.
+func _paint_guns() -> void:
+	var bolt := sim.pilot.bolt_color
+	if sim.duo != null:
+		bolt = Duo.TINTS[Duo.ONE]
+		Vfx.tracers.paint(_style[&"ally"], Duo.TINTS[Duo.TWO])
+	Vfx.tracers.paint(_style[&"player"], bolt)
+	Vfx.tracers.paint(_style[&"player_heavy"], Color.from_hsv(bolt.h, minf(1.0, bolt.s * 1.2), bolt.v))
 
 
 ## Gli aerei nemici e gli attori dei capitoli sono fogli grandi: si tengono solo quelli in scena in questo quadro. Il resto pesa poco.
@@ -349,6 +367,8 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	ids.append_array(ItemsLayer.sprites())
 	if Rescue.of(stage) != null:
 		ids.append_array(CaptiveView.SPRITES)
+	if DuoBook.has(stage.sortie):
+		ids.append_array(DuoLayer.SPRITES)
 	if stage.number == Survival.STAGE:
 		ids.append_array([&"rag", &"rope"] as Array[StringName])      # quello che sventola dietro agli zombie
 	for id in Roster.on_stage(stage):
@@ -520,6 +540,7 @@ func _draw_world(dt: float) -> void:
 	if player != null:
 		specials.update(dt, air_actors.modulate)
 		arsenal.update(dt, air_actors.modulate)
+	duet.update(dt)
 	rags.update()
 	bars.queue_redraw()
 	_draw_shots()
@@ -584,7 +605,10 @@ func _draw_shots() -> void:
 	t.begin()
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
-		t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
+		if sim.duo != null and (b.by == Duo.TWO or b.back):
+			t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), _style[&"ally"] if b.by == Duo.TWO else mine, sim.gun.size, absf(b.from_y - b.y))
+		else:
+			t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), mine, sim.gun.size, sim.player.y - 8.0 - b.y)
 	t.commit(sim.time)
 	foes.update()
 
@@ -766,11 +790,11 @@ func _update_mate(dt: float) -> void:
 		return
 	if mate == null:
 		mate = AircraftView.new().setup(sim.pilot.sprite, shadows)
-		mate.z_index = 1 - air_actors.z_index
+		mate.z_index = _planes_z()
 		air_actors.add_child(mate)
 	var up := Wingman.flying(sim)
-	mate.visible = up
-	mate.shadow.visible = up
+	mate.visible = up or sim.duo != null      # nella bolla si vede ancora
+	mate.shadow.visible = mate.visible
 	mate.place(Vector2(sim.mate.x, sim.mate.y), sim.mate.bank * 0.12, sim.mate.bank * 36.0, dt)
 	var blink := sim.mate_inv > 0.0 and int(sim.mate_inv * 12.0) % 2 == 0
 	mate.sprite.self_modulate = Color(1.0, 0.86, 0.58, 0.45 if blink else 1.0)

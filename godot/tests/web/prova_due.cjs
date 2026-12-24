@@ -48,6 +48,13 @@ server.listen(0, async () => {
 	await chi.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });
 	await chi.waitForSelector('#due-chip', { state: 'visible', timeout: 30000 }).catch(() => {});
 	controlla('nel menu c\'è il pulsante 2P', await chi.isVisible('#due-chip'));
+	// La schermata delle partite per due ha il suo pulsante: quello tondo sparisce, e apre lo stesso riquadro.
+	controlla('si può invitare', await chi.evaluate(() => window.auroraDue.can()));
+	await chi.evaluate(() => window.auroraDue.screen(true, true));
+	controlla('nelle partite per due il pulsante tondo non c\'è', !await chi.isVisible('#due-chip'));
+	await chi.evaluate(() => window.auroraDue.open());
+	controlla('INVITE A FRIEND apre il riquadro', await chi.isVisible('text=Invite a second phone'));
+	await chi.evaluate(() => { document.getElementById('due-card').hidden = true; window.auroraDue.screen(true); });
 	await chi.click('#due-chip');
 	await chi.click('text=Invite a second phone');
 	await chi.waitForFunction(() => document.querySelector('#due-card strong').textContent.length === 4);

@@ -150,7 +150,7 @@ func arrange() -> void:
 	big = minf(big, 1.15)
 	var w := 880.0 * big if wide else minf(940.0, area.size.x - 90.0)
 	if _card != null:
-		write(_brief, Campaign.stage(args.stage).brief, w / big - 100.0)
+		write(_brief, Campaign.stage(args.stage).brief if not DuoBook.has(ui.sortie) else " ".join(DuoBook.row(ui.sortie).how), w / big - 100.0)
 	write(_tip_text, _tip_text.text.replace("\n", " "), w / big - 240.0)
 	var parts := _parts()
 	var h := 28.0 * big * (parts.size() - 1)

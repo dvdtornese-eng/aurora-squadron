@@ -56,7 +56,7 @@ func can_special(b: Boss) -> bool:
 
 ## I bombardieri del ponte passano sul campo: tre colonne di scoppi che corrono verso il basso.
 func special(s: Sim, b: Boss) -> float:
-	var mid := clampf(s.player.x, 70.0, K.W - 70.0)
+	var mid := clampf(s.prey.x, 70.0, K.W - 70.0)
 	var lanes: Array[float] = [mid, mid - 120.0, mid + 120.0]
 	for c in lanes.size():
 		if lanes[c] < 20.0 or lanes[c] > K.W - 20.0:

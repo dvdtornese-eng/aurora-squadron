@@ -71,7 +71,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 func special(s: Sim, b: Boss) -> float:
 	var passes := 1 + mini(b.stage_n, 1)
 	for k in passes:
-		var mid := on_field(s, Vector2(s.player.x, s.player.y))
+		var mid := on_field(s, Vector2(s.prey.x, s.prey.y))
 		var out := (Vector2(K.W / 2.0, s.field_h * 0.62) - mid).angle() if mid.distance_to(Vector2(K.W / 2.0, s.field_h * 0.62)) > 40.0 else PI / 2.0
 		for i in 8:
 			var a := out + i * TAU / 8.0

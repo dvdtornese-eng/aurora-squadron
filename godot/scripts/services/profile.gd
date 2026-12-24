@@ -45,6 +45,9 @@ var survival := NO_SURVIVAL.duplicate()
 ## Quadri della campagna, a parte anche questi: { quadro: stelle da 1 a 3 } e { quadro: punti }. Non scendono mai.
 var sortie_stars: Dictionary[int, int] = {}
 var sortie_best: Dictionary[int, int] = {}
+## Le partite per due (`DuoBook`): a parte, così non contano come missioni della campagna.
+var duo_stars: Dictionary[int, int] = {}
+var duo_best: Dictionary[int, int] = {}
 ## Che cosa ha imparato `Pacer` di chi gioca, per ogni difficoltà scelta.
 var pace: Dictionary[StringName, Dictionary] = {}
 ## Le scene fra i luoghi già viste (`SceneBook`): ognuna parte da sola una volta.
@@ -122,6 +125,8 @@ func _fill(d: Dictionary) -> void:
 	var old_flights := _count(d, "version") < 3
 	sortie_stars = _stars_before_3(d.get("sortie_stars")) if old_flights else _per_sortie(d.get("sortie_stars"), 3)
 	sortie_best = _per_sortie(null if old_flights else d.get("sortie_best"))
+	duo_stars = _per_duet(d.get("duo_stars"), StarRow.MAX)
+	duo_best = _per_duet(d.get("duo_best"))
 	scenes_seen.clear()
 	var seen: Variant = d.get("scenes_seen")
 	if seen is Array:
@@ -131,7 +136,7 @@ func _fill(d: Dictionary) -> void:
 	pace.clear()
 	var learnt: Variant = d.get("pace")
 	if learnt is Dictionary:
-		for id in Difficulty.IDS:
+		for id: StringName in Difficulty.IDS + [DuoBook.TYPE]:
 			if learnt.get(String(id)) is Dictionary:
 				pace[id] = Pacer.clean(learnt[String(id)])
 	garage.clear()
@@ -177,7 +182,7 @@ func snapshot() -> Dictionary:
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
 		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
-		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "pace": pace, "scenes_seen": scenes_seen,
+		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "duo_stars": duo_stars, "duo_best": duo_best, "pace": pace, "scenes_seen": scenes_seen,
 		"career": career, "fleet": "all" if fleet_all else "earned", "garage": garage,
 	}))
 
@@ -346,10 +351,12 @@ func record_survival(run: Dictionary) -> bool:
 
 ## Registra una sortita; `stars` è 0 se è persa. Restituisce quante stelle sono nuove. Della campagna non tocca niente.
 func record_sortie(id: int, stars: int, points: int) -> int:
-	var had: int = sortie_stars.get(id, 0)
+	var won := duo_stars if DuoBook.has(id) else sortie_stars
+	var best := duo_best if DuoBook.has(id) else sortie_best
+	var had: int = won.get(id, 0)
 	if stars > 0:
-		sortie_stars[id] = maxi(had, stars)
-		sortie_best[id] = maxi(sortie_best.get(id, 0), points)
+		won[id] = maxi(had, stars)
+		best[id] = maxi(best.get(id, 0), points)
 	save()
 	return maxi(0, stars - had)
 
@@ -360,20 +367,22 @@ func see_scene(scene: StringName) -> void:
 		save()
 
 
-## Di quanti gradi spostare la campagna per chi gioca, alla difficoltà scelta.
-func pace_offset() -> float:
-	return pace.get(difficulty, {}).get("offset", 0.0)
+## Di quanti gradi spostare la campagna per chi gioca, alla difficoltà scelta. Le partite per due hanno il loro passo: si vola in un altro modo.
+func pace_offset(key := difficulty) -> float:
+	return pace.get(key, {}).get("offset", 0.0)
 
 
 ## Un quadro è finito: il gioco impara da com'è andato. Il salvataggio lo fa chi chiama, insieme alle stelle.
-func learn_pace(n: int, won: bool, grade_got: float) -> void:
-	pace[difficulty] = Pacer.learn(pace.get(difficulty, {}), n, won, grade_got)
+func learn_pace(n: int, won: bool, grade_got: float, key := difficulty) -> void:
+	pace[key] = Pacer.learn(pace.get(key, {}), n, won, grade_got)
 
 
 ## La prima è sempre aperta, ogni altra si apre vincendo quella prima sulla mappa. Una già vinta non si richiude mai.
 func sortie_open(id: int) -> bool:
 	if everything_open:
 		return true
+	if DuoBook.has(id):
+		return id == DuoBook.FIRST or duo_stars.has(id - 1) or duo_stars.has(id)
 	var prior := Sorties.before(id)
 	return prior == 0 or sortie_stars.get(prior, 0) > 0 or sortie_stars.get(id, 0) > 0
 
@@ -388,6 +397,18 @@ func next_sortie() -> int:
 
 func sortie_total() -> int:
 	return sortie_stars.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+
+
+## La prima partita per due ancora da vincere; finite tutte, la prima.
+func next_duo() -> int:
+	for id in DuoBook.ids():
+		if not duo_stars.has(id):
+			return id
+	return DuoBook.FIRST
+
+
+func duo_total() -> int:
+	return duo_stars.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
 ## Quanti quadri diversi della campagna sono stati vinti: apre gli aerei e l'officina (docs/SPECIFICA.md, «Il contratto»).
@@ -513,6 +534,16 @@ static func _per_sortie(from: Variant, most := 1 << 40) -> Dictionary[int, int]:
 		for k: String in from:
 			if Sorties.has(int(k)) and _count(from, k) > 0:
 				out[int(k)] = mini(_count(from, k), most)
+	return out
+
+
+## Lo stesso per le partite per due.
+static func _per_duet(from: Variant, most := 1 << 40) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	if from is Dictionary:
+		for id in DuoBook.ids():
+			if _count(from, str(id)) > 0:
+				out[id] = mini(_count(from, str(id)), most)
 	return out
 
 

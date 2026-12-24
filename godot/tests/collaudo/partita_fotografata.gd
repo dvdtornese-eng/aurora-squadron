@@ -2,14 +2,15 @@ extends SceneTree
 ## Gioca un quadro intero nella scena vera, boss e passaggio al quadro dopo compresi, e lo fotografa: ogni tanti secondi e a ogni fatto importante.
 ## xvfb-run -a godot --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/collaudo/partita_fotografata.gd -- quadro=3 cartella=/tmp/foto
 ##   pilota=vega livello=esperto ogni=8 misura=1080x1920 seme=7 mortale=0 da=0.0 arma=0 dopo=6 (secondi del quadro dopo) max=900
-## quadro=20 sono le ondate: ondata=5 comincia dalla quinta. sortita=4 vola quella sortita, fino al suo risultato.
+## quadro=20 sono le ondate: ondata=5 comincia dalla quinta. sortita=4 vola quella sortita, fino al suo risultato; sortita=901 una partita per due, col computer sul secondo aereo (insieme=1: su tutti e due).
 ## Stampa una riga «FATTO <secondi> <avanzamento> …» per ogni cosa che succede. Il disegno si accende solo attorno alle foto.
 
 const Umano := preload("res://tests/collaudo/pilota_umano.gd")
 const PRIMA := 0.6
 
 var _opt := {"quadro": "1", "pilota": "vega", "livello": "esperto", "ogni": "8", "misura": "1080x1920", "seme": "7", "mortale": "0",
-	"da": "0", "arma": "0", "dopo": "6", "max": "900", "ondata": "1", "sortita": "0", "cartella": "/tmp/foto"}
+	"da": "0", "arma": "0", "dopo": "6", "max": "900", "ondata": "1", "sortita": "0", "cartella": "/tmp/foto", "insieme": "0"}
+var _uno: Copilot
 var _u: RefCounted
 var _t := 0.0
 var _prossima := 0.0
@@ -18,6 +19,7 @@ var _n := 0
 var _avviato := false
 var _fine := INF
 var _s: Sim
+var _visti: Dictionary[StringName, float] = {}
 
 
 func _initialize() -> void:
@@ -76,6 +78,12 @@ func _avvia() -> void:
 		if n != int(_opt.quadro):
 			_fine = _t + float(_opt.dopo))
 	_s.finished.connect(func(vinto: bool) -> void: _fatto("fine vinto=%s" % vinto, 2.0); _fine = _t + 3.0)
+	if _s.duo != null:
+		_s.duo.fell.connect(func(chi: int) -> void: _fatto("bolla %d" % chi, 0.8))
+		_s.duo.happened.connect(func(cosa: StringName, _at: Vector2) -> void:
+			if _t - _visti.get(cosa, -20.0) > 20.0:      # di ogni momento una foto ogni tanto
+				_visti[cosa] = _t
+				_fatto("due-%s" % cosa, 0.25))
 	if _s.survival != null:
 		_s.survival.wave = int(_opt.ondata) - 1
 		_s.survival.wave_started.connect(func(n: int) -> void: _fatto("ondata %d" % n, 4.0))
@@ -96,7 +104,11 @@ func _process(delta: float) -> bool:
 	if int(_opt.arma) > 0:
 		_s.boost = int(_opt.arma) - 1
 		_s.boost_t = 10.0
-	if _s.playing:
+	if _s.playing and _opt.insieme == "1" and _s.duo != null:      # tutti e due col copilota, che fa il gioco della partita
+		if _uno == null:
+			_uno = Copilot.new(Duo.ONE, int(_opt.seme))
+		_s.input_target = _s.duo.at(_s, Duo.ONE) + _uno.steer(_s, _s.duo, delta) * 40.0
+	elif _s.playing:
 		_u.muovi(_s, delta)
 	if _t >= _prossima - PRIMA and _foto.all(func(f: Array) -> bool: return f[1] != "ogni"):
 		_foto.append([maxf(_prossima, _t), "ogni"])

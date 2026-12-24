@@ -95,7 +95,8 @@ func _run() -> void:
 ## I voli della campagna lunga nei posti di un capitolo, o in uno solo: la strada, e poi il boss se c'è.
 func _flights(chapter: int, place := 0) -> void:
 	var sorties: GDScript = load("res://scripts/sorties/sorties.gd")
-	for id: int in sorties.ORDER:
+	var duets: GDScript = load("res://scripts/duo/duo_book.gd")
+	for id: int in sorties.ORDER + duets.ids():
 		if sorties.chapter_of(id) != chapter or (place > 0 and sorties.place_of(id) != place) or (place == 0 and sorties.place_of(id) == 1):
 			continue
 		print("volo ", id)
@@ -120,6 +121,9 @@ func _flights(chapter: int, place := 0) -> void:
 func _menus(ui: Node) -> void:
 	_open("menu")
 	_open("saga")
+	ui.open(&"duo")      # senza il pacco del volo la scenetta non c'è ancora, e la scelta si apre lo stesso
+	await process_frame
+	ui.back()
 	for side: String in ["v", "h"]:
 		if not ResourceLoader.exists("res://assets/ui/art/chapter_1_%s.webp" % side):
 			printerr("ERROR: la campagna si apre senza l'illustrazione del capitolo 1")

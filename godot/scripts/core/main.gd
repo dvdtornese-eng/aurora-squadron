@@ -24,7 +24,7 @@ func _ready() -> void:
 	add_child(ui)
 	ui.play_requested.connect(func(stage: int, pilot: StringName) -> void: Profile.select_pilot(pilot); _launch(stage, Game.start.bind(stage)))
 	ui.sortie_requested.connect(_launch_sortie)
-	ui.map_requested.connect(func(id: int) -> void: Game.to_menu(); ui.open(&"sorties", {"sortie": id}))
+	ui.map_requested.connect(func(id: int) -> void: Game.to_menu(); ui.open_map(id))
 	ui.training_requested.connect(func() -> void: _launch(Sorties.place_of(Sorties.first()), Game.start_training, Sorties.first()))
 	ui.tutorial_skipped.connect(Game.skip_tutorial)
 	ui.retry_requested.connect(func() -> void: _launch(Game.sim.stage.number, Game.retry_stage, Game.sim.stage.sortie))

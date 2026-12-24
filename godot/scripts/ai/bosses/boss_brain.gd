@@ -84,7 +84,7 @@ static func bomb_row(s: Sim, b: Boss, y: float, from: Vector2, lane: int, delay:
 
 ## La corsia più vicina al giocatore, spostata di un posto: bisogna muoversi, ma ci si arriva.
 static func near_lane(s: Sim, turn: int) -> int:
-	var here := int(clampf((s.player.x - 30.0) / 60.0, 0.0, 4.0))
+	var here := int(clampf((s.prey.x - 30.0) / 60.0, 0.0, 4.0))
 	var lane := here + (1 if turn % 2 == 0 else -2)
 	return clampi(lane, 0, 4) if clampi(lane, 0, 4) != here else clampi(here - 2 if here > 2 else here + 2, 0, 4)
 
@@ -98,14 +98,14 @@ static func gap_near(s: Sim, x: float, far: float) -> float:
 ## Anelli uno dietro l'altro da un centro: il primo varco è poco di fianco al giocatore, poi gira di `turn` a ogni anello.
 static func rings(s: Sim, b: Boss, center: Vector2, n: int, speed: float, every: float, turn: float, half: float) -> void:
 	var a := aim(s, center.x, center.y)
-	var side := 1.0 if s.player.x < K.W / 2.0 else -1.0
+	var side := 1.0 if s.prey.x < K.W / 2.0 else -1.0
 	for i in n:
 		b.add_ring(center, 30.0, speed * b.shot_speed, a - side * (0.22 + turn * i), half, i * every, 0.9)
 
 
 ## Un anello che si stringe sul giocatore: si esce dal varco.
 static func closing_ring(s: Sim, b: Boss, delay: float, speed: float) -> void:
-	var at := on_field(s, Vector2(s.player.x, s.player.y))
+	var at := on_field(s, Vector2(s.prey.x, s.prey.y))
 	var out := (Vector2(K.W / 2.0, s.field_h * 0.62) - at).angle() if at.distance_to(Vector2(K.W / 2.0, s.field_h * 0.62)) > 40.0 else PI / 2.0
 	b.add_ring(at, 210.0, -speed * b.shot_speed, out + (s.rng.randf() - 0.5) * 0.9, 0.55, delay, 1.0)
 
@@ -128,12 +128,12 @@ static func ready(cooldowns: Dictionary[StringName, float], key: StringName, eve
 
 ## Raggio che parte di fianco al giocatore e lo rincorre piano. Lo spinge sempre verso la metà larga del campo: mai contro il bordo.
 static func chase_beam(s: Sim, b: Boss, at: Vector2, width: float, live: float) -> void:
-	var side := 1.0 if s.player.x > K.W / 2.0 else -1.0
+	var side := 1.0 if s.prey.x > K.W / 2.0 else -1.0
 	b.add_beam(at, aim(s, b.x + at.x, b.y + at.y) - side * 0.34, width, 1.0, live, side * 0.3)
 
 
 static func aim(s: Sim, x: float, y: float) -> float:
-	return atan2(s.player.y - y, s.player.x - x)
+	return atan2(s.prey.y - y, s.prey.x - x)
 
 
 static func bullet(s: Sim, x: float, y: float, a: float, speed: float, r := 5.0) -> void:
@@ -185,7 +185,7 @@ static func reach(s: Sim, b: Boss, p: Boss.Part, rest: Vector2, may: bool, far: 
 		if may and s.playing:
 			p.strike = 0.0
 			var root := Vector2(b.x, b.y) + p.root
-			p.to = root + (Vector2(s.player.x, s.player.y) - root).limit_length(far)
+			p.to = root + (Vector2(s.prey.x, s.prey.y) - root).limit_length(far)
 	else:
 		p.strike += dt
 		if p.strike < WINDUP:

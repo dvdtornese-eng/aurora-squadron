@@ -76,7 +76,7 @@ static func _drop(s: Sim) -> void:
 
 
 static func flying(s: Sim) -> bool:
-	return s.mate != null and not s.mate.dead
+	return s.mate != null and not s.mate.dead and not (s.duo != null and s.duo.down[Duo.TWO])
 
 
 ## Un quadro nuovo: di nuovo al suo posto, con tutte le vite.
@@ -86,7 +86,7 @@ static func new_stage(s: Sim) -> void:
 
 
 static func step(s: Sim, dt: float) -> void:
-	if s.mate == null:
+	if s.mate == null or s.duo != null and s.duo.down[Duo.TWO]:
 		return
 	if s.mate.dead:
 		s.mate_back_t -= dt
@@ -97,10 +97,16 @@ static func step(s: Sim, dt: float) -> void:
 	s.mate_shield = maxf(0.0, s.mate_shield - dt)
 	s.mate.move(dt, Vector2.ZERO, s.mate_goal, s.pilot.speed, s.field_h)
 	s.mate_gun_cd -= dt
+	var share := DAMAGE if s.duo == null else s.duo.guns(Duo.TWO)
+	if share <= 0.0:
+		s.mate_gun_cd = maxf(s.mate_gun_cd, 0.0)
+		return
 	if s.mate_gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR and not Arsenal.replaces_gun(s, true):
 		var gun := s.gun_level()
 		s.mate_gun_cd = maxf(s.mate_gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / s.pilot.fire_rate
-		s.player_shots.append_array(s.gun.burst(s.mate.x, s.mate.y - 20.0, gun, s.pilot.damage * DAMAGE))
+		for b in s.gun.burst(s.mate.x, s.mate.y - 20.0, gun, s.pilot.damage * share):
+			b.by = 1
+			s.player_shots.append(b)
 		s.mate_fired.emit()
 
 
@@ -119,7 +125,11 @@ static func hurt(s: Sim) -> void:
 		return
 	s.mate_lives -= 1
 	s.mate_inv = 2.2
-	if s.mate_lives <= 0:
+	if s.duo != null and s.mate_lives <= 0:      # nelle partite per due resta in campo, nella bolla
+		_drop(s)
+		if not s.duo.fall(s, Duo.TWO):
+			s.lose()
+	elif s.mate_lives <= 0:
 		s.mate.dead = true
 		_drop(s)
 		s.mate_back_t = BACK_AFTER

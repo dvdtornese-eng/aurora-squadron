@@ -13,6 +13,7 @@ const BOMB_RANGE := 78.0
 static func step(s: Sim, dt: float) -> void:
 	for e in s.air:
 		s.shooter = e
+		s.look_for_prey(e)
 		if e.kind == Kind.TENTACLE:      # si muove e colpisce da sé: il suo contatto è tutto il braccio
 			TentacleAI.step(s, e, dt)
 			continue
@@ -43,7 +44,7 @@ static func step(s: Sim, dt: float) -> void:
 				s.enemy_destroyed.emit(e)
 			Combat.hurt_player(s)
 		if s.mate != null and s.playing and not e.dead and not e.under and Wingman.touched(s, Vector2(e.x, e.y), e.r + s.pilot.hit_radius + 3.0):
-			if e.kind != Kind.BOMBER and e.kind != Kind.HELI:
+			if e.kind != Kind.BOMBER and e.kind != Kind.HELI and not e.ace:
 				e.dead = true
 				s.enemy_destroyed.emit(e)
 			Wingman.hurt(s)
@@ -114,9 +115,9 @@ static func _ace(s: Sim, e: Enemy, dt: float) -> void:
 	e.t += dt
 	var leaving := e.t > e.stay
 	e.stance_t -= dt
-	if absf(e.x - s.player.x) < 26.0 and e.stance_t <= 0.0 and e.y > 40.0:
+	if absf(e.x - s.prey.x) < 26.0 and e.stance_t <= 0.0 and e.y > 40.0:
 		e.stance_t = 1.5
-		e.stance = -1 if e.x > K.W - 90.0 or e.x > s.player.x and e.x > 90.0 and fmod(e.t, 2.0) < 1.0 else 1
+		e.stance = -1 if e.x > K.W - 90.0 or e.x > s.prey.x and e.x > 90.0 and fmod(e.t, 2.0) < 1.0 else 1
 	var dodge := e.stance * 170.0 if e.stance_t > 1.0 else 0.0
 	var want_x := cos(e.t * 0.9 + e.phase) * 125.0 + (K.W / 2.0 - e.x) * 0.5 + dodge
 	var want_y := -150.0 if leaving else (e.target_y + sin(e.t * 0.7 + e.phase) * 55.0 - e.y) * 1.4

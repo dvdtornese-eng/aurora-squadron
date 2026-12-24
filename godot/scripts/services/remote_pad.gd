@@ -44,9 +44,15 @@ func feed(sim: Sim) -> void:
 	var now := _read()
 	if now.size() < FIELDS:
 		_last.clear()
-		if sim.mate != null:
+		if sim.duo != null:      # nelle partite per due il posto di chi manca lo prende il computer
+			sim.duo.auto = true
+		elif sim.mate != null:
 			Wingman.leave(sim)
 		return
+	if sim.duo != null and sim.duo.auto:
+		sim.duo.auto = false
+		sim.mate_goal = Vector2.INF
+		_last.clear()
 	if sim.mate == null:
 		Wingman.join(sim)
 		_last.clear()      # quello che il dito ha fatto prima di entrare non conta

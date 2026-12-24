@@ -29,7 +29,7 @@ static func step(s: Sim, e: Enemy, dt: float) -> void:
 			return
 		e.stance += 1
 		if e.stance == State.RISE:      # il bersaglio si fissa qui: resta un secondo per spostarsi
-			e.to = e.root + (Vector2(s.player.x, s.player.y) - e.root).limit_length(REACH)
+			e.to = e.root + (Vector2(s.prey.x, s.prey.y) - e.root).limit_length(REACH)
 			e.phase = 1.0 if e.to.x >= e.root.x else -1.0
 	e.under = e.stance == State.WARN or (e.stance == State.SINK and e.stance_t > TIMES[State.SINK] * 0.5)
 	shape(e)
