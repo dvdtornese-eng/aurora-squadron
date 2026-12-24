@@ -152,7 +152,6 @@
 			send();
 			key.classList.add('hit');
 			setTimeout(() => key.classList.remove('hit'), 120);
-			if (navigator.vibrate) navigator.vibrate(20);
 		});
 	}
 	document.addEventListener('contextmenu', (event) => event.preventDefault());
