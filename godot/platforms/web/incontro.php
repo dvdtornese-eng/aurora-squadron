@@ -22,15 +22,14 @@ function esci(int $stato, array $dati): never
 if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 header('Content-Type: application/json; charset=utf-8');
 
-// Dal link pubblico non si apre niente: un visitatore senza accesso non scrive sul sito.
-if (defined('TORNIL_APP_PUBBLICA')) esci(403, ['errore' => 'accesso']);
-
 // L'intestazione propria la può mandare solo una pagina di questo sito.
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_SERVER['HTTP_X_AURORA_DUE'] ?? '') !== '1') esci(400, ['errore' => 'richiesta']);
 $grezzo = (string) file_get_contents('php://input', false, null, 0, 20001);
 $chiesta = strlen($grezzo) <= 20000 ? json_decode($grezzo, true) : null;
 if (!is_array($chiesta)) esci(400, ['errore' => 'richiesta']);
 $azione = $chiesta['do'] ?? '';
+// Dal link pubblico si entra soltanto nella stanza di un altro, col suo codice: aprirla e rispondere restano a chi ha l'accesso.
+if (defined('TORNIL_APP_PUBBLICA') && $azione !== 'offer' && $azione !== 'read') esci(403, ['errore' => 'accesso']);
 $cartella = cartella_dati('aurora-due');
 
 if ($azione === 'open') {

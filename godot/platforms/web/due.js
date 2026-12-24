@@ -10,8 +10,9 @@
 	let at = -1e9;
 	const fresh = () => performance.now() - at < 1500;
 	const api = window.auroraDue = { read: () => (fresh() ? stick : ''), screen: () => {} };
-	// Dal link pubblico, o dove il browser non ha il collegamento diretto, il pulsante non compare.
-	if (!('RTCPeerConnection' in window) || location.pathname.startsWith('/p/')) return;
+	// Dove il browser non ha il collegamento diretto il pulsante non compare. Dal link pubblico si può solo fare da joystick.
+	if (!('RTCPeerConnection' in window)) return;
+	const guest = location.pathname.startsWith('/p/');
 
 	const add = (parent, tag, text) => {
 		const el = parent.appendChild(document.createElement(tag));
@@ -33,6 +34,7 @@
 	join.href = 'joy.html';
 	const close = add(card, 'button', 'Close');
 	how.hidden = code.hidden = status.hidden = true;
+	invite.hidden = guest; // una stanza la apre solo chi è entrato nel sito
 
 	chip.addEventListener('click', () => { card.hidden = !card.hidden; });
 	close.addEventListener('click', () => { card.hidden = true; });
