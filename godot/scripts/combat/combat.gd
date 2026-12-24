@@ -147,17 +147,21 @@ static func fire_guns(s: Sim, dt: float) -> void:
 				s.missiles.append(Missile.new(p.x + side * (10.0 + (i >> 1) * 6.0), p.y + 2.0, side * 120.0, -60.0, 150.0, true))
 
 
-static func use_bomb(s: Sim) -> bool:
+static func use_bomb(s: Sim, by_mate := false) -> bool:
 	if not s.playing or s.bomb_t > 0.0:
 		return false
 	if s.bombs <= 0:
 		s.weapon_empty.emit()
 		return false
 	s.bombs -= 1
-	s.inv = maxf(s.inv, 1.4)
+	if by_mate:
+		s.mate_inv = maxf(s.mate_inv, 1.4)
+	else:
+		s.inv = maxf(s.inv, 1.4)
 	s.echo_left = s.pilot.bomb_waves - 1
 	s.echo_t = ECHO_AFTER
-	blast(s, Vector2(s.player.x, s.player.y - 30.0), 1.0)
+	var p := s.plane_of(by_mate)
+	blast(s, Vector2(p.x, p.y - 30.0), 1.0)
 	s.say("BOMB!", 0.6)
 	return true
 
@@ -190,13 +194,14 @@ static func blast(s: Sim, at: Vector2, force: float) -> void:
 	BossFight.bomb(s, force)
 
 
-static func use_missiles(s: Sim) -> bool:
+static func use_missiles(s: Sim, by_mate := false) -> bool:
 	if not s.playing or s.salvo_left > 0:
 		return false
 	if s.missile_stock <= 0:
 		s.weapon_empty.emit()
 		return false
 	s.missile_stock -= 1
+	s.salvo_by_mate = by_mate
 	s.salvo_left = s.pilot.salvo
 	s.salvo_t = 0.0
 	s.missiles_launched.emit()
@@ -240,7 +245,8 @@ static func step_missiles(s: Sim, dt: float) -> void:
 			s.salvo_t = maxf(s.salvo_t, -dt) + 0.05
 			s.salvo_left -= 1
 			var side := -1.0 if s.salvo_left % 2 == 1 else 1.0
-			s.missiles.append(Missile.new(s.player.x + side * 14.0, s.player.y, side * 160.0, -40.0, 160.0))
+			var p := s.plane_of(s.salvo_by_mate)
+			s.missiles.append(Missile.new(p.x + side * 14.0, p.y, side * 160.0, -40.0, 160.0))
 	var kept := 0
 	for m in s.missiles:
 		_step_missile(s, m, dt)
@@ -444,15 +450,17 @@ static func step_coins(s: Sim, dt: float) -> void:
 		c.vy += (c.fall - c.vy) * (1.0 - exp(-dt * 1.5))
 		c.x += c.vx * dt
 		c.y += c.vy * dt
-		var to := Vector2(s.player.x - c.x, s.player.y - c.y)
+		var p := s.nearest_plane(Vector2(c.x, c.y))
+		var to := Vector2(p.x - c.x, p.y - c.y)
 		var d := maxf(to.length(), 0.001)
 		if s.playing and c.t > 0.35 and d < 75.0:
 			c.x += to.x / d * 320.0 * dt
 			c.y += to.y / d * 320.0 * dt
 		if s.playing and d < 16.0:
 			c.taken = true
-			s.coin_count += 1
-			s.pop_coins(s.add_points(10.0 * s.level * s.multiplier))
+			var n := 1 if s.duo == null else s.duo.coin(Duo.TWO if p == s.mate else Duo.ONE)
+			s.coin_count += n
+			s.pop_coins(s.add_points(10.0 * s.level * s.multiplier * n), p)
 			s.coin_picked.emit(Vector2(c.x, c.y))
 		if not c.taken and c.t < c.life and c.y < s.field_h + 20.0:
 			s.coins[kept] = c
@@ -467,7 +475,8 @@ static func step_pickups(s: Sim, dt: float) -> void:
 	var kept := 0
 	for it in s.pickups:
 		it.t += dt
-		var to := Vector2(s.player.x - it.x, s.player.y - it.y)
+		var p := s.nearest_plane(Vector2(it.x, it.y))
+		var to := Vector2(p.x - it.x, p.y - it.y)
 		var d := maxf(to.length(), 0.001)
 		if it.supply:
 			it.y += it.fall * dt
@@ -496,17 +505,17 @@ static func step_pickups(s: Sim, dt: float) -> void:
 			it.y += to.y / d * pull * dt
 		if s.playing and d < (32.0 if crate else 20.0):
 			it.taken = true
-			_take(s, it)
+			_take(s, it, p == s.mate)
 		if not it.taken and it.y < s.field_h + 20.0 and (it.supply or it.t < 14.0):
 			s.pickups[kept] = it
 			kept += 1
 	s.pickups.resize(kept)
 
 
-static func _take(s: Sim, it: Pickup) -> void:
+static func _take(s: Sim, it: Pickup, by_mate := false) -> void:
 	var found := Arsenal.weapon_of(it.kind)
 	if found != &"":
-		Arsenal.take(s, found)
+		Arsenal.take(s, found, by_mate)
 		s.pop(it.x, it.y, Arsenal.NAMES[found] + "!", Arsenal.COLORS[found], 17, 1.3)
 		s.pickup_taken.emit(it)
 		return
@@ -516,10 +525,17 @@ static func _take(s: Sim, it: Pickup) -> void:
 	var text := ""
 	match it.kind:
 		&"med":
-			s.lives = mini(s.max_lives, s.lives + 1)
+			# La vita va a chi la prende; se le ha già tutte passa al primo.
+			if by_mate and s.mate_lives < Wingman.LIVES:
+				s.mate_lives += 1
+			else:
+				s.lives = mini(s.max_lives, s.lives + 1)
 			text = "+1 LIFE"
 		&"shield":
-			s.shield = s.shield_time
+			if by_mate:
+				s.mate_shield = s.shield_time
+			else:
+				s.shield = s.shield_time
 			text = "SHIELD %ds" % roundi(s.shield_time)
 		&"bomb":
 			s.bombs = mini(s.pilot.max_bombs, s.bombs + 1)

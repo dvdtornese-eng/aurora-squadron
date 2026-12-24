@@ -86,7 +86,7 @@ func anyone_down() -> bool:
 ## Prima che gli aerei si muovano: guida il copilota e porta le bolle verso il compagno.
 func steer(s: Sim, dt: float) -> void:
 	if auto:
-		s.mate_axis = copilot.steer(s, self, dt)
+		s.mate_goal = at(s, TWO) + copilot.steer(s, self, dt) * Player.STICK_SPEED * s.pilot.speed * dt
 	else:
 		friend = true
 	for who in 2:
@@ -99,6 +99,8 @@ func steer(s: Sim, dt: float) -> void:
 		p.y = clampf(p.y + to.y * dt + sin(down_t[who] * 2.0) * 6.0 * dt, 150.0, s.field_h - 60.0)
 		p.bank = sin(down_t[who] * 1.7) * 0.5
 		_shelter(s, who)
+	if down[TWO]:
+		s.mate_goal = Vector2.INF
 
 
 ## Dopo che si sono mossi e hanno sparato.

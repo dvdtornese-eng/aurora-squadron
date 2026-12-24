@@ -210,7 +210,13 @@ var director := Director.new()
 var mate: Player
 ## Vero se in questo volo c'è stato un secondo giocatore: il volo non va in classifica.
 var had_mate := false
-var mate_axis := Vector2.ZERO
+## Dove il dito del secondo giocatore sta portando il suo aereo; INF se non l'ha ancora mosso.
+var mate_goal := Vector2.INF
+var mate_shield := 0.0
+## Vero se l'arma raccolta, la mossa speciale o la salva di missili in corso sono del secondo aereo.
+var weapon_by_mate := false
+var special_by_mate := false
+var salvo_by_mate := false
 var mate_lives := 0
 ## Secondi di invulnerabilità rimasti, e fra quanto rientra chi è caduto.
 var mate_inv := 0.0
@@ -926,15 +932,15 @@ func pop(x: float, y: float, text: String, color := Color.WHITE, size := 13, lif
 
 
 ## Le monete prese di fila fanno una scritta sola, di fianco all'aereo, che somma: una per moneta si ammucchiavano.
-func pop_coins(points: int) -> void:
+func pop_coins(points: int, p := player) -> void:
 	if not pops.has(_purse) or _purse.t > 0.45:
-		pop(player.x, player.y, "", Color("ffd84a"), 12, 0.8)
+		pop(p.x, p.y, "", Color("ffd84a"), 12, 0.8)
 		_purse = pops[-1]
 		_purse_sum = 0
 	_purse_sum += points
 	_purse.text = "+" + K.fmt_int(_purse_sum)
-	_purse.x = clampf(player.x + 34.0, 24.0, K.W - 24.0)
-	_purse.y = player.y - 6.0
+	_purse.x = clampf(p.x + 34.0, 24.0, K.W - 24.0)
+	_purse.y = p.y - 6.0
 	_purse.t = minf(_purse.t, 0.12)      # ogni moneta la tiene accesa
 
 
@@ -967,15 +973,42 @@ func lose() -> void:
 	player_destroyed.emit()
 
 
+# ================= di chi è =================
+
+## L'aereo di chi ha lanciato o raccolto: il secondo se vola ancora, altrimenti il primo.
+func plane_of(of_mate: bool) -> Player:
+	return mate if of_mate and Wingman.flying(self) else player
+
+
+func weapon_plane() -> Player:
+	return plane_of(weapon_by_mate)
+
+
+func special_plane() -> Player:
+	return plane_of(special_by_mate)
+
+
+## L'aereo in volo più vicino a quel punto: è lui che raccoglie.
+func nearest_plane(at: Vector2) -> Player:
+	if duo != null and duo.down[Duo.ONE]:
+		return mate
+	return plane_of(Wingman.flying(self) and at.distance_squared_to(Vector2(mate.x, mate.y)) < at.distance_squared_to(Vector2(player.x, player.y)))
+
+
 # ================= comandi del giocatore =================
 
 func use_special() -> bool:
-	return Specials.use(self)
+	return not _grounded() and Specials.use(self)
 
 
 func use_bomb() -> bool:
-	return Combat.use_bomb(self)
+	return not _grounded() and Combat.use_bomb(self)
 
 
 func use_missiles() -> bool:
-	return Combat.use_missiles(self)
+	return not _grounded() and Combat.use_missiles(self)
+
+
+## Vero se il primo giocatore è nella bolla, in una partita per due.
+func _grounded() -> bool:
+	return duo != null and duo.down[Duo.ONE]

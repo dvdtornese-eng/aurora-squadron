@@ -15,8 +15,20 @@
 <button type="submit">CONNECT</button>
 <a href="index.html">Back to the game</a>
 </form>
-<p id="hint" hidden>Put your thumb anywhere and drag to fly.<br>Guns fire by themselves.</p>
-<div id="base" hidden><div id="knob"></div></div>
+<main id="pad" hidden>
+<div id="top">
+<label>SENSITIVITY <output id="sens-value"></output>
+<input id="sens" type="range" min="0.6" max="2.4" step="0.1" value="1"></label>
+<button type="button" data-tap="pause" id="pause" aria-label="Pause">II</button>
+</div>
+<div id="area"><p>Drag your thumb: your plane follows it.<br>Guns fire by themselves.</p></div>
+<div id="keys">
+<button type="button" data-tap="bomb" id="bomb">BOMB</button>
+<button type="button" data-tap="special" id="special">SPECIAL</button>
+<button type="button" data-tap="missiles" id="missiles">MISSILES</button>
+</div>
+<div id="dot" hidden></div>
+</main>
 <script src="joy.js"></script>
 </body>
 </html>

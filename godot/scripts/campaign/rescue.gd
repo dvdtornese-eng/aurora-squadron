@@ -60,7 +60,8 @@ func _step_captive(s: Sim, c: Captive, dt: float) -> void:
 	if c.freed:
 		c.freed_t += dt
 		return
-	c.near = s.playing and c.seen and Vector2(s.player.x, s.player.y).distance_to(Vector2(c.x, c.y)) <= RADIUS
+	var p := s.nearest_plane(Vector2(c.x, c.y))
+	c.near = s.playing and c.seen and Vector2(p.x, p.y).distance_to(Vector2(c.x, c.y)) <= RADIUS
 	c.charge = clampf(c.charge + dt * (1.0 / HOLD if c.near else -LEAK), 0.0, 1.0)
 	if c.charge >= 1.0:
 		c.freed = true

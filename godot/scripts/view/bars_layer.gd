@@ -51,8 +51,12 @@ func _draw() -> void:
 	if Wingman.flying(sim):
 		_bar(Vector2(sim.mate.x, sim.mate.y + 31.0), 24.0, float(sim.mate_lives) / Wingman.LIVES, Color("ffb86b"))
 		_write(Vector2(sim.mate.x, sim.mate.y + 42.0), "P2", 30, Color("ffb86b"), 10)
+		if sim.mate_shield > 0.0:
+			_shapes.arc(Vector2(sim.mate.x, sim.mate.y), 30.0, 0.0, TAU, 32, Color(0.5, 0.86, 1.0, 0.8), 2.2)
 	if sim.weapon != &"" and sim.playing:
-		_weapon_time(Vector2(sim.player.x, sim.player.y + (39.0 if charge >= 0.0 else 33.0)))
+		var armed := sim.weapon_plane()
+		# Sotto il secondo aereo ci sono già la sua barra e «P2».
+		_weapon_time(Vector2(armed.x, armed.y + (52.0 if armed == sim.mate else 39.0 if charge >= 0.0 else 33.0)))
 	var b := sim.boss
 	if b != null and b.phase == Boss.Phase.FIGHT:
 		for p in b.parts:
