@@ -53,7 +53,7 @@ static func fly(e: Enemy, dt: float, field_h: float) -> void:
 	e.y = f.y0 + f.vy * e.t + f.dive * s
 	if is_nan(e.heading):
 		e.heading = atan2(f.vy + f.dive * _sigmoid(z), f.amp * f.freq * cos(f.freq * e.t + f.phase))
-	if e.y > field_h + 50.0 or (e.t > 8.0 and (e.x < -60.0 or e.x > K.W + 60.0)):
+	if e.y > field_h + 50.0 or (e.t > 8.0 and (e.x < -K.FOE_OUT or e.x > K.W + K.FOE_OUT)):
 		e.gone = true
 
 

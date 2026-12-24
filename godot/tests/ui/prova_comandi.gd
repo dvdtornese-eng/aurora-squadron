@@ -186,13 +186,24 @@ func _camera(finger_slack: float) -> void:
 	var half: float = root.get_visible_rect().size.x / view.camera.zoom.x / 2.0
 	print("Vista ai lati (si vedono %.0f unità)" % (half * 2.0))
 	for side: float in [LEFT, RIGHT]:
-		await _put(side)
+		await _put(K.W / 2.0)
 		for i in 180:
 			await _frame()
-		var shift: float = view.camera.position.x - K.W / 2.0
-		_check(absf(shift) > 13.0 and absf(shift) < 18.0 and signf(shift) == signf(side - K.W / 2.0), "aereo a %.0f: la vista si sposta di %.1f" % [side, shift])
+		await _put(side)
+		var first := 0.0      # quanto scatta appena l'aereo si sposta, e il passo più lungo di tutta la corsa
+		var most := 0.0
+		var was: float = view.camera.position.x
+		for i in 180:
+			await _frame()
+			var step: float = absf(view.camera.position.x - was)
+			was = view.camera.position.x
+			first = step if i == 0 else first
+			most = maxf(most, step)
+		var shift: float = was - K.W / 2.0
+		_check(absf(shift) > K.SIDE_VIEW * 0.9 and absf(shift) < K.SIDE_VIEW * 1.55 and signf(shift) == signf(side - K.W / 2.0), "aereo a %.0f: la vista si sposta di %.1f" % [side, shift])
+		_check(first < most * 0.6 and absf(view._sway_v) < 0.5, "e parte e arriva piano (primo passo %.2f, il più lungo %.2f)" % [first, most])
 		_check(absf(side - view.camera.position.x) + 14.0 < half, "e l'aereo resta dentro lo schermo")
-		_check(absf(shift) + half - K.W / 2.0 < 20.0 or half > 200.0, "colpi e nemici compaiono e spariscono fuori dalla vista")
+		_check(absf(shift) + half - K.W / 2.0 < K.SHOT_OUT - 6.0 or half > 200.0, "colpi e nemici compaiono e spariscono fuori dalla vista")
 	if finger_slack > 0.0:
 		# Da un lato all'altro senza toccare i bordi: a vista ferma l'aereo dev'essere ancora sotto il dito.
 		await _put(60.0)

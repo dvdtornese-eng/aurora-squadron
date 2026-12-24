@@ -10,10 +10,12 @@ const MAX_STEP := 1.0 / 30.0
 const WARM_FRAMES := 3
 ## Passi di ShaderWarmup prima di sapere quanti sono davvero: solo per la barra dell'attesa.
 const SAMPLES := 9
-## Quanto la vista segue l'aereo di lato, in unità del campo, e in quanto tempo ci arriva. Chi entra di fianco nasce a 36 unità dal bordo
-## e i colpi spariscono a 20: oltre si vedrebbero comparire e sparire.
-const SWAY := 16.0
-const SWAY_RATE := 2.6
+## La vista segue l'aereo di lato fino a K.SIDE_VIEW unità. Poco al centro, sempre di più verso il bordo (SWAY_EDGE: la parte che cresce
+## col quadrato). Parte e arriva piano, come una molla senza rimbalzo (SWAY_RATE: più alto, più svelta).
+const SWAY_EDGE := 0.55
+const SWAY_RATE := 5.0
+## Sugli schermi larghi il campo è una striscia al centro e lo stesso spostamento si nota meno: lì vale fino a tanto così.
+const SWAY_WIDE := 1.5
 ## Punti di resistenza da cui un abbattimento si fa sentire, e da cui pesa.
 const MEDIUM_HP := 5.0
 const HEAVY_HP := 16.0
@@ -61,6 +63,7 @@ var foes := FoeView.new()
 var _weather: StringName
 var _hit_t := 0.0
 var _sway := 0.0
+var _sway_v := 0.0
 var _light := Color(0, 0, 0, 0)
 ## Fotogrammi a schermo nero in cui si disegnano tutti gli effetti una prima volta: la scheda grafica prepara lì i suoi programmi.
 var _warm_up := WARM_FRAMES
@@ -476,8 +479,15 @@ func _process(delta: float) -> void:
 
 ## La vista accompagna l'aereo di lato: il campo si muove poco, nuvole, alberi e palazzi di più, e la quota si sente.
 func _follow_player(dt: float) -> void:
-	var want := 0.0 if Settings.reduced_motion else (sim.player.x / K.W - 0.5) * 2.0 * SWAY
-	_sway = lerpf(_sway, want, 1.0 - exp(-SWAY_RATE * dt))
+	var want := 0.0
+	if not Settings.reduced_motion:
+		var side := clampf((sim.player.x - K.W / 2.0) / (K.W / 2.0 - Player.MARGIN), -1.0, 1.0)
+		want = side * lerpf(1.0, absf(side), SWAY_EDGE) * K.SIDE_VIEW * clampf(visible_field().x / K.W, 1.0, SWAY_WIDE)
+	var gap := _sway - want
+	var pull := (_sway_v + SWAY_RATE * gap) * dt
+	var fade := exp(-SWAY_RATE * dt)
+	_sway = want + (gap + pull) * fade
+	_sway_v = (_sway_v - SWAY_RATE * pull) * fade
 	camera.position.x = K.W / 2.0 + _sway
 
 

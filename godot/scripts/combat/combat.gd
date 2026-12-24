@@ -279,7 +279,7 @@ static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 	elif BossFight.hit(s, m.x, m.y, damage):
 		m.done = true
 		s.explosion.emit(Vector2(m.x, m.y), 0.7, Sim.Blast.MISSILE)
-	if m.t > (2.2 if m.mini else 3.0) or m.y < -40.0 or m.y > s.field_h + 40.0 or m.x < -40.0 or m.x > K.W + 40.0:
+	if m.t > (2.2 if m.mini else 3.0) or m.y < -40.0 or m.y > s.field_h + 40.0 or m.x < -K.FOE_IN or m.x > K.W + K.FOE_IN:
 		m.done = true
 
 

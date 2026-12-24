@@ -72,8 +72,8 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
   L'aereo non si muove mai da solo. Col dito e col mouse non c'è: lì la mano basta.
 - Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
   vede e sugli schermi larghi uscirebbe dal campo. Vicino al bordo della finestra il mouse rende di più, così si arriva sempre in fondo.
-- La vista accompagna l'aereo ai lati (`GameView.SWAY`, spenta da «Reduce motion»); il dito porta l'aereo con sé anche mentre la vista si sposta.
-  Oltre 16 unità si vedrebbero nascere i nemici di fianco e sparire i colpi.
+- La vista accompagna l'aereo ai lati (`GameView._follow_player`, spenta da «Reduce motion»): poco al centro, sempre di più verso il bordo, fino a `K.SIDE_VIEW`; il dito porta l'aereo con sé anche mentre la vista si sposta.
+  Nemici e colpi nascono e spariscono ancora più in là (`K.FOE_IN`, `FOE_OUT`, `SHOT_OUT`, calcolati da `SIDE_VIEW`): se la vista si allarga, si spostano da soli.
 - «Plane sensitivity» (da 50% a 200%): per dito, mouse e touchpad moltiplica la strada. Per levetta e tasti cambia la finezza, cioè quanto si parte piano
   e quanto si cresce in fretta; sotto il 100% la velocità piena resta la stessa (0,75 secondi da un bordo all'altro al minimo), sopra aumenta.
 - Si cambiano volo, missili e bomba. Frecce, Invio, Esc, pausa, muto e schermo intero restano fissi. Un tasto già usato si scambia.

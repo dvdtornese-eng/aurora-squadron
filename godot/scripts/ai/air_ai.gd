@@ -172,7 +172,7 @@ static func _raider(s: Sim, e: Enemy, dt: float) -> void:
 	var v := e.v0 * (1.0 if e.payload > 0 else 1.5)
 	e.x += cos(e.aim) * v * dt
 	e.y += sin(e.aim) * v * dt
-	if e.y > s.field_h + 50.0 or e.x < -60.0 or e.x > K.W + 60.0:
+	if e.y > s.field_h + 50.0 or e.x < -K.FOE_OUT or e.x > K.W + K.FOE_OUT:
 		e.gone = true
 	e.cd -= dt
 	if not armed or e.y < 24.0 or e.x < 16.0 or e.x > K.W - 16.0 or e.cd > 0.0:
