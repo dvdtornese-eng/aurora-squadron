@@ -5,7 +5,7 @@ extends SceneTree
 ## punti=390 finge un telefono alto 390 punti (menu ingranditi in orizzontale).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
 ## Officina: vernice=paint:crimson,pattern:flames (allestimento del pilota), scheda=0…5, carriera=punti, flotta=chiusa.
-## Viste: cover main campaign hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio scene sorties starred short
+## Viste: cover main hangar workshop upgrades settings controls credits records pause confirm difficulty lost fallen won finale title alarm clear card fight corner boss retry tutorial wait survival overrun story radio scene sorties starred short
 ## scena=8 il luogo della vista scene (o end), battuta=2 quale delle sue battute.
 
 const SAVE := "user://foto_profilo.json"
@@ -89,7 +89,7 @@ func _show(v: String) -> void:
 	match v:
 		"cover", "main":
 			ui.show_menu()
-		"campaign", "upgrades", "settings", "controls", "records", "credits", "difficulty", "survival":
+		"upgrades", "settings", "controls", "records", "credits", "difficulty", "survival":
 			ui.show_menu()
 			ui.open(StringName(v))
 		"hangar":

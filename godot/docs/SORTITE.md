@@ -5,8 +5,8 @@ fare i quadri un po' più difficili», «più varietà all'interno della stessa 
 che però abbiano un loro significato nel gioco e nella storia», «non è detto che devi esserci un mostro in ogni quadro», «un crescendo lento e
 delicato» deciso da un algoritmo «autonomo per il gioco». I quadri che finiscono appena cominciati «non hanno molto senso».
 
-Nel codice un quadro si chiama ancora `sortie`; chi gioca legge **MISSION**. Nel menu i modi sono **CAMPAIGN** e **ZOMBIE**; la campagna a capitoli si
-apre da dentro CAMPAIGN, pulsante **NON-STOP**.
+Nel codice un quadro si chiama ancora `sortie`; chi gioca legge **MISSION**. Nel menu i modi sono **CAMPAIGN** e **ZOMBIE**; la campagna a capitoli non si
+apre più dai menu (24/12/2026).
 
 ## Come si gioca
 - **50 quadri in 22 posti**, due o tre per posto, ognuno di due minuti e mezzo circa. Ogni quadro ha un nome, un tipo e un pezzo di storia; quelli

@@ -62,12 +62,6 @@ func build() -> void:
 	var r := row(18)
 	_shop = UiButton.create("HANGAR", func() -> void: ui.open(&"hangar", {"stage": Sorties.place_of(sortie), "sortie": sortie}))
 	r.add_child(_shop)
-	# Gli undici luoghi principali uno dietro l'altro, in un volo solo.
-	var story := UiButton.create("", ui.open.bind(&"campaign"), false, &"", 124)
-	story.two_lines("NON-STOP", "ONE LONG FLIGHT")
-	story._main.add_theme_font_size_override(&"font_size", 42)
-	story._sub.add_theme_font_size_override(&"font_size", 24)
-	r.add_child(story)
 	r.add_child(ModeButton.new(ui))
 	_menu.add_child(r)
 	var asked := int(args.get("sortie", 0))

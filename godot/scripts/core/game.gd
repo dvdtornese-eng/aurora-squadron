@@ -53,9 +53,10 @@ func start_sortie(id: int) -> void:
 	_begin(Sorties.place_of(id), {}, id == Sorties.first() and not Profile.tutorial_done, id)
 
 
-## Primo quadro con l'addestramento, anche per chi l'ha già fatto.
+## Il primo quadro della campagna con l'addestramento, anche per chi l'ha già fatto.
 func start_training() -> void:
-	_begin(1, {}, true)
+	var id := Sorties.first()
+	_begin(Sorties.place_of(id), {}, true, id)
 
 
 func skip_tutorial() -> void:
