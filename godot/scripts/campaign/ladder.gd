@@ -35,8 +35,8 @@ const CRATE_EVERY: Array[float] = [38.0, 32.0, 28.0, 24.0]
 
 ## A che punto della campagna sta una scheda, da 1. Nel volo NON-STOP un posto vale come il suo ultimo quadro; fuori dalla campagna c'è tutto.
 static func step(c: StageData) -> int:
-	if c.sortie > 0:
-		return Sorties.number(c.sortie)
+	if c.sortie > 0:      # una partita per due sta dove sta il quadro da cui prende i nemici
+		return Sorties.number(DuoBook.row(c.sortie).like if DuoBook.has(c.sortie) else c.sortie)
 	return Sorties.number(Sorties.of_place(c.number)[-1]) if c.number in Sorties.PLACES else Sorties.COUNT
 
 
@@ -73,12 +73,14 @@ static func prizes(c: StageData) -> Array[StringName]:
 
 
 static func weapons(c: StageData) -> Array[StringName]:
+	if DuoBook.has(c.sortie) and not DuoBook.row(c.sortie).has("crates"):      # l'arma è la regola della partita
+		return []
 	return prizes(c).filter(func(p: StringName) -> bool: return p in Arsenal.IDS)
 
 
 ## L'arma vinta nel quadro appena prima: la prima cassa è la sua. Vuoto se non ce n'è una.
 static func fresh(c: StageData) -> StringName:
-	var won: StringName = PRIZES.get(Sorties.before(c.sortie), &"") if c.sortie > 0 else &""
+	var won: StringName = PRIZES.get(Sorties.before(c.sortie), &"") if c.sortie > 0 and not DuoBook.has(c.sortie) else &""
 	return &"wings" if won == &"escort" else won if won in Arsenal.IDS else &""
 
 

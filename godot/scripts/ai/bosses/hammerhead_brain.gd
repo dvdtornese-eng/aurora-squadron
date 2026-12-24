@@ -38,7 +38,7 @@ func move(s: Sim, b: Boss, dt: float) -> void:
 		return
 	# un rotore in meno: arranca
 	var limp := 1.0 if b.parts[0].alive and b.parts[1].alive else 0.6
-	b.goal = Vector2(clampf(s.player.x + 46.0 * sin(b.t * 0.9), 96.0, K.W - 96.0), b.hover_y + 16.0 * sin(b.t * 0.8))
+	b.goal = Vector2(clampf(s.prey.x + 46.0 * sin(b.t * 0.9), 96.0, K.W - 96.0), b.hover_y + 16.0 * sin(b.t * 0.8))
 	glide(b, dt, 1.5, 120.0 * limp)
 	if ready(b.cooldowns, &"sweep", 8.0 if b.enraged else 10.5, dt):
 		b.launched += 1
@@ -82,7 +82,7 @@ static func _burst(p: Boss.Part, dt: float, pause: float) -> bool:
 
 ## Razzi a tappeto in diagonale, dai due castelli dei rotori.
 func special(s: Sim, b: Boss) -> float:
-	var side := 1.0 if s.player.x > K.W / 2.0 else -1.0
+	var side := 1.0 if s.prey.x > K.W / 2.0 else -1.0
 	var passes := 1 + mini(b.stage_n, 1)
 	for k in passes:
 		for i in 7:
@@ -91,7 +91,7 @@ func special(s: Sim, b: Boss) -> float:
 			var from := Vector2(b.x + (66.0 if i % 2 == 0 else -66.0), b.y)
 			b.add_zone(on_field(s, Vector2(x, y)), from, 30.0, i * 0.16 + k * 1.3, 1.2)
 	if b.stage_n > 1:
-		b.add_zone(on_field(s, Vector2(s.player.x, s.player.y)), Vector2(b.x, b.y + 50.0), 34.0, 2.6, 1.1)
+		b.add_zone(on_field(s, Vector2(s.prey.x, s.prey.y)), Vector2(b.x, b.y + 50.0), 34.0, 2.6, 1.1)
 	return 1.4 + passes * 1.3
 
 

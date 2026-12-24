@@ -40,6 +40,7 @@ static func begin(s: Sim) -> void:
 
 static func step(s: Sim, dt: float) -> void:
 	var b := s.boss
+	s.look_for_prey(null)
 	b.t += dt
 	b.flash = maxf(0.0, b.flash - dt)
 	for p in b.parts:
@@ -258,6 +259,8 @@ static func hit(s: Sim, x: float, y: float, damage: float) -> bool:
 	if b == null or b.phase != Boss.Phase.FIGHT:
 		return false
 	damage /= 1.0 + 0.12 * (s.gun_level() - 1)
+	if s.duo != null:
+		damage *= s.duo.rule.hull()
 	for p in b.parts:
 		if p.alive and Vector2(x - p.x, y - p.y).length() < p.r:
 			_damage_part(s, b, p, damage)

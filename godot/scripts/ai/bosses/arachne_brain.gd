@@ -31,7 +31,7 @@ func move(s: Sim, b: Boss, dt: float) -> void:
 		return
 	if b.beams.is_empty() and ready(b.cooldowns, &"walk", 2.4 if b.enraged else 3.0, dt):
 		var far := 34.0 + 14.0 * (b.parts_alive() - int(b.has(4)))
-		b.goal = Vector2(clampf(b.x + clampf(s.player.x - b.x, -far, far), 80.0, K.W - 80.0), b.hover_y + 22.0 * sin(b.t * 1.7))
+		b.goal = Vector2(clampf(b.x + clampf(s.prey.x - b.x, -far, far), 80.0, K.W - 80.0), b.hover_y + 22.0 * sin(b.t * 1.7))
 	b.goal.y += 9.0 * cos(b.t * 2.6) * dt      # respira sulle zampe anche mentre prende la mira
 	glide(b, dt, 3.4, 130.0)
 

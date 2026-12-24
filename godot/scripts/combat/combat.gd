@@ -125,13 +125,17 @@ static func fire_guns(s: Sim, dt: float) -> void:
 	var gun := s.gun_level()
 	var p := s.player
 	s.gun_cd -= dt
+	var share := 1.0 if s.duo == null else s.duo.guns(Duo.ONE)
+	if share <= 0.0:
+		s.gun_cd = maxf(s.gun_cd, 0.0)
+		return
 	if s.twist.kind == Twist.JAM:
 		s.gun_cd = maxf(s.gun_cd, 0.0)
 		return
 	if s.gun_cd <= 0.0 and s.phase != Sim.Phase.CLEAR and not Arsenal.replaces_gun(s):
 		# L'avanzo si conta nel colpo dopo: la cadenza è la stessa a 30 e a 144 fotogrammi al secondo.
 		s.gun_cd = maxf(s.gun_cd, -dt) + (0.13 if gun >= 5 else 0.16 if gun >= 3 else 0.19) / (s.pilot.fire_rate * Perks.tempo(s) * Specials.tempo(s))
-		s.player_shots.append_array(s.gun.burst(p.x, p.y - 20.0, gun, s.pilot.damage))
+		s.player_shots.append_array(s.gun.burst(p.x, p.y - 20.0, gun, s.pilot.damage * share))
 		s.player_fired.emit(gun)
 	# Dal quarto livello partono da soli anche razzi leggeri a ricerca.
 	if gun >= 4 and s.phase != Sim.Phase.CLEAR:
@@ -371,7 +375,11 @@ static func resolve_player_shots(s: Sim) -> void:
 				if not b.hit:
 					b.pierce -= 1
 					b.passed.append(e)
-				e.hp -= s.gun.force(b) * weight(s, e)
+				var hurt := s.gun.force(b) * weight(s, e)
+				if s.duo != null:
+					s.duo.hand = b.by
+					hurt *= s.duo.force(s, b.by, e)
+				e.hp -= hurt / s.hide if b.back else hurt
 				e.flash = 0.06
 				s.impact.emit(Vector2(b.x, b.y), e)
 				if e.hp <= 0.0:
@@ -384,6 +392,8 @@ static func resolve_player_shots(s: Sim) -> void:
 			s.player_shots[kept] = b
 			kept += 1
 	s.player_shots.resize(kept)
+	if s.duo != null:
+		s.duo.hand = Duo.BOTH
 
 
 static func resolve_enemy_shots(s: Sim) -> void:

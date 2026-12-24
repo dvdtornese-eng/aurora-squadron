@@ -170,6 +170,8 @@ var rescue: Rescue
 var survival: Survival
 ## Il quadro della campagna che si sta volando; nullo nei capitoli e nelle ondate.
 var sortie: Sortie
+## Lo stesso quadro, se è una partita per due; altrimenti nullo.
+var duo: Duo
 ## La regola che è cambiata in questo tratto.
 var twist := Twist.new(0)
 ## Tiene vivo il cielo quando il copione tace. Solo nella campagna.
@@ -184,6 +186,8 @@ var from_boss := false
 
 # ---- in campo ----
 var player := Player.new()
+## A chi mira il nemico che sta pensando: il giocatore, e nelle partite per due a volte l'altro.
+var prey := player
 var air: Array[Enemy] = []
 var ground: Array[Enemy] = []
 var trains: Array[Enemy.Train] = []
@@ -366,7 +370,8 @@ func start_survival() -> void:
 ## Un quadro della campagna. Finisce lì, senza punti di ripresa. L'addestramento può aprire il primo.
 func start_sortie(id: int, with_tutorial := false) -> void:
 	playing = true
-	sortie = Sortie.new(id)
+	duo = Duo.new(id) if DuoBook.has(id) else null
+	sortie = duo if duo != null else Sortie.new(id)
 	_enter_stage(Sorties.place_of(id))
 	sortie.watch(self)
 	if with_tutorial:
@@ -477,7 +482,7 @@ func _enter_stage(number: int) -> void:
 	grade = float(level) if stage.grade == 0.0 else maxf(0.5, stage.grade + pace)
 	boss_grade = pace + (0.0 if sortie == null else SortieTuning.TRIM.get(sortie.id, 0.0))
 	heat = 1.0 if sortie == null else Pacer.heat(grade)
-	hide = 1.0 if sortie == null else Pacer.hide(grade)
+	hide = 1.0 if sortie == null else Pacer.hide(grade) * (Duo.HIDE if duo != null else 1.0)
 	arsenal = Arsenal.IDS if survival != null else Ladder.weapons(stage)
 	foe.enter(stage)
 	twist = Twist.new(stage.sortie)
@@ -612,7 +617,10 @@ func step(dt: float) -> void:
 		fire_pause /= heat
 	if playing:
 		score = points + int((_distance_before + scroll) / 10.0)
-		player.move(dt, input_axis, input_target, pilot.speed, field_h)
+		if duo != null:
+			duo.steer(self, dt)
+		if duo == null or not duo.down[Duo.ONE]:
+			player.move(dt, input_axis, input_target, pilot.speed, field_h)
 		Combat.fire_guns(self, dt)
 		Wingman.step(self, dt)
 		Arsenal.step(self, dt)
@@ -622,6 +630,8 @@ func step(dt: float) -> void:
 		_run_script()
 		twist.step(self, dt)
 		filler.step(self, dt)
+		if duo != null:
+			duo.tick(self, dt)
 		if boss != null:
 			BossFight.step(self, foe_dt)
 	if mission != null:
@@ -874,9 +884,15 @@ func add_enemy_shot(x: float, y: float, vx: float, vy: float, r := 4.0, from_bos
 	enemy_shots.append(b)
 
 
+## Sceglie a chi mira un nemico (nullo: il boss).
+func look_for_prey(e: Enemy) -> void:
+	if duo != null:
+		prey = duo.prey(self, e)
+
+
 ## Colpo di un nemico verso il giocatore.
 func aimed_shot(e: Enemy, x: float, y: float, v: float, r := 4.0, spread := 0.0) -> void:
-	var a := atan2(player.y - y, player.x - x) + spread
+	var a := atan2(prey.y - y, prey.x - x) + spread
 	add_enemy_shot(x, y, cos(a) * v, sin(a) * v, r)
 	enemy_fired.emit(Vector2(x, y), a, e)
 
@@ -941,7 +957,7 @@ func take_defeat() -> bool:
 
 
 func lose() -> void:
-	if survival != null and survival.revive(self):
+	if survival != null and survival.revive(self) or duo != null and duo.fall(self, Duo.ONE):
 		return
 	playing = false
 	player.dead = true

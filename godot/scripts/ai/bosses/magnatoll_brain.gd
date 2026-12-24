@@ -71,9 +71,9 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 		if hand.alive and hand.strike < 0.0 and ready(hand.cooldowns, &"spit", 4.4, dt):
 			bullet(s, hand.x, hand.y, aim(s, hand.x, hand.y), sp * 0.7)
 	if b.has(HANDS + 1) and ready(b.cooldowns, &"geyser", 4.6 if b.enraged else 6.6, dt):
-		_geyser(b, s.player.x)
-		if b.enraged and absf(s.player.x - K.W / 2.0) > 56.0:      # una seconda dall'altra parte, mai abbastanza vicine da chiudere
-			_geyser(b, K.W - s.player.x)
+		_geyser(b, s.prey.x)
+		if b.enraged and absf(s.prey.x - K.W / 2.0) > 56.0:      # una seconda dall'altra parte, mai abbastanza vicine da chiudere
+			_geyser(b, K.W - s.prey.x)
 
 
 ## Una colonna d'acqua dall'alto in basso: prima la riga, poi brucia.
@@ -83,7 +83,7 @@ func _geyser(b: Boss, x: float) -> void:
 
 ## Un muro d'acqua con un solo varco; dalla seconda fase ne segue un altro, col varco altrove.
 func special(s: Sim, b: Boss) -> float:
-	var x := gap_near(s, s.player.x, 80.0)
+	var x := gap_near(s, s.prey.x, 80.0)
 	b.add_wall(b.y + 90.0, 125.0 * b.shot_speed, x, 104.0, 0.0, 1.1)
 	for i in b.stage_n:
 		x = gap_near(s, x, 95.0)

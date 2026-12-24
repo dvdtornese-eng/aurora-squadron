@@ -65,7 +65,7 @@ func can_special(b: Boss) -> bool:
 ## Una salva di mortaio: il primo colpo dove si è adesso, gli altri tutto intorno, uno dopo l'altro.
 func special(s: Sim, b: Boss) -> float:
 	var from := Vector2(b.x, b.y + b.core_y)
-	var me := Vector2(s.player.x, s.player.y)
+	var me := Vector2(s.prey.x, s.prey.y)
 	var n := 5 + b.stage_n * 2
 	b.add_zone(on_field(s, me), from, 32.0, 0.0, 1.2)
 	for i in n:

@@ -107,7 +107,7 @@ func _ace(e: Enemy) -> void:
 	_shapes.arc(at, ACE_RING, 0.0, TAU, 56, Color(0.02, 0.04, 0.06, 0.6), 5.0)
 	_shapes.arc(at, ACE_RING, -PI / 2.0, -PI / 2.0 + TAU * clampf(e.hp / e.max_hp, 0.0, 1.0), 56, THREAT.lerp(Color("ffd36b"), e.hp / e.max_hp), 3.0)
 	_shapes.arc(at, ACE_RING + 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(1.0 - e.t / e.stay, 0.0, 1.0), 56, Color(1.0, 1.0, 1.0, 0.45), 1.2)
-	_write(at + Vector2(0.0, -ACE_RING - 11.0), sim.sortie.ace_name() if sim.sortie != null else "ACE", 34, Color("ffd36b"), 12)
+	_write(at + Vector2(0.0, -ACE_RING - 11.0), sim.sortie.ace_name(e) if sim.sortie != null else "ACE", 34, Color("ffd36b"), 12)
 
 
 func _brackets(at: Vector2, r: float) -> void:

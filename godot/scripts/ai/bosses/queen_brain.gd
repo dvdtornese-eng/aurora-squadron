@@ -35,7 +35,7 @@ func move(s: Sim, b: Boss, dt: float) -> void:
 		b.cooldowns[&"diving"] = dive + dt
 		if dive < DIVE_WARN:
 			b.goal = Vector2(b.x, b.hover_y - 34.0)      # si raccoglie
-			b.cooldowns[&"dive_x"] = clampf(s.player.x, 60.0, K.W - 60.0)
+			b.cooldowns[&"dive_x"] = clampf(s.prey.x, 60.0, K.W - 60.0)
 			glide(b, dt, 3.0, 90.0)
 		elif dive < DIVE_WARN + 0.85:
 			b.goal = Vector2(b.cooldowns[&"dive_x"], 400.0)
@@ -69,7 +69,7 @@ func attack(s: Sim, b: Boss, dt: float) -> void:
 ## La regina si raccoglie e piomba; dove arriva si allarga un'onda di veleno.
 func special(s: Sim, b: Boss) -> float:
 	b.cooldowns[&"diving"] = 0.0
-	var at := Vector2(clampf(s.player.x, 60.0, K.W - 60.0), 390.0)
+	var at := Vector2(clampf(s.prey.x, 60.0, K.W - 60.0), 390.0)
 	for i in 1 + b.stage_n:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		b.add_ring(at, 34.0, 135.0 * b.shot_speed, PI / 2.0 + side * 0.75, 0.4, DIVE_WARN + 0.5 + i * 0.6, 0.85)

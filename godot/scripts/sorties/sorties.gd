@@ -5,7 +5,7 @@ extends RefCounted
 ## Un quadro si fa sulla scheda del suo posto (scenario, nemici, boss) con copione, luce e durata suoi.
 ## Il numero (posto × 10 + posizione) è la chiave dei salvataggi: chi legge vede `number(id)`, l'ordine della mappa.
 
-enum Goal { SQUADS, COINS, DOWN, PRISONERS, BOSS, ROCKS, COMBO, ESCORT, DEFEND, END, ACE }
+enum Goal { SQUADS, COINS, DOWN, PRISONERS, BOSS, ROCKS, COMBO, ESCORT, DEFEND, END, ACE, DUET }
 
 ## Secondi di volo per ogni azione del copione.
 const BEAT_SECONDS := 11.5
@@ -108,14 +108,18 @@ static func _all_flights() -> Array[int]:
 
 
 static func has(id: int) -> bool:
-	return id in ORDER
+	return id in ORDER or DuoBook.has(id)
 
 
 static func row(id: int) -> Dictionary:
+	if DuoBook.has(id):
+		return DuoBook.row(id)
 	return SortieBook.PLACES[place_of(id)][id % 10 - 1]
 
 
 static func goal(id: int) -> Plan:
+	if DuoBook.has(id):
+		return DuoBook.goal(id)
 	var r := row(id)
 	var p := Plan.new()
 	p.name = r.name
@@ -133,7 +137,7 @@ static func goal(id: int) -> Plan:
 
 
 static func place_of(id: int) -> int:
-	return id / 10
+	return id / 10 if not DuoBook.has(id) else DuoBook.row(id).place
 
 
 static func of_place(place: int) -> Array:
@@ -142,7 +146,7 @@ static func of_place(place: int) -> Array:
 
 ## Il posto che il quadro ha sulla mappa, da 1: è lo «STAGE n» che si legge.
 static func number(id: int) -> int:
-	return ORDER.find(id) + 1
+	return ORDER.find(id) + 1 if not DuoBook.has(id) else DuoBook.number(id)
 
 
 ## Il quadro che sta al posto `n` della mappa (l'inverso di `number`).
@@ -162,6 +166,8 @@ static func before(id: int) -> int:
 
 ## Avanti o indietro di `by` quadri, in tondo: dopo l'ultimo c'è il primo.
 static func beside(id: int, by: int) -> int:
+	if DuoBook.has(id):
+		return DuoBook.beside(id, by)
 	return ORDER[posmod(number(id) - 1 + by, COUNT)]
 
 
@@ -187,7 +193,7 @@ static func card(id: int) -> StageData:
 	var c: StageData = Campaign.stage(place_of(id)).duplicate()
 	var r := row(id)
 	c.sortie = id
-	c.grade = Pacer.authored(number(id))
+	c.grade = r.grade if DuoBook.has(id) else Pacer.authored(number(id))
 	c.rank = clampi(roundi(c.grade), 1, Campaign.STAGE_COUNT)
 	c.light = r.light
 	c.start = SortieTuning.START.get(id, 0.0)
@@ -197,12 +203,12 @@ static func card(id: int) -> StageData:
 	c.brief = r.brief
 	c.calls = PackedStringArray(r.calls)
 	c.mission = null
-	c.met = _met_before(id)
+	c.met = _met_before(id) if not DuoBook.has(id) else _met_before(r.like) + debuts(row(r.like).script)
 	var beats := Array(c.screenplay.split(" ", false)).filter(func(w: String) -> bool: return not w.begins_with("@"))
 	var cut := beats.find("mission")
 	c.seconds = (beats.size() - (1 if cut >= 0 else 0)) * BEAT_SECONDS
 	c.road = Campaign.stage_length(c.rank, c.seconds) * Screenplay.stretch(c.screenplay)
-	if r.get("main", "") != "boss":      # col boss il taglio vale per il boss (`Sim.boss_grade`)
+	if String(r.get("main", "")) != "boss":      # col boss il taglio vale per il boss (`Sim.boss_grade`)
 		c.grade += SortieTuning.TRIM.get(id, 0.0)
 		c.boss_type = &""
 		c.boss_after = &""

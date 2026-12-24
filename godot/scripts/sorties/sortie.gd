@@ -165,7 +165,7 @@ func worth(s: Sim) -> float:
 	return (s.stage_points() - s.scenery_points) / s.mode.score
 
 
-func ace_name() -> String:
+func ace_name(_e: Enemy = null) -> String:
 	return Sorties.row(id).get("ace", "ACE")
 
 

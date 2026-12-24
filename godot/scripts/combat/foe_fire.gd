@@ -254,11 +254,12 @@ func step_rays(s: Sim, dt: float) -> void:
 func add_ray(s: Sim, who: Enemy) -> Ray:
 	var m := Ray.new()
 	m.from = who
+	s.look_for_prey(who)
 	m.tint = RAY_OWNERS.get(who.id, Tint.RAIDER)
 	# la mira si fissa adesso: la linea dell'avviso è dove brucerà
-	m.angle = atan2(s.player.y - who.y, s.player.x - who.x)
+	m.angle = atan2(s.prey.y - who.y, s.prey.x - who.x)
 	if who.id in SWEEPERS and Ladder.reached(Ladder.SWEEPS, s.stage):
-		var side := 1.0 if s.player.x < K.W / 2.0 else -1.0
+		var side := 1.0 if s.prey.x < K.W / 2.0 else -1.0
 		m.angle += side * 0.22
 		m.turn = -side * RAY_SWEEP
 	rays.append(m)

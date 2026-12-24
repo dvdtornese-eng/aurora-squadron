@@ -97,7 +97,7 @@ static func attitude(s: Sim, e: Enemy, dt: float) -> bool:
 
 
 static func _aim(s: Sim, e: Enemy) -> float:
-	return atan2(s.player.y - e.y, s.player.x - e.x)
+	return atan2(s.prey.y - e.y, s.prey.x - e.x)
 
 
 static func _go(e: Enemy, stance: int) -> void:
@@ -185,7 +185,7 @@ static func _hop(s: Sim, e: Enemy, dt: float) -> void:
 
 ## Drone uscito da una fabbrica: scende a scatti e si sposta piano sopra il giocatore.
 static func _buzz(s: Sim, e: Enemy, dt: float) -> void:
-	_push(e, clampf((s.player.x - e.x) * 0.9, -60.0, 60.0) + cos(e.t * 2.2 + e.phase) * 34.0, e.v0 * (1.0 + 0.7 * sin(e.t * 2.6 + e.phase)), 3.2, dt)
+	_push(e, clampf((s.prey.x - e.x) * 0.9, -60.0, 60.0) + cos(e.t * 2.2 + e.phase) * 34.0, e.v0 * (1.0 + 0.7 * sin(e.t * 2.6 + e.phase)), 3.2, dt)
 	e.cd -= dt
 	if e.cd <= 0.0 and _may_fire(s, e, 0.5):
 		e.cd = 2.4 * s.fire_pause
@@ -229,7 +229,7 @@ static func _strafe(s: Sim, e: Enemy, dt: float) -> void:
 	if e.t > e.stay:
 		_push(e, signf(e.x - K.W / 2.0) * 60.0, 120.0, 1.6, dt)
 	else:
-		var want := clampf(s.player.x + cos(e.t * 0.8 + e.phase) * 74.0, 44.0, K.W - 44.0) - e.x
+		var want := clampf(s.prey.x + cos(e.t * 0.8 + e.phase) * 74.0, 44.0, K.W - 44.0) - e.x
 		var up := 76.0 if e.y < e.target_y - 30.0 else (e.target_y - e.y) * 1.4 + sin(e.t * 1.3 + e.phase) * 14.0
 		_push(e, clampf(want * 1.5, -96.0, 96.0) * slow, up, 2.0 * slow, dt)
 	if not _may_fire(s, e):
@@ -388,7 +388,7 @@ static func shoot(s: Sim, e: Enemy, dt: float, in_range: bool) -> bool:
 					_shoot(s, e, _muzzle(e, 12.0), e.aim + spread, s.shot_speed * 0.8, 5.0)
 		&"obelisk":
 			# dorme finché non gli si vola vicino
-			var near := in_range and Vector2(e.x, e.y).distance_to(Vector2(s.player.x, s.player.y)) < 330.0
+			var near := in_range and Vector2(e.x, e.y).distance_to(Vector2(s.prey.x, s.prey.y)) < 330.0
 			if _charged(s, e, dt, near, 2.9, 0.8):
 				for i in range(-2, 3):
 					_shoot(s, e, _muzzle(e, 10.0), e.aim + i * 0.3, s.shot_speed * 0.72)
