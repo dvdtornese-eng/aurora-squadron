@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `DUE_GIOCATORI.md` (un amico col suo telefono), `ARMI.md` (armi raccolte e mosse speciali), `OFFICINA.md` (personalizzazione), `SALVATAGGI.md` (progressi in comune fra i dispositivi), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `DUE_GIOCATORI.md` (un amico col suo telefono), `DUO.md` (le dieci partite per due), `ARMI.md` (armi raccolte e mosse speciali), `OFFICINA.md` (personalizzazione), `SALVATAGGI.md` (progressi in comune fra i dispositivi), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -61,6 +61,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `node tests/web/prova_aggiornamento.cjs <cartella esportata>` (Playwright) | un telefono con la versione di prima prende da solo quella nuova, mai in volo, senza girare in tondo e senza perdere i salvataggi (due minuti) |
 | `python3 tests/platforms/controlla_differenze.py` (si lancia da solo) | computer e telefono hanno lo stesso gioco: ogni differenza nel codice è spiegata in `docs/PIATTAFORME.md` (un attimo) |
 | `res://tests/collaudo/prova_due.gd` | secondo giocatore: entra, vola, spara, ha le sue vite, esce (`docs/DUE_GIOCATORI.md`) |
+| `res://tests/collaudo/prova_duo.gd` | le dieci partite per due: ogni regola, cadute e salvataggi, medaglie (pochi secondi, `docs/DUO.md`); `-- misura=4 abile=1` per la difficoltà |
 | `res://tests/collaudo/prova_volume.gd` | niente sprite piatti: misura del volume di nemici, pezzi, zombie, prigioniero, mezzi, navi e massi (un secondo) |
 | `res://tests/collaudo/prova_prigionieri.gd` | gabbie: dove stanno, si liberano restando vicini, punti, mai nelle missioni (pochi secondi) |
 | `res://tests/prova_salvataggi.gd` | due dispositivi con lo stesso accesso: niente si perde e niente si conta due volte, anche senza rete, in volo, azzerando, con due persone (15 secondi) |
