@@ -49,12 +49,13 @@ static func weapon_of(kind: StringName) -> StringName:
 
 
 ## Vero se le mitragliatrici dell'aereo tacciono perché spara l'arma raccolta.
-static func replaces_gun(s: Sim) -> bool:
-	return s.weapon != &"" and s.weapon != &"wings"
+static func replaces_gun(s: Sim, of_mate := false) -> bool:
+	return s.weapon != &"" and s.weapon != &"wings" and (s.weapon_by_mate and Wingman.flying(s)) == of_mate
 
 
-static func take(s: Sim, id: StringName) -> void:
+static func take(s: Sim, id: StringName, by_mate := false) -> void:
 	s.weapon = id
+	s.weapon_by_mate = by_mate
 	s.weapon_t = SECONDS * s.pilot.boost_mult * (LONG_BURN if has(s, &"long_burn") else 1.0)
 	s.weapon_time = s.weapon_t
 	s.weapon_cd = 0.0
@@ -82,7 +83,7 @@ static func step(s: Sim, dt: float) -> void:
 		return
 	s.weapon_t -= dt
 	if s.weapon_t <= 0.0:
-		s.pop(s.player.x, s.player.y - 34.0, "%s OUT" % NAMES[s.weapon], Color("ff9f6b"), 12, 0.8)
+		s.pop(s.weapon_plane().x, s.weapon_plane().y - 34.0, "%s OUT" % NAMES[s.weapon], Color("ff9f6b"), 12, 0.8)
 		drop_weapon(s)
 		return
 	if s.phase == Sim.Phase.CLEAR:
@@ -189,36 +190,39 @@ static func wound_boss(s: Sim, at: Vector2, damage: float) -> bool:
 
 ## Il raggio attraversa tutti i nemici della colonna e si ferma sul boss.
 static func _laser(s: Sim) -> void:
+	var p := s.weapon_plane()
 	var damage := (1.5 + 0.6 * s.gun_level()) * power(s)
-	var x := s.player.x
+	var x := p.x
 	s.beam_end = Combat.reach(s)
-	var y := s.player.y - 24.0
+	var y := p.y - 24.0
 	while y > 0.0:
 		if wound_boss(s, Vector2(x, y), damage):
 			s.beam_end = y
 			break
 		y -= 8.0
 	for e in targets(s):
-		if absf(e.x - x) < e.r + LASER_HALF and e.y < s.player.y and e.y > s.beam_end:
+		if absf(e.x - x) < e.r + LASER_HALF and e.y < p.y and e.y > s.beam_end:
 			wound(s, e, damage, Vector2(x, e.y + e.r * 0.5))
 
 
 static func _flame(s: Sim) -> void:
+	var p := s.weapon_plane()
 	var damage := (2.3 + 0.75 * s.gun_level()) * power(s)
-	var nose := Vector2(s.player.x, s.player.y - 20.0)
+	var nose := Vector2(p.x, p.y - 20.0)
 	for e in targets(s):
 		var d := nose.y - e.y
 		if d > -e.r and d < FLAME_RANGE + e.r and absf(e.x - nose.x) < lerpf(FLAME_NEAR, FLAME_FAR, clampf(d / FLAME_RANGE, 0.0, 1.0)) + e.r:
 			wound(s, e, damage, Vector2(e.x, e.y))
 	# Sul boss un colpo per giro: il primo punto della fiammata che lo tocca.
-	for p: Vector2 in [Vector2(0, 40), Vector2(0, 100), Vector2(0, 170), Vector2(-32, 140), Vector2(32, 140), Vector2(0, FLAME_RANGE)]:
-		if wound_boss(s, nose + Vector2(p.x, -p.y), damage):
+	for off: Vector2 in [Vector2(0, 40), Vector2(0, 100), Vector2(0, 170), Vector2(-32, 140), Vector2(32, 140), Vector2(0, FLAME_RANGE)]:
+		if wound_boss(s, nose + Vector2(off.x, -off.y), damage):
 			return
 
 
 static func _tesla(s: Sim) -> void:
+	var p := s.weapon_plane()
 	var damage := (3.2 + 0.9 * s.gun_level()) * power(s)
-	var from := Vector2(s.player.x, s.player.y - 20.0)
+	var from := Vector2(p.x, p.y - 20.0)
 	var path := PackedVector2Array([from])
 	var left := targets(s)
 	var at := from
@@ -248,13 +252,14 @@ static func _tesla(s: Sim) -> void:
 
 
 static func _rockets(s: Sim) -> void:
+	var p := s.weapon_plane()
 	var sides: Array[float] = [0.0]
 	if s.gun_level() >= 5:
 		sides = [-16.0, 16.0]
 	elif s.gun_level() >= 3:
 		sides = [0.0, -20.0, 20.0]
 	for dx in sides:
-		var m := Missile.new(s.player.x + dx, s.player.y - 16.0, dx * 1.2, -ROCKET_SPEED, ROCKET_SPEED)
+		var m := Missile.new(p.x + dx, p.y - 16.0, dx * 1.2, -ROCKET_SPEED, ROCKET_SPEED)
 		m.heavy = true
 		s.missiles.append(m)
 	s.rockets_fired.emit()
@@ -281,8 +286,9 @@ static func wingmen(s: Sim) -> PackedVector2Array:
 	if s.weapon != &"wings":
 		return PackedVector2Array()
 	var out := PackedVector2Array()
+	var p := s.weapon_plane()
 	for at in WING_AT.slice(0, 4 if has(s, &"escort") else 2):
-		out.append(Vector2(s.player.x, s.player.y) + at)
+		out.append(Vector2(p.x, p.y) + at)
 	return out
 
 

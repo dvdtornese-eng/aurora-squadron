@@ -206,7 +206,13 @@ var director := Director.new()
 var mate: Player
 ## Vero se in questo volo c'è stato un secondo giocatore: il volo non va in classifica.
 var had_mate := false
-var mate_axis := Vector2.ZERO
+## Dove il dito del secondo giocatore sta portando il suo aereo; INF se non l'ha ancora mosso.
+var mate_goal := Vector2.INF
+var mate_shield := 0.0
+## Vero se l'arma raccolta, la mossa speciale o la salva di missili in corso sono del secondo aereo.
+var weapon_by_mate := false
+var special_by_mate := false
+var salvo_by_mate := false
 var mate_lives := 0
 ## Secondi di invulnerabilità rimasti, e fra quanto rientra chi è caduto.
 var mate_inv := 0.0
@@ -949,6 +955,26 @@ func lose() -> void:
 	_over = not _swept
 	_over_t = 0.0
 	player_destroyed.emit()
+
+
+# ================= di chi è =================
+
+## L'aereo di chi ha lanciato o raccolto: il secondo se vola ancora, altrimenti il primo.
+func plane_of(of_mate: bool) -> Player:
+	return mate if of_mate and Wingman.flying(self) else player
+
+
+func weapon_plane() -> Player:
+	return plane_of(weapon_by_mate)
+
+
+func special_plane() -> Player:
+	return plane_of(special_by_mate)
+
+
+## L'aereo in volo più vicino a quel punto: è lui che raccoglie.
+func nearest_plane(at: Vector2) -> Player:
+	return plane_of(Wingman.flying(self) and at.distance_squared_to(Vector2(mate.x, mate.y)) < at.distance_squared_to(Vector2(player.x, player.y)))
 
 
 # ================= comandi del giocatore =================

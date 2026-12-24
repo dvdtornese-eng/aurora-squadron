@@ -2,6 +2,7 @@
 // lascia lì la sua richiesta, questa pagina risponde, e da quel momento i due si parlano da soli (WebRTC). Il punto d'incontro è
 // incontro.php, accanto al gioco: ci passa solo lo scambio iniziale, mai la levetta.
 // Il gioco legge window.auroraDue.read() a ogni fotogramma (scripts/services/remote_pad.gd) e dice con screen() dove si è.
+// La riga che passa è quella di joy.js: dito e tasti del secondo giocatore.
 (function () {
 	'use strict';
 

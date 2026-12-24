@@ -40,7 +40,7 @@ static func killed(s: Sim, e: Enemy) -> void:
 	gain(s, 0.028 + 0.004 * minf(e.max_hp, 14.0))
 
 
-static func use(s: Sim) -> bool:
+static func use(s: Sim, by_mate := false) -> bool:
 	if not s.playing or s.special_t > 0.0 or s.tutorial != null or s.phase == Sim.Phase.CLEAR:
 		return false
 	if s.charge < 1.0:
@@ -52,12 +52,16 @@ static func use(s: Sim) -> bool:
 	s.special_t = s.special_time
 	s.special_cd = 0.0
 	s.special_hit.clear()
-	s.special_at = Vector2(s.player.x, s.player.y)
+	s.special_by_mate = by_mate
+	var p := s.plane_of(by_mate)
+	s.special_at = Vector2(p.x, p.y)
 	s.beam_end = -20.0
-	if kind != &"chrono":
-		s.inv = maxf(s.inv, s.special_time + 0.4)
+	# Chi la lancia è protetto finché dura (con il rallentamento solo un istante).
+	var safe := s.special_time + 0.4 if kind != &"chrono" else 1.0
+	if by_mate:
+		s.mate_inv = maxf(s.mate_inv, safe)
 	else:
-		s.inv = maxf(s.inv, 1.0)
+		s.inv = maxf(s.inv, safe)
 	s.flash_t = 0.3
 	s.say(s.pilot.special_name + "!", 1.4)
 	s.special_used.emit(kind, s.pilot.special_name)
@@ -93,7 +97,10 @@ static func step(s: Sim, dt: float) -> void:
 	if s.special_t <= 0.0:
 		s.special_t = 0.0
 		if s.pilot.special == &"nova":
-			s.shield = maxf(s.shield, 6.0)
+			if s.special_by_mate:
+				s.mate_shield = maxf(s.mate_shield, 6.0)
+			else:
+				s.shield = maxf(s.shield, 6.0)
 		s.special_ended.emit(s.pilot.special)
 
 
@@ -102,19 +109,20 @@ static func _power(s: Sim) -> float:
 
 
 static func _lance(s: Sim) -> void:
-	var x := s.player.x
-	s.enemy_shots = s.enemy_shots.filter(func(b: Shot) -> bool: return absf(b.x - x) > LANCE_HALF or b.y > s.player.y)
-	s.foe.sweep(func(at: Vector2) -> bool: return absf(at.x - x) < LANCE_HALF and at.y < s.player.y)
+	var p := s.special_plane()
+	var x := p.x
+	s.enemy_shots = s.enemy_shots.filter(func(b: Shot) -> bool: return absf(b.x - x) > LANCE_HALF or b.y > p.y)
+	s.foe.sweep(func(at: Vector2) -> bool: return absf(at.x - x) < LANCE_HALF and at.y < p.y)
 	if s.special_cd > 0.0:
 		return
 	s.special_cd += Arsenal.TICK
 	var damage := 7.0 * _power(s)
 	for e in Arsenal.targets(s):
-		if absf(e.x - x) < LANCE_HALF + e.r * 0.5 and e.y < s.player.y:
+		if absf(e.x - x) < LANCE_HALF + e.r * 0.5 and e.y < p.y:
 			Arsenal.wound(s, e, damage, Vector2(e.x, e.y + e.r * 0.5))
 	# Sul boss tre colonne: chi sta sotto in pieno lo prende con tutta la larghezza.
 	for dx: float in [-32.0, 0.0, 32.0]:
-		var y := s.player.y - 24.0
+		var y := p.y - 24.0
 		while y > 0.0:
 			if Arsenal.wound_boss(s, Vector2(x + dx, y), damage * 0.7):
 				break
@@ -169,13 +177,14 @@ static func _storm(s: Sim) -> void:
 
 
 static func _swarm(s: Sim) -> void:
+	var p := s.special_plane()
 	if s.special_cd > 0.0 or s.special_hit.size() >= SWARM_ROCKETS:
 		return
 	s.special_cd += 0.16
 	for i in 6:
 		var n := s.special_hit.size()
 		var a := -PI / 2.0 + (i - 2.5) * 0.5 + sin(n * 0.7) * 0.2
-		s.missiles.append(Missile.new(s.player.x, s.player.y - 8.0, cos(a) * 220.0, sin(a) * 220.0, 220.0))
+		s.missiles.append(Missile.new(p.x, p.y - 8.0, cos(a) * 220.0, sin(a) * 220.0, 220.0))
 		s.special_hit[n] = true
 	s.missiles_launched.emit()
 
