@@ -44,7 +44,7 @@ func build() -> void:
 			"title": "START OVER?", "text": "This run ends here. Your wave and score still count.",
 			"yes": "START OVER", "action": func() -> void: ui.retry_requested.emit()}), false, &"ui_retry"))
 	elif sim.sortie != null:      # si rifà senza chiedere conferma: un quadro è breve e le monete restano
-		c.add_child(UiButton.create("RESTART MISSION", func() -> void: ui.retry_requested.emit(), false, &"ui_retry"))
+		c.add_child(UiButton.create("RESTART MISSION" if sim.duo == null else "RESTART DUET", func() -> void: ui.retry_requested.emit(), false, &"ui_retry"))
 	else:
 		c.add_child(UiButton.create("RESTART STAGE", ui.open.bind(&"confirm", {
 			"title": "RESTART STAGE?", "text": "You go back to the start of this stage with the weapons you had then.",
@@ -53,7 +53,7 @@ func build() -> void:
 	if sim.sortie != null:      # con le frecce si vola subito il quadro prima o quello dopo, senza passare dalla mappa
 		var r := row(18)
 		r.add_child(fly_beside(sim.sortie.id, -1))
-		r.add_child(UiButton.create("MAP", func() -> void: ui.map_requested.emit(sim.sortie.id), false, &"ui_home"))
+		r.add_child(UiButton.create("MAP" if sim.duo == null else "MATCHES", func() -> void: ui.map_requested.emit(sim.sortie.id), false, &"ui_home"))
 		r.add_child(fly_beside(sim.sortie.id, 1))
 		c.add_child(r)
 	else:

@@ -5,6 +5,8 @@ extends Node2D
 
 const NIGHT := Color(0.008, 0.016, 0.035)
 const DARKNESS := 0.93
+## Con una lanterna in due si vede appena anche chi resta fuori dalla luce.
+const DUSK := 0.87
 ## La luce è più lunga davanti all'aereo che ai lati.
 const LAMP := Vector2(1.0, 1.3)
 const LAMP_AHEAD := 46.0
@@ -53,7 +55,7 @@ func _process(delta: float) -> void:
 		visible = false
 		return
 	_t += delta
-	_dark = move_toward(_dark, 1.0 if sim.twist.kind == Twist.DARK else 0.0, delta * 1.4)
+	_dark = move_toward(_dark, 1.0 if sim.twist.kind == Twist.DARK or _lantern() != null else 0.0, delta * 1.4)
 	_rush = move_toward(_rush, 1.0 if sim.twist.kind == Twist.RUSH and not Settings.reduced_motion else 0.0, delta * 1.5)
 	visible = _dark > 0.0 or _rush > 0.0 or not sim.twist.bolts.is_empty()
 	if visible:
@@ -65,9 +67,14 @@ func _draw() -> void:
 	if _dark <= 0.0:
 		return
 	var all: Rect2 = view.call()
-	var shade := Color(1.0, 1.0, 1.0, DARKNESS * smoothstep(0.0, 1.0, _dark))
+	var shade := Color(1.0, 1.0, 1.0, (DUSK if _lantern() != null else DARKNESS) * smoothstep(0.0, 1.0, _dark))
 	var half := LAMP * Twist.SIGHT * lerpf(3.0, 1.35, smoothstep(0.0, 1.0, _dark))
-	var lit := Rect2(Vector2(sim.player.x, sim.player.y - LAMP_AHEAD) - half, half * 2.0)
+	var at := Vector2(sim.player.x, sim.player.y - LAMP_AHEAD)
+	var lantern := _lantern()
+	if lantern != null:      # una luce sola per due aerei: tonda, e segue chi la porta
+		at = lantern.center(sim, sim.duo)
+		half = Vector2.ONE * lantern.radius() * lerpf(3.0, 1.3, smoothstep(0.0, 1.0, _dark))
+	var lit := Rect2(at - half, half * 2.0)
 	draw_texture_rect(_lamp, lit, false, shade)
 	# Il resto dello schermo, intorno al riquadro della luce.
 	var flat := Color(NIGHT, shade.a)
@@ -75,6 +82,10 @@ func _draw() -> void:
 			Rect2(all.position.x, lit.position.y, lit.position.x - all.position.x, lit.size.y), Rect2(lit.end.x, lit.position.y, all.end.x - lit.end.x, lit.size.y)]:
 		if r.size.x > 0.0 and r.size.y > 0.0:
 			draw_rect(r, flat)
+
+
+func _lantern() -> LanternRule:
+	return sim.duo.rule as LanternRule if sim.duo != null else null
 
 
 func _draw_bright() -> void:

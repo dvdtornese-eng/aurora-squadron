@@ -23,8 +23,8 @@ const RESCUED := 2
 const TOUCH := 36.0
 const DRIFT := 34.0
 ## Contro due aerei i nemici reggono di più e sparano più fitto.
-const HIDE := 3.0
-const HEAT := 2.2
+const HIDE := 2.6
+const HEAT := 1.5
 const SAVE_POINTS := 1000
 
 var rule: DuoRule
@@ -269,6 +269,11 @@ func step(s: Sim) -> void:
 
 func marks(_s: Sim) -> Array[bool]:
 	return [state == State.WON, goal.orders_done(), falls <= goal.hits]
+
+
+## Per la schermata del risultato.
+func report() -> Dictionary:
+	return {"kills": kills, "coins": coins, "saves": saves, "falls": falls, "friend": friend, "medals": medals() if state == State.WON else []}
 
 
 ## Le medaglie di fine partita: a chi vanno, e per che cosa. Una sola per tipo; in parità a nessuno.

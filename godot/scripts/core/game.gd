@@ -142,7 +142,7 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done, s
 		sim.start_survival()
 		sim.survival.wave_cleared.connect(_on_wave_cleared)
 	elif sortie > 0:
-		sim.pace = Profile.pace_offset()
+		sim.pace = Profile.pace_offset() if not DuoBook.has(sortie) else Profile.pace_offset(DuoBook.TYPE)
 		sim.start_sortie(sortie, training)
 	else:
 		sim.start(stage, ck, training)
@@ -228,6 +228,9 @@ func _record(won: bool) -> void:
 	if sim.sortie != null:
 		var stars := sim.sortie.stars(sim)
 		var points := roundi(sim.sortie.worth(sim))
+		if sim.duo != null:
+			_record_duo(won, stars, points)
+			return
 		var flown := Profile.missions_cleared()
 		Profile.learn_pace(Sorties.number(sim.sortie.id), won, Pacer.read(won, sim.hits, sim.pilot.armor, sim.progress()))      # si salva con il quadro
 		last_run.merge({"sortie": sim.sortie.id, "stars": stars, "marks": sim.sortie.marks(sim), "hits": sim.hits, "stage_points": points,
@@ -245,6 +248,16 @@ func _record(won: bool) -> void:
 	last_run.record = Profile.record_run(last_run, _log_line)
 	if _log_line.is_empty() or last_run.score >= _log_line.score:
 		_log_line = last_run
+
+
+## Una partita per due: stelle, primati e passo suoi. Non è una missione della campagna: niente registro, gradi o aerei nuovi.
+func _record_duo(won: bool, stars: int, points: int) -> void:
+	var d := sim.duo
+	Profile.learn_pace(DuoBook.number(d.id) * 5, won, Pacer.read(won, d.falls * 2, sim.pilot.armor, sim.progress()), DuoBook.TYPE)
+	last_run.merge({"sortie": d.id, "stars": stars, "marks": d.marks(sim), "hits": d.falls, "stage_points": points,
+		"orders": d.goal.orders.map(func(t: Sorties.Task) -> Dictionary: return {"text": t.result(), "done": t.left() == 0}),
+		"short": "" if won else d.why_lost(), "close": d.is_close(sim), "boss": false, "record": won and points > Profile.duo_best.get(d.id, 0),
+		"new_stars": Profile.record_sortie(d.id, stars, points), "duet": d.report()}, true)
 
 
 func _set_state(s: State) -> void:

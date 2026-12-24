@@ -192,6 +192,8 @@ func fly_beside(from: int, by: int, side := 124.0) -> UiButton:
 	var b := UiButton.symbol(&"ui_arrow_left" if by < 0 else &"ui_arrow_right", func() -> void: ui.sortie_requested.emit(to), side)
 	b.sound = &"ui_avvia"
 	b.tooltip_text = "Mission before" if by < 0 else "Next mission"
+	if DuoBook.has(from):
+		b.tooltip_text = "Match before" if by < 0 else "Next match"
 	b.disabled = Sorties.number(to) != Sorties.number(from) + by or not Profile.sortie_open(to)
 	return b
 

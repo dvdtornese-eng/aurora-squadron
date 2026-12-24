@@ -75,7 +75,7 @@ func build() -> void:
 func _build_menu() -> void:
 	_menu = column(18)
 	add_child(_menu)
-	# Due modi di giocare, ognuno col suo nome in grande: la campagna (la mappa dei voli, e da lì i capitoli) e gli zombie.
+	# I modi di giocare, ognuno col suo nome in grande: la campagna, gli zombie e le partite per due.
 	var next := Profile.next_sortie()
 	_play = UiButton.create("", ui.open.bind(&"sorties"), true, &"", 176)
 	_play.two_lines("CAMPAIGN", "MISSION %d · %s" % [Sorties.number(next), Campaign.stage(Sorties.place_of(next)).place()])
@@ -84,6 +84,9 @@ func _build_menu() -> void:
 	var waves := UiButton.create("", ui.open.bind(&"survival"), false, &"", 164)
 	waves.two_lines("ZOMBIE", "ROTTEN SKIES · ENDLESS WAVES" + (" · BEST %d" % Profile.survival.wave if Profile.survival.wave > 0 else ""))
 	_menu.add_child(waves)
+	var duet := UiButton.create("", ui.open.bind(&"duo"), false, &"", 140)
+	duet.two_lines("TWO PLAYERS", "10 SHORT DUETS · %d OF %d STARS" % [Profile.duo_total(), DuoBook.MATCHES.size() * StarRow.MAX])
+	_menu.add_child(duet)
 	var two := row(18)
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar"))
 	two.add_child(_shop)

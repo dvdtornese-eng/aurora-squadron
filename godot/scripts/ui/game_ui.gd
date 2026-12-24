@@ -41,6 +41,8 @@ const SCREENS := {
 	&"difficulty": "res://scenes/menus/difficulty.tscn",
 	&"sorties": "res://scenes/menus/sorties.tscn",
 	&"sortie_result": "res://scenes/menus/sortie_result.tscn",
+	&"duo": "res://scenes/menus/duo.tscn",
+	&"duo_result": "res://scenes/menus/duo_result.tscn",
 	&"wait": "res://scenes/menus/wait.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
@@ -49,6 +51,7 @@ const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"workshop": &"hangar", 
 const PACKS: Dictionary[StringName, StringName] = {
 	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"workshop": ExtraPack.HANGAR, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
 	&"sorties": ExtraPack.SAGA, &"sortie_result": ExtraPack.CHARTS,
+	&"duo": ExtraPack.SAGA, &"duo_result": ExtraPack.CHARTS,
 }
 const FADE := 0.16
 ## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.
@@ -130,6 +133,11 @@ func show_menu() -> void:
 	open(&"main")
 
 
+## Da dove si sceglie questo quadro: la mappa della campagna o le partite per due.
+func open_map(id: int) -> void:
+	open(&"duo" if DuoBook.has(id) else &"sorties", {"sortie": id})
+
+
 ## Lettura delle immagini di un quadro. `reading` dice a che punto è, da 0 a 1.
 func show_loading(stage: int, reading: Callable) -> UiScreen:
 	if not top() is WaitScreen:
@@ -168,7 +176,7 @@ func show_report(run: Dictionary) -> void:
 func show_sortie(run: Dictionary) -> void:
 	hud.hide()
 	_clear()
-	open(&"sortie_result", run)
+	open(&"duo_result" if DuoBook.has(run.sortie) else &"sortie_result", run)
 
 
 ## Prima il telegramma del comando, che poi apre il rapporto.
@@ -297,12 +305,36 @@ func _clear() -> void:
 	_tell_page.call_deferred()
 
 
-## Sul web il pulsante del secondo giocatore (platforms/web/due.js) sta solo nel menu principale e nella pausa.
+## Sul web il pulsante del secondo giocatore (platforms/web/due.js) sta solo nel menu principale e nella pausa; le partite per due hanno il loro.
 func _tell_page() -> void:
-	var page: JavaScriptObject = JavaScriptBridge.get_interface("auroraDue") if OS.has_feature("web") else null
+	var page := _mate_page()
 	if page != null:
 		var t := top()
-		page.screen(t != null and t.id in [&"main", &"pause"])
+		page.screen(t != null and t.id in [&"main", &"pause", &"duo"], t != null and t.id == &"duo")
+
+
+## Il collegamento col telefono dell'amico, che sta nella pagina: solo sul web.
+func _mate_page() -> JavaScriptObject:
+	return JavaScriptBridge.get_interface("auroraDue") if OS.has_feature("web") else null
+
+
+## Vero se da qui si può invitare un amico col suo telefono.
+func can_invite() -> bool:
+	var page := _mate_page()
+	return page != null and page.can()
+
+
+## Vero se il telefono dell'amico è collegato.
+func mate_ready() -> bool:
+	var page := _mate_page()
+	return page != null and str(page.read()) != ""
+
+
+## Apre il riquadro col codice da scrivere sull'altro telefono.
+func invite() -> void:
+	var page := _mate_page()
+	if page != null:
+		page.open()
 
 
 func _focus(s: UiScreen) -> void:

@@ -10,7 +10,7 @@
 	let stick = '';
 	let at = -1e9;
 	const fresh = () => performance.now() - at < 1500;
-	const api = window.auroraDue = { read: () => (fresh() ? stick : ''), screen: () => {} };
+	const api = window.auroraDue = { read: () => (fresh() ? stick : ''), screen: () => {}, can: () => false, open: () => {} };
 	// Dove il browser non ha il collegamento diretto il pulsante non compare. Dal link pubblico si può solo fare da joystick.
 	if (!('RTCPeerConnection' in window)) return;
 	const guest = location.pathname.startsWith('/p/');
@@ -42,11 +42,17 @@
 	// Solo nel menu e in pausa: in volo coprirebbe il campo.
 	let there = false; // il punto d'incontro risponde: senza, il pulsante non serve a niente
 	let inMenu = false;
-	api.screen = (menu) => {
+	// `own`: la schermata ha già il suo pulsante per invitare, quello tondo non serve.
+	let ownButton = false;
+	api.screen = (menu, own = false) => {
 		inMenu = menu;
-		chip.hidden = !(menu && there);
+		ownButton = own;
+		chip.hidden = !(menu && there) || own;
 		if (!menu) card.hidden = true;
 	};
+
+	api.can = () => there;
+	api.open = () => { card.hidden = false; };
 
 	const meet = (body) => fetch(MEET, { method: 'POST', headers: { 'X-Aurora-Due': '1' }, body: JSON.stringify(body), cache: 'no-store' })
 		.then((r) => {
@@ -60,7 +66,7 @@
 		.then((r) => r.json())
 		.then((d) => {
 			there = d.errore === 'codice';
-			api.screen(inMenu);
+			api.screen(inMenu, ownButton);
 		})
 		.catch(() => {});
 

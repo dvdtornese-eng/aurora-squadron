@@ -48,7 +48,7 @@ func _draw() -> void:
 	if charge >= 0.0:
 		_bar(Vector2(sim.player.x, sim.player.y + 31.0), 26.0, charge, Color(sim.pilot.accent, 1.0 if charge < 1.0 else 0.55))
 	# Sotto l'aereo del secondo giocatore: chi è, e quante vite gli restano.
-	if Wingman.flying(sim):
+	if Wingman.flying(sim) and sim.duo == null:
 		_bar(Vector2(sim.mate.x, sim.mate.y + 31.0), 24.0, float(sim.mate_lives) / Wingman.LIVES, Color("ffb86b"))
 		_write(Vector2(sim.mate.x, sim.mate.y + 42.0), "P2", 30, Color("ffb86b"), 10)
 		if sim.mate_shield > 0.0:
@@ -110,7 +110,8 @@ func _ace(e: Enemy) -> void:
 	var at := Vector2(e.x, e.y)
 	_shapes.arc(at, ACE_RING, 0.0, TAU, 56, Color(0.02, 0.04, 0.06, 0.6), 5.0)
 	_shapes.arc(at, ACE_RING, -PI / 2.0, -PI / 2.0 + TAU * clampf(e.hp / e.max_hp, 0.0, 1.0), 56, THREAT.lerp(Color("ffd36b"), e.hp / e.max_hp), 3.0)
-	_shapes.arc(at, ACE_RING + 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(1.0 - e.t / e.stay, 0.0, 1.0), 56, Color(1.0, 1.0, 1.0, 0.45), 1.2)
+	if e.stay < 1e6:
+		_shapes.arc(at, ACE_RING + 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(1.0 - e.t / e.stay, 0.0, 1.0), 56, Color(1.0, 1.0, 1.0, 0.45), 1.2)
 	_write(at + Vector2(0.0, -ACE_RING - 11.0), sim.sortie.ace_name(e) if sim.sortie != null else "ACE", 34, Color("ffd36b"), 12)
 
 

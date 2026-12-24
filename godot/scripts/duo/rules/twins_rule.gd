@@ -51,7 +51,7 @@ func _send(s: Sim, i: int, health: float) -> void:
 	e.x = K.W * (0.28 if i == 0 else 0.72)
 	e.y = -40.0
 	e.phase = PI * i
-	e.target_y = 120.0 + 60.0 * i
+	e.target_y = 185.0 + 55.0 * i
 	e.stay = 1e9
 	e.cd = 1.4 + i * 0.8
 	twins[i] = e

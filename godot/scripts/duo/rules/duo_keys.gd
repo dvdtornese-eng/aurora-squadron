@@ -9,9 +9,9 @@ const LASTS := 11.0
 const FALL := 9.0
 ## Dove nascono i due anelli (P1, P2), in parti del campo: accanto, incrociati, uno su e uno giù, lontani.
 const SPOTS: Array[Array] = [
-	[Vector2(0.34, 0.66), Vector2(0.66, 0.66)], [Vector2(0.72, 0.6), Vector2(0.28, 0.6)], [Vector2(0.3, 0.46), Vector2(0.62, 0.74)],
-	[Vector2(0.86, 0.68), Vector2(0.14, 0.68)], [Vector2(0.5, 0.42), Vector2(0.5, 0.72)], [Vector2(0.16, 0.5), Vector2(0.84, 0.72)],
-	[Vector2(0.6, 0.76), Vector2(0.38, 0.5)],
+	[Vector2(0.34, 0.66), Vector2(0.66, 0.66)], [Vector2(0.72, 0.6), Vector2(0.28, 0.6)], [Vector2(0.3, 0.46), Vector2(0.62, 0.68)],
+	[Vector2(0.84, 0.58), Vector2(0.16, 0.58)], [Vector2(0.5, 0.42), Vector2(0.5, 0.72)], [Vector2(0.16, 0.46), Vector2(0.84, 0.6)],
+	[Vector2(0.6, 0.7), Vector2(0.38, 0.46)],
 ]
 
 var live := false
