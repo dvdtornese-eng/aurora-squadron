@@ -1,5 +1,5 @@
 extends SceneTree
-## Decolla dal menu, vola un quadro con il pilota automatico e poi lo ricomincia; scrive a che punto è, per prova_shader.sh.
+## Decolla dal menu, vola un quadro con il pilota automatico usando a turno tutte le mosse speciali, e poi lo ricomincia; scrive a che punto è, per prova_shader.sh.
 ## -- quadro=1 secondi=110 qualita=3      le luci ci sono da 3 (alta) in su; 2 è quella dei telefoni
 
 const AGAIN := 25.0      # secondi del secondo volo
@@ -8,6 +8,7 @@ var _opt := {"quadro": "1", "secondi": "110", "qualita": "3"}
 var _main: Node
 var _sim: Sim
 var _flights := 0
+var _moves := 0
 
 
 func _initialize() -> void:
@@ -33,6 +34,11 @@ func _process(_delta: float) -> bool:
 		sim.rng.seed = 7
 	sim.lives = sim.max_lives
 	sim.input_target = Vector2(K.W / 2.0 + 90.0 * sin(sim.time * 0.8), sim.field_h - 130.0)
+	if sim.special_t <= 0.0 and sim.playing and sim.time > 2.0 and _moves < Specials.KINDS.size():
+		sim.pilot.special = Specials.KINDS[_moves]
+		sim.pilot.special_rank = 3
+		sim.charge = 1.0
+		_moves += int(sim.use_special())
 	if sim.time > 0.2:
-		printerr("@@ volo %d, secondo %.1f" % [_flights, sim.time])
+		printerr("@@ volo %d, secondo %.1f, mossa %s" % [_flights, sim.time, sim.pilot.special])
 	return false
