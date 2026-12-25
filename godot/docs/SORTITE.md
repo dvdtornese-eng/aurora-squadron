@@ -16,7 +16,7 @@ apre più dai menu (24/12/2026).
   Non si perdono mai: per aprire il quadro dopo basta la prima.
 - **Tipi** (`SortieBook.TYPES`): pattuglia, incursione, salvataggio, corsa al tesoro, scorta, difesa, tempesta di massi, tutta manetta, incursione al
   buio, armi mute, temporale, caccia all'asso, il percorso di guerra, resa dei conti. Due quadri vicini non hanno mai lo stesso tipo.
-- **Svolte** (`Twist`): per un tratto cambia una regola del volo. La strada corre, si spengono le luci, le mitragliatrici tacciono, cadono fulmini.
+- **Svolte** (`Twist`): per un tratto cambia una regola del volo. La strada corre, si spengono le luci, il cannone si inceppa e va piano (mai muto), cadono fulmini.
 - **L'asso** arriva una volta sola, resta mezzo minuto e se ne va: ha nome, vita e una sua voce. Prenderlo vale l'ordine.
 - **Aerei.** Dodici quadri portano un aereo nuovo (`Garage.FLEET_AT`). Monete e potenziamenti valgono come sempre.
 - **Tutto aperto finché il gioco è in prova** (`game/everything_open` in `project.godot`): ogni quadro, bonus, aereo e pezzo d'officina si apre

@@ -5,7 +5,7 @@ Richiesta di Davide del 23/12/2026: più lavoro, ambizioso e fatto bene. Armi nu
 ## Armi a tempo (`scripts/combat/arsenal.gd`)
 **Nella campagna sono premi**: si vincono finendo certi quadri e si sommano a quelle di prima (`Ladder`, tabella in `SORTITE.md`, «La scala»).
 Gli zombie le hanno tutte. Arrivano in una cassa col paracadute: la prima dopo 9 secondi di volo, poi ogni 38-48 nel primo capitolo e fino a 24-34
-nell'ultimo. Durano 12 secondi per la durata del pilota, un terzo in più col premio LONGER WEAPONS. Crescono con il livello del cannone. Nel tratto inceppato (`Twist.JAM`) tacciono anche loro.
+nell'ultimo. Durano 12 secondi per la durata del pilota, un terzo in più col premio LONGER WEAPONS. Crescono con il livello del cannone. Nel tratto inceppato (`Twist.JAM`) sparano come sempre: rallenta solo il cannone (`Twist.JAM_FIRE`), e nessun aereo resta mai muto.
 
 | Arma | Che cosa fa |
 |---|---|
