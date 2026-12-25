@@ -137,6 +137,25 @@ server.listen(0, async () => {
 	await chi.click('text=End 2-player session');
 	await amico.waitForSelector('text=ended the session', { timeout: 10000 }).catch(() => {});
 	controlla('chi ospita chiude: il secondo lo sa', await amico.isVisible('#enter') && !stanze.PR42);
+	// Quello che usano i menu del gioco: aprire, leggere lo stato e chiudere senza il riquadro.
+	const stato = () => chi.evaluate(() => window.auroraDue.state());
+	controlla('chiusa, lo stato è fermo', await stato() === '|idle');
+	await chi.evaluate(() => { window.auroraDue.invite(); window.auroraDue.leave(); });
+	await chi.waitForTimeout(800);
+	controlla('chiusa mentre si apriva, non riparte', await stato() === '|idle' && !stanze.PR42 && await chi.evaluate(() => localStorage.getItem('aurora-due-room')) === null);
+	await chi.evaluate(() => window.auroraDue.invite());
+	await chi.waitForFunction(() => window.auroraDue.state() === 'PR42|waiting', null, { timeout: 10000 }).catch(() => {});
+	controlla('invite() apre la stanza', await stato() === 'PR42|waiting');
+	await amico.fill('#code', 'pr42');
+	await amico.click('button[type=submit]');
+	await amico.click('#leave');      // esce e rientra mentre il primo tentativo è ancora in aria
+	await amico.fill('#code', 'pr42');
+	await amico.click('button[type=submit]');
+	controlla('uscito e rientrato subito, si collega', await collegati(amico) && await arriva());
+	await chi.waitForTimeout(12000);
+	controlla('e il collegamento resta', await stato() === 'PR42|linked' && await amico.textContent('#status') === 'Connected. Fly!');
+	await chi.evaluate(() => window.auroraDue.leave());
+	controlla('leave() chiude', await stato() === '|idle');
 	await amico.close();
 	await browser.close();
 	server.close();

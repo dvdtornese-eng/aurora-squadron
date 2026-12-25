@@ -29,6 +29,7 @@
 	let finger = null;
 	let last = null;
 	let room = '';
+	let turn = 0;          // cambia a ogni entrata e uscita: il giro di prima si ferma, anche con lo stesso codice
 	let peer = null;
 	let channel = null;
 	let tries = 0;
@@ -72,6 +73,7 @@
 	}
 
 	function ask(text) {
+		turn++;
 		room = '';
 		if (peer) peer.close();
 		peer = channel = null;
@@ -84,15 +86,18 @@
 
 	// Lo schermo non si spegne a metà partita.
 	let lock = null;
+	let asked = false;      // una richiesta alla volta: ogni blocco in più resterebbe acceso per sempre
 	async function awake(on) {
 		try {
-			if (on && lock === null && 'wakeLock' in navigator && !document.hidden) {
+			if (on && lock === null && !asked && 'wakeLock' in navigator && !document.hidden) {
+				asked = true;
 				lock = await navigator.wakeLock.request('screen');
 				lock.addEventListener('release', () => { lock = null; });
 			} else if (!on && lock !== null) {
 				await lock.release();
 			}
 		} catch (e) { /* il telefono lo nega con poca batteria: si gioca lo stesso */ }
+		asked = false;
 	}
 
 	async function call() {
@@ -119,6 +124,7 @@
 				if (pc.iceGatheringState === 'complete') resolve();
 			}))]);
 		}
+		if (peer !== pc) return;
 		await meet({ do: 'offer', code: room, id, sdp: pc.localDescription.sdp });
 		for (let i = 0; i < 12 && peer === pc; i++) {
 			await wait(700);
@@ -138,11 +144,11 @@
 	}
 
 	// Finché non si esce, il collegamento si tiene: se manca si riprova. Il codice sbagliato si dice subito.
-	async function keep(mine) {
+	async function keep(mine, code) {
 		let saved = 0;
 		let found = performance.now();
 		next = 0;
-		while (room === mine) {
+		while (turn === mine) {
 			if (alive()) {
 				linked = true;
 				next = 0;
@@ -156,14 +162,14 @@
 					tries++;
 				} catch (e) {
 					// Dopo esserci stati, la stanza può mancare un momento: chi gioca la riapre con lo stesso codice.
-					if (e.gone && room === mine && (!linked || performance.now() - found > 10 * 60 * 1000)) {
+					if (e.gone && turn === mine && (!linked || performance.now() - found > RECENT)) {
 						dropCode();
-						$('code').value = mine;
+						$('code').value = code;
 						return ask('That code is not open. Check it on the other phone.');
 					}
 				}
 			}
-			if (room !== mine) return;
+			if (turn !== mine) return;
 			say();
 			awake(true);
 			await wait(400);
@@ -179,7 +185,7 @@
 		$('code').blur();
 		screen(false);
 		say();
-		keep(room);
+		keep(++turn, room);
 	}
 
 	$('enter').addEventListener('submit', (event) => {

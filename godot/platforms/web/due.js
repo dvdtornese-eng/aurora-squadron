@@ -1,6 +1,8 @@
 // Il secondo giocatore, dalla parte di chi gioca: il pulsante «2P» apre una stanza con un codice; il telefono dell'amico (joy.html)
 // lascia lì la sua richiesta, questa pagina risponde, e da quel momento i due si parlano da soli (WebRTC). Il punto d'incontro è
 // incontro.php, accanto al gioco: ci passa solo lo scambio iniziale, mai la levetta.
+// I menu del gioco usano gli altri di window.auroraDue: invite() apre la stanza, state() dà «codice|stato» (idle, opening,
+// waiting, linked, lost, error), join() porta questo telefono al joystick, leave() chiude, guest() dice se si è dal link pubblico.
 // Il gioco legge window.auroraDue.read() a ogni fotogramma (scripts/services/remote_pad.gd) e dice con screen() dove si è.
 // La riga che passa è quella di joy.js: dito e tasti del secondo giocatore.
 (function () {
@@ -10,7 +12,8 @@
 	let stick = '';
 	let at = -1e9;
 	const fresh = () => performance.now() - at < 1500;
-	const api = window.auroraDue = { read: () => (fresh() ? stick : ''), screen: () => {}, can: () => false, open: () => {} };
+	const api = window.auroraDue = { read: () => (fresh() ? stick : ''), screen: () => {}, can: () => false, open: () => {},
+		invite: () => {}, state: () => '|idle', join: () => {}, leave: () => {}, guest: () => false };
 	// Dove il browser non ha il collegamento diretto il pulsante non compare. Dal link pubblico si può solo fare da joystick.
 	if (!('RTCPeerConnection' in window)) return;
 	const guest = location.pathname.startsWith('/p/');
@@ -80,6 +83,10 @@
 	let peer = null;
 	let seen = null;
 	let room = '';
+	let turn = 0;         // cambia a ogni partita in due aperta o chiusa: chi aspettava una risposta di prima si ferma
+	let opening = false;
+	let failed = false;
+	let met = false;      // con questo codice qualcuno si è già collegato
 	let company = 0;      // l'ultima volta che c'era qualcuno
 	let touched = 0;
 	const linked = () => channel !== null && channel.readyState === 'open' && fresh();
@@ -127,11 +134,10 @@
 	}
 
 	// Finché la partita in due è aperta: chi è collegato tiene viva la stanza, se non c'è nessuno si guarda se qualcuno bussa.
-	async function host() {
-		const mine = room;
+	async function host(mine) {
 		company = Date.now();
 		touched = 0;
-		while (room === mine) {
+		while (turn === mine) {
 			if (!document.hidden) {
 				try {
 					if (linked()) {
@@ -139,24 +145,23 @@
 						if (company - touched > TOUCH) {
 							touched = company;
 							remember();
-							await meet({ do: 'read', code: mine });
+							await meet({ do: 'read', code: room });
 						}
 					} else if (Date.now() - company > ALONE) {
 						return end();
 					} else {
-						const found = await meet({ do: 'read', code: mine });
-						if (room === mine && found.offer && found.offer.id !== seen) {
+						const found = await meet({ do: 'read', code: room });
+						if (turn === mine && found.offer && found.offer.id !== seen) {
 							seen = found.offer.id;
 							await answer(found.offer);
 						}
 					}
 				} catch (e) {
 					console.warn('2P', e.message);
-					if (e.gone && room === mine) {
+					if (e.gone && turn === mine) {
 						try {
-							await open(mine);
+							await open(mine, room);
 						} catch (again) { console.warn('2P', again.message); }
-						if (room !== mine) return host();
 					}
 				}
 			}
@@ -164,11 +169,40 @@
 		}
 	}
 
-	// Il codice di prima, se il sito lo può ridare; altrimenti uno nuovo.
-	async function open(wanted) {
-		room = (await meet({ do: 'open', code: wanted })).code;
+	// Il codice di prima, se il sito lo può ridare; altrimenti uno nuovo. Falso se intanto la partita in due è stata chiusa.
+	async function open(mine, wanted) {
+		const got = (await meet({ do: 'open', code: wanted })).code;
+		if (turn !== mine) {
+			meet({ do: 'close', code: got }).catch(() => {});
+			return false;
+		}
+		room = got;
 		code.textContent = room;
 		remember();
+		return true;
+	}
+
+	async function begin() {
+		if (guest || room || opening) return;
+		const mine = ++turn;
+		opening = true;
+		failed = met = false;
+		invite.disabled = true;
+		status.hidden = true;
+		try {
+			if (!(await open(mine))) return;
+		} catch (e) {
+			if (turn !== mine) return;
+			opening = false;
+			failed = true;
+			status.hidden = false;
+			status.textContent = 'The site did not answer. Sign in to tornil.it again, then retry.';
+			invite.disabled = false;
+			return;
+		}
+		opening = false;
+		view(true);
+		host(mine);
 	}
 
 	function view(hosting) {
@@ -180,7 +214,9 @@
 
 	function end() {
 		const old = room;
+		turn++;
 		room = '';
+		opening = failed = met = false;
 		try { localStorage.removeItem(KEPT); } catch (e) { /* come sopra */ }
 		if (channel !== null && channel.readyState === 'open') channel.send('bye');
 		drop();
@@ -188,20 +224,13 @@
 		if (old) meet({ do: 'close', code: old }).catch(() => {});
 	}
 
-	invite.addEventListener('click', async () => {
-		invite.disabled = true;
-		try {
-			await open();
-		} catch (e) {
-			status.hidden = false;
-			status.textContent = 'The site did not answer. Sign in to tornil.it again, then retry.';
-			invite.disabled = false;
-			return;
-		}
-		view(true);
-		host();
-	});
+	invite.addEventListener('click', begin);
 	stop.addEventListener('click', end);
+	api.invite = () => { begin(); };
+	api.leave = end;
+	api.join = () => { location.href = 'joy.html'; };
+	api.guest = () => guest;
+	api.state = () => room + '|' + (opening ? 'opening' : room ? (fresh() ? 'linked' : met ? 'lost' : 'waiting') : failed ? 'error' : 'idle');
 
 	// La pagina si è ricaricata (una versione nuova, il telefono che l'aveva chiusa): la partita in due riprende da sola.
 	const kept = guest ? '' : recall();
@@ -209,20 +238,23 @@
 		room = kept;
 		code.textContent = room;
 		view(true);
-		host();
+		host(++turn);
 	}
 
 	// Lo schermo non si spegne mentre si gioca in due: col joystick nessuno lo tocca.
 	let lock = null;
+	let asked = false;      // una richiesta alla volta: ogni blocco in più resterebbe acceso per sempre
 	async function awake(on) {
 		try {
-			if (on && lock === null && 'wakeLock' in navigator && !document.hidden) {
+			if (on && lock === null && !asked && 'wakeLock' in navigator && !document.hidden) {
+				asked = true;
 				lock = await navigator.wakeLock.request('screen');
 				lock.addEventListener('release', () => { lock = null; });
 			} else if (!on && lock !== null) {
 				await lock.release();
 			}
 		} catch (e) { /* il telefono lo nega con poca batteria: si gioca lo stesso */ }
+		asked = false;
 	}
 
 	// Il battito: l'altro telefono capisce da qui che ci siamo ancora.
@@ -232,6 +264,7 @@
 
 	setInterval(() => {
 		chip.classList.toggle('on', fresh());
+		if (room && fresh()) met = true;
 		awake(fresh());
 		if (room) status.textContent = fresh() ? 'Connected. You can close this and fly.' : 'Waiting… Both phones must be on the same Wi-Fi.';
 	}, 500);

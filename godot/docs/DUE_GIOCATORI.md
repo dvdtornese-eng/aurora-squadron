@@ -20,8 +20,8 @@ da joystick: 2P → «Use this phone as the joystick».
 
 ## Quanto dura il collegamento
 Finché i due ci sono. Se cade (schermo bloccato, cambio di app, pagina ricaricata) si riprende da solo, senza riscrivere il
-codice. Finisce quando il secondo tocca **LEAVE** (con lo stesso codice può rientrare), quando chi ospita tocca **End 2-player
-session** nel riquadro 2P, o dopo mezz'ora senza nessuno collegato. Intanto i due schermi restano accesi, dove il telefono lo
+codice. Il secondo esce quando tocca **LEAVE**: il suo aereo se ne va subito e con lo stesso codice può rientrare. La partita
+in due si chiude quando chi ospita tocca **End 2-player session** nel riquadro 2P, o dopo mezz'ora senza nessuno collegato. Intanto i due schermi restano accesi, dove il telefono lo
 permette. Mentre il secondo manca il suo aereo esce (nelle partite per due lo guida il computer).
 
 ## Com'è fatto
