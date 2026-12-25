@@ -3,7 +3,7 @@
  * Secondo giocatore: il punto d'incontro fra i due telefoni. Chi gioca apre una stanza con un codice di quattro caratteri,
  * l'amico ci lascia la sua richiesta di collegamento, il primo risponde; poi i due si parlano da soli (WebRTC).
  * Di qui passa solo quello scambio: non il gioco, non la levetta. Gira dentro il sito che ospita il gioco, dietro il suo
- * accesso, e le stanze durano dieci minuti dall'ultimo uso. Protocollo in docs/DUE_GIOCATORI.md.
+ * accesso, e le stanze durano dieci minuti dall'ultimo uso (chi ospita le tiene vive finché la partita in due dura). Protocollo in docs/DUE_GIOCATORI.md.
  */
 declare(strict_types=1);
 
@@ -39,6 +39,16 @@ if ($azione === 'open') {
         else $aperte++;
     }
     if ($aperte >= STANZE_MASSIME) esci(429, ['errore' => 'troppe stanze']);
+    // Chi ospitava riprende il suo codice se la stanza nel frattempo è scaduta: il telefono dell'amico non deve riscriverlo.
+    $voluto = $chiesta['code'] ?? null;
+    if (is_string($voluto) && preg_match('/^[A-HJ-NP-Z2-9]{4}$/', $voluto) === 1 && !is_file("$cartella/$voluto.json")) {
+        $f = @fopen("$cartella/$voluto.json", 'x');
+        if ($f !== false) {
+            fwrite($f, '{"offer":null,"answer":null}');
+            fclose($f);
+            esci(200, ['code' => $voluto]);
+        }
+    }
     for ($prova = 0; $prova < 5; $prova++) {
         $codice = '';
         for ($i = 0; $i < 4; $i++) $codice .= LETTERE_CODICE[random_int(0, strlen(LETTERE_CODICE) - 1)];
@@ -56,6 +66,10 @@ if (!is_string($codice) || preg_match('/^[A-Z2-9]{4}$/', $codice) !== 1) esci(40
 $file = "$cartella/$codice.json";
 clearstatcache();
 if (!is_file($file) || time() - (int) filemtime($file) > DURATA_STANZA) esci(404, ['errore' => 'codice']);
+if ($azione === 'close') { // la partita in due è finita: il codice non vale più
+    @unlink($file);
+    esci(200, ['closed' => true]);
+}
 $f = fopen($file, 'r+');
 if ($f === false || !flock($f, LOCK_EX)) esci(500, ['errore' => 'stanza']);
 $stanza = json_decode((string) stream_get_contents($f), true);

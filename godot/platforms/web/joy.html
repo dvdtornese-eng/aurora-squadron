@@ -16,18 +16,24 @@
 <a href="index.html">Back to the game</a>
 </form>
 <main id="pad" hidden>
-<div id="top">
-<label>SENSITIVITY <output id="sens-value"></output>
+<div id="bar">
+<button type="button" id="leave">LEAVE</button>
+<label><span>SENSITIVITY <output id="sens-value"></output></span>
 <input id="sens" type="range" min="0.6" max="2.4" step="0.1" value="1"></label>
-<button type="button" data-tap="pause" id="pause" aria-label="Pause">II</button>
+<button type="button" data-tap="pause" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
 </div>
-<div id="area"><p>Drag your thumb: your plane follows it.<br>Guns fire by themselves.</p></div>
+<div id="area">
+<div id="stick">
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l7 10H43zM50 94l-7-10h14zM6 50l10-7v14zM94 50l-10 7V43z"/></svg>
+<div id="knob"></div>
+</div>
+<p id="tip">Left thumb flies your plane.<br>Guns fire by themselves.</p>
+</div>
 <div id="keys">
-<button type="button" data-tap="bomb" id="bomb">BOMB</button>
-<button type="button" data-tap="special" id="special">SPECIAL</button>
-<button type="button" data-tap="missiles" id="missiles">MISSILES</button>
+<button type="button" data-tap="special" id="special"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z"/></svg><span>SPECIAL</span></button>
+<button type="button" data-tap="bomb" id="bomb"><svg viewBox="0 0 24 24"><circle cx="10" cy="15" r="8"/><path d="M13 7l3-3 4 4-3 3zM18 1h2v3h-2zM21 5h3v2h-3z"/></svg><span>BOMB</span></button>
+<button type="button" data-tap="missiles" id="missiles"><svg viewBox="0 0 24 24"><path d="M12 1c3 2.500 4 6 4 9v5l3 4v3l-5-2h-4l-5 2v-3l3-4v-5c0-3 1-6.500 4-9z"/></svg><span>MISSILES</span></button>
 </div>
-<div id="dot" hidden></div>
 </main>
 <script src="joy.js"></script>
 </body>

@@ -17,7 +17,9 @@ const server = http.createServer((richiesta, risposta) => {
 		richiesta.on('data', (d) => { corpo += d; });
 		return richiesta.on('end', () => {
 			const q = JSON.parse(corpo);
+			// Come incontro.php: chi ospitava può riavere il suo codice, e «close» lo butta.
 			if (q.do === 'open') stanze.PR42 = { offer: null, answer: null };
+			if (q.do === 'close') { delete stanze[q.code]; return risposta.end('{"closed":true}'); }
 			const stanza = stanze[q.do === 'open' ? 'PR42' : q.code];
 			if (!stanza) { risposta.writeHead(404); return risposta.end('{"errore":"codice"}'); }
 			if (q.do === 'offer') Object.assign(stanza, { offer: { id: q.id, sdp: q.sdp }, answer: null });
@@ -93,9 +95,68 @@ server.listen(0, async () => {
 	await tocco('touchEnd');
 	await chi.waitForTimeout(400);
 	controlla('la sensibilità del telefono moltiplica la strada', vale(await riga(), [0.4, 0, 1, 2, 1, 1]));
+	// La partita in due dura finché i due ci sono.
+	const collegati = (p) => p.waitForFunction(() => document.getElementById('status').textContent === 'Connected. Fly!', null, { timeout: 45000 }).then(() => true, () => false);
+	const arriva = () => chi.waitForFunction(() => window.auroraDue.read() !== '', null, { timeout: 45000 }).then(() => true, () => false);
+	controlla('il telefono si dice collegato', await collegati(amico));
+	// il telefono chiude la pagina e la riapre: rientra senza riscrivere il codice
+	await amico.reload();
+	controlla('ricaricato, il secondo rientra da solo', await collegati(amico) && await arriva());
+	// la stanza sul sito è scaduta e il telefono si ricarica: chi ospita la riapre con lo stesso codice
+	delete stanze.PR42;
+	await amico.reload();
+	controlla('stanza scaduta: stesso codice, si rientra da soli', await collegati(amico) && await arriva() && await amico.isHidden('#enter'));
+	// chi gioca si ricarica (versione nuova): riprende la partita in due con lo stesso codice
+	await chi.reload();
+	await chi.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });
+	controlla('ricaricato chi ospita, stesso codice e secondo dentro', await arriva() && await collegati(amico)
+		&& await chi.evaluate(() => document.querySelector('#due-card strong').textContent) === 'PR42');
+	for (const [nome, largo, alto] of [['verticale', 390, 780], ['piccolo', 375, 600], ['orizzontale', 844, 390], ['orizzontale-piccolo', 667, 330]]) {
+		await amico.setViewportSize({ width: largo, height: alto });
+		await amico.waitForTimeout(300);
+		const dentro = await amico.evaluate(() => {
+			const r = (s) => document.querySelector(s).getBoundingClientRect();
+			const tasti = ['#special', '#bomb', '#missiles', '#pause', '#leave', '#sens'].map(r);
+			const levetta = r('#stick');
+			return tasti.every((t) => t.width > 0 && t.left >= 0 && t.top >= 0 && t.right <= innerWidth && t.bottom <= innerHeight)
+				&& tasti.slice(0, 3).every((t) => t.left > levetta.right - 4) && levetta.left >= 0 && levetta.bottom <= innerHeight;
+		});
+		controlla(`${nome}: tutto dentro, levetta e tasti separati`, dentro);
+		if (foto) await amico.screenshot({ path: path.join(foto, nome + '.jpg') });
+	}
+	await amico.click('#leave');
+	await chi.waitForTimeout(600);
+	controlla('LEAVE: il secondo esce subito', await chi.evaluate(() => window.auroraDue.read()) === '' && await amico.isVisible('#enter'));
+	await amico.reload();
+	await amico.waitForTimeout(800);
+	controlla('dopo LEAVE non rientra da solo', await amico.isVisible('#enter'));
+	await amico.fill('#code', 'pr42');
+	await amico.click('button[type=submit]');
+	controlla('con lo stesso codice si rientra', await collegati(amico) && await arriva());
+	await chi.click('#due-chip');
+	await chi.click('text=End 2-player session');
+	await amico.waitForSelector('text=ended the session', { timeout: 10000 }).catch(() => {});
+	controlla('chi ospita chiude: il secondo lo sa', await amico.isVisible('#enter') && !stanze.PR42);
+	// Quello che usano i menu del gioco: aprire, leggere lo stato e chiudere senza il riquadro.
+	const stato = () => chi.evaluate(() => window.auroraDue.state());
+	controlla('chiusa, lo stato è fermo', await stato() === '|idle');
+	await chi.evaluate(() => { window.auroraDue.invite(); window.auroraDue.leave(); });
+	await chi.waitForTimeout(800);
+	controlla('chiusa mentre si apriva, non riparte', await stato() === '|idle' && !stanze.PR42 && await chi.evaluate(() => localStorage.getItem('aurora-due-room')) === null);
+	await chi.evaluate(() => window.auroraDue.invite());
+	await chi.waitForFunction(() => window.auroraDue.state() === 'PR42|waiting', null, { timeout: 10000 }).catch(() => {});
+	controlla('invite() apre la stanza', await stato() === 'PR42|waiting');
+	await amico.fill('#code', 'pr42');
+	await amico.click('button[type=submit]');
+	await amico.click('#leave');      // esce e rientra mentre il primo tentativo è ancora in aria
+	await amico.fill('#code', 'pr42');
+	await amico.click('button[type=submit]');
+	controlla('uscito e rientrato subito, si collega', await collegati(amico) && await arriva());
+	await chi.waitForTimeout(12000);
+	controlla('e il collegamento resta', await stato() === 'PR42|linked' && await amico.textContent('#status') === 'Connected. Fly!');
+	await chi.evaluate(() => window.auroraDue.leave());
+	controlla('leave() chiude', await stato() === '|idle');
 	await amico.close();
-	await chi.waitForTimeout(2500);
-	controlla('chiusa la pagina, il secondo se ne va', await chi.evaluate(() => window.auroraDue.read()) === '');
 	await browser.close();
 	server.close();
 	console.log(difetti.length ? 'ERRORI:\n' + difetti.join('\n') : 'TUTTO BENE');
