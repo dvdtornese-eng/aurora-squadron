@@ -57,6 +57,7 @@ jobs:
       - name: Prova l'interfaccia (formati di schermo, tocco, tastiera, controller)
         run: |
           timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/ui/prova_interfaccia.gd 2>&1 | tee /tmp/interfaccia.txt | tail -40
+          grep "  NO  " /tmp/interfaccia.txt || true
           grep -q "TUTTO BENE" /tmp/interfaccia.txt
       - name: Prova che fuori dal volo i rumori continui tacciano
         run: |

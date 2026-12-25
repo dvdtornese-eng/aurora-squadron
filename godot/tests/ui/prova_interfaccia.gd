@@ -414,7 +414,7 @@ func _still() -> void:
 				elif d == 0 and ui.hints.visible:
 					_check(false, "%s: col dito i segni non devono vedersi" % id)
 			if spots.any(func(one: Array) -> bool: return one != spots[0]):
-				_check(false, "%s %s si sposta cambiando comando" % [m, id])
+				_check(false, "%s %s si sposta cambiando comando: %s" % [m, id, spots])
 	WebPage.tall_as = 0.0
 	root.size = Vector2i(1080, 1920)
 	await _wait()

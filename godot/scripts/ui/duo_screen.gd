@@ -216,7 +216,7 @@ func _look_for_mate() -> void:
 	var here := ui.mate_ready()
 	_invite.visible = ui.can_invite()
 	_invite.two_lines("ON BOARD" if here else "INVITE", "PLAYER 2")
-	_mate.text = "YOUR FRIEND IS ON BOARD: P2 IS READY" if here else "NO FRIEND AROUND? THE COMPUTER FLIES P2"
+	_mate.text = "P2 IS READY TO FLY" if here else "NO FRIEND? THE COMPUTER FLIES"
 	_mate.add_theme_color_override(&"font_color", UiStyle.GREEN if here else UiStyle.CREAM)
 
 
