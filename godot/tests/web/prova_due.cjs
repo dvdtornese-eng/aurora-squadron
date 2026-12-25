@@ -48,18 +48,23 @@ server.listen(0, async () => {
 	for (const p of [chi, amico]) p.on('pageerror', (e) => difetti.push(e.message));
 	await chi.goto(sito);
 	await chi.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });
-	await chi.waitForSelector('#due-chip', { state: 'visible', timeout: 30000 }).catch(() => {});
-	controlla('nel menu c\'è il pulsante 2P', await chi.isVisible('#due-chip'));
-	// La schermata delle partite per due ha il suo pulsante: quello tondo sparisce, e apre lo stesso riquadro.
+	// L'invito si fa dai menu del gioco, senza toccare niente di HTML: menu, TWO PLAYERS, INVITE, GET A CODE.
+	const premi = async (tasto) => {
+		await chi.keyboard.down(tasto);
+		await chi.waitForTimeout(120);
+		await chi.keyboard.up(tasto);
+		await chi.waitForTimeout(900);
+	};
+	await chi.waitForFunction(() => window.auroraDue.can(), null, { timeout: 30000 }).catch(() => {});
 	controlla('si può invitare', await chi.evaluate(() => window.auroraDue.can()));
-	await chi.evaluate(() => window.auroraDue.screen(true, true));
-	controlla('nelle partite per due il pulsante tondo non c\'è', !await chi.isVisible('#due-chip'));
-	await chi.evaluate(() => window.auroraDue.open());
-	controlla('INVITE A FRIEND apre il riquadro', await chi.isVisible('text=Invite a second phone'));
-	await chi.evaluate(() => { document.getElementById('due-card').hidden = true; window.auroraDue.screen(true); });
-	await chi.click('#due-chip');
-	await chi.click('text=Invite a second phone');
-	await chi.waitForFunction(() => document.querySelector('#due-card strong').textContent.length === 4);
+	await chi.waitForTimeout(1500);
+	await premi('Enter');
+	await chi.waitForTimeout(1500);
+	controlla('nel menu niente pulsanti HTML sopra al gioco', !await chi.isVisible('#due-chip'));
+	for (const tasto of ['ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'Enter']) await premi(tasto);
+	await chi.waitForFunction(() => window.auroraDue.state() === 'PR42|waiting', null, { timeout: 15000 }).catch(() => {});
+	controlla('INVITE nei menu del gioco dà il codice', await chi.evaluate(() => window.auroraDue.state()) === 'PR42|waiting' && !await chi.isVisible('#due-card'));
+	if (foto) await chi.screenshot({ path: path.join(foto, 'codice.jpg') });
 	await amico.goto(sito + 'joy.html');
 	await amico.fill('#code', 'zzzz');
 	await amico.click('button[type=submit]');
@@ -110,7 +115,7 @@ server.listen(0, async () => {
 	await chi.reload();
 	await chi.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });
 	controlla('ricaricato chi ospita, stesso codice e secondo dentro', await arriva() && await collegati(amico)
-		&& await chi.evaluate(() => document.querySelector('#due-card strong').textContent) === 'PR42');
+		&& await chi.evaluate(() => window.auroraDue.state()) === 'PR42|linked');
 	for (const [nome, largo, alto] of [['verticale', 390, 780], ['piccolo', 375, 600], ['orizzontale', 844, 390], ['orizzontale-piccolo', 667, 330]]) {
 		await amico.setViewportSize({ width: largo, height: alto });
 		await amico.waitForTimeout(300);
@@ -133,8 +138,7 @@ server.listen(0, async () => {
 	await amico.fill('#code', 'pr42');
 	await amico.click('button[type=submit]');
 	controlla('con lo stesso codice si rientra', await collegati(amico) && await arriva());
-	await chi.click('#due-chip');
-	await chi.click('text=End 2-player session');
+	await chi.evaluate(() => window.auroraDue.leave());
 	await amico.waitForSelector('text=ended the session', { timeout: 10000 }).catch(() => {});
 	controlla('chi ospita chiude: il secondo lo sa', await amico.isVisible('#enter') && !stanze.PR42);
 	// Quello che usano i menu del gioco: aprire, leggere lo stato e chiudere senza il riquadro.

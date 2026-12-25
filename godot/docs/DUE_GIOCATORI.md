@@ -4,11 +4,12 @@ Richiesta di Davide del 23/12/2026: un amico usa il proprio telefono come second
 
 Le dieci partite fatte apposta per due sono in `DUO.md`.
 
-Il pulsante 2P compare solo dove `incontro.php` risponde.
+INVITE compare solo dove `incontro.php` risponde. È una schermata del gioco (`scripts/ui/invite_screen.gd`); il riquadro HTML di `due.js` e il suo
+pulsante tondo 2P restano solo per le versioni che non ce l'hanno.
 
 ## Come si gioca
-1. Chi gioca: menu o pausa, pulsante **2P**, «Invite a second phone»: compare un codice di quattro caratteri.
-2. L'amico: apre lo stesso gioco, **2P**, «Use this phone as the joystick» e scrive il codice. Il suo schermo è un controller,
+1. Chi gioca: **TWO PLAYERS** (o la pausa), **INVITE**, **GET A CODE**: compare un codice di quattro caratteri. Si fa tutto anche col controller.
+2. L'amico: apre lo stesso gioco, **TWO PLAYERS**, **INVITE**, **JOIN AS PLAYER 2** e scrive il codice. Il suo schermo è un controller,
    in verticale o in orizzontale: levetta a sinistra, speciale, bomba e missili vicini a destra, in alto uscita, sensibilità e
    pausa. La levetta si vede come una levetta ma vale come il dito di chi gioca: l'aereo fa la stessa strada del pollice
    (1.0× è come toccare il proprio telefono; resta salvata su quel telefono).
@@ -16,12 +17,12 @@ Il pulsante 2P compare solo dove `incontro.php` risponde.
 
 L'amico entra su tornil.it con un accesso suo e deve poter vedere il gioco (Regia → App Manager → Vetrina). Quando il sito avrà
 gli account «solo un'app», uno di quelli su Aurora Squadron 2D basta. Dal link pubblico `/p/…` (senza account) si può fare solo
-da joystick: 2P → «Use this phone as the joystick».
+da joystick: TWO PLAYERS, INVITE, JOIN AS PLAYER 2.
 
 ## Quanto dura il collegamento
 Finché i due ci sono. Se cade (schermo bloccato, cambio di app, pagina ricaricata) si riprende da solo, senza riscrivere il
 codice. Il secondo esce quando tocca **LEAVE**: il suo aereo se ne va subito e con lo stesso codice può rientrare. La partita
-in due si chiude quando chi ospita tocca **End 2-player session** nel riquadro 2P, o dopo mezz'ora senza nessuno collegato. Intanto i due schermi restano accesi, dove il telefono lo
+in due si chiude quando chi ospita sceglie **DISCONNECT** nella schermata dell'invito, o dopo mezz'ora senza nessuno collegato. Intanto i due schermi restano accesi, dove il telefono lo
 permette. Mentre il secondo manca il suo aereo esce (nelle partite per due lo guida il computer).
 
 ## Com'è fatto
