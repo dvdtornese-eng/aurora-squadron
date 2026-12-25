@@ -1,14 +1,19 @@
 // Il telefono del secondo giocatore: si scrive il codice, ci si collega al telefono che gioca (WebRTC, punto d'incontro
-// incontro.php, accanto al gioco) e poi lo schermo è come quello di chi gioca: l'aereo segue il pollice trascinato, e sotto
-// ci sono i tasti bomba, missili e speciale.
+// incontro.php, accanto al gioco) e poi lo schermo è un controller: a sinistra la levetta, a destra i tre tasti vicini. La
+// levetta si vede come una levetta ma vale come il dito di chi gioca: l'aereo fa la stessa strada del pollice.
+// Il collegamento dura finché non si esce con LEAVE (o chi gioca chiude la partita in due): se cade, si riprende da solo.
 (function () {
 	'use strict';
 
 	const MEET = 'incontro.php';
 	const SENS = 'aurora-joy-sensitivity';
+	const KEPT = 'aurora-joy-room';
+	const RECENT = 30 * 60 * 1000;      // un codice più vecchio non si riprova da solo
+	const SILENT = 4000;                // chi gioca batte un colpo al secondo: tanto silenzio è collegamento perso
 	const $ = (id) => document.getElementById(id);
 	const status = $('status');
-	const dot = $('dot');
+	const base = $('stick');
+	const knob = $('knob');
 	const sens = $('sens');
 	const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 	const meet = (body) => fetch(MEET, { method: 'POST', headers: { 'X-Aurora-Due': '1' }, body: JSON.stringify(body), cache: 'no-store' })
@@ -27,7 +32,18 @@
 	let peer = null;
 	let channel = null;
 	let tries = 0;
+	let heard = -1e9;      // l'ultimo battito dall'altro telefono
+	let linked = false;    // con questo codice ci si è collegati almeno una volta
+	let next = 0;          // quando riprovare
+	let from = null;       // dove il pollice si è appoggiato
 	const open = () => channel !== null && channel.readyState === 'open';
+	const alive = () => open() && performance.now() - heard < SILENT;
+	const keepCode = () => {
+		try { localStorage.setItem(KEPT, JSON.stringify({ code: room, at: Date.now() })); } catch (e) { /* navigazione privata */ }
+	};
+	const dropCode = () => {
+		try { localStorage.removeItem(KEPT); } catch (e) { /* come sopra */ }
+	};
 	const send = () => {
 		if (open() && !document.hidden) channel.send([x.toFixed(4), y.toFixed(4), taps.bomb, taps.missiles, taps.special, taps.pause].join(','));
 	};
@@ -41,23 +57,43 @@
 	});
 	shown();
 
+	function rest() {
+		finger = null;
+		base.style.left = base.style.top = '';
+		base.classList.remove('held');
+		knob.style.transform = '';
+	}
+
 	function screen(asking) {
 		$('enter').hidden = !asking;
 		$('pad').hidden = asking;
 		document.body.classList.toggle('asking', asking);
-		finger = null;
-		dot.hidden = true;
+		rest();
 	}
 
 	function ask(text) {
 		room = '';
 		if (peer) peer.close();
-		channel = null;
+		peer = channel = null;
 		screen(true);
 		status.classList.remove('on');
 		status.textContent = text;
+		awake(false);
 	}
 	screen(true);
+
+	// Lo schermo non si spegne a metà partita.
+	let lock = null;
+	async function awake(on) {
+		try {
+			if (on && lock === null && 'wakeLock' in navigator && !document.hidden) {
+				lock = await navigator.wakeLock.request('screen');
+				lock.addEventListener('release', () => { lock = null; });
+			} else if (!on && lock !== null) {
+				await lock.release();
+			}
+		} catch (e) { /* il telefono lo nega con poca batteria: si gioca lo stesso */ }
+	}
 
 	async function call() {
 		if (peer) peer.close();
@@ -65,6 +101,17 @@
 		const pc = peer;
 		// Un messaggio perso non si rimanda (il dopo dice già tutto), ma uno vecchio non deve passare davanti a uno nuovo.
 		channel = pc.createDataChannel('stick', { ordered: true, maxRetransmits: 0 });
+		const mine = channel;
+		mine.onopen = () => { if (channel === mine) heard = performance.now(); };
+		mine.onmessage = (message) => {
+			if (channel !== mine) return;
+			if (message.data === 'bye') {
+				dropCode();
+				return ask('The other player ended the session.');
+			}
+			heard = performance.now();
+		};
+		pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && peer === pc) heard = -1e9; };
 		const id = Math.random().toString(36).slice(2);
 		await pc.setLocalDescription(await pc.createOffer());
 		if (pc.iceGatheringState !== 'complete') {
@@ -76,71 +123,126 @@
 		for (let i = 0; i < 12 && peer === pc; i++) {
 			await wait(700);
 			const { answer } = await meet({ do: 'read', code: room });
-			if (answer && answer.id === id) {
+			if (answer && answer.id === id && peer === pc) {
 				await pc.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
 				return;
 			}
 		}
 	}
 
-	// Finché non c'è il collegamento si riprova; il codice sbagliato o scaduto si dice subito.
+	function say() {
+		const on = alive();
+		status.classList.toggle('on', on);
+		$('pad').classList.toggle('off', !on);
+		status.textContent = on ? 'Connected. Fly!' : linked ? 'Reconnecting…' : tries > 1 ? 'No link yet. Are both phones on the same Wi-Fi?' : 'Connecting…';
+	}
+
+	// Finché non si esce, il collegamento si tiene: se manca si riprova. Il codice sbagliato si dice subito.
 	async function keep(mine) {
-		let next = 0;
+		let saved = 0;
+		let found = performance.now();
+		next = 0;
 		while (room === mine) {
-			if (!open() && !document.hidden && Date.now() >= next) {
+			if (alive()) {
+				linked = true;
+				next = 0;
+				found = performance.now();
+				if (found - saved > 5000) { saved = found; keepCode(); }
+			} else if (!document.hidden && Date.now() >= next) {
 				next = Date.now() + 9000;
 				try {
+					say();
 					await call();
 					tries++;
 				} catch (e) {
-					if (e.gone) return ask('That code is not open. Check it on the other phone.');
+					// Dopo esserci stati, la stanza può mancare un momento: chi gioca la riapre con lo stesso codice.
+					if (e.gone && room === mine && (!linked || performance.now() - found > 10 * 60 * 1000)) {
+						dropCode();
+						$('code').value = mine;
+						return ask('That code is not open. Check it on the other phone.');
+					}
 				}
 			}
-			status.classList.toggle('on', open());
-			status.textContent = open() ? 'Connected. Fly!' : tries > 1 ? 'No link yet. Are both phones on the same Wi-Fi?' : 'Connecting…';
+			if (room !== mine) return;
+			say();
+			awake(true);
 			await wait(400);
 		}
+	}
+
+	function join(code) {
+		if (!('RTCPeerConnection' in window)) return ask('This browser cannot connect the two phones.');
+		room = code;
+		tries = 0;
+		linked = false;
+		heard = -1e9;
+		$('code').blur();
+		screen(false);
+		say();
+		keep(room);
 	}
 
 	$('enter').addEventListener('submit', (event) => {
 		event.preventDefault();
 		const typed = $('code').value.trim().toUpperCase();
-		if (typed.length !== 4) return;
-		if (!('RTCPeerConnection' in window)) return ask('This browser cannot connect the two phones.');
-		room = typed;
-		tries = 0;
-		$('code').blur();
-		screen(false);
-		keep(room);
+		if (typed.length === 4) join(typed);
+	});
+
+	$('leave').addEventListener('click', () => {
+		dropCode();
+		const old = peer;
+		if (open()) channel.send('bye');
+		peer = channel = null;
+		if (old) setTimeout(() => old.close(), 200);
+		ask('You left the game.');
+	});
+
+	// Tornando sulla pagina si dà al collegamento il tempo di farsi sentire.
+	document.addEventListener('visibilitychange', () => {
+		if (document.hidden) return rest();
+		if (open()) heard = performance.now();
+		next = 0;
 	});
 
 	setInterval(send, 25);
 
-	// Il dito che trascina: uno solo, dovunque nel riquadro. Gli altri restano liberi per i tasti.
+	// La levetta: il pollice si appoggia dovunque nel riquadro e la base gli va sotto; il pomello lo segue fino al bordo, ma
+	// quello che conta è la strada fatta, punto per punto, come il dito di chi gioca.
 	const area = $('area');
-	const show = (event) => { dot.style.transform = 'translate(' + event.clientX + 'px,' + event.clientY + 'px)'; };
+	const tilt = (event) => {
+		const reach = base.offsetWidth * 0.32;
+		let dx = event.clientX - from[0];
+		let dy = event.clientY - from[1];
+		const far = Math.hypot(dx, dy);
+		if (far > reach) {
+			dx *= reach / far;
+			dy *= reach / far;
+		}
+		knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+	};
 	area.addEventListener('pointerdown', (event) => {
 		event.preventDefault();
 		if (finger !== null) return;
 		finger = event.pointerId;
-		last = [event.clientX, event.clientY];
+		from = last = [event.clientX, event.clientY];
 		area.setPointerCapture(finger);
-		dot.hidden = false;
-		show(event);
+		const box = area.getBoundingClientRect();
+		base.style.left = event.clientX - box.left - base.offsetWidth / 2 + 'px';
+		base.style.top = event.clientY - box.top - base.offsetHeight / 2 + 'px';
+		base.classList.add('held');
+		tilt(event);
 	});
 	area.addEventListener('pointermove', (event) => {
 		if (event.pointerId !== finger) return;
-		const k = Number(sens.value) / window.innerWidth;
+		const k = Number(sens.value) / Math.min(window.innerWidth, window.innerHeight);
 		x += (event.clientX - last[0]) * k;
 		y += (event.clientY - last[1]) * k;
 		last = [event.clientX, event.clientY];
-		show(event);
+		tilt(event);
 		send();      // subito, senza aspettare il prossimo giro: l'aereo sta col dito
 	});
 	const lift = (event) => {
-		if (event.pointerId !== finger) return;
-		finger = null;
-		dot.hidden = true;
+		if (event.pointerId === finger) rest();
 	};
 	area.addEventListener('pointerup', lift);
 	area.addEventListener('pointercancel', lift);
@@ -155,4 +257,10 @@
 		});
 	}
 	document.addEventListener('contextmenu', (event) => event.preventDefault());
+
+	// Ricaricata o riaperta (l'iPhone chiude le pagine in secondo piano): si rientra da soli con il codice di prima.
+	try {
+		const kept = JSON.parse(localStorage.getItem(KEPT));
+		if (kept && Date.now() - kept.at < RECENT) join(String(kept.code));
+	} catch (e) { /* niente codice tenuto */ }
 }());
