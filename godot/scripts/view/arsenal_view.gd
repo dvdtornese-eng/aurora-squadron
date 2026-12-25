@@ -72,7 +72,7 @@ func clear() -> void:
 ## `light` è la luce dello scenario, che tinge i gregari come gli altri aerei.
 func update(delta: float, light: Color) -> void:
 	_flight.modulate = light
-	var firing := sim.playing and sim.phase != Sim.Phase.CLEAR and sim.twist.kind != Twist.JAM
+	var firing := sim.playing and sim.phase != Sim.Phase.CLEAR
 	var kind := sim.weapon if firing else &""
 	_power = move_toward(_power, 1.0 if kind == &"laser" or kind == &"flame" else 0.0, delta * 8.0)
 	_update_beam(kind, delta)
@@ -219,7 +219,7 @@ func _draw_glow() -> void:
 		var r := 16.0 + 54.0 * (1.0 - _flare)
 		_glow.draw_arc(p, r, 0.0, TAU, 48, Color(_flare_color, _flare), 1.0 + 4.0 * _flare, true)
 		_glow.draw_texture_rect(spot, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(_flare_color, _flare * 0.55))
-	if not sim.playing or sim.twist.kind == Twist.JAM:
+	if not sim.playing:
 		return
 	var nose := _nose()
 	var beat := 1.0 if Settings.reduced_flashes else 0.86 + 0.14 * sin(sim.time * 41.0)

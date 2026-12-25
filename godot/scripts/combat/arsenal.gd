@@ -79,7 +79,7 @@ static func drop_weapon(s: Sim) -> void:
 
 static func step(s: Sim, dt: float) -> void:
 	_step_crates(s, dt)
-	if s.weapon == &"" or s.twist.kind == Twist.JAM:      # inceppate tacciono anche le armi raccolte, e il loro tempo aspetta
+	if s.weapon == &"":
 		return
 	s.weapon_t -= dt
 	if s.weapon_t <= 0.0:

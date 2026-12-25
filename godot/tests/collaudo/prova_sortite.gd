@@ -423,6 +423,15 @@ func _con(svolta: StringName) -> Sim:
 	return null
 
 
+## Raffiche uscite in due secondi.
+func _raffiche(s: Sim, colpi: Array) -> int:
+	var prima: int = colpi[0]
+	for i in 120:
+		s.lives = s.max_lives
+		s.step(DT)
+	return colpi[0] - prima
+
+
 ## Le svolte: ognuna cambia davvero il volo, comincia e finisce dove dice il copione.
 func _svolte() -> void:
 	var s := _con(Twist.RUSH)
@@ -433,21 +442,38 @@ func _svolte() -> void:
 	_regola(s.speed > prima * 1.4, "A tutta velocità la strada corre", [roundi(prima), roundi(s.speed)])
 	var t := _fino_a(s, func() -> bool: return s.twist.kind == &"")
 	_regola(t > 8.0 and t < 50.0 and s.phase == Sim.Phase.RUN, "poi si torna al passo di prima", snappedf(t, 0.1))
+	# Il cannone inceppato va piano ma non tace mai, e le armi raccolte sparano come sempre: un aereo muto sembrava un guasto.
 	s = _con(Twist.JAM)
-	s.crate_t = INF      # qui si contano le mitragliatrici: una cassa d'armi le zittirebbe
+	s.crate_t = INF      # qui si contano le mitragliatrici: una cassa d'armi le sostituirebbe
 	Arsenal.drop_weapon(s)
 	s.pickups.clear()
-	_regola(s.missile_stock >= Twist.JAM_MISSILES, "Con le mitragliatrici ferme arrivano missili", s.missile_stock)
+	_regola(s.missile_stock >= Twist.JAM_MISSILES, "Con le mitragliatrici inceppate arrivano missili", s.missile_stock)
 	var colpi := [0]
 	s.player_fired.connect(func(_g: int) -> void: colpi[0] += 1)
+	var inceppati := _raffiche(s, colpi)
+	var muto := s.time
+	var ultimo := 0
+	var buco := 0.0
 	for i in 240:
 		s.lives = s.max_lives
 		s.step(DT)
-	_regola(s.twist.kind == Twist.JAM and colpi[0] == 0, "e non esce un colpo", colpi[0])
-	_fino_a(s, func() -> bool: return s.twist.kind == &"")
-	for i in 60:
+		if colpi[0] != ultimo:
+			ultimo = colpi[0]
+			muto = s.time
+		buco = maxf(buco, s.time - muto)
+	_regola(s.twist.kind == Twist.JAM and buco < 0.8, "ma non smettono mai di sparare", snappedf(buco, 0.01))
+	Arsenal.take(s, &"rockets")
+	var razzi := [0]
+	s.rockets_fired.connect(func() -> void: razzi[0] += 1)
+	var durata := s.weapon_t
+	for i in 120:
+		s.lives = s.max_lives
 		s.step(DT)
-	_regola(colpi[0] > 0, "finché non ripartono", colpi[0])
+	_regola(razzi[0] >= 3 and s.weapon_t < durata - 1.5, "e un'arma raccolta spara anche allora", [razzi[0], snappedf(durata - s.weapon_t, 0.1)])
+	Arsenal.drop_weapon(s)
+	_fino_a(s, func() -> bool: return s.twist.kind == &"")
+	var liberi := _raffiche(s, colpi)
+	_regola(inceppati > 0 and inceppati < liberi * 0.6, "Finché non ripartono vanno a meno di metà", [inceppati, liberi])
 	s = _con(Twist.BOLTS)
 	_fino_a(s, func() -> bool: return not s.twist.bolts.is_empty())
 	var b := s.twist.bolts[0]

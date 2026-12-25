@@ -116,7 +116,7 @@ const PLACES: Dictionary[int, Array] = {
 			"script": "coins:wave rocks coins:line rocks:big coins:arc jets rocks coins:wall air:twin rocks:big coins:wave rocks coins:wall"},
 		{"name": "FROZEN GUNS", "type": &"jam", "orders": "down:maw combo", "light": &"dusk",
 			"brief": "It is so cold that your guns will freeze twice. Keep your missiles for then.",
-			"calls": ["start doc Forty below zero. I would not trust those guns.", "jam doc There, frozen solid! Missiles, please. And do dodge.", "clear doc Warm again! Fire at will."],
+			"calls": ["start doc Forty below zero. I would not trust those guns.", "jam doc There, half frozen! Slow fire. Missiles, please.", "clear doc Warm again! Fire at will."],
 			"script": "jets rocks debut:maw @jam darts rocks jets @clear foe:maw:1 rocks:big fighters @jam rocks darts @clear foe:maw:2 rocks:big coins:arc"},
 	],
 	22: [      # Wreck Strait

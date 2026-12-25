@@ -274,7 +274,7 @@ func _pulses() -> void:
 		_check(not audio.cicli._per_chiave.keys().any(func(k: StringName) -> bool: return String(k).begins_with("arma")), "%s: nessun ciclo" % turn[0])
 		s.twist.kind = Twist.JAM
 		s.time += 5.0
-		_check(_heard(func() -> void: ear.update(0.016)).is_empty(), "%s: inceppata tace" % turn[0])
+		_check(not _heard(func() -> void: ear.update(0.016)).is_empty(), "%s: suona anche col cannone inceppato" % turn[0])
 
 
 ## Ogni mossa ha il suo lancio e la sua fine; il tempo rallentato riparte con un suono suo.

@@ -48,6 +48,10 @@ func _draw() -> void:
 				DONE if tasks[i].left() == 0 else UiStyle.YELLOW.lerp(Color.WHITE, _pop), HORIZONTAL_ALIGNMENT_CENTER, 10)
 		draw_set_transform(Vector2.ZERO)
 	StarRow.paint_marks(self, Vector2(a + WIDTH - 72.0, y + 38.0), _marks, 48.0)
+	# Il cartello dell'inizio dura due secondi: questo resta finché il cannone è inceppato.
+	if sim.twist.kind == Twist.JAM:
+		UiStyle.band(self, Rect2(a, y + 84.0, WIDTH, 50.0), Color(UiStyle.NAVY, 0.78))
+		UiStyle.text(self, f, Vector2(centre, y + 121.0), "GUNS JAMMED · SLOW FIRE", 32, UiStyle.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 8)
 
 
 ## «7/12»; di chi si deve salvare si dice quanti ne restano e quanti ne servono.
