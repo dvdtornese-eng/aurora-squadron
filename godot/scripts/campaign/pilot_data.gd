@@ -41,6 +41,8 @@ extends Resource
 ## La mossa speciale: un nome di `Specials.KINDS`, e come la chiama questo pilota.
 @export var special: StringName = &"strike"
 @export var special_name := "SKY SQUADRON"
+## Il grado della mossa, da 1 a 3: si compra (`Powers`) e si scrive sulla copia della scheda prima del decollo.
+@export var special_rank := 1
 @export_group("Abilità")
 ## Secondi senza danni per riavere un punto di corazza, fino a quella di partenza. 0 = mai. Le regole di tutte: `Perks`.
 @export var regen := 0.0

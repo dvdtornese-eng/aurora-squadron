@@ -15,8 +15,9 @@ di ripresa, pilota, difficoltà, aerei dipinti e le preferenze che riguardano la
 ## Come si uniscono
 | Che cosa | Regola |
 |---|---|
-| stelle, primati, quadro raggiunto, potenziamenti | vale il più alto |
+| stelle, primati, quadro raggiunto, potenziamenti, poteri della stella | vale il più alto |
 | monete, carriera, partite, zombie abbattuti | si sommano: ogni dispositivo tiene il conto della sua parte, quindi unire due volte non conta due volte |
+| punti spesi in poteri | il prezzo dei gradi che si hanno (`Powers.spent`): non si salvano, e i punti di carriera non scendono mai |
 | monete spese | il prezzo dei potenziamenti che si hanno: lo stesso acquisto fatto su due dispositivi si paga una volta |
 | pilota, difficoltà, ogni pezzo dell'allestimento, preferenze | vince chi ha cambiato dall'ultima unione; se hanno cambiato tutti e due, il dispositivo che unisce |
 | punto di ripresa | come sopra, ma se hanno giocato tutti e due resta il più lontano |

@@ -17,7 +17,8 @@ const RITARDO_SALVATAGGIO: float = 0.5
 ## Suoni sotto i quali la musica si abbassa da codice (solo web: altrove c'è il compressore).
 const SOTTO: Array[StringName] = [&"esplosione_grande", &"esplosione_boss", &"bomba_giocatore",
 		&"giocatore_colpito", &"giocatore_abbattuto", &"arma_mossa_lance", &"arma_mossa_strike", &"arma_mossa_storm",
-		&"arma_mossa_chrono", &"arma_mossa_swarm", &"arma_mossa_nova"]
+		&"arma_mossa_chrono", &"arma_mossa_swarm", &"arma_mossa_nova", &"arma_mossa_guard", &"arma_mossa_slash",
+		&"arma_mossa_dragon", &"arma_mossa_tide", &"arma_mossa_rift", &"arma_mossa_rain", &"arma_mossa_ice", &"arma_mossa_cyclone", &"arma_mossa_bloom"]
 ## Porta l'insieme alla sonorità di un gioco da telefono (circa -18 LUFS).
 const MARGINE_DB: float = -3.0
 ## Dove il limitatore non esiste serve più margine, per non tagliare quando i suoni si sommano.

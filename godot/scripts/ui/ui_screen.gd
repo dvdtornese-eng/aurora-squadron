@@ -196,8 +196,9 @@ func tall(c: Control) -> float:
 
 
 ## Un pulsante che porta verso i potenziamenti mostra la moneta quando c'è qualcosa che ci si può permettere.
-func call_to_shop(b: UiButton) -> void:
-	b.icon = UiStyle.face(&"coin") if Profile.can_upgrade() else null
+## Con `powers`, dove i poteri non hanno un pulsante loro, la stella dice che si può comprare uno di quelli.
+func call_to_shop(b: UiButton, powers := true) -> void:
+	b.icon = UiStyle.face(&"coin") if Profile.can_upgrade() else UiStyle.icon(&"ui_star") if powers and Profile.can_empower() else null
 
 
 ## Una freccia che fa volare subito il quadro prima (-1) o quello dopo (1). Spenta se non c'è o è ancora chiuso.

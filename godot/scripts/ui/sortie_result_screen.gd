@@ -111,6 +111,7 @@ func _build_report(goal: Sorties.Plan) -> void:
 	if args.won:
 		_line(c, "Best", K.fmt_int(_best_points()) + (" · NEW" if args.record else ""))
 	_line(c, "Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())])
+	_line(c, "Star powers", "%s points to spend" % K.fmt_int(Profile.power_points()))
 	if int(args.get("grade_up", 0)) > 0:      # un grado nuovo apre pezzi in officina
 		_line(c, "Promoted", Garage.GRADE_NAMES[int(args.grade_up) - 1].capitalize())
 	_add_news(c)

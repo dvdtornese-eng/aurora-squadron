@@ -44,6 +44,15 @@ static func spaced(font: FontFile, glyph := 3) -> FontVariation:
 	return _spaced[key]
 
 
+## Un pulsante col solo simbolo che chiama: il simbolo si accende di giallo.
+static func lit(b: Button, on: bool) -> void:
+	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_focus_color"]:
+		if on:
+			b.add_theme_color_override(state, YELLOW)
+		else:
+			b.remove_theme_color_override(state)
+
+
 static func icon(id: StringName) -> Texture2D:
 	if not _icons.has(id):
 		_icons[id] = load(ICONS % id)

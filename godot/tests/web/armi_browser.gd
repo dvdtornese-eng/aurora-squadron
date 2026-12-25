@@ -35,7 +35,7 @@ func _run() -> void:
 		Specials.gain(Game.sim, 0.1)
 		await _fly(1.2)
 		Specials.use(Game.sim)
-		await _fly(Specials.SECONDS[kind] + 1.5)
+		await _fly(Specials.seconds(kind) + 1.5)
 	print("ARMI fine")
 
 

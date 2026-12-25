@@ -84,7 +84,8 @@ La partita sta in `scripts/combat/` (`docs/ARMI.md`); qui c'è solo ciò che si 
 | Casse d'armi col paracadute (lettera e colore di ogni arma), razzo pesante | `assets/effects/armory/`, `scripts/view/items_layer.gd` |
 | SOLAR LASER, DRAGON FLAME, gregari, lampi di volata | `scripts/view/arsenal_view.gd`, `shaders/view/beam.gdshader`, `flame_jet.gdshader` |
 | Fulmini di TESLA e tempesta | `scripts/view/bolts_layer.gd` |
-| Sei mosse speciali | `scripts/view/specials_view.gd`, `shaders/view/time_veil.gdshader`, `nova_ring.gdshader` (`beam` con `column` per `lance`) |
+| Le nove mosse nuove (scorta, tagli, drago, onde, buco nero, razzi, ghiaccio, trombe d'aria, petali) | `scripts/view/wonders_view.gd`, `shaders/view/cyclone.gdshader`, `tide.gdshader`, `rift.gdshader`; pezzi in `assets/effects/armory/` |
+| Le prime sei mosse speciali | `scripts/view/specials_view.gd`, `shaders/view/time_veil.gdshader`, `nova_ring.gdshader` (`beam` con `column` per `lance`) |
 | Titolo della mossa col volto del pilota | `scripts/ui/hud/hud_banner.gd`, `assets/effects/faces/` |
 | Tempo rimasto dell'arma, sotto l'aereo | `scripts/view/bars_layer.gd` |
 | Abbattimento di un mezzo medio o grosso | `GameView._kill_punch`: `kill_medium` (da 5 punti vita) e `kill_heavy` (da 16, bombardieri e navi; l'unico col fermo immagine) |

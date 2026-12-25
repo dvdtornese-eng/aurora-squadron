@@ -86,6 +86,8 @@ signal zap(path: PackedVector2Array)
 signal special_ready
 signal special_used(kind: StringName, title: String)
 signal special_ended(kind: StringName)
+## Un colpo della mossa in corso: un taglio da un punto all'altro, un razzo che cade, un'onda che parte.
+signal special_beat(at: Vector2, to: Vector2)
 # ---- effetti ----
 ## Un colpo del giocatore a segno su un nemico, o sul boss se `e` è nullo.
 signal impact(at: Vector2, e: Enemy)
@@ -269,6 +271,9 @@ var special_cd := 0.0
 var special_at := Vector2.ZERO
 ## Chi la mossa in corso ha già colpito.
 var special_hit: Dictionary = {}
+## I pezzi della mossa in corso, secondo quale (vedi `Wonders`): bersagli segnati, trombe d'aria, tagli. E quanti ne ha già fatti.
+var special_marks: Array[Wonders.Mark] = []
+var special_count := 0
 
 # ---- punteggio ----
 var score := 0
@@ -639,7 +644,7 @@ func step(dt: float) -> void:
 		if duo != null:
 			duo.tick(self, dt)
 		if boss != null:
-			BossFight.step(self, foe_dt)
+			BossFight.step(self, dt * Specials.boss_time(self))
 	if mission != null:
 		mission.step(self, dt)
 	if rescue != null:

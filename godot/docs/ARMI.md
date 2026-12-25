@@ -19,14 +19,8 @@ nell'ultimo. Durano 12 secondi per la durata del pilota, un terzo in più col pr
 La carica parte a metà, sale abbattendo (circa 30 nemici piccoli) e col boss. Comando: pulsante SPECIAL, tasto C o V, triangolo o R1,
 tasto centrale del mouse. Durante la mossa (tranne il tempo rallentato) l'aereo non si ferisce.
 
-| Mossa | Che cosa fa | Piloti |
-|---|---|---|
-| `lance` | colonna di luce larga che segue l'aereo e cancella i colpi | zyx, sora |
-| `strike` | la squadriglia risale lo schermo bombardando | vega, archie, mei, misha |
-| `storm` | fulmini sui nemici per tre secondi | marco, arjan |
-| `chrono` | nemici e colpi a tre decimi, fuoco più fitto per sei secondi | aiko, ooma, colette |
-| `swarm` | trentasei razzi a ricerca | rafael, greta |
-| `nova` | onda d'urto che spazza i colpi, poi scudo | kofi, marsh |
+Ogni aereo ha la sua, diversa da tutte le altre, con tre gradi: il primo è di tutti, gli altri si comprano con i punti. La tabella dei quindici
+poteri, i prezzi e come se ne aggiunge uno stanno in `docs/POTERI.md`. Sei mosse sono in `specials.gd`, le altre nove in `wonders.gd`.
 
 ## Per chi disegna e per chi fa i suoni
 La simulazione dice che cosa succede; disegno e suono stanno fuori.
@@ -34,10 +28,10 @@ La simulazione dice che cosa succede; disegno e suono stanno fuori.
 - Segnali di `Sim`: `weapon_taken(id)`, `weapon_ended(id)`, `rockets_fired`, `wings_fired`, `rocket_burst(at, radius)`, `zap(path)`,
   `special_ready`, `special_used(kind, title)`, `special_ended(kind)`; restano `impact`, `explosion`, `missiles_launched`.
 - Stato da leggere a ogni fotogramma: `weapon`, `weapon_t`/`weapon_time`, `beam_end` (quota in cima al raggio), `Arsenal.wingmen(s)`,
-  `Missile.heavy`, `special_t`/`special_time`, `pilot.special`, `Specials.strike_y(s)`, `Specials.nova(s)` (x, y, raggio), `charge`.
+  `Missile.heavy`, `special_t`/`special_time`, `pilot.special`, `pilot.special_rank`, `Wonders.guards(s)`, `dragons(s)`, `waves(s)`, `rift_radius(s)`, `Specials.strike_y(s)`, `Specials.nova(s)` (x, y, raggio), `charge`.
 - Il raggio del laser parte dal muso (`player.y - 20`), largo `Arsenal.LASER_HALF`; quello di `lance` largo `Specials.LANCE_HALF`, fino in cima.
 - La fiammata: dal muso, lunga `Arsenal.FLAME_RANGE`, mezza larghezza da `FLAME_NEAR` a `FLAME_FAR`.
 - Casse: bonus di tipo `wpn_<arma>` (`Arsenal.weapon_of`), con lettera e colore in `Arsenal.LETTERS` e `COLORS`.
 
 ## Prove
-`res://tests/prova_arsenale.gd`: casse, ogni arma e ogni mossa.
+`res://tests/prova_arsenale.gd`: casse, ogni arma e ogni mossa. `res://tests/prova_poteri.gd`: i quindici poteri, i gradi e il negozio.

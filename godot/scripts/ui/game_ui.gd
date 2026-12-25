@@ -26,6 +26,7 @@ const SCREENS := {
 	&"main": "res://scenes/menus/main_menu.tscn",
 	&"hangar": "res://scenes/menus/hangar.tscn",
 	&"upgrades": "res://scenes/menus/upgrades.tscn",
+	&"powers": "res://scenes/menus/powers.tscn",
 	&"workshop": "res://scenes/menus/workshop.tscn",
 	&"settings": "res://scenes/menus/settings.tscn",
 	&"records": "res://scenes/menus/records.tscn",
@@ -50,7 +51,7 @@ const SCREENS := {
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"workshop": &"hangar", &"credits": &"finale", &"finale": &"finale"}
 ## Le schermate che sul web aspettano il loro pacco di immagini (vedi ExtraPack). Le altre si aprono subito.
 const PACKS: Dictionary[StringName, StringName] = {
-	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"workshop": ExtraPack.HANGAR, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
+	&"hangar": ExtraPack.HANGAR, &"upgrades": ExtraPack.HANGAR, &"powers": ExtraPack.HANGAR, &"workshop": ExtraPack.HANGAR, &"finale": ExtraPack.CHARTS, &"debrief": ExtraPack.CHARTS,
 	&"sorties": ExtraPack.SAGA, &"sortie_result": ExtraPack.CHARTS,
 	&"duo": ExtraPack.SAGA, &"duo_result": ExtraPack.CHARTS,
 }

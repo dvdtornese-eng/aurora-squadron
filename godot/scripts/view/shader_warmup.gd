@@ -8,7 +8,8 @@ extends Node2D
 
 const SPRITES: Array[Shader] = [ActorView.FX, ActorView.SHADOW, ShipWake.SHADER, SinkingShip.HULL_SHADER, SinkingShip.WATER_SHADER, PlayerView.SHIELD,
 		PaintJob.FLIGHT_SHADER, preload("res://shaders/ui/vignette.gdshader"),
-		ArsenalView.BEAM, ArsenalView.FLAME, SpecialsView.VEIL, SpecialsView.NOVA, SpecialsView.BEAM]
+		ArsenalView.BEAM, ArsenalView.FLAME, SpecialsView.VEIL, SpecialsView.NOVA, SpecialsView.BEAM,
+		WondersView.CYCLONE, WondersView.TIDE, WondersView.RIFT]
 const TRAIL := preload("res://shaders/vfx/trail.gdshader")
 const TRACER := preload("res://shaders/vfx/tracer.gdshader")
 const SIDE := 4.0

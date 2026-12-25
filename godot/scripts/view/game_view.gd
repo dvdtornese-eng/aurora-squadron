@@ -35,6 +35,7 @@ var living: Array[LivingLayer] = [LivingTargets.new(), LivingEvents.new()]
 var twists := TwistLayer.new()
 ## Le mosse speciali e le armi raccolte, sopra i nemici e sotto l'aereo.
 var specials := SpecialsView.new()
+var wonders := WondersView.new()
 var arsenal := ArsenalView.new()
 ## Il gioco delle partite per due.
 var duet := DuoLayer.new()
@@ -98,7 +99,8 @@ func _ready() -> void:
 	twists.view = func() -> Rect2: return Rect2(camera.position - visible_field() / 2.0, visible_field()).grow(8.0)
 	air_actors.add_sibling(twists)
 	twists.add_sibling(specials)
-	specials.add_sibling(arsenal)
+	specials.add_sibling(wonders)
+	wonders.add_sibling(arsenal)
 	arsenal.add_sibling(duet)
 	Vfx.bind(ground, air, camera)
 	for id: StringName in [&"player", &"player_heavy", &"enemy", &"enemy_fast", &"boss", &"toxic", &"ally"]:
@@ -172,6 +174,7 @@ func show_menu() -> void:
 	items.sim = null
 	bars.sim = null
 	specials.sim = null
+	wonders.sim = null
 	arsenal.sim = null
 	rags.sim = null
 	twists.sim = null
@@ -199,6 +202,7 @@ func _on_run_started() -> void:
 	twists.sim = sim
 	arsenal.bind(sim, shadows)
 	specials.bind(sim, shadows)
+	wonders.bind(sim, shadows)
 	foes.sim = sim
 	sim.stage_started.connect(_on_stage_started)
 	sim.enemy_added.connect(_on_enemy_added)
@@ -365,6 +369,7 @@ static func stage_sprites(stage: StageData, pilot: PilotData) -> Array[StringNam
 	for folder: String in ["res://assets/enemies/ground/", "res://assets/enemies/sea/", "res://assets/effects/"]:
 		ids.append_array(SpriteLibrary.ids_in(folder))
 	ids.append_array(ItemsLayer.sprites())
+	ids.append_array(WondersView.sprites(pilot))
 	if Rescue.of(stage) != null:
 		ids.append_array(CaptiveView.SPRITES)
 	if DuoBook.has(stage.sortie):
@@ -472,6 +477,7 @@ func _clear_actors() -> void:
 	items.clear()
 	arsenal.clear()
 	specials.clear()
+	wonders.clear()
 	foes.clear()
 
 
@@ -539,6 +545,7 @@ func _draw_world(dt: float) -> void:
 	items.update()
 	if player != null:
 		specials.update(dt, air_actors.modulate)
+		wonders.update(dt, air_actors.modulate)
 		arsenal.update(dt, air_actors.modulate)
 	duet.update(dt)
 	rags.update()
@@ -605,6 +612,8 @@ func _draw_shots() -> void:
 	t.begin()
 	var mine: int = _style[&"player_heavy"] if sim.gun_level() >= 4 else _style[&"player"]
 	for b in sim.player_shots:
+		if b.petal:
+			continue      # li disegna WondersView
 		if sim.duo != null and (b.by == Duo.TWO or b.back):
 			t.add(Vector2(b.x, b.y), Vector2(b.drift(), b.vy), _style[&"ally"] if b.by == Duo.TWO else mine, sim.gun.size, absf(b.from_y - b.y))
 		else:

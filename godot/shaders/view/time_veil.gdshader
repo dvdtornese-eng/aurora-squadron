@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// La mossa `chrono`: il mondo si raffredda, ai bordi cresce la brina e dall'aereo si allargano anelli lentissimi, con le tacche di un
+// La mossa `chrono` (e il freddo di `ice`): il mondo si raffredda, ai bordi cresce la brina e dall'aereo si allargano anelli lentissimi, con le tacche di un
 // orologio fermo. Nessuna lettura dello schermo: è un velo, costa poco anche sul telefono.
 render_mode unshaded;
 
@@ -8,6 +8,7 @@ uniform vec2 centre = vec2(210.0, 500.0);
 uniform float time = 0.0;
 uniform float power = 0.0;
 uniform float motion = 1.0;                 // 0 con il movimento ridotto
+uniform float dial = 1.0;                   // 0 per la mossa `ice`: solo freddo e brina, niente anelli né tacche
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -42,7 +43,7 @@ void fragment() {
 	float big = step(abs(fract(minute / 5.0 + 0.5) - 0.5), 0.1);
 	float tick = step(abs(fract(minute + 0.5) - 0.5), 0.13) * step(mix(50.0, 45.0, big), dist) * step(dist, 55.0);
 	float rim = exp(-pow((dist - 58.0) * 0.9, 2.0));
-	float light = max(ring * 0.75, max(tick, rim) * 0.9);
+	float light = max(ring * 0.75, max(tick, rim) * 0.9) * dial;
 	c = mix(c, vec3(0.66, 0.90, 1.0), light);
 	a = mix(a, 0.85, light);
 	COLOR = vec4(c, a * power);

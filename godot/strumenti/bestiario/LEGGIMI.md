@@ -18,6 +18,7 @@ SPRITE_THREAD=1 $P cuoci.py marea hornet             # immagini finali e voce de
   una lastra, salgono con la sua pancia (`alza`), così occhi e canne restano in vista.
 - `rilievo.py` dopo ogni cottura (regola «mai più cartone», `docs/CONTRATTO-ASSET.md`).
 - `prigionieri.py` gabbie, zattera, piazzola e chi chiama aiuto (`assets/enemies/rescue`).
+- `armi.py` casse e razzi, `poteri.py` drago, ghiaccio e petalo delle mosse speciali (`assets/effects/armory`).
 - `stracci.py` la stoffa e la corda che sventolano dagli zombie (`assets/zombies`, disegnate da `scripts/view/rags_layer.gd`).
 - `pezzi.py` pezzi comuni: `rotor3`, `rotor5` (40 unità di diametro), `rotor_big` (100), `glow_orange/green/red/cyan/violet` (16).
 - `marea.py` capitolo 1, `mutazione.py` capitolo 2, `macchine.py` capitolo 3, `invasione.py` capitolo 4. Prima cuoci `pezzi`, una volta sola.

@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920,4155x1920@390"
-const SCREENS: Array[StringName] = [&"main", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"invite", &"sorties", &"sortie_result", &"duo", &"duo_result"]
+const SCREENS: Array[StringName] = [&"main", &"hangar", &"workshop", &"upgrades", &"powers", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"invite", &"sorties", &"sortie_result", &"duo", &"duo_result"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -90,6 +90,7 @@ func _run() -> void:
 		await _sorties()
 		await _duets()
 		await _upgrades()
+		await _powers()
 		await _flight_signs()
 		await _packs()
 	print("TUTTO BENE" if _errors == 0 else "ERRORI: %d" % _errors)
@@ -1363,6 +1364,52 @@ func _upgrades() -> void:
 	await _swipe(_rect(_shop_row(&"bombs").buy).get_center(), Vector2(3, 2), 2)
 	_check(profile.upgrades.get(&"bombs", 0) == 1, "si compra anche con il dito")
 	Input.emulate_touch_from_mouse = false
+	profile.load_from(SAVE)
+	profile.fleet_all = true
+	ui.show_menu()
+
+
+func _powers() -> void:
+	print("Negozio dei poteri")
+	var cost := Powers.price(1)
+	profile.load_from(SAVE)
+	profile.powers.clear()
+	profile.career = cost - 1
+	ui.show_menu()
+	_check(ui.top()._powers.icon == null, "senza abbastanza punti il menu non chiama")
+	profile.career = cost + 5
+	ui.show_menu()
+	_check(ui.top()._powers.icon != null, "con i punti giusti il pulsante POWERS ha la stella")
+	ui.top()._powers.pressed.emit()
+	await _wait(4)
+	_check(_top() == "powers" and ui.top().pilot().id == profile.pilot, "dal menu si apre sull'aereo scelto")
+	var page: Control = ui.top()
+	_check(page._rows[1].buy.has_focus() and page._rows[0].buy.text == "YOURS" and page._rows[2].buy.disabled, "la scelta parte dal grado che si può comprare")
+	await _key(KEY_ENTER)
+	await _wait()
+	_check(profile.power_rank(profile.pilot) == 2 and profile.power_points() == 5, "Invio compra e toglie i punti")
+	await _key(KEY_ENTER)
+	_check(profile.power_rank(profile.pilot) == 2, "e Invio non compra a debito")
+	var seen: Array[StringName] = []
+	for i in Campaign.PILOT_IDS.size():
+		seen.append(page.pilot().id)
+		_check(page._picture.texture != null and page._power.text == page.pilot().special_name, "%s ha la sua immagine e il suo nome" % page.pilot().id)
+		await _key(KEY_PAGEDOWN)
+	_check(Campaign.PILOT_IDS.all(func(id: StringName) -> bool: return id in seen), "sfogliando si vedono tutti gli aerei")
+	var was: StringName = page.pilot().id
+	Input.emulate_touch_from_mouse = true
+	await _swipe(_rect(page._picture).get_center(), Vector2(-260, 0), 6)
+	_check(page.pilot().id != was, "trascinando l'immagine si passa all'aereo dopo")
+	Input.emulate_touch_from_mouse = false
+	await _key(KEY_ESCAPE)
+	_check(_top() == "main_menu", "Esc torna al menu")
+	ui.open(&"hangar")
+	await _wait()
+	while ui.top().pilot().id != &"mei":
+		ui.top()._step(1)
+	ui.top()._star.pressed.emit()
+	await _wait(4)
+	_check(_top() == "powers" and ui.top().pilot().id == &"mei", "dall'hangar si apre sull'aereo che si guarda")
 	profile.load_from(SAVE)
 	profile.fleet_all = true
 	ui.show_menu()

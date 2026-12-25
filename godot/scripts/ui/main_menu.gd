@@ -8,6 +8,7 @@ var _logo: Logo
 var _menu: VBoxContainer
 var _play: UiButton
 var _shop: UiButton
+var _powers: UiButton
 ## Solo su computer: una pagina web non si chiude da sola.
 var _quit: UiButton
 var _touch: Label
@@ -92,6 +93,8 @@ func _build_menu() -> void:
 	var two := row(18)
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar"))
 	two.add_child(_shop)
+	_powers = UiButton.create("POWERS", ui.open.bind(&"powers"))
+	two.add_child(_powers)
 	two.add_child(ModeButton.new(ui))
 	_menu.add_child(two)
 	var last := row(18)
@@ -105,7 +108,8 @@ func _build_menu() -> void:
 
 
 func arrange() -> void:
-	call_to_shop(_shop)
+	call_to_shop(_shop, false)
+	_powers.icon = UiStyle.icon(&"ui_star") if Profile.can_empower() else null
 	_touch.text = {PlayerInput.Device.TOUCH: "TAP TO START", PlayerInput.Device.GAMEPAD: "PRESS ANY BUTTON"}.get(ui.device, "PRESS ANY KEY")
 	place(_version, Rect2(area.position.x, area.end.y - 44.0, area.size.x, 36.0))
 	_arrange_corners()

@@ -184,7 +184,7 @@ func _specials() -> void:
 			_run_for(sim, 1.0, foes)
 			_check(shot.y - from < 10.0 * 0.5 and shot.y > from, "chrono rallenta i colpi nemici (%.1f in 1 s)" % (shot.y - from))
 		else:
-			var steps := roundi(Specials.SECONDS[kind] / DT) + 90
+			var steps := roundi(Specials.seconds(kind) / DT) + 90
 			var at: Array[Vector2] = [Vector2(foes[0].x, foes[0].y), Vector2(foes[1].x, foes[1].y)]
 			for i in steps:
 				sim.step(DT)
@@ -193,5 +193,5 @@ func _specials() -> void:
 					foes[k].y = at[k].y
 			var hurt := foes[0].max_hp - foes[0].hp + foes[1].max_hp - foes[1].hp
 			_check(hurt > 20.0, "%s ferisce i nemici (%.0f)" % [kind, hurt])
-		_run_for(sim, Specials.SECONDS[kind] + 0.2)
+		_run_for(sim, Specials.seconds(kind) + 0.2)
 		_check(sim.special_t == 0.0 and sim.lives == sim.pilot.armor, "%s finisce, senza danni subiti" % kind)

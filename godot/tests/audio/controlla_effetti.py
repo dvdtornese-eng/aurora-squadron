@@ -19,8 +19,8 @@ from scipy import signal
 
 SR = 44100
 CARTELLA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "audio" / "effetti"
-PESO_MASSIMO = 6.9e6  # le quattro famiglie di nemici ne hanno aggiunti 2, armi e mosse 1,3 (quasi tutti WAV: importati pesano un quinto)
-PESO_WEB = 2.5e6  # sul web ogni MB in più è attesa: 1,4 fino al capitolo 1, il resto diviso fra i capitoli e le ondate
+PESO_MASSIMO = 7.2e6  # le quattro famiglie di nemici ne hanno aggiunti 2, armi e mosse 1,5 (quasi tutti WAV: importati pesano un quinto)
+PESO_WEB = 2.7e6  # sul web ogni MB in più è attesa: 1,4 fino al capitolo 1, il resto diviso fra capitoli, ondate e aerei
 LUNGO = 0.6  # i suoni più lunghi e i cicli sono Ogg, gli altri WAV
 
 # evento: (varianti, sonorità bersaglio, durata minima, durata massima)
@@ -68,6 +68,9 @@ EVENTI = {
     "arma_presa": (2, -19, 0.6, 1.2), "arma_finita": (1, -21, 0.4, 1.0), "arma_carica_pronta": (1, -19, 0.8, 1.5),
     "arma_mossa_lance": (1, -15, 2.0, 3.2), "arma_mossa_strike": (1, -16, 2.0, 3.2), "arma_mossa_storm": (1, -15, 2.0, 3.2),
     "arma_mossa_chrono": (1, -17, 2.0, 3.2), "arma_mossa_swarm": (1, -16, 1.2, 2.0), "arma_mossa_nova": (1, -14, 2.0, 3.2),
+    "arma_mossa_guard": (1, -16, 2.0, 3.2), "arma_mossa_slash": (1, -16, 1.8, 2.8), "arma_mossa_dragon": (1, -15, 2.0, 3.4), "arma_mossa_tide": (1, -15, 2.0, 3.4),
+    "arma_mossa_rift": (1, -15, 2.0, 3.4), "arma_mossa_rain": (1, -16, 1.8, 2.8), "arma_mossa_ice": (1, -16, 2.0, 3.2), "arma_mossa_cyclone": (1, -15, 2.0, 3.4),
+    "arma_mossa_bloom": (1, -17, 2.0, 3.4),
     "arma_mossa_ritorno": (1, -19, 0.6, 1.4), "arma_mossa_fine": (1, -22, 0.4, 1.0), "arma_saetta": (4, -18, 0.3, 0.8),
     "impatto_tonfo": (4, -23, 0.1, 0.4), "impatto_abbattuto": (4, -17, 0.3, 0.7),
 }

@@ -23,5 +23,5 @@ fire_rate = 1.0
 damage = 1.15
 hit_radius = 5.8
 stats = PackedInt32Array(3, 3, 3, 3)
-special = &"nova"
+special = &"tide"
 special_name = "TIDAL WAVE"

@@ -11,6 +11,8 @@ var damage := 1.0
 ## Solo per i colpi del giocatore: di quale aereo è (0 il primo, 1 il secondo), e se è un colpo nemico rimandato da uno scudo.
 var by := 0
 var back := false
+## Un petalo della mossa `bloom`: lo disegna `WondersView`, e cerca chi colpire.
+var petal := false
 var hit := false
 var boss := false
 ## Colpo nemico che ha già sfiorato il giocatore.
