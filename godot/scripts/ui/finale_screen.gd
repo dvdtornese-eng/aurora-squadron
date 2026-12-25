@@ -61,7 +61,11 @@ func build() -> void:
 
 
 func hints() -> Array:
-	return [["CONTINUE", [JOY_BUTTON_A], ["ENTER"]]]
+	return []
+
+
+func sudden() -> bool:
+	return true
 
 
 func arrange() -> void:

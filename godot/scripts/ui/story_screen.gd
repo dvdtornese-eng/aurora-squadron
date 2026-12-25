@@ -134,7 +134,7 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["CONTINUE", [JOY_BUTTON_A], ["ENTER"]]]
+	return []
 
 
 func _process(delta: float) -> void:

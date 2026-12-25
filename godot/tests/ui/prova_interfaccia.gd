@@ -5,7 +5,7 @@ extends SceneTree
 const SAVE := "user://prova_interfaccia.json"
 ## Telefono 16:9 e 20:9, iPad in piedi e di lato, monitor 16:9 e ultralargo.
 const SIZES := "1080x1920,1080x2400,1440x1920,2560x1920,3413x1920,4587x1920,4155x1920@390"
-const SCREENS: Array[StringName] = [&"main", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"sorties", &"sortie_result", &"duo", &"duo_result"]
+const SCREENS: Array[StringName] = [&"main", &"hangar", &"workshop", &"upgrades", &"settings", &"controls", &"credits", &"records", &"finale", &"debrief", &"pause", &"confirm", &"difficulty", &"survival", &"wait", &"story", &"scene", &"invite", &"sorties", &"sortie_result", &"duo", &"duo_result"]
 const RUN := {"score": 1236480, "distance": 118250, "gun": 6, "stage": 11, "pilot": "devastator", "combo": 131, "coins": 1084, "mode": "normal", "boss": false, "won": false, "record": true}
 ## Lato minimo di un pulsante: su un telefono largo 390 punti sono 43 punti, la misura che chiedono Apple e Google per il dito.
 const TOUCH := 120.0
@@ -78,6 +78,9 @@ func _run() -> void:
 	if _controls:
 		await _keys()
 		await _pad()
+		await _still()
+		await _console()
+		await _friend()
 		await _rebind()
 		await _back()
 		await _fingers()
@@ -315,7 +318,7 @@ func _pad() -> void:
 	ui.show_menu()
 	await _wait()
 	await _button(JOY_BUTTON_DPAD_DOWN)
-	_check(ui.hints.visible, "con il controller compaiono i suggerimenti in basso")
+	_check(ui.hints.visible and _signs().has(JOY_BUTTON_A), "con il controller la croce sta sul pulsante scelto")
 	_named(ui.top(), "CAMPAIGN").grab_focus()
 	await _button(JOY_BUTTON_A)
 	_check(_top() == "sorties", "A su CAMPAIGN apre la mappa dei voli")
@@ -373,6 +376,157 @@ func _pad() -> void:
 	_check(paused and _top() == "pause", "controller scollegato: pausa")
 	game.to_menu()
 	await _wait(40)
+
+
+## I segni che si vedono adesso sopra ai pulsanti.
+func _signs() -> Array:
+	return ui.hints._shown.map(func(s: Array) -> Variant: return s[0])
+
+
+## Prendere in mano il controller, la tastiera o il mouse non sposta niente: i segni stanno sopra ai pulsanti.
+func _still() -> void:
+	print("Segni sopra ai pulsanti")
+	for m: String in ["1080x2340", "4155x1920@390", "3413x1920"]:
+		WebPage.tall_as = float(m.get_slice("@", 1)) if "@" in m else 0.0
+		root.size = Vector2i(int(m.get_slice("x", 0)), 1920 if m != "1080x2340" else 2340)
+		await _wait()
+		for id in SCREENS:
+			ui.show_menu()
+			var s: Control = _open(id, 3)
+			await _wait(50)
+			if id == &"wait":
+				s._tip_t = -INF
+			var spots: Array[Array] = []
+			for d in 4:
+				ui.device = d
+				ui.device_changed.emit(d)
+				await _wait(2)
+				var now := []
+				for c in _visible_controls(s):
+					if c is Button or c is PanelContainer:
+						now.append(Rect2i(_rect(c)))
+				spots.append(now)
+				if d == 3:
+					var screen := Rect2(Vector2.ZERO, ui.hints.size)
+					var out: Array = ui.hints._shown.filter(func(g: Array) -> bool: return not screen.grow(-g[2] / 2.0).has_point(g[1]))
+					if not out.is_empty():
+						_check(false, "%s %s: segni fuori dallo schermo %s" % [m, id, out])
+				elif d == 0 and ui.hints.visible:
+					_check(false, "%s: col dito i segni non devono vedersi" % id)
+			if spots.any(func(one: Array) -> bool: return one != spots[0]):
+				_check(false, "%s %s si sposta cambiando comando" % [m, id])
+	WebPage.tall_as = 0.0
+	root.size = Vector2i(1080, 1920)
+	await _wait()
+	_check(true, "%d schermate su tre formati guardate con dito, mouse, tastiera e controller" % SCREENS.size())
+
+
+## Quello che ci si aspetta da un menu da console.
+func _console() -> void:
+	print("Menu da console")
+	ui.show_menu()
+	await _wait()
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	_named(ui.top(), "RECORDS").grab_focus()
+	await _button(JOY_BUTTON_A)
+	await _button(JOY_BUTTON_B)
+	_check(root.gui_get_focus_owner() == _named(ui.top(), "RECORDS"), "tornando indietro la scelta è sul pulsante da cui si era partiti")
+	ui.open(&"sorties", {"sortie": Sorties.first()})
+	await _wait()
+	var hold := InputEventJoypadButton.new()
+	hold.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	hold.pressed = true
+	Input.parse_input_event(hold)
+	await _wait(80)      # 1,3 secondi
+	hold = hold.duplicate()
+	hold.pressed = false
+	Input.parse_input_event(hold)
+	await _wait()
+	var far := Sorties.number(ui.top().sortie)
+	_check(far >= 6 and far <= 10, "R1 tenuto giù continua a scorrere i quadri (dal primo al %d in 1,3 secondi)" % far)
+	await _wait(30)
+	_check(Sorties.number(ui.top().sortie) == far, "e lasciandolo si ferma")
+	var chapter := Sorties.chapter_of(ui.top().sortie)
+	for v: float in [0.3, 0.6, 0.8, 1.0, 0.0]:
+		await _axis(JOY_AXIS_TRIGGER_RIGHT, v)
+	_check(Sorties.chapter_of(ui.top().sortie) == chapter + 1, "R2 passa al capitolo dopo, uno solo per volta")
+	for v: float in [0.3, 0.6, 0.8, 1.0, 0.0]:
+		await _axis(JOY_AXIS_TRIGGER_LEFT, v)
+	_check(Sorties.chapter_of(ui.top().sortie) == chapter, "e L2 a quello prima")
+	ui.show_menu()
+	var s: Control = ui.open(&"settings")
+	await _wait()
+	var fps := _row(s, "Show frame rate")
+	fps.grab_focus()
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	_check(fps.value == 1.0, "a destra un interruttore si accende e resta acceso")
+	await _button(JOY_BUTTON_DPAD_LEFT)
+	_check(fps.value == 0.0, "e a sinistra si spegne")
+	_row(s, "Music").grab_focus()
+	await _wait()
+	_check(_signs().has(105), "su un cursore si vede la croce direzionale")
+	# Fine volo: chi sta ancora premendo i tasti dell'aereo non deve partire né uscire senza volerlo.
+	var asked: Array[int] = []
+	var heard := func(id: int) -> void: asked.append(id)
+	ui.map_requested.connect(heard)
+	ui.sortie_requested.connect(heard)
+	ui.show_sortie(_sortie_run(Sorties.first(), 1))
+	await _wait(5)
+	await _button(JOY_BUTTON_A)
+	await _button(JOY_BUTTON_B)
+	_check(asked.is_empty() and _top() == "sortie_result", "appena finito il volo una pressione a vuoto non sceglie niente")
+	await _wait(50)
+	await _button(JOY_BUTTON_B)
+	_check(asked == [Sorties.first()] and _top() == "sorties", "poi il cerchio torna alla mappa")
+	ui.map_requested.disconnect(heard)
+	ui.sortie_requested.disconnect(heard)
+	await _wait(40)
+
+
+## L'invito all'amico si fa dal gioco, anche col controller.
+class FriendPage extends RefCounted:
+	var now := "|idle"
+	var calls: Array[String] = []
+	func can() -> bool: return true
+	func guest() -> bool: return false
+	func read() -> String: return "0" if now.ends_with("linked") else ""
+	func state() -> String: return now
+	func screen(_menu: bool, _own: bool) -> void: pass
+	func invite() -> void:
+		calls.append("invite")
+		now = "4827|waiting"
+	func join() -> void: calls.append("join")
+	func leave() -> void:
+		calls.append("leave")
+		now = "|idle"
+
+
+func _friend() -> void:
+	print("Invito al secondo giocatore")
+	var page := FriendPage.new()
+	ui.mate_page = page
+	ui.show_menu()
+	ui.open(&"duo")
+	await _wait(3)
+	_named(ui.top(), "INVITE").grab_focus()
+	await _button(JOY_BUTTON_A)
+	_check(_top() == "invite" and _named(ui.top(), "JOIN AS PLAYER 2") != null, "INVITE apre l'invito: " + _words(ui.top()))
+	await _button(JOY_BUTTON_A)
+	await _wait(3)
+	_check(page.calls == ["invite"] and _words(ui.top()).contains("4827") and _words(ui.top()).replace("\n", " ").contains("TWO PLAYERS"), "la croce chiede il codice, che si legge: " + _words(ui.top()))
+	page.now = "4827|linked"
+	await _wait(30)
+	_check(_words(ui.top()).contains("ON BOARD") and _named(ui.top(), "DISCONNECT") != null, "quando l'amico arriva lo dice: " + _words(ui.top()))
+	await _button(JOY_BUTTON_B)
+	await _wait(35)
+	_check(_top() == "duo" and _named(ui.top(), "ON BOARD") == root.gui_get_focus_owner(), "il cerchio torna alle partite")
+	ui.open(&"invite")
+	await _wait(3)
+	_named(ui.top(), "DISCONNECT").pressed.emit()
+	await _wait(3)
+	_check(page.calls == ["invite", "leave"] and _words(ui.top()).contains("GET A CODE"), "DISCONNECT chiude il collegamento")
+	ui.mate_page = null
 
 
 ## Un tasto nuovo per la bomba, lo scambio, i tasti occupati e il ritorno ai comandi di partenza.

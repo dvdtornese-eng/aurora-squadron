@@ -24,7 +24,8 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 | Scene fra i luoghi della campagna | `scene_screen.gd` con lo sfondo `crossing.gd`; si aprono con `await ui.play_scene(nome)` |
 | HUD | `scenes/hud/hud.tscn`, `scripts/ui/hud/` |
 | Tasti e pulsanti scelti dal giocatore | `scripts/services/bindings.gd`, `scripts/ui/controls_screen.gd` |
-| Disegno di tasti, pulsanti del controller e mouse; riga dei suggerimenti in basso | `scripts/ui/glyph.gd`, `scripts/ui/hint_bar.gd` |
+| Disegno di tasti, pulsanti del controller e mouse; segni sopra ai pulsanti che comandano | `scripts/ui/glyph.gd`, `scripts/ui/button_signs.gd` |
+| Invito al secondo giocatore: codice, stato, uscita | `scripts/ui/invite_screen.gd`, sopra a `platforms/web/due.js` |
 | Vibrazione di telefono e controller | `scripts/ui/haptics.gd` |
 | Attesa dei pacchi nella versione web | `scripts/ui/wait_screen.gd`, chiamata da `scripts/services/extra_pack.gd` |
 | Pagina di avvio web, prima che parta il motore | `platforms/web/shell.html`, `shell.css`, `avvio/` |
@@ -39,7 +40,8 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 1. Una classe che estende `UiScreen`: i nodi nascono in `build()`, si mettono a posto in `arrange()`, che si ripete a ogni cambio di misura.
 2. Una scena in `scenes/menus/` e una voce in `GameUI.SCREENS`.
 3. `first_focus()` torna il pulsante da cui parte chi usa tastiera o controller. I vicini li calcola `UiScreen` da solo.
-4. `hints()` se i tasti da suggerire non sono solo «scegli» e «indietro».
+4. `hints()` se oltre a «scegli» e «indietro» c'è altro: una riga per segno, `[controllo, pulsante del controller, tasto, angolo, parola]`.
+   Il pulsante per tornare indietro si crea con `back_arrow()`, le linguette si segnano con `mark_tab()` e si scorrono con L1 e R1.
 5. Una voce in `SCREENS` di `tests/ui/prova_interfaccia.gd`.
 
 ## Regole
@@ -59,6 +61,16 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 - Una risorsa nuova con attribuzione obbligatoria va scritta anche in `credits_screen.gd`, oltre che in `CREDITI.md`.
 - Illustrazioni in `assets/ui/art`: importazione con perdita, qualità 0,92 (`compress/mode=1`). Caratteri e lamiere senza perdita.
 - Un mare nuovo negli sfondi va descritto in `Backdrop.WATER`, con le navi fuori dalla fascia.
+
+## Menu col controller
+- I segni dei tasti stanno sull'angolo del pulsante che comandano (`ButtonSigns`) e non occupano posto: prendere in mano il controller, la tastiera o
+  il mouse non sposta niente. La croce segue da sola il pulsante scelto. `prova_interfaccia` confronta ogni schermata con i quattro comandi.
+- Croce sceglie, cerchio torna indietro ovunque, anche dai risultati (alla mappa). L1 e R1 passano al quadro, al pilota o alla linguetta accanto,
+  L2 e R2 al capitolo. Tenere giù un tasto continua a scorrere (`GameUI._hold`).
+- Tornando indietro la scelta è sul pulsante da cui si era partiti (`UiScreen.left_on`).
+- Su un interruttore destra accende e sinistra spegne; croce lo cambia.
+- Le schermate che arrivano da sole (`sudden()`: risultati, rapporto) non ascoltano croce e cerchio per `GameUI.CALM` secondi: chi sta ancora
+  sparando non parte e non esce senza volerlo.
 
 ## Comandi
 - `Bindings.start()` riparte dai comandi di `project.godot`, aggiunge quelli del controller nei menu (Godot di suo dà solo le direzioni:

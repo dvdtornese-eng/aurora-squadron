@@ -8,6 +8,8 @@ var _logo: Logo
 var _menu: VBoxContainer
 var _play: UiButton
 var _shop: UiButton
+## Solo su computer: una pagina web non si chiude da sola.
+var _quit: UiButton
 var _touch: Label
 var _version: Label
 var _quick: QuickBar
@@ -51,7 +53,7 @@ func build() -> void:
 	_logo = Logo.new()
 	add_child(_logo)
 	_build_menu()
-	_touch = label("TAP TO START" if ui.device == PlayerInput.Device.TOUCH else "PRESS ANY KEY", &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_touch = label("", &"EyebrowLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	_touch.add_theme_font_size_override(&"font_size", 46)
 	_touch.add_theme_color_override(&"font_color", UiStyle.CREAM)
 	add_child(_touch)
@@ -84,7 +86,7 @@ func _build_menu() -> void:
 	var waves := UiButton.create("", ui.open.bind(&"survival"), false, &"", 164)
 	waves.two_lines("ZOMBIE", "ROTTEN SKIES · ENDLESS WAVES" + (" · BEST %d" % Profile.survival.wave if Profile.survival.wave > 0 else ""))
 	_menu.add_child(waves)
-	var duet := UiButton.create("", ui.open.bind(&"duo"), false, &"", 140)
+	var duet := UiButton.create("", ui.open.bind(&"duo"), false, &"", 164)
 	duet.two_lines("TWO PLAYERS", "10 SHORT DUETS · %d OF %d STARS" % [Profile.duo_total(), DuoBook.MATCHES.size() * StarRow.MAX])
 	_menu.add_child(duet)
 	var two := row(18)
@@ -97,20 +99,24 @@ func _build_menu() -> void:
 	last.add_child(UiButton.create("RECORDS", ui.open.bind(&"records"), false, &"", 124))
 	last.add_child(UiButton.symbol(&"ui_settings", ui.open.bind(&"settings"), 124))
 	if OS.has_feature("pc"):
-		last.add_child(UiButton.create("QUIT", ui.ask_quit, false, &"", 124))
+		_quit = UiButton.create("QUIT", ui.ask_quit)
+		last.add_child(_quit)
 	_menu.add_child(last)
 
 
 func arrange() -> void:
 	call_to_shop(_shop)
+	_touch.text = {PlayerInput.Device.TOUCH: "TAP TO START", PlayerInput.Device.GAMEPAD: "PRESS ANY BUTTON"}.get(ui.device, "PRESS ANY KEY")
 	place(_version, Rect2(area.position.x, area.end.y - 44.0, area.size.x, 36.0))
 	_arrange_corners()
-	var menu_h := tall(_menu)
 	var logo_h := Logo.HEIGHT
+	if wide:      # titolo e pulsanti ci devono stare tutti, anche sul telefono di lato
+		big = minf(big, (area.size.y - logo_h - 90.0 - 100.0) / _menu.get_combined_minimum_size().y)
+	var menu_h := tall(_menu)
 	if wide:
 		var w := minf(1080.0, area.size.x * 0.40)
-		# Il titolo non finisce sotto i pulsanti d'angolo.
-		var x := minf(area.end.x - w - area.size.x * 0.055, _quick.position.x - 480.0 - w / 2.0)
+		# Il titolo non finisce sotto i pulsanti d'angolo, né li tocca.
+		var x := minf(area.end.x - w - area.size.x * 0.055, _quick.position.x - 520.0 - w / 2.0)
 		var y := area.position.y + (area.size.y - logo_h - menu_h - 90.0) / 2.0
 		place(_logo, Rect2(x, y, w, logo_h))
 		place_big(_menu, Rect2(x, y + logo_h + 90.0, w, menu_h))
@@ -128,7 +134,7 @@ func arrange() -> void:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["QUIT", [JOY_BUTTON_B] if OS.has_feature("pc") else [], ["ESC"] if OS.has_feature("pc") else []]]
+	return [[_quit, JOY_BUTTON_B, "ESC"]]
 
 
 ## Audio e schermo intero a destra, ritorno al sito a sinistra.

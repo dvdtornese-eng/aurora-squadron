@@ -20,7 +20,7 @@ func build() -> void:
 	add_child(_panel)
 	var c := column(28)
 	_panel.add_child(c)
-	c.add_child(label("DIFFICULTY", &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	c.add_child(centered_header("DIFFICULTY"))
 	c.add_child(label("From your next take-off", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	c.add_child(HSeparator.new())
 	for id in Difficulty.IDS:

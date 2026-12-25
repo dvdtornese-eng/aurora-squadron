@@ -62,7 +62,7 @@ func arrange() -> void:
 
 
 func hints() -> Array:
-	return [["SCROLL", [Glyph.STICK_LEFT], ["UP", "DOWN"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+	return super() + [[_head, Glyph.STICK_LEFT, "UP DOWN", Vector2(0.8, 0.5), "SCROLL"]]
 
 
 func first_focus() -> Control:

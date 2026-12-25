@@ -159,10 +159,6 @@ func arrange() -> void:
 	place_big(_list, Rect2(size.x / 2.0 - w / 2.0, top + maxf(0.0, (area.end.y - top - h) * 0.4), w, h))
 
 
-func hints() -> Array:
-	return [["BUY", [JOY_BUTTON_A], ["ENTER"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
-
-
 ## Il primo che ci si può permettere; se non c'è, la freccia per tornare.
 func first_focus() -> Control:
 	for id in _rows:

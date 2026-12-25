@@ -81,8 +81,7 @@ func build() -> void:
 	add_child(_bar)
 	for i in TABS.size():
 		var b := UiButton.create(TABS[i], _show.bind(i), false, &"", 120)
-		b.add_theme_font_size_override(&"font_size", 32)
-		b.toggle_mode = true
+		b.clip_text = true
 		_bar.add_child(b)
 	_panel = panel()
 	add_child(_panel)
@@ -101,7 +100,7 @@ func _show(tab: int) -> void:
 
 func _fill() -> void:
 	for i in TABS.size():
-		(_bar.get_child(i) as UiButton).set_pressed_no_signal(i == _tab)
+		mark_tab(_bar.get_child(i) as UiButton, i == _tab, 32)
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
@@ -168,6 +167,16 @@ func arrange() -> void:
 	var bar_h := tall(_bar)
 	place_big(_bar, Rect2(x, top, w, bar_h))
 	place_big(_panel, Rect2(x, top + bar_h + 24.0, w, tall(_panel)))
+
+
+func hints() -> Array:
+	return super() + shoulder_hints(_bar.get_child(0), _bar.get_child(-1)) if _waiting == null else []
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if ui.top() == self and (event.is_action_pressed(&"ui_page_up") or event.is_action_pressed(&"ui_page_down")):
+		_show(wrapi(_tab + (-1 if event.is_action_pressed(&"ui_page_up") else 1), 0, TABS.size()))
+		first_focus().grab_focus()
 
 
 func first_focus() -> Control:

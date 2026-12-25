@@ -81,6 +81,14 @@ func _nudge(by: int) -> void:
 		Kind.CHOICE: _set_value(wrapf(value + by, 0.0, names.size()))
 
 
+## A sinistra un interruttore si spegne e a destra si accende: tenendo premuto non lampeggia.
+func _push(way: int) -> void:
+	if kind == Kind.SWITCH:
+		_set_value(1.0 if way > 0 else 0.0)
+	else:
+		_nudge(way)
+
+
 ## Il tasto tenuto giù ripete; la levetta vale una volta per spinta, anche se trema.
 func _pressed(event: InputEvent, action: StringName) -> bool:
 	return Input.is_action_just_pressed_by_event(action, event) if event is InputEventJoypadMotion else event.is_action_pressed(action, true)
@@ -88,10 +96,10 @@ func _pressed(event: InputEvent, action: StringName) -> bool:
 
 func _gui_input(event: InputEvent) -> void:
 	if _pressed(event, &"ui_left"):
-		_nudge(-1)
+		_push(-1)
 		accept_event()
 	elif _pressed(event, &"ui_right"):
-		_nudge(1)
+		_push(1)
 		accept_event()
 	elif event.is_action_pressed(&"ui_accept") and kind != Kind.SLIDER:
 		_nudge(1)

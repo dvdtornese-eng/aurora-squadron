@@ -18,6 +18,8 @@ var _score: Label
 var _menu: VBoxContainer
 var _main: UiButton
 var _shop: UiButton
+## Dove porta «indietro».
+var _map: UiButton
 var _t := 0.0
 var _rung := 0
 
@@ -166,8 +168,9 @@ func _build_menu() -> void:
 	var r := row(18)
 	if args.won:
 		r.add_child(UiButton.create("FLY AGAIN", again))
-	if not (args.won and last):
-		r.add_child(UiButton.create(_map_name(), to_map))
+	_map = _main if args.won and last else UiButton.create(_map_name(), to_map)
+	if _map != _main:
+		r.add_child(_map)
 	_shop = UiButton.create("HANGAR", ui.open.bind(&"hangar", {"stage": args.stage, "sortie": args.sortie}))
 	r.add_child(_shop)
 	if not args.won:
@@ -192,7 +195,16 @@ func arrange() -> void:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]]]
+	return [[_map, JOY_BUTTON_B, "ESC"]]
+
+
+func leave() -> bool:
+	_map.pressed.emit()
+	return true
+
+
+func sudden() -> bool:
+	return true
 
 
 func first_focus() -> Control:

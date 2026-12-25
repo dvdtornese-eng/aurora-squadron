@@ -9,6 +9,8 @@ var _head: VBoxContainer
 var _menu: VBoxContainer
 var _main: UiButton
 var _shop: UiButton
+## Dove porta «indietro».
+var _home: UiButton
 var _score: Label
 var _stamp: Label
 var _t := 0.0
@@ -125,6 +127,7 @@ func _build_menu(stage: StageData) -> void:
 	if _won:
 		_main = UiButton.create("MAIN MENU", func() -> void: ui.menu_requested.emit(), true, &"ui_home", 156)
 		_menu.add_child(_main)
+		_home = _main
 	elif args.boss:
 		_main = UiButton.create("", func() -> void: ui.boss_retry_requested.emit(), true, &"", 166)
 		_main.two_lines("RETRY THE BOSS", "FULL ARMOR · NO STAGE BONUS")
@@ -143,7 +146,8 @@ func _build_menu(stage: StageData) -> void:
 		r.add_child(UiButton.create("CREDITS", ui.open.bind(&"credits")))
 	else:
 		r.add_child(ModeButton.new(ui))
-		r.add_child(UiButton.symbol(&"ui_home", func() -> void: ui.menu_requested.emit(), 124))
+		_home = UiButton.symbol(&"ui_home", func() -> void: ui.menu_requested.emit(), 124)
+		r.add_child(_home)
 	_menu.add_child(r)
 
 
@@ -170,7 +174,16 @@ func arrange() -> void:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]]]
+	return [[_home, JOY_BUTTON_B, "ESC"]]
+
+
+func leave() -> bool:
+	_home.pressed.emit()
+	return true
+
+
+func sudden() -> bool:
+	return true
 
 
 func first_focus() -> Control:

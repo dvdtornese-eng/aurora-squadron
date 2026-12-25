@@ -44,6 +44,7 @@ const SCREENS := {
 	&"duo": "res://scenes/menus/duo.tscn",
 	&"duo_result": "res://scenes/menus/duo_result.tscn",
 	&"wait": "res://scenes/menus/wait.tscn",
+	&"invite": "res://scenes/menus/invite.tscn",
 }
 ## Le schermate con una musica loro. Le altre (campagna, pausa, esito…) tengono quella che c'è.
 const MUSIC := {&"main": &"menu", &"hangar": &"hangar", &"workshop": &"hangar", &"credits": &"finale", &"finale": &"finale"}
@@ -54,6 +55,12 @@ const PACKS: Dictionary[StringName, StringName] = {
 	&"duo": ExtraPack.SAGA, &"duo_result": ExtraPack.CHARTS,
 }
 const FADE := 0.16
+## Le direzioni del controller tenute giù ripetono, come una tastiera: dopo quanto, e ogni quanto (secondi).
+const HELD: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_page_up", &"ui_page_down"]
+const HOLD_AFTER := 0.42
+const HOLD_EVERY := 0.13
+## Per quanto una schermata aperta da sola a fine volo non ascolta «conferma» e «indietro».
+const CALM := 0.7
 ## I tasti del telefono: non vogliono dire che c'è una tastiera collegata.
 const PHONE_KEYS: Array[Key] = [KEY_BACK, KEY_MENU, KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE]
 
@@ -71,15 +78,20 @@ var sortie := 0
 var board := SquadronBoard.new()
 ## Gli stessi progressi su ogni dispositivo di chi ha fatto l'accesso.
 var cloud := CloudSave.new()
-var hints := HintBar.new()
+var hints := ButtonSigns.new()
 var haptics := Haptics.new(self)
 ## Quanto sono ingrandite le pagine, e sotto quale altezza dello schermo (in punti) succede.
 const LENS := 1.25
 const SMALL := 520.0
 var lens := 1.0
+## La pagina che tiene il collegamento con l'amico; nelle prove ce n'è una finta.
+var mate_page: Object
 var _stack: Array[UiScreen] = []
 var _curtain_tween: Tween
 var _back_held := false
+var _held: StringName
+var _hold_t := 0.0
+var _open_t := 0.0        # da quanto è aperta la schermata in cima
 var _back_again := 0      # millisecondi: prima di allora un altro «indietro» è la stessa pressione
 
 
@@ -123,8 +135,27 @@ func bind_sim(sim: Sim) -> void:
 ## Sono arrivati i progressi di un altro dispositivo: il menu si ridisegna con quelli.
 func _on_adopted() -> void:
 	if _stack.size() == 1 and top() is MainMenu:
+		var at := _way_to_choice()
 		_clear()
 		open(&"main")
+		var same: Node = top()
+		for i in at:
+			same = same.get_child(i) if same != null and i < same.get_child_count() else null
+		if same is BaseButton and greeted:
+			top().left_on = same
+			_focus(top())
+
+
+## Dov'è il pulsante scelto, contando i figli dalla schermata in giù: serve a ritrovarlo in una schermata rifatta.
+func _way_to_choice() -> Array[int]:
+	var way: Array[int] = []
+	var c: Node = get_viewport().gui_get_focus_owner()
+	if c == null or not top().is_ancestor_of(c):
+		return way
+	while c != top():
+		way.push_front(c.get_index())
+		c = c.get_parent()
+	return way
 
 
 func show_menu() -> void:
@@ -234,12 +265,16 @@ func open(id: StringName, args: Dictionary = {}) -> UiScreen:
 	s.args = args
 	var below := top()
 	if below != null:
+		var chosen := get_viewport().gui_get_focus_owner()
+		if chosen != null and below.is_ancestor_of(chosen):
+			below.left_on = chosen
 		below.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 		below.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_stack.append(s)
 	pages.add_child(s)
 	if below != null and not s.overlay:
 		below.hide()
+	_open_t = 0.0
 	_play_music(id)
 	_blink()
 	_focus(s)
@@ -305,17 +340,20 @@ func _clear() -> void:
 	_tell_page.call_deferred()
 
 
-## Sul web il pulsante del secondo giocatore (platforms/web/due.js) sta solo nel menu principale e nella pausa; le partite per due hanno il loro.
+## Dice alla pagina (platforms/web/due.js) se si è in un menu. Il suo pulsante tondo non serve: qui si invita da `invite_screen.gd`, che si usa
+## anche col controller.
 func _tell_page() -> void:
 	var page := _mate_page()
 	if page != null:
 		var t := top()
-		page.screen(t != null and t.id in [&"main", &"pause", &"duo"], t != null and t.id == &"duo")
+		page.screen(t != null and t.id in [&"main", &"pause", &"duo", &"invite"], true)
 
 
 ## Il collegamento col telefono dell'amico, che sta nella pagina: solo sul web.
-func _mate_page() -> JavaScriptObject:
-	return JavaScriptBridge.get_interface("auroraDue") if OS.has_feature("web") else null
+func _mate_page() -> Object:
+	if mate_page == null and OS.has_feature("web"):
+		mate_page = JavaScriptBridge.get_interface("auroraDue")
+	return mate_page
 
 
 ## Vero se da qui si può invitare un amico col suo telefono.
@@ -330,22 +368,52 @@ func mate_ready() -> bool:
 	return page != null and str(page.read()) != ""
 
 
-## Apre il riquadro col codice da scrivere sull'altro telefono.
+## A che punto è il collegamento con l'amico: [codice da scrivere sull'altro telefono, stato]. Gli stati sono in `InviteScreen.WORDS`.
+func mate_state() -> PackedStringArray:
+	var page := _mate_page()
+	var told := str(page.state()).split("|") if page != null else PackedStringArray()
+	return told if told.size() == 2 and InviteScreen.WORDS.has(told[1]) else PackedStringArray(["", "idle"])
+
+
+## Chiede un codice per l'altro telefono.
 func invite() -> void:
 	var page := _mate_page()
 	if page != null:
-		page.open()
+		page.invite()
+
+
+## Questo telefono diventa il comando del secondo giocatore di un altro.
+func join_friend() -> void:
+	var page := _mate_page()
+	if page != null:
+		page.join()
+
+
+func dismiss_friend() -> void:
+	var page := _mate_page()
+	if page != null:
+		page.leave()
+
+
+## Vero dal link pubblico: una stanza la apre solo chi è entrato nel sito.
+func is_guest() -> bool:
+	var page := _mate_page()
+	return page != null and page.guest()
 
 
 func _focus(s: UiScreen) -> void:
 	hints.refresh()
-	var c := s.first_focus()
+	var c := s.left_on if _can_choose(s.left_on) else s.first_focus()
 	if c == null:
 		return
 	UiButton.quiet_focus = true
 	# Con il dito la cornice di scelta sarebbe solo rumore.
 	c.grab_focus(device == PlayerInput.Device.TOUCH or device == PlayerInput.Device.MOUSE)
 	UiButton.quiet_focus = false
+
+
+func _can_choose(c: Variant) -> bool:
+	return is_instance_valid(c) and (c as Control).is_visible_in_tree() and not (c is BaseButton and c.disabled)
 
 
 ## Stacco breve tra una schermata e l'altra.
@@ -368,6 +436,9 @@ func _input(event: InputEvent) -> void:
 		if event.keycode == KEY_BACK and not event.echo:
 			_back_key(event.pressed)
 		return
+	if top() != null and top().sudden() and _open_t < CALM and (event.is_action(&"ui_accept") or event.is_action(&"ui_cancel")):
+		get_viewport().set_input_as_handled()
+		return
 	var d := device
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		d = PlayerInput.Device.TOUCH
@@ -388,8 +459,38 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Tenendo giù croce, levetta, L1 o R1 si continua ad andare: Godot ripete da solo soltanto i tasti della tastiera.
+## Se il pulsante scelto è sparito (l'amico si è collegato, una riga in meno), la scelta riparte da quello principale.
+func _hold(delta: float) -> void:
+	var t := top()
+	if t == null or not greeted or not device in [PlayerInput.Device.KEYBOARD, PlayerInput.Device.GAMEPAD]:
+		_held = &""
+		return
+	if get_viewport().gui_get_focus_owner() == null and t.first_focus() != null:
+		_focus(t)
+	var now: StringName = &""
+	if device == PlayerInput.Device.GAMEPAD:
+		for a in HELD:
+			if Input.is_action_pressed(a):
+				now = a
+	if now != _held:
+		_held = now
+		_hold_t = -HOLD_AFTER
+	if now == &"":
+		return
+	_hold_t += delta
+	if _hold_t >= 0.0:
+		_hold_t -= HOLD_EVERY
+		var again := InputEventAction.new()
+		again.action = now
+		again.pressed = true
+		get_viewport().push_input(again)
+
+
 ## La freccia del mouse sparisce con tastiera e controller e mentre si vola, tranne sopra i pulsanti dell'HUD.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_open_t += delta
+	_hold(delta)
 	var hide_it := device == PlayerInput.Device.KEYBOARD or device == PlayerInput.Device.GAMEPAD
 	if device == PlayerInput.Device.MOUSE and top() == null and hud.visible:
 		hide_it = not hud.button_at(hud.get_global_mouse_position())
@@ -469,6 +570,9 @@ func _go_back(pause_key: bool) -> bool:
 	if t is PauseScreen:
 		resume_requested.emit()
 		return true
+	if t.leave():
+		Audio.suona(&"ui_indietro")
+		return true
 	if t is MainMenu and greeted and OS.has_feature("pc"):
 		ask_quit()
 		return true
@@ -488,7 +592,6 @@ func ask_quit() -> void:
 	open(&"confirm", {"title": "LEAVE THE SQUADRON?", "text": "Your progress is saved.", "yes": "QUIT", "action": get_tree().quit})
 
 
-## Quanto spazio tengono in basso i suggerimenti. Con il dito non servono; con il mouse lo spazio resta, così niente si sposta sotto la freccia.
 ## Sul telefono in orizzontale menu e strumenti disegnati per il monitor diventano minuscoli: lì si ingrandiscono tutti insieme.
 func _magnify() -> void:
 	var view := get_viewport().get_visible_rect().size
@@ -506,10 +609,6 @@ func _magnify() -> void:
 func page_area() -> Rect2:
 	var r := safe_area()
 	return Rect2(r.position / lens, r.size / lens)
-
-
-func hint_height() -> float:
-	return 0.0 if device == PlayerInput.Device.TOUCH else HintBar.HEIGHT
 
 
 ## Lo schermo senza tacche né barre di sistema. Solo telefoni e tablet hanno davvero una zona sicura.

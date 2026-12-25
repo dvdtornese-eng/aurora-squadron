@@ -2,6 +2,7 @@ extends SceneTree
 ## Fotografa le schermate dell'interfaccia nella scena vera, senza bisogno di uno schermo.
 ## xvfb-run -a godot --path . --script res://tests/ui/foto_schermate.gd -- viste=main,hangar misura=1080x1920 cartella=/tmp/foto
 ## comando=2 mostra i suggerimenti della tastiera, comando=3 quelli del controller, sito=http://… la classifica, volo=5 i secondi dopo la ripartenza dal boss (retry).
+## famiglia=1 i pulsanti PlayStation (0 Xbox, 2 Nintendo). amico=waiting il collegamento col secondo telefono (vedi InviteScreen.WORDS).
 ## punti=390 finge un telefono alto 390 punti (menu ingranditi in orizzontale).
 ## voce=doc chi parla nella vista radio (nova doc bolt octopus shadow).
 ## Officina: vernice=paint:crimson,pattern:flames (allestimento del pilota), scheda=0…5, carriera=punti, flotta=chiusa.
@@ -11,7 +12,7 @@ extends SceneTree
 const SAVE := "user://foto_profilo.json"
 
 var _opt := {"viste": "main", "misura": "1080x1920", "cartella": "/tmp/foto", "quadro": "3", "pilota": "vega", "attesa": "1.6", "comando": "", "sito": "", "volo": "1.0", "voce": "nova", "sortita": "22", "vinti": "6",
-		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta", "punti": "0", "scena": "8", "battuta": "1", "coppia": "904"}
+		"vernice": "", "scheda": "0", "carriera": "0", "flotta": "aperta", "punti": "0", "scena": "8", "battuta": "1", "coppia": "904", "famiglia": "", "amico": ""}
 var _main: Node
 
 
@@ -21,6 +22,18 @@ class SlowPage extends RefCounted:
 	func want(_pack: String) -> void: pass
 	func size(_pack: String) -> float: return 20.3e6
 	func received(_pack: String) -> float: return 6.1e6 + Time.get_ticks_msec() * 500.0
+
+
+## La pagina che tiene il collegamento con l'amico (platforms/web/due.js).
+class FriendPage extends RefCounted:
+	var now: String
+
+	func _init(at: String) -> void: now = at
+	func can() -> bool: return true
+	func guest() -> bool: return false
+	func read() -> String: return "x" if now == "linked" else ""
+	func state() -> String: return "%s|%s" % ["" if now in ["idle", "error"] else "4827", now]
+	func screen(_menu: bool, _own: bool) -> void: pass
 
 
 func _initialize() -> void:
@@ -70,6 +83,11 @@ func _run() -> void:
 	if _opt.comando != "":
 		_main.ui.device = int(_opt.comando)
 		_main.ui.device_changed.emit(_main.ui.device)
+	if _opt.famiglia != "":
+		Glyph._pad = Bindings.pad
+		Glyph._family = int(_opt.famiglia) as Glyph.Family
+	if _opt.amico != "":
+		_main.ui.mate_page = FriendPage.new(_opt.amico)
 	if _opt.sito != "":
 		_main.ui.board.start(_opt.sito)
 		await create_timer(0.6).timeout
@@ -89,7 +107,7 @@ func _show(v: String) -> void:
 	match v:
 		"cover", "main":
 			ui.show_menu()
-		"upgrades", "settings", "controls", "records", "credits", "difficulty", "survival":
+		"upgrades", "settings", "controls", "records", "credits", "difficulty", "survival", "invite":
 			ui.show_menu()
 			ui.open(StringName(v))
 		"hangar":

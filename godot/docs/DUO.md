@@ -38,8 +38,8 @@ Misura con due giocatori simulati: `prova_duo.gd -- misura=4 abile=1 partite=901
 - `scripts/duo/duo_book.gd` le schede (numeri 901-910, `Sorties` li gira qui); `duo.gd` è la `Sortie` con cadute, bolle, conti e medaglie;
   `scripts/duo/rules/` una regola per file (`DuoRule`), `duo_wire.gd` e `duo_keys.gd` sono i pezzi usati da due partite.
 - `duo_layer.gd` disegna in volo tutto quello che è solo delle partite per due; `duo_demo.gd` lo riusa per la scenetta della scelta.
-- Schermate: `scripts/ui/duo_screen.gd`, `duo_result_screen.gd`. INVITE A FRIEND apre il riquadro del codice di `platforms/web/due.js`
-  (`docs/DUE_GIOCATORI.md`) e compare solo dove il collegamento c'è.
+- Schermate: `scripts/ui/duo_screen.gd`, `duo_result_screen.gd`. INVITE apre `invite_screen.gd`, il codice di `platforms/web/due.js`
+  dentro ai menu del gioco (`docs/DUE_GIOCATORI.md`), e compare solo dove il collegamento c'è.
 - Partita nuova: una riga in fondo a `MATCHES`, la sua `DuoRule`, il suo ramo in `DuoRule.of`, `DuoDemo._play` e `Copilot`, la sua prova.
 
 ## Prove

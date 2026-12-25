@@ -1,7 +1,7 @@
 class_name SortiesScreen
 extends UiScreen
 ## La campagna: l'illustrazione del capitolo con i suoi quadri in diagonale, una scena per volta, e la scheda di quello scelto,
-## con la storia, gli ordini e il decollo. Avanti e indietro: frecce ai lati di LAUNCH, sinistra e destra, L1 e R1, dito, rotella.
+## con la storia, gli ordini e il decollo. Avanti e indietro: frecce ai lati di LAUNCH, sinistra e destra, L1 e R1, dito, rotella. L2 e R2 cambiano capitolo.
 ## Argomento facoltativo: sortie, il quadro da mostrare. Senza, il primo ancora da vincere.
 
 ## Altezza della fascia con titolo, capitoli e scena: i quadri cominciano sotto.
@@ -33,6 +33,8 @@ var _asks: VBoxContainer
 var _prize: Label
 var _menu: VBoxContainer
 var _go: UiButton
+var _before: UiButton
+var _after: UiButton
 var _shop: UiButton
 
 
@@ -50,13 +52,13 @@ func build() -> void:
 	_go.sound = &"ui_avvia"
 	_go.gui_input.connect(_on_go_input)
 	var fly := row(18)
-	var before := UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 150)
-	before.tooltip_text = "Mission before"
-	var after := UiButton.symbol(&"ui_arrow_right", _step.bind(1), 150)
-	after.tooltip_text = "Next mission"
-	for b: UiButton in [before, after]:
+	_before = UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 150)
+	_before.tooltip_text = "Mission before"
+	_after = UiButton.symbol(&"ui_arrow_right", _step.bind(1), 150)
+	_after.tooltip_text = "Next mission"
+	for b: UiButton in [_before, _after]:
 		b.sound = &""
-	for b: UiButton in [before, _go, after]:
+	for b: UiButton in [_before, _go, _after]:
 		fly.add_child(b)
 	_menu.add_child(fly)
 	var r := row(18)
@@ -171,7 +173,7 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["MISSION", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+	return super() + shoulder_hints(_before, _after) + [[_tabs[0], -1 - JOY_AXIS_TRIGGER_LEFT, "HOME"], [_tabs[-1], -1 - JOY_AXIS_TRIGGER_RIGHT, "END", ButtonSigns.RIGHT]]
 
 
 func _select(id: int) -> void:
@@ -278,3 +280,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_step(-1)
 	elif event.is_action_pressed(&"ui_page_down", true):
 		_step(1)
+	# I grilletti mandano molti eventi per una spinta sola.
+	elif Input.is_action_just_pressed_by_event(&"ui_home", event):
+		_open_chapter(maxi(1, Sorties.chapter_of(sortie) - 1))
+	elif Input.is_action_just_pressed_by_event(&"ui_end", event):
+		_open_chapter(mini(Campaign.CHAPTER_COUNT, Sorties.chapter_of(sortie) + 1))
