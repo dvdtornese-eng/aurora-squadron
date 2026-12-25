@@ -123,7 +123,8 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 - **Niente ronzii (regola di Davide):** raggio e fiamma si vedono continui, ma il suono è un colpo breve ogni tanto, mai un ciclo e mai a passo regolare
   (`PULSES`). Feriscono dieci volte al secondo: al posto del rumore di un proiettile c'è `arma_sfrigolio`, anche lui a intervalli irregolari
   (`SIZZLE`). Lo stesso vale per la mossa `lance`. Lo misura `prova_versi.gd`.
-- **Mosse speciali:** `arma_carica_pronta`, un lancio per tipo (`arma_mossa_lance`, `_strike`, `_storm`, `_chrono`, `_swarm`, `_nova`), lungo quanto la
+- **Mosse speciali:** `arma_carica_pronta`, un lancio per tipo (`arma_mossa_lance`, `_strike`, `_storm`, `_chrono`, `_swarm`, `_nova`, e i nove di
+  `tools/audio/effetti/gen_poteri.py`: `_guard`, `_slash`, `_dragon`, `_tide`, `_rift`, `_rain`, `_ice`, `_cyclone`, `_bloom`), lungo quanto la
   mossa, e la fine: `arma_mossa_fine`, o `arma_mossa_ritorno` quando il tempo rallentato riparte. I fulmini di `storm` sono `arma_saetta`. I missili di
   `swarm` stanno già nel suono del lancio. Sotto i lanci la musica si abbassa (`Audio.SOTTO`).
 - **Tonfi:** colpire un nemico medio o grande (mezzo lato da 16, o corazzato) e il boss aggiunge `impatto_tonfo`, al massimo tre o quattro al secondo;
@@ -137,9 +138,9 @@ Nei menu li sceglie `GameUI.MUSIC` (hangar e crediti hanno il loro), in partita 
 ## Peso e pacchi del web
 
 - I suoni fino a 0,6 secondi sono WAV (importati in QOA), quelli più lunghi e i cicli Ogg. Le musiche sono Ogg qualità 2
-  (`tools/audio/musica/monta.py`). In tutto 15 MB di musica e 6,9 di effetti.
+  (`tools/audio/musica/monta.py`). In tutto 15 MB di musica e 7,1 di effetti.
 - **Il web ha i suoi file**, rifatti dagli originali e non da questi Ogg: `musica_web/` (8,6 MB: menu 0,37, quadro 1 0,35) e
-  `effetti_web/` (solo i suoni lunghi, 2,5 MB). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
+  `effetti_web/` (solo i suoni lunghi, 2,7 MB). Li fanno `tools/audio/musica/leggera.py` e `leggero()` in
   `tools/audio/effetti/lib.py`: 32 kHz (i cicli dei suoni 44,1), qualità intorno a zero, le stesse durate. Il disturbo della
   compressione, pesato sull'orecchio, sale da 0,6 a circa 2,5 dB sulle musiche: dal telefono non dovrebbe notarsi `[DA VERIFICARE]`.
   Le altre versioni del gioco usano `musica/` ed `effetti/`; ogni profilo di esportazione lascia fuori i file che non usa.

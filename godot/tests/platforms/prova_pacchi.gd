@@ -6,7 +6,8 @@ extends SceneTree
 const FLIGHT_SECONDS := 25.0
 const BOSS_SECONDS := 20.0
 ## Piloti con un aereo che ha un pacco suo.
-const PLANES: Array = [[&"archie", "spitfire"], [&"sora", "shinden"], [&"mei", "warhawk"]]
+const PLANES: Array = [[&"archie", "spitfire"], [&"sora", "shinden"], [&"mei", "warhawk"], [&"marsh", "flyingfish"],
+	[&"ooma", "crescent"], [&"greta", "pfeil"], [&"misha", "sturmovik"], [&"arjan", "hurricane"], [&"colette", "dewoitine"]]
 
 var _folder: String
 var _game: Node
@@ -79,7 +80,15 @@ func _run() -> void:
 		print("aereo ", turn[1])
 		root.get_node("Profile").pilot = turn[0]
 		_game.start(1)
+		await _fly(2.0)
+		_game.sim.charge = 1.0
+		if not _game.sim.use_special():
+			printerr("ERROR: la mossa di %s non parte" % turn[0])
 		await _fly(5.0)
+		var late: Array = load("res://scripts/view/sprite_library.gd").late
+		if not late.is_empty():
+			printerr("ERROR: aereo %s, immagini lette mentre si vola: %s" % [turn[1], late])
+			late.clear()
 		_game.to_menu()
 		await process_frame
 	# In volo la musica può mancare, perché arriva dopo: alla fine però ci devono essere tutti gli strati.
@@ -149,6 +158,11 @@ func _menus(ui: Node) -> void:
 		await process_frame
 		if hangar._plane._sheets.is_empty() or hangar._portrait.texture.get_width() < 400:
 			printerr("ERROR: la giostra o il ritratto di %s non è entrato quando è arrivato" % turn[0])
+	for id: StringName in _pilots:
+		if not ResourceLoader.exists("res://assets/ui/art/powers/%s.webp" % id):
+			printerr("ERROR: il negozio dei poteri si apre senza l'immagine di ", id)
+	ui.open(&"powers")
+	await process_frame
 	_game.to_menu()
 	await process_frame
 	root.get_node("Profile").pilot = &"vega"      # girando l'hangar il pilota cambia, e gli altri aerei arrivano dopo

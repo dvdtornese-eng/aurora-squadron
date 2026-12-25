@@ -67,7 +67,8 @@ func _build_report(stage: StageData) -> void:
 	c.add_child(_score)
 	var pilot := Campaign.pilot(StringName(args.pilot))
 	var rows: Array[Array] = [["Stage", stage.place().capitalize()], ["Aircraft", pilot.plane_name], ["Distance", K.fmt_km(args.distance)],
-			["Best combo", str(args.combo)], ["Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())]], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]
+			["Best combo", str(args.combo)], ["Coins", "%s (%s to spend)" % [K.fmt_int(args.coins), K.fmt_int(Profile.wallet())]],
+			["Star powers", "%s points to spend" % K.fmt_int(Profile.power_points())], ["Best score", K.fmt_int(Profile.best_score)], ["Squadron board", ""]]
 	if _waves:
 		rows[0] = ["Zombies down", K.fmt_int(args.kills)]
 		rows[2] = ["Best wave", str(Profile.survival.wave)]

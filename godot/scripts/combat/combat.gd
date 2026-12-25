@@ -50,7 +50,7 @@ static func hit_enemy(s: Sim, e: Enemy, damage: float) -> void:
 
 
 static func weight(s: Sim, e: Enemy) -> float:
-	return s.pilot.ground_mult if e.is_ground() else 1.0
+	return (s.pilot.ground_mult if e.is_ground() else 1.0) * (Wonders.BRITTLE if Specials.active(s, &"ice") else 1.0)
 
 
 static func kill_enemy(s: Sim, e: Enemy) -> void:
@@ -284,11 +284,21 @@ static func _step_missile(s: Sim, m: Missile, dt: float) -> void:
 			m.done = true
 			s.explosion.emit(Vector2(m.x, m.y), 0.4 if m.mini else 0.7, Sim.Blast.MISSILE)
 			hit_enemy(s, e, damage)
+			if m.blast > 0.0:
+				_firework(s, m, e)
 	elif BossFight.hit(s, m.x, m.y, damage):
 		m.done = true
 		s.explosion.emit(Vector2(m.x, m.y), 0.7, Sim.Blast.MISSILE)
 	if m.t > (2.2 if m.mini else 3.0) or m.y < -40.0 or m.y > s.field_h + 40.0 or m.x < -K.FOE_IN or m.x > K.W + K.FOE_IN:
 		m.done = true
+
+
+## Il razzo scoppia come un fuoco d'artificio: metà del danno a chi sta intorno.
+static func _firework(s: Sim, m: Missile, hit: Enemy) -> void:
+	var at := Vector2(m.x, m.y)
+	for e in Arsenal.targets(s):
+		if e != hit and at.distance_to(Vector2(e.x, e.y)) < m.blast + e.r:
+			hit_enemy(s, e, 2.5)
 
 
 ## Un razzo pesante tira dritto, accelera e scoppia sul primo che tocca.

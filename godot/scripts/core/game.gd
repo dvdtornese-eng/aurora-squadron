@@ -123,7 +123,9 @@ func _begin(stage: int, ck: Dictionary, training := not Profile.tutorial_done, s
 	run_preparing.emit()
 	_told_after = 0
 	_telling = false
-	sim = Sim.new(Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades, Profile.setup_of(Profile.pilot)))
+	var card := Upgrades.fitted(Campaign.pilot(Profile.pilot), Profile.upgrades, Profile.setup_of(Profile.pilot))
+	card.special_rank = Profile.power_rank(Profile.pilot)
+	sim = Sim.new(card)
 	sim.field_h = field_h
 	sim.set_mode(Difficulty.of(Profile.difficulty))
 	_log_line = {}

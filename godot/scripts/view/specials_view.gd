@@ -1,6 +1,6 @@
 class_name SpecialsView
 extends Node2D
-## Le sei mosse speciali a video, ognuna diversa: `lance` colonna di luce, `strike` la squadriglia che bombarda, `storm` il cielo che si
+## Le prime sei mosse speciali a video (le altre in WondersView): `lance` colonna di luce, `strike` la squadriglia che bombarda, `storm` il cielo che si
 ## chiude e le saette (le disegna ArsenalView), `chrono` il velo freddo del tempo fermo, `swarm` lo sciame di razzi, `nova` l'onda d'urto.
 ## Legge la simulazione e non la tocca.
 
@@ -71,6 +71,7 @@ func bind(s: Sim, shadow_layer: Node2D) -> void:
 	sim = s
 	_shadows = shadow_layer
 	s.special_used.connect(_on_used)
+	s.special_beat.connect(func(at: Vector2, _to: Vector2) -> void: if s.pilot.special == &"nova": _burst(at))
 	s.zap.connect(func(path: PackedVector2Array) -> void: if path[0].y < 0.0: _flicker = 1.0)
 	s.missiles_launched.connect(_on_missiles)
 
@@ -125,7 +126,7 @@ func _update_storm(delta: float) -> void:
 
 
 func _update_veil(delta: float) -> void:
-	var on := Specials.active(sim, &"chrono")
+	var on := Specials.active(sim, &"chrono") or Specials.active(sim, &"ice")
 	# Gli ultimi istanti il velo pulsa via: il tempo sta per ripartire.
 	var want := 1.0 if on else 0.0
 	if on and sim.special_t < 1.2 and not Settings.reduced_flashes:
@@ -141,6 +142,7 @@ func _update_veil(delta: float) -> void:
 	Fx.set_param(_veil, &"centre", Vector2(sim.special_plane().x, sim.special_plane().y) - field.position)
 	Fx.set_param(_veil, &"time", sim.time)
 	Fx.set_param(_veil, &"power", _veil_power)
+	Fx.set_param(_veil, &"dial", 1.0 if sim.pilot.special == &"chrono" else 0.0)
 	Fx.set_param(_veil, &"motion", 0.0 if Settings.reduced_motion else 1.0)
 
 
@@ -150,7 +152,7 @@ func _update_lance(delta: float) -> void:
 	_lance.visible = _lance_power > 0.0
 	if not _lance.visible:
 		return
-	var half := Specials.LANCE_HALF / 0.80
+	var half := Specials.lance_half(sim) / 0.80
 	var nose := Vector2(sim.special_plane().x, sim.special_plane().y - 14.0)
 	_lance.position = Vector2(nose.x - half, -34.0)
 	_lance.size = Vector2(half * 2.0, maxf(8.0, nose.y + 34.0))
@@ -163,7 +165,7 @@ func _update_lance(delta: float) -> void:
 	_mote_t -= delta
 	if on and _mote_t <= 0.0:
 		_mote_t = 0.05
-		var x := nose.x + _rng.randf_range(-1.0, 1.0) * Specials.LANCE_HALF
+		var x := nose.x + _rng.randf_range(-1.0, 1.0) * Specials.lance_half(sim)
 		Vfx.play(&"lance_mote", Vector2(x, _rng.randf_range(30.0, nose.y - 20.0)))
 		Vfx.shake(0.06)
 
@@ -173,7 +175,7 @@ func _update_nova() -> void:
 	_nova.visible = w.z > 1.0
 	if not _nova.visible:
 		return
-	var grow := 1.0 - sim.special_t / sim.special_time
+	var grow := Specials.nova_growth(sim)
 	var thickness := lerpf(16.0, 34.0, grow)
 	var side := (w.z + thickness * 2.0) * 2.0
 	_nova.position = Vector2(w.x, w.y) - Vector2(side, side) / 2.0
@@ -253,10 +255,14 @@ func _on_used(kind: StringName, _title: String) -> void:
 	var at := Vector2(sim.special_plane().x, sim.special_plane().y)
 	Vfx.shake(0.3)
 	if kind == &"nova":
-		Vfx.shockwave(at, Specials.NOVA_RADIUS * 0.75, 0.034, 1.0)
-		Vfx.play(&"nova_core", at)
+		_burst(at)
 	else:
 		Vfx.shockwave(at, 100.0, 0.018, 0.45)
+
+
+func _burst(at: Vector2) -> void:
+	Vfx.shockwave(at, Specials.NOVA_RADIUS * 0.75, 0.034, 1.0)
+	Vfx.play(&"nova_core", at)
 
 
 func _on_missiles() -> void:

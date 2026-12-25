@@ -109,6 +109,61 @@
   "length": 25.2,
   "piatto": 0.022
  },
+ "dragon_body": {
+  "file": "dragon_body.webp",
+  "w": 44,
+  "h": 34,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 37.2,
+  "length": 26.4,
+  "piatto": 0.022
+ },
+ "dragon_head": {
+  "file": "dragon_head.webp",
+  "w": 76,
+  "h": 84,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 64.4,
+  "length": 65.2,
+  "piatto": 0.108
+ },
+ "dragon_tail": {
+  "file": "dragon_tail.webp",
+  "w": 44,
+  "h": 58,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 20.0,
+  "length": 50.0,
+  "piatto": 0.06
+ },
+ "ice_block": {
+  "file": "ice_block.webp",
+  "w": 52,
+  "h": 52,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 44.6,
+  "length": 46.2,
+  "piatto": 0.355
+ },
+ "petal": {
+  "file": "petal.webp",
+  "w": 18,
+  "h": 22,
+  "scale": 8,
+  "frames": 1,
+  "level": 0,
+  "span": 14.5,
+  "length": 18.0,
+  "piatto": 0.001
+ },
  "thunder": {
   "file": "thunder.webp",
   "w": 16,

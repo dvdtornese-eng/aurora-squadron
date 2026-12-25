@@ -12,6 +12,8 @@ var mini := false
 var done := false
 ## Razzo pesante dell'arma THUNDER ROCKETS: tira dritto e scoppia largo.
 var heavy := false
+## Quanto scoppia in largo un razzo a ricerca; 0 se ferisce solo chi prende.
+var blast := 0.0
 ## Bersaglio: uno solo dei tre, o nessuno.
 var enemy: Enemy
 var part: Boss.Part

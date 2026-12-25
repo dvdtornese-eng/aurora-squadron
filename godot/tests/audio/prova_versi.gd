@@ -359,10 +359,15 @@ func _packs() -> void:
 			continue
 		for file in _files_of(id):
 			_check(Array(outside).any(func(p: String) -> bool: return file.match(p.strip_edges())), "%s: sul web è fuori dal primo pacco" % file)
+	# La mossa di un aereo che si scarica a parte arriva con lui, e il volo lo aspetta: le altre ci sono dal primo volo.
+	var moves := {}
+	for who in Campaign.PILOT_IDS:
+		var card := Campaign.pilot(who)
+		moves[&"arma_mossa_" + card.special] = String(card.sprite) if card.special in Wonders.KINDS else "flight"
 	for id: StringName in audio.catalogo.eventi:
 		if id in [&"impatto_tonfo", &"impatto_abbattuto", &"esplosione_razzo"] or String(id).begins_with("arma_mossa_") or \
 				id in [&"arma_laser", &"arma_fiamma", &"arma_sfrigolio", &"arma_tesla", &"arma_razzo", &"arma_gregari", &"arma_saetta", &"arma_presa", &"arma_finita", &"arma_carica_pronta"]:
-			_check(_packs_of(id, plan) == ["flight"], "%s: sul web c'è dal primo volo" % id, _packs_of(id, plan))
+			_check(_packs_of(id, plan) == [moves.get(id, "flight")], "%s: sul web c'è quando serve" % id, _packs_of(id, plan))
 	for n: int in STAGES:
 		for id: StringName in STAGES[n]:
 			for pack in _packs_of(id, plan) if id != &"" else []:

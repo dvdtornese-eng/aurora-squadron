@@ -1,6 +1,6 @@
 # Interfaccia
 
-Menu, campagna, hangar, potenziamenti, impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
+Menu, campagna, hangar, potenziamenti, poteri della stella (`powers_screen.gd`), impostazioni, comandi, crediti, record, pausa, finale, rapporto di fine missione e HUD. Legge `Sim`, `Game`, `Profile` e `Settings`; non cambia mai le
 regole: avvisa con i segnali di `GameUI` e `scripts/core/main.gd` li collega a `Game`.
 
 ## Telefono in orizzontale
@@ -57,6 +57,7 @@ la pagina (`auroraDisplay.padName`), perché Godot lì li chiama tutti allo stes
 - Le schermate si liberano quando si chiudono: le illustrazioni grandi non restano in memoria. La mappa della campagna tiene un quadro alla volta.
 - Con «Reduce motion» niente entra, ondeggia o luccica; con «Reduce flashes» niente lampeggia.
 - La moneta su un pulsante (`UiScreen.call_to_shop`) vuol dire una cosa sola: nell'hangar c'è un potenziamento che ci si può permettere.
+- La stella su un pulsante (stessa funzione) vuol dire che i punti bastano per un grado di un potere. Se valgono tutte e due si vede la moneta.
   La portano HANGAR nel menu e nel rapporto e UPGRADES nell'hangar.
 - Una risorsa nuova con attribuzione obbligatoria va scritta anche in `credits_screen.gd`, oltre che in `CREDITI.md`.
 - Illustrazioni in `assets/ui/art`: importazione con perdita, qualità 0,92 (`compress/mode=1`). Caratteri e lamiere senza perdita.

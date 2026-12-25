@@ -13,6 +13,8 @@ var _back: Backdrop
 var _plane: AircraftSpin
 var _head: HBoxContainer
 var _shop: UiButton
+## I poteri della stella, quelli dell'aereo che si guarda per primi.
+var _star: UiButton
 var _names: VBoxContainer
 var _plane_name: Label
 var _role: Label
@@ -26,6 +28,7 @@ var _stats_card: PanelContainer
 var _bars: Array[StatBar] = []
 var _weapon: Label
 var _perk: Label
+var _power: Label
 var _go: UiButton
 var _workshop: UiButton
 var _go_words := ""
@@ -76,7 +79,11 @@ func build() -> void:
 	_head = header("HANGAR")
 	add_child(_head)
 	_shop = UiButton.create("UPGRADES", func() -> void: ui.open(&"upgrades", {"pilot": pilot().id}))
-	_shop.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_star = UiButton.symbol(&"ui_star", func() -> void: ui.open(&"powers", {"pilot": pilot().id}))
+	_star.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_star.tooltip_text = "Star powers"
+	_head.add_child(_star)
+	_shop.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_head.add_child(_shop)
 	_names = column(-8)
 	_names.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -155,7 +162,8 @@ func _build_pilot() -> void:
 	_weapon = label("", &"SmallLabel")
 	_perk = label("", &"SmallLabel")
 	_perk.add_theme_color_override(&"font_color", UiStyle.YELLOW)
-	for l: Label in [_weapon, _perk]:
+	_power = label("", &"SmallLabel")
+	for l: Label in [_weapon, _perk, _power]:
 		l.add_theme_font_override(&"font", UiStyle.SEMI)
 		all.add_child(l)
 
@@ -180,7 +188,8 @@ func _build_stats() -> void:
 
 
 func arrange() -> void:
-	call_to_shop(_shop)
+	call_to_shop(_shop, false)
+	UiStyle.lit(_star, Profile.can_empower())
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
 	var go_h := tall(_go)
 	var grid: GridContainer = _stats_card.get_node("Grid")
@@ -312,6 +321,8 @@ func _write_pilot(card_width: float) -> void:
 	write(_bio, pilot().bio, room)
 	write(_weapon, pilot().weapon, inside)
 	write(_perk, pilot().perk, inside)
+	write(_power, "Star power: %s" % pilot().special_name.capitalize(), inside)
+	_power.add_theme_color_override(&"font_color", pilot().accent)
 
 
 func _done() -> void:

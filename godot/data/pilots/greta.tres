@@ -25,5 +25,5 @@ start_missiles = 3
 salvo = 14
 rocket_reload = 40.0
 stats = PackedInt32Array(5, 3, 3, 3)
-special = &"swarm"
+special = &"rain"
 special_name = "ROCKET RAIN"

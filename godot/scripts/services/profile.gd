@@ -31,6 +31,8 @@ var total_coins := 0
 var coins_spent := 0
 ## Potenziamenti comprati: { nome in Upgrades.IDS: livello }.
 var upgrades: Dictionary[StringName, int] = {}
+## Gradi della mossa speciale comprati con i punti della carriera: { pilota: 2 o 3 }. Il primo grado è di tutti e non si scrive.
+var powers: Dictionary[StringName, int] = {}
 ## Miglior punteggio fatto dentro ogni quadro: { quadro: punti }.
 var stage_best: Dictionary[int, int] = {}
 ## Alleati salvati al meglio in ogni missione: { quadro: quanti }.
@@ -104,6 +106,13 @@ func _fill(d: Dictionary) -> void:
 			var level := mini(_count(bought, id), Upgrades.MAX)
 			if level > 0:
 				upgrades[id] = level
+	powers.clear()
+	var ranks: Variant = d.get("powers")
+	if ranks is Dictionary:
+		for id in Campaign.PILOT_IDS:
+			var rank := mini(_count(ranks, id), Powers.MAX)
+			if rank > 1:
+				powers[id] = rank
 	stage_best = _per_stage(d.get("stage_best") if _count(d, "version") >= 2 else null)
 	mission_best = _per_stage(d.get("mission_best"))
 	top_runs.clear()
@@ -180,7 +189,7 @@ func snapshot() -> Dictionary:
 		"version": VERSION, "pilot": String(pilot), "difficulty": String(difficulty), "stage_reached": stage_reached, "tutorial_done": tutorial_done,
 		"campaign_won": campaign_won, "best_score": best_score, "best_distance": best_distance, "best_combo": best_combo,
 		"runs_played": runs_played, "total_coins": total_coins, "coins_spent": coins_spent,
-		"upgrades": upgrades, "stage_best": stage_best, "mission_best": mission_best,
+		"upgrades": upgrades, "powers": powers, "stage_best": stage_best, "mission_best": mission_best,
 		"top_runs": top_runs, "checkpoint": checkpoint, "survival": survival,
 		"sortie_stars": sortie_stars, "sortie_best": sortie_best, "duo_stars": duo_stars, "duo_best": duo_best, "pace": pace, "scenes_seen": scenes_seen,
 		"career": career, "fleet": "all" if fleet_all else "earned", "garage": garage,
@@ -463,6 +472,34 @@ func buy_upgrade(id: StringName) -> bool:
 		return false
 	coins_spent += Upgrades.price(id, upgrades.get(id, 0))
 	upgrades[id] = upgrades.get(id, 0) + 1
+	save()
+	return true
+
+
+## Il grado della mossa speciale di un pilota, da 1 a 3.
+func power_rank(id: StringName) -> int:
+	return powers.get(id, 1)
+
+
+## I punti ancora da spendere nei poteri: quelli di tutta la carriera meno il costo dei gradi che si hanno. La carriera non scende mai.
+func power_points() -> int:
+	return maxi(0, career - Powers.spent(powers))
+
+
+func can_buy_power(id: StringName) -> bool:
+	var cost := Powers.price(power_rank(id))
+	return cost > 0 and can_fly(id) and power_points() >= cost
+
+
+func can_empower() -> bool:
+	return Campaign.PILOT_IDS.any(can_buy_power)
+
+
+## Compra il grado dopo della mossa di un pilota. Falso se non bastano i punti o non c'è altro da comprare.
+func buy_power(id: StringName) -> bool:
+	if not can_buy_power(id):
+		return false
+	powers[id] = power_rank(id) + 1
 	save()
 	return true
 

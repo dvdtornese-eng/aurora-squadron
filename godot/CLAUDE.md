@@ -1,7 +1,7 @@
 # Aurora Squadron 2D, Godot 4.8
 
 Sparatutto verticale, rigorosamente 2D, GDScript tipizzato. Testi del gioco in inglese, commenti e documenti in italiano.
-Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `DUE_GIOCATORI.md` (un amico col suo telefono), `DUO.md` (le dieci partite per due), `ARMI.md` (armi raccolte e mosse speciali), `OFFICINA.md` (personalizzazione), `SALVATAGGI.md` (progressi in comune fra i dispositivi), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
+Prima di lavorare: `docs/ARCHITETTURA.md`; poi, secondo la parte, `docs/PILOTI.md`, `CAMPAGNA.md`, `VFX.md`, `AUDIO.md`, `SCENARI.md`, `INTERFACCIA.md`, `ZOMBIE.md` (modalità a ondate), `SORTITE.md` (voli brevi), `DUE_GIOCATORI.md` (un amico col suo telefono), `DUO.md` (le dieci partite per due), `ARMI.md` (armi raccolte e mosse speciali), `POTERI.md` (il potere di ogni aereo, i gradi e il negozio), `OFFICINA.md` (personalizzazione), `SALVATAGGI.md` (progressi in comune fra i dispositivi), `SQUADRA.md` (chi fa cosa e il giro di ogni lavoro), `CONTRATTO-ASSET.md`.
 
 ## Avvio
 - Godot 4.8 stable. Editor: apri `project.godot`. Da terminale: `godot --path .`; la prima volta `godot --headless --path . --import`.
@@ -47,6 +47,7 @@ Riproduci con una prova, trova la causa, correggi il minimo, rilancia solo la pr
 | `tools/tara_voli.py <copia> tratti\|taglio\|misura\|campagna` | tara e misura la difficoltà della campagna con giocatori simulati (`docs/SORTITE.md`) |
 | `res://tests/collaudo/prova_fuoco.gd` | fuoco nemico: puntini rossi sempre in maggioranza, una forma nuova alla volta, mai troppe insieme, colpi che svaniscono senza ferire, mine, raggi con l'avviso (pochi secondi, `docs/NEMICI.md`) |
 | `res://tests/prova_arsenale.gd` | armi raccolte e mosse speciali: premi della campagna, casse, danni, durata, carica (pochi secondi, `docs/ARMI.md`) |
+| `res://tests/prova_poteri.gd` | quindici aerei, quindici poteri diversi: ogni grado cambia qualcosa, danni nella forbice, negozio a punti, salvataggi (pochi secondi, `docs/POTERI.md`) |
 | `res://tests/prova_progressione.gd` | campagna in crescendo: nemici al minuto, un nemico nuovo alla volta, primo quadro facile (30 secondi) |
 | `res://tests/prova_officina.gd` | officina: aerei da aprire, grado, allestimento, mappe di vernice, salvataggi (pochi secondi) |
 | `res://tests/prova_potenziamenti.gd` | monete e potenziamenti dell'hangar: prezzi, effetti in volo, borsellino, salvataggi (pochi secondi) |

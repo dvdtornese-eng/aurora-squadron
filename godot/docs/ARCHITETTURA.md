@@ -167,6 +167,7 @@ Quadri superati al primo tentativo, senza e con quello che ci si può permettere
 | Facile, normale, asso | `scripts/campaign/difficulty.gd` |
 | Modalità zombie a ondate | `scripts/survival/`, spiegata in `ZOMBIE.md` |
 | Campagna: 50 quadri di tipi diversi, svolte, difficoltà che si adatta | `scripts/sorties/`, `scripts/campaign/pacer.gd`, `screenplay.gd`; spiegata in `SORTITE.md` |
+| Poteri della stella: prezzi, gradi, regole (`docs/POTERI.md`) | `scripts/campaign/powers.gd`, `scripts/combat/specials.gd`, `wonders.gd`; negozio in `scripts/ui/powers_screen.gd` |
 | Potenziamenti: prezzi ed effetti | `scripts/campaign/upgrades.gd`; nomi e testi in `scripts/ui/upgrades_screen.gd` |
 | Boss | `scripts/ai/bosses/` (una classe per tipo), danni in `scripts/combat/boss_fight.gd` |
 | Quale effetto o suono per quale evento | `scripts/view/game_view.gd`, `game_audio.gd` |

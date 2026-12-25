@@ -67,24 +67,29 @@
 		"assets/paint/dewoitine_*"
 	],
 	"spitfire": [
+		"assets/audio/effetti_web/arma_mossa_guard_*",
 		"assets/aircraft/spitfire*",
 		"assets/hangar/spitfire_*",
 		"assets/ui/art/flight/spitfire.*",
 		"assets/ui/art/portraits/archie.*"
 	],
 	"shinden": [
+		"assets/audio/effetti_web/arma_mossa_slash_*",
 		"assets/aircraft/shinden*",
 		"assets/hangar/shinden_*",
 		"assets/ui/art/flight/shinden.*",
 		"assets/ui/art/portraits/sora.*"
 	],
 	"warhawk": [
+		"assets/audio/effetti_web/arma_mossa_dragon_*",
+		"assets/effects/armory/dragon_*",
 		"assets/aircraft/warhawk*",
 		"assets/hangar/warhawk_*",
 		"assets/ui/art/flight/warhawk.*",
 		"assets/ui/art/portraits/mei.*"
 	],
 	"flyingfish": [
+		"assets/audio/effetti_web/arma_mossa_tide_*",
 		"assets/audio/effetti/arma_onde_*",
 		"assets/aircraft/flyingfish*",
 		"assets/hangar/flyingfish_*",
@@ -92,6 +97,7 @@
 		"assets/ui/art/portraits/marsh.*"
 	],
 	"crescent": [
+		"assets/audio/effetti_web/arma_mossa_rift_*",
 		"assets/audio/effetti/arma_energia_*",
 		"assets/audio/effetti_web/motore_alieno_*",
 		"assets/aircraft/crescent*",
@@ -100,24 +106,30 @@
 		"assets/ui/art/portraits/ooma.*"
 	],
 	"pfeil": [
+		"assets/audio/effetti_web/arma_mossa_rain_*",
 		"assets/aircraft/pfeil*",
 		"assets/hangar/pfeil_*",
 		"assets/ui/art/flight/pfeil.*",
 		"assets/ui/art/portraits/greta.*"
 	],
 	"sturmovik": [
+		"assets/audio/effetti_web/arma_mossa_ice_*",
+		"assets/effects/armory/ice_block.*",
 		"assets/aircraft/sturmovik*",
 		"assets/hangar/sturmovik_*",
 		"assets/ui/art/flight/sturmovik.*",
 		"assets/ui/art/portraits/misha.*"
 	],
 	"hurricane": [
+		"assets/audio/effetti_web/arma_mossa_cyclone_*",
 		"assets/aircraft/hurricane*",
 		"assets/hangar/hurricane_*",
 		"assets/ui/art/flight/hurricane.*",
 		"assets/ui/art/portraits/arjan.*"
 	],
 	"dewoitine": [
+		"assets/audio/effetti_web/arma_mossa_bloom_*",
+		"assets/effects/armory/petal.*",
 		"assets/aircraft/dewoitine*",
 		"assets/hangar/dewoitine_*",
 		"assets/ui/art/flight/dewoitine.*",
@@ -151,7 +163,8 @@
 		"assets/ui/art/hangar_planes/*",
 		"assets/ui/art/hangar_h.*",
 		"assets/ui/art/hangar_v.*",
-		"assets/ui/art/portraits/*"
+		"assets/ui/art/portraits/*",
+		"assets/ui/art/powers/*"
 	],
 	"planes": [
 		"assets/aircraft/airacobra*",
