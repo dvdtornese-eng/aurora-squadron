@@ -180,7 +180,7 @@ func update(_delta: float) -> void:
 
 ## Il prossimo colpo del raggio o della fiammata, se spara davvero.
 func _weapon_pulse() -> void:
-	if not PULSES.has(sim.weapon) or not sim.playing or sim.phase == Sim.Phase.CLEAR or sim.twist.kind == Twist.JAM or sim.time < _pulse_at:
+	if not PULSES.has(sim.weapon) or not sim.playing or sim.phase == Sim.Phase.CLEAR or sim.time < _pulse_at:
 		return
 	var pulse: Array = PULSES[sim.weapon]
 	_pulse_at = sim.time + pulse[1] + randf() * pulse[2]

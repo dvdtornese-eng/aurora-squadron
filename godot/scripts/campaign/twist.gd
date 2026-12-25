@@ -3,7 +3,7 @@ extends RefCounted
 ## Le svolte di un quadro: per un tratto cambia una regola del volo, poi tutto torna com'era. Le fa cominciare e finire il copione (`Screenplay`).
 ##   rush    la strada corre quasi al doppio
 ##   dark    si vede solo vicino all'aereo; i colpi si vedono sempre. Le regole non cambiano: cambia quello che si vede (`TwistLayer`)
-##   jam     le mitragliatrici tacciono e arrivano missili
+##   jam     le mitragliatrici si inceppano: vanno piano, mai mute, e arrivano missili
 ##   bolts   fulmini: una colonna di luce dice dove, un attimo dopo cade. Colpisce chiunque, anche i nemici
 
 const RUSH := &"rush"
@@ -17,13 +17,15 @@ const WORD := "@%s"
 const TITLES: Dictionary[StringName, Array] = {
 	RUSH: ["FULL THROTTLE", "Hold on. Dodge first, shoot later"],
 	DARK: ["LIGHTS OUT", "You only see what is near you"],
-	JAM: ["GUNS JAMMED", "Use missiles and bombs"],
+	JAM: ["GUNS JAMMED", "Slow fire. Use missiles and bombs"],
 	BOLTS: ["LIGHTNING", "Leave the glow before it strikes"],
 }
 
 const RUSH_SPEED := Screenplay.RUSH_ROAD
 ## Quanto si vede intorno all'aereo, al buio.
 const SIGHT := 150.0
+## Quanta cadenza resta al cannone inceppato. Mai zero: un aereo che smette di sparare sembra un guasto del gioco.
+const JAM_FIRE := 0.4
 ## Missili alla prima inceppatura e, ogni tanti secondi, un'altra cassa.
 const JAM_MISSILES := 4
 const JAM_SUPPLY := 6.0
