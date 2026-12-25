@@ -297,9 +297,7 @@ func _show() -> void:
 		c.chosen = String(Garage.choice(setup, slot)) == key.get_slice("/", 1)
 		c.queue_redraw()
 	for t: Array in TABS:
-		_tab_buttons[t[0]].theme_type_variation = &"PrimaryButton" if t[0] == _tab else &"Button"
-		# Il carattere del pulsante giallo è più largo: un corpo più piccolo, o «PAINT» non ci sta.
-		_tab_buttons[t[0]].add_theme_font_size_override(&"font_size", 28 if t[0] == _tab else 34)
+		mark_tab(_tab_buttons[t[0]], t[0] == _tab, 34)
 	for id in _knobs:
 		_knobs[id].value = Garage.step(setup, id)
 		_knobs[id].notches.queue_redraw()
@@ -358,8 +356,7 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["TAB", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]],
-			["TURN", [Glyph.STICK_RIGHT], []], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+	return super() + shoulder_hints(_tab_buttons[TABS[0][0]], _tab_buttons[TABS[-1][0]]) + [[_plane, Glyph.STICK_RIGHT, null, Vector2(0.82, 0.78), "TURN"]]
 
 
 func _unhandled_input(event: InputEvent) -> void:

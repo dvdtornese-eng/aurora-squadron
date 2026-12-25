@@ -6,6 +6,8 @@ extends Control
 var ui: GameUI
 ## Il suo nome in `GameUI.SCREENS`.
 var id: StringName
+## Il pulsante da cui si è aperta un'altra schermata: tornando, la scelta riparte da lì.
+var left_on: Control
 ## Dati passati da chi la apre.
 var args: Dictionary = {}
 ## Vero se sotto deve restare visibile il gioco o la schermata precedente.
@@ -18,6 +20,8 @@ var area := Rect2()
 var big := 1.0
 var _built := false
 var _linking := false
+## La freccia «indietro» di `header`.
+var _arrow: UiButton
 
 
 func _ready() -> void:
@@ -35,8 +39,6 @@ func _relayout() -> void:
 	wide = size.x > size.y * 1.05
 	big = clampf(size.x / 2600.0, 1.0, 1.3) if wide else 1.0
 	area = ui.page_area() if ui != null else Rect2(Vector2.ZERO, size)
-	if ui != null and not overlay:
-		area.size.y -= ui.hint_height()
 	arrange()
 	if not _linking:
 		_linking = true
@@ -88,9 +90,20 @@ func first_focus() -> Control:
 	return null
 
 
-## Suggerimenti in basso: [parole, pulsanti del controller, tasti]. Una lista vuota nasconde la voce per quel dispositivo.
+## I tasti da mostrare sopra ai pulsanti (`ButtonSigns`): [su che cosa, segno del controller, tasto, angolo, parole]. Gli ultimi due si possono
+## tacere; `null` nasconde il segno per quel dispositivo. Quello che conferma la scelta non va detto: sta già sul pulsante scelto.
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+	return [[_arrow, JOY_BUTTON_B, "ESC"]]
+
+
+## «Indietro» in una schermata che non ne ha un'altra sotto. Vero se ha fatto qualcosa.
+func leave() -> bool:
+	return false
+
+
+## Una schermata che si apre da sola, a fine volo: chi sta ancora premendo i tasti dell'aereo non deve scegliere niente senza volerlo.
+func sudden() -> bool:
+	return false
 
 
 ## Animazione d'ingresso: gli elementi salgono uno dopo l'altro.
@@ -155,6 +168,7 @@ func scroller() -> ScrollContainer:
 	var s := ScrollContainer.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.scroll_deadzone = int(OptionRow.SLOP)
+	s.follow_focus = true
 	return s
 
 
@@ -198,13 +212,41 @@ func fly_beside(from: int, by: int, side := 124.0) -> UiButton:
 	return b
 
 
+func back_arrow() -> UiButton:
+	_arrow = UiButton.symbol(&"ui_arrow_left", ui.back)
+	_arrow.sound = &"ui_indietro"
+	_arrow.tooltip_text = "Back"
+	return _arrow
+
+
+## Le linguette di una pagina, uguali dappertutto: quella aperta è gialla. Il carattere del pulsante giallo è più largo e vuole un corpo più piccolo.
+func mark_tab(b: UiButton, on: bool, font_size: int) -> void:
+	b.theme_type_variation = &"PrimaryButton" if on else &"Button"
+	b.add_theme_font_size_override(&"font_size", roundi(font_size * 0.82) if on else font_size)
+
+
+## L1 e R1 ai due capi di una fila.
+func shoulder_hints(first: Control, last: Control) -> Array:
+	return [[first, JOY_BUTTON_LEFT_SHOULDER, "PG UP"], [last, JOY_BUTTON_RIGHT_SHOULDER, "PG DN", ButtonSigns.RIGHT]]
+
+
+## Il titolo di un riquadro aperto sopra a un'altra schermata, con la sua freccia «indietro».
+func centered_header(title: String) -> HBoxContainer:
+	var h := row(12)
+	h.add_child(back_arrow())
+	var l := label(title, &"TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	var gap := Control.new()      # quanto la freccia: il titolo resta in mezzo
+	gap.custom_minimum_size.x = _arrow.custom_minimum_size.x
+	h.add_child(gap)
+	return h
+
+
 ## Freccia «indietro» e titolo in alto, uguali in ogni pagina.
 func header(title: String) -> HBoxContainer:
 	var h := row(28)
-	var back := UiButton.symbol(&"ui_arrow_left", ui.back)
-	back.sound = &"ui_indietro"
-	back.tooltip_text = "Back"
-	h.add_child(back)
+	h.add_child(back_arrow())
 	var l := label(title, &"TitleLabel")
 	l.add_theme_font_size_override(&"font_size", 68)
 	l.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.7))

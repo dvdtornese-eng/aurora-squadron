@@ -13,8 +13,7 @@ func _ready() -> void:
 	super()
 	Profile.changed.connect(_say)
 	_say()
-	_main.add_theme_font_size_override(&"font_size", 42)
-	_sub.add_theme_font_size_override(&"font_size", 24)
+	small_lines()
 
 
 func _say() -> void:

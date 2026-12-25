@@ -34,7 +34,7 @@ func build() -> void:
 	_poster.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_poster)
 	var stage := Campaign.stage(Survival.STAGE)
-	_head = header(stage.title)
+	_head = header("ZOMBIE")
 	add_child(_head)
 	_build_card(stage)
 	_build_rules()
@@ -56,7 +56,7 @@ func _build_card(stage: StageData) -> void:
 	add_child(_card)
 	var c := column(8)
 	_card.add_child(c)
-	c.add_child(label("SURVIVAL · THE PACIFIC, AFTER THE FLASH", &"InkSmallLabel"))
+	c.add_child(label("%s · ENDLESS WAVES" % stage.title, &"InkSmallLabel"))
 	_brief = label("", &"TypedLabel")
 	_words[_brief] = stage.brief
 	c.add_child(_brief)
@@ -135,10 +135,6 @@ func _process(delta: float) -> void:
 		_t += delta
 		_poster.offset_transform_enabled = true
 		_poster.offset_transform_position = Vector2(sin(_t * 0.7) * 10.0, sin(_t * 1.1) * 14.0)
-
-
-func hints() -> Array:
-	return [["LAUNCH", [JOY_BUTTON_A], ["ENTER"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
 
 
 func first_focus() -> Control:

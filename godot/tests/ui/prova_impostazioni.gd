@@ -115,8 +115,9 @@ func _probe(title: String) -> void:
 	var measure: Callable = PROBES[title][1]
 	var was: Variant = settings.get(key) if key != "" else null
 	var before: Variant = await measure.call() if measure.is_valid() else was
-	# Un cursore già in cima può solo scendere.
-	var by := -3 if title in SLIDERS else 1
+	# Un cursore già in cima può solo scendere; un interruttore si spegne a sinistra e si accende a destra.
+	var on: bool = title == "Sound" or was is bool and was
+	var by := -3 if title in SLIDERS else -1 if on else 1
 	await _turn(title, by)
 	var after: Variant = await measure.call() if measure.is_valid() else settings.get(key)
 	_check(before != after, "«%s»: prima %s, dopo %s" % [title, before, after])

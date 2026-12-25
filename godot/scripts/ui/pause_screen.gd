@@ -60,7 +60,12 @@ func build() -> void:
 		c.add_child(UiButton.create("MAIN MENU", ui.open.bind(&"confirm", {
 			"title": "LEAVE THE FLIGHT?", "text": "This run ends here. Your wave and score still count." if sim.survival != null else "Your progress is safe up to the %s you reached." % ("last boss" if Profile.checkpoint.has("boss") else "start of the last stage"),
 			"yes": "LEAVE", "action": func() -> void: ui.menu_requested.emit()}), false, &"ui_home"))
-	c.add_child(QuickBar.new(true))
+	var quick := QuickBar.new(true)
+	if ui.can_invite() and not training:      # nella stessa riga: sul telefono di lato la pausa è già alta quanto lo schermo
+		var mate := UiButton.create("P2 ON BOARD" if ui.mate_ready() else "INVITE P2", ui.open.bind(&"invite"))
+		mate.add_theme_font_size_override(&"font_size", 34)
+		quick.add_child(mate)
+	c.add_child(quick)
 	enter([_panel])
 
 
@@ -80,7 +85,7 @@ func arrange() -> void:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["RESUME", [JOY_BUTTON_B], ["ESC"]]]
+	return [[_resume, JOY_BUTTON_B, "ESC"]]
 
 
 func first_focus() -> Control:

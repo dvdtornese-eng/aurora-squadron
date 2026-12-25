@@ -33,6 +33,9 @@ var _best: Label
 var _mate: Label
 var _menu: VBoxContainer
 var _go: UiButton
+var _before: UiButton
+var _after: UiButton
+var _shop: UiButton
 var _invite: UiButton
 var _drag := 0.0
 var _swiped := false
@@ -104,7 +107,7 @@ func _build_card() -> void:
 
 
 func _build_menu() -> void:
-	_menu = column(16)
+	_menu = column(18)
 	add_child(_menu)
 	_mate = label("", &"SmallLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	_mate.add_theme_color_override(&"font_shadow_color", Color(UiStyle.NAVY, 0.9))
@@ -113,19 +116,22 @@ func _build_menu() -> void:
 	_go = UiButton.create("LAUNCH", func() -> void: ui.sortie_requested.emit(sortie), true, &"", 150)
 	_go.sound = &"ui_avvia"
 	_go.gui_input.connect(_on_go_input)
-	var before := UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 150)
-	before.tooltip_text = "Match before"
-	var after := UiButton.symbol(&"ui_arrow_right", _step.bind(1), 150)
-	after.tooltip_text = "Next match"
+	_before = UiButton.symbol(&"ui_arrow_left", _step.bind(-1), 150)
+	_before.tooltip_text = "Match before"
+	_after = UiButton.symbol(&"ui_arrow_right", _step.bind(1), 150)
+	_after.tooltip_text = "Next match"
 	var fly := row(18)
-	for b: UiButton in [before, _go, after]:
+	for b: UiButton in [_before, _go, _after]:
 		if b != _go:
 			b.sound = &""
 		fly.add_child(b)
 	_menu.add_child(fly)
 	var r := row(18)
-	r.add_child(UiButton.create("HANGAR", func() -> void: ui.open(&"hangar", {"stage": Sorties.place_of(sortie), "sortie": sortie})))
-	_invite = UiButton.create("INVITE A FRIEND", ui.invite)
+	_shop = UiButton.create("HANGAR", func() -> void: ui.open(&"hangar", {"stage": Sorties.place_of(sortie), "sortie": sortie}))
+	r.add_child(_shop)
+	_invite = UiButton.create("", ui.open.bind(&"invite"))
+	_invite.two_lines("INVITE", "PLAYER 2")
+	_invite.small_lines()
 	r.add_child(_invite)
 	r.add_child(ModeButton.new(ui))
 	_menu.add_child(r)
@@ -133,16 +139,17 @@ func _build_menu() -> void:
 
 
 func arrange() -> void:
+	call_to_shop(_shop)
 	big = minf(big, 1.15)
 	var w := 880.0 * big if wide else minf(980.0, area.size.x - 60.0)
 	_write(w / big - 100.0)
-	var gap := 22.0 * big
+	var gap := 24.0 * big
 	var h := tall(_card) + gap + tall(_menu)
 	place(_head, Rect2(area.position + Vector2(36, 32), Vector2(area.size.x - 72, 124)))
 	place(_pins, Rect2(area.position + Vector2(30, 176), Vector2(area.size.x - 60 if not wide else minf(1200.0, area.size.x - w - 200.0), 140)))
 	var top := area.position.y + HEAD
 	var x := area.end.x - w - 80.0 if wide else size.x / 2.0 - w / 2.0
-	var y := area.position.y + maxf(176.0, (area.size.y - h) / 2.0) if wide else area.end.y - h - 40.0
+	var y := area.position.y + maxf(176.0, (area.size.y - h) / 2.0) if wide else area.end.y - h - 44.0
 	var stage := Rect2(area.position.x, top, x - area.position.x, area.end.y - top - 40.0) if wide else Rect2(0.0, top - 20.0, size.x, y - top + 10.0)
 	place(_demo, stage)
 	place_big(_card, Rect2(x, y, w, tall(_card)))
@@ -155,7 +162,7 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["SELECT", [JOY_BUTTON_A], ["ENTER"]], ["MATCH", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+	return super() + shoulder_hints(_before, _after)
 
 
 # ================= la partita scelta =================
@@ -207,8 +214,9 @@ func _write(width: float) -> void:
 ## Con chi si volerà: un amico già collegato, o il computer.
 func _look_for_mate() -> void:
 	var here := ui.mate_ready()
-	_invite.visible = ui.can_invite() and not here
-	_mate.text = "YOUR FRIEND IS ON BOARD: P2 IS READY" if here else "NO FRIEND AROUND? THE COMPUTER FLIES P2"
+	_invite.visible = ui.can_invite()
+	_invite.two_lines("ON BOARD" if here else "INVITE", "PLAYER 2")
+	_mate.text = "P2 IS READY TO FLY" if here else "NO FRIEND? THE COMPUTER FLIES"
 	_mate.add_theme_color_override(&"font_color", UiStyle.GREEN if here else UiStyle.CREAM)
 
 

@@ -10,7 +10,8 @@ const ARROWS: Array[int] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 ## Azioni con un compito fisso: i loro tasti non si possono dare ad altro.
 const FIXED: Array[StringName] = [&"pause", &"mute", &"toggle_fullscreen", &"skip_training"]
 ## Pulsanti del controller nei menu: Godot di suo ci mette solo le direzioni.
-const MENU := {&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B, &"ui_page_up": JOY_BUTTON_LEFT_SHOULDER, &"ui_page_down": JOY_BUTTON_RIGHT_SHOULDER}
+const MENU := {&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B, &"ui_page_up": JOY_BUTTON_LEFT_SHOULDER, &"ui_page_down": JOY_BUTTON_RIGHT_SHOULDER,
+		&"ui_home": -1 - JOY_AXIS_TRIGGER_LEFT, &"ui_end": -1 - JOY_AXIS_TRIGGER_RIGHT}
 
 ## L'ultimo controller usato.
 static var pad := 0

@@ -57,6 +57,12 @@ func two_lines(title: String, sub: String) -> void:
 	_ink()
 
 
+## Le due righe nel corpo dei pulsanti bassi («NORMAL» / «DIFFICULTY»).
+func small_lines() -> void:
+	_main.add_theme_font_size_override(&"font_size", 42)
+	_sub.add_theme_font_size_override(&"font_size", 24)
+
+
 ## Le due righe hanno il colore del testo del pulsante, che si sa solo quando è in scena: chiamare `two_lines` prima
 ## di aggiungerlo non deve lasciarle scure su scuro, come un pulsante spento.
 func _ink() -> void:

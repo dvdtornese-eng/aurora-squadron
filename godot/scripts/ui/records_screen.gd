@@ -19,7 +19,7 @@ func build() -> void:
 	back.shade_top = 0.7
 	back.shade_bottom = 0.75
 	add_child(back)
-	_head = header("FLIGHT LOG")
+	_head = header("RECORDS")
 	add_child(_head)
 	_rank = panel()
 	add_child(_rank)
@@ -51,7 +51,6 @@ func build() -> void:
 	add_child(_tabs)
 	for t: Array in [["MY SORTIES", false], ["SQUADRON BOARD", true]]:
 		var b := UiButton.create(t[0], _switch.bind(t[1]), false, &"", 120)
-		b.toggle_mode = true
 		_tabs.add_child(b)
 	_log = panel(&"PaperPanel")
 	add_child(_log)
@@ -82,8 +81,8 @@ func _on_board() -> void:
 func _fill() -> void:
 	_tabs.visible = ui.board.online
 	_shared = _shared and ui.board.online
-	(_tabs.get_child(0) as UiButton).set_pressed_no_signal(not _shared)
-	(_tabs.get_child(1) as UiButton).set_pressed_no_signal(_shared)
+	mark_tab(_tabs.get_child(0) as UiButton, not _shared, 42)
+	mark_tab(_tabs.get_child(1) as UiButton, _shared, 42)
 	for c in _lines.get_children():
 		_lines.remove_child(c)
 		c.queue_free()
@@ -159,6 +158,15 @@ func arrange() -> void:
 
 func _paper_width() -> float:
 	return minf(1150.0 * big, area.size.x * 0.44) if wide else minf(1000.0, area.size.x - 60.0)
+
+
+func hints() -> Array:
+	return super() + shoulder_hints(_tabs.get_child(0), _tabs.get_child(1))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if ui.top() == self and _tabs.visible and (event.is_action_pressed(&"ui_page_up") or event.is_action_pressed(&"ui_page_down")):
+		_switch(event.is_action_pressed(&"ui_page_down"))
 
 
 func first_focus() -> Control:

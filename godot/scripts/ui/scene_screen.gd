@@ -239,4 +239,4 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["NEXT", [JOY_BUTTON_A], ["ENTER"]], ["SKIP", [JOY_BUTTON_B], ["ESC"]]]
+	return [[_next, JOY_BUTTON_A, "ENTER", Vector2(0.93, 0.97)], [_skip, JOY_BUTTON_B, "ESC"]]

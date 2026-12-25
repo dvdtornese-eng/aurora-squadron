@@ -41,5 +41,9 @@ func arrange() -> void:
 	place_big(_panel, Rect2(size.x / 2.0 - w / 2.0, size.y / 2.0 - h / 2.0, w, h))
 
 
+func hints() -> Array:
+	return [[_no, JOY_BUTTON_B, "ESC"]]
+
+
 func first_focus() -> Control:
 	return _no

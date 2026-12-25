@@ -21,7 +21,6 @@ func build() -> void:
 	_panel = panel()
 	add_child(_panel)
 	_scroll = scroller()
-	_scroll.follow_focus = true
 	_panel.add_child(_scroll)
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -33,6 +32,7 @@ func build() -> void:
 	_section(c, "SOUND")
 	_first = OptionRow.create(OptionRow.Kind.SWITCH, "Sound", 0.0 if Audio.e_muto() else 1.0, func(v: float) -> void: Audio.muto(v < 0.5))
 	c.add_child(_first)
+	_first.focus_entered.connect(func() -> void: _scroll.scroll_vertical = 0)      # si rivede anche il titolo della parte
 	for bus: Array in [["Music", &"Musica"], ["Effects", &"Effetti"], ["Interface", &"Interfaccia"]]:
 		c.add_child(OptionRow.create(OptionRow.Kind.SLIDER, bus[0], Audio.leggi_volume(bus[1]), _on_volume.bind(bus[1])))
 	_section(c, "PICTURE")

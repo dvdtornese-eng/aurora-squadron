@@ -53,6 +53,7 @@ func build() -> void:
 	who.add_child(to)
 	who.add_child(label(pilot.plane_name, &"TypedLabel"))
 	_text = label("", &"TypedLabel")
+	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING      # il foglio ha già la misura del testo intero
 	c.add_child(_text)
 	_go = UiButton.create("CONTINUE", func() -> void: ui.show_report(args), true, &"", 150)
 	add_child(_go)
@@ -61,7 +62,11 @@ func build() -> void:
 
 
 func hints() -> Array:
-	return [["CONTINUE", [JOY_BUTTON_A], ["ENTER"]]]
+	return []
+
+
+func sudden() -> bool:
+	return true
 
 
 func arrange() -> void:

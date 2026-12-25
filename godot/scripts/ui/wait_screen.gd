@@ -174,10 +174,6 @@ func _exit_tree() -> void:
 	ExtraPack.cancel()
 
 
-func hints() -> Array:
-	return [["BACK", [JOY_BUTTON_B], ["ESC"]]] if ui.can_go_back() else []
-
-
 func _process(delta: float) -> void:
 	_tip_t += delta
 	if _tip_t > TIP_TIME:

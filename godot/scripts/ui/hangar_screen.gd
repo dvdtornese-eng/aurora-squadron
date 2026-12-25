@@ -245,8 +245,7 @@ func first_focus() -> Control:
 
 
 func hints() -> Array:
-	return [["LAUNCH" if args.has("stage") else "SELECT", [JOY_BUTTON_A], ["ENTER"]], ["PILOT", [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], ["PG UP", "PG DN"]],
-			["TURN", [Glyph.STICK_RIGHT], []], ["BACK", [JOY_BUTTON_B], ["ESC"]]]
+	return super() + shoulder_hints(_roster, _roster) + [[_plane, Glyph.STICK_RIGHT, null, Vector2(0.44, 0.93) if wide else Vector2(0.82, 0.62), "TURN"]]
 
 
 func _unhandled_input(event: InputEvent) -> void:

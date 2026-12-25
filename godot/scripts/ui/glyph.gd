@@ -10,6 +10,8 @@ const MOUSE_LEFT := 101
 const MOUSE_RIGHT := 102
 const STICK_LEFT := 103
 const STICK_RIGHT := 104
+## La croce direzionale, con destra e sinistra accese.
+const DPAD_SIDES := 105
 const NAMES := {
 	JOY_BUTTON_A: ["A", "CROSS", "B"], JOY_BUTTON_B: ["B", "CIRCLE", "A"], JOY_BUTTON_X: ["X", "SQUARE", "Y"], JOY_BUTTON_Y: ["Y", "TRIANGLE", "X"],
 	JOY_BUTTON_BACK: ["VIEW", "CREATE", "-"], JOY_BUTTON_START: ["MENU", "OPTIONS", "+"],
@@ -71,6 +73,8 @@ static func draw(on: CanvasItem, at: Vector2, what: Variant, h: float) -> void:
 	var w := width(what, h)
 	if what is int and what in [MOUSE, MOUSE_LEFT, MOUSE_RIGHT]:
 		_mouse(on, at, what, Vector2(w, h))
+	elif what is int and what == DPAD_SIDES:
+		_dpad(on, at, h)
 	elif what is int and (_round(what) or what >= MOUSE):
 		var r := h / 2.0
 		on.draw_circle(at + Vector2(0, h * 0.05), r, Color(UiStyle.NAVY, 0.7), true, -1.0, true)
@@ -126,6 +130,16 @@ static func _shape(on: CanvasItem, at: Vector2, code: int, r: float) -> void:
 			for i in 5:
 				p.append(at + Vector2(0, r * 0.14) + Vector2.from_angle(-PI / 2.0 + i * TAU / 3.0) * r * 1.12)
 			on.draw_polyline(p, tint, line, true)
+
+
+static func _dpad(on: CanvasItem, at: Vector2, h: float) -> void:
+	on.draw_circle(at + Vector2(0, h * 0.05), h / 2.0, Color(UiStyle.NAVY, 0.7), true, -1.0, true)
+	on.draw_circle(at, h / 2.0, Color("1b2a37"), true, -1.0, true)
+	on.draw_arc(at, h * 0.46, 0, TAU, 40, Color("7c919f"), h * 0.06, true)
+	var arm := h * 0.2
+	on.draw_rect(Rect2(at - Vector2(arm, h * 0.68) / 2.0, Vector2(arm, h * 0.68)), Color("56707f"))
+	on.draw_rect(Rect2(at - Vector2(h * 0.68, arm) / 2.0, Vector2(h * 0.68, arm)), UiStyle.CREAM)
+	on.draw_rect(Rect2(at - Vector2(arm, arm) / 2.0, Vector2(arm, arm)), Color("56707f"))
 
 
 static func _mouse(on: CanvasItem, at: Vector2, code: int, s: Vector2) -> void:
