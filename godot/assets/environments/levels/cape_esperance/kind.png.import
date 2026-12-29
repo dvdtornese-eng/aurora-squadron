@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://boo610ea1g082"
+path="res://.godot/imported/kind.png-c229ca69274bdb2c61296cf580b65e32.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/cape_esperance/kind.png"
+dest_files=["res://.godot/imported/kind.png-c229ca69274bdb2c61296cf580b65e32.image"]
+
+[params]
+

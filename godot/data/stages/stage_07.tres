@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_fwui5"]
+[ext_resource type="Script" path="res://scripts/campaign/mission_data.gd" id="2_fwui5"]
+
+[sub_resource type="Resource" id="mission"]
+script = ExtResource("2_fwui5")
+kind = 1
+title = "DEFEND THE AIRFIELD"
+start = 1630.0
+length = 1060.0
+speed = 24.0
+raids = "bomb:2 bomb:3 mini heavy:2 bomb:3 rest bomb:4 jets heavy:2 bomb:5"
+sites = PackedVector2Array(140, 2308, 318, 2426, 140, 2560, 140, 2720, 318, 2898)
+site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel"])
+
+[resource]
+script = ExtResource("1_fwui5")
+number = 7
+title = "SCRAP DESERT · THE DEPOT"
+brief = "Black Tide planes, rebuilt with nobody inside. Hold the depot: it is all the fuel we have left."
+calls = PackedStringArray("mission nova Bombers! Protect the buildings with the blue bars.", "boss bolt Beep! Hammerhead turns slowly. Go round it!", "freed bolt Humans saved! Bolt is happy. Beep!")
+world = 1
+scenery = &"scrap_desert"
+boss_type = &"hammerhead"
+boss_name = "HAMMERHEAD"
+screenplay = "jets lull debut:drone air:loop mission lull debut:gyro column fighters air:spiral lull debut:train darts heli ground air:twin mix finale"
+mission = SubResource("mission")

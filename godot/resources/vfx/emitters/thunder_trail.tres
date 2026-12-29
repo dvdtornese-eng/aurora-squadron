@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="VfxEmitterPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_emitter_preset.gd" id="2"]
+[ext_resource type="Shader" path="res://shaders/vfx/trail.gdshader" id="3"]
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("1")
+field = 3
+life = Vector2(0.05, 0.06)
+can_thin = false
+size = Vector2(9, 12)
+inherit = 0.85
+color = Color(1, 0.62, 0.2, 1)
+color_b = Color(1, 0.62, 0.2, 1)
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("1")
+field = 1
+life = Vector2(0.15, 0.32)
+min_quality = 1
+size = Vector2(0.6, 1.1)
+speed = Vector2(60, 160)
+drag = 4
+cone = 60
+inherit = 0.1
+color = Color(1, 0.88, 0.5, 1)
+color_b = Color(1, 0.5, 0.15, 1)
+param = 0.03
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("1")
+kind = 4
+life = Vector2(0.35, 0.55)
+min_quality = 2
+size = Vector2(3.5, 5)
+growth = 2.6
+speed = Vector2(10, 30)
+inherit = 0.1
+color = Color(0.42, 0.4, 0.39, 1)
+color_b = Color(0.3, 0.29, 0.29, 1)
+param = 0
+opacity = 0.5
+
+[resource]
+script = ExtResource("2")
+id = &"thunder_trail"
+layers = Array[ExtResource("1")]([SubResource("l0"), SubResource("l1"), SubResource("l2")])
+rates = PackedFloat32Array(44, 24, 20)
+ribbon_width = 6.5
+ribbon_tail = 2.8
+ribbon_time = 0.55
+ribbon_color = Color(0.78, 0.76, 0.74, 0.82)
+ribbon_shader = ExtResource("3")

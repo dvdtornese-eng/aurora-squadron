@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_xl6q5"]
+
+[resource]
+script = ExtResource("1_xl6q5")
+number = 8
+title = "RUINED CITY · NO SIGNAL"
+brief = "Nobody has answered from the city for a week. The machines did not leave it. They moved in."
+calls = PackedStringArray("45 shadow You again. My machines are learning how you fly.", "boss bolt When she plants her legs, a beam comes next. Move!", "freed nova They say a voice gave the orders here. No face, just a voice.")
+world = 1
+scenery = &"ruined_city"
+boss_type = &"arachne"
+boss_name = "ARACHNE"
+screenplay = "ground air:dloop heli lull debut:razor jets flak lull debut:walker ground air:spiral bomber lull debut:pylon flak fighters air:twin column mix finale"

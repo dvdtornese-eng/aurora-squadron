@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_cjmfg"]
+
+[resource]
+script = ExtResource("1_cjmfg")
+title = "CORAL SEA · FIRST WAVE"
+brief = "Raiders with no flag are taking the islands one by one. Stop the first wave over the reef."
+calls = PackedStringArray("start nova Good morning, squadron! Raiders over the reef. Show them the way out.", "boss nova That airship is huge. Take out its engines first!")
+scenery = &"coral_sea"
+boss_type = &"zeppelin"
+boss_name = "THE IRON WHALE"
+screenplay = "debut:hornet air:zig debut:raptor air:split debut:gunboat lull jets air:swoop naval finale"

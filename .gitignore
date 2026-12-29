@@ -1,0 +1,16 @@
+node_modules/
+/js/dist/
+/gioco-web/
+.DS_Store
+*.log
+.ftp-deploy-sync-state.json
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.p8
+*.cer
+*.certSigningRequest
+*.ipa
+*.xcarchive/
+.asc/

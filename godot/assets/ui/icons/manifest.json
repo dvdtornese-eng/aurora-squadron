@@ -1,0 +1,146 @@
+{
+ "bomb": {
+  "file": "bomb.webp",
+  "w": 32,
+  "h": 32,
+  "px": 128,
+  "color": "#d8392a"
+ },
+ "coin": {
+  "file": "coin.webp",
+  "w": 12,
+  "h": 12,
+  "frame_px": 64,
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "fps": 14,
+  "loop": true,
+  "note": "mezzo giro: le due facce sono uguali, il ciclo si chiude"
+ },
+ "icon_1024": {
+  "file": "icon_1024.png",
+  "w": 1024,
+  "h": 1024,
+  "note": "icona dell'app, quadrata e piena"
+ },
+ "med": {
+  "file": "med.webp",
+  "w": 32,
+  "h": 32,
+  "px": 128,
+  "color": "#3fae52"
+ },
+ "missile": {
+  "file": "missile.webp",
+  "w": 32,
+  "h": 32,
+  "px": 128,
+  "color": "#2f74d6"
+ },
+ "power": {
+  "file": "power.webp",
+  "w": 32,
+  "h": 32,
+  "px": 128,
+  "color": "#e89a16"
+ },
+ "shield": {
+  "file": "shield.webp",
+  "w": 32,
+  "h": 32,
+  "px": 128,
+  "color": "#5fbfe8"
+ },
+ "ui_arrow_left": {
+  "file": "ui_arrow_left.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_arrow_right": {
+  "file": "ui_arrow_right.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_fullscreen": {
+  "file": "ui_fullscreen.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_home": {
+  "file": "ui_home.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_lock": {
+  "file": "ui_lock.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_pause": {
+  "file": "ui_pause.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_play": {
+  "file": "ui_play.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_retry": {
+  "file": "ui_retry.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_settings": {
+  "file": "ui_settings.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_sound_off": {
+  "file": "ui_sound_off.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_sound_on": {
+  "file": "ui_sound_on.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_star": {
+  "file": "ui_star.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ },
+ "ui_trophy": {
+  "file": "ui_trophy.webp",
+  "w": 24,
+  "h": 24,
+  "px": 96,
+  "note": "bianco, da tingere"
+ }
+}

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_yst4r"]
+
+[resource]
+script = ExtResource("1_yst4r")
+id = &"marco"
+pilot_name = "MARCO “DIAVOLO” FERRI"
+tag = "Aerobatic Flight · Italy"
+nation = &"it"
+bio = "He flew stunts over village fairs and still signs the sky after every fight. Behind the show, the fastest trigger in the squadron."
+weapon = "TWIN BREDAS — light rounds, the fastest guns on deck"
+perk = "DEMOLITION — starts with an extra bomb, carries up to 4"
+plane_name = "C.202 FOLGORE"
+role = "Acrobat fighter"
+sprite = &"folgore"
+accent = Color(1, 0.70980394, 0.23921569, 1)
+bolt_color = Color(1, 0.6901961, 0.16470589, 1)
+pack = &"planes"
+speed = 1.22
+fire_rate = 1.25
+armor = 2
+hit_radius = 4.6
+start_bombs = 3
+max_bombs = 4
+stats = PackedInt32Array(5, 5, 3, 2)
+special = &"storm"
+special_name = "FOLGORE"

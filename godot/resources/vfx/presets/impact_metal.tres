@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2"]
+
+[sub_resource type="Resource" id="glow"]
+script = ExtResource("1")
+field = 3
+life = Vector2(0.09, 0.11)
+min_quality = 1
+size = Vector2(12, 14)
+color = Color(0.85, 0.4, 0.13, 1)
+color_b = Color(0.85, 0.4, 0.13, 1)
+
+[sub_resource type="Resource" id="star"]
+script = ExtResource("1")
+field = 3
+kind = 1
+life = Vector2(0.07, 0.09)
+can_thin = false
+size = Vector2(6, 8.5)
+growth = 1.6
+color = Color(1, 0.72, 0.3, 1)
+color_b = Color(1, 0.72, 0.3, 1)
+spin = 3.1
+
+[sub_resource type="Resource" id="puff"]
+script = ExtResource("1")
+kind = 4
+delay = Vector2(0.02, 0.05)
+life = Vector2(0.3, 0.45)
+min_quality = 1
+size = Vector2(1.8, 2.6)
+growth = 2.6
+speed = Vector2(14, 34)
+cone = 70.0
+color = Color(0.27, 0.27, 0.28, 1)
+color_b = Color(0.18, 0.18, 0.19, 1)
+param = 0.0
+opacity = 0.42
+
+[sub_resource type="Resource" id="sparks"]
+script = ExtResource("1")
+field = 1
+count = 9
+life = Vector2(0.12, 0.34)
+size = Vector2(0.5, 0.95)
+speed = Vector2(80, 300)
+drag = 6.0
+cone = 150.0
+color = Color(1, 0.9, 0.6, 1)
+color_b = Color(1, 0.55, 0.2, 1)
+param = 0.034
+
+[sub_resource type="Resource" id="chips"]
+script = ExtResource("1")
+field = 2
+life = Vector2(0.3, 0.5)
+min_quality = 2
+size = Vector2(0.8, 1.5)
+speed = Vector2(40, 110)
+cone = 170.0
+color = Color(0.3, 0.32, 0.33, 1)
+color_b = Color(0.17, 0.19, 0.15, 1)
+param = 3.0
+
+[resource]
+script = ExtResource("2")
+id = &"impact_metal"
+layers = Array[ExtResource("1")]([SubResource("glow"), SubResource("star"), SubResource("puff"), SubResource("sparks"), SubResource("chips")])
+priority = 0.0

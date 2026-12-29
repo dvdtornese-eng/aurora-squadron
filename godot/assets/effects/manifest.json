@@ -1,0 +1,23 @@
+{
+ "bomb": {
+  "file": "bomb.webp",
+  "w": 6,
+  "h": 16.0,
+  "blend": "mix",
+  "note": "bomba, muso in alto"
+ },
+ "rocket": {
+  "file": "rocket.webp",
+  "w": 6,
+  "h": 16.0,
+  "blend": "mix",
+  "note": "razzo, muso in alto; la fiamma si aggiunge a parte"
+ },
+ "shield_bubble": {
+  "file": "shield_bubble.webp",
+  "w": 64,
+  "h": 64.0,
+  "blend": "mix",
+  "note": "bolla sottile; va bene anche in additivo"
+ }
+}

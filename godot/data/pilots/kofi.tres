@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PilotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/pilot_data.gd" id="1_p80hr"]
+
+[resource]
+script = ExtResource("1_p80hr")
+id = &"kofi"
+pilot_name = "KOFI MENSAH"
+tag = "Dive Bomber Pilot · Ghana"
+nation = &"gh"
+bio = "A gifted pilot with a steady hand. His Dauntless brings the squadron’s heaviest dive-bombing punch."
+weapon = "TWIN FIFTIES — slow rounds that hit very hard"
+perk = "HARDENED SHIELDS — shields last 50% longer"
+plane_name = "SBD DAUNTLESS"
+role = "Dive bomber"
+sprite = &"dauntless"
+accent = Color(0.19, 0.84, 0.7, 1)
+bolt_color = Color(0.45, 0.95, 0.8, 1)
+pack = &"planes"
+speed = 0.84
+fire_rate = 0.85
+damage = 1.6
+armor = 4
+hit_radius = 7.0
+start_missiles = 4
+shield_mult = 1.5
+stats = PackedInt32Array(2, 2, 5, 4)
+special = &"nova"
+special_name = "IRON SHIELD"

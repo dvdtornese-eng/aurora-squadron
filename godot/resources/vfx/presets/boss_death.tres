@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_44bhe"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_b7c24"]
+
+[resource]
+script = ExtResource("2_b7c24")
+id = &"boss_death"
+priority = 1.0
+shake = 0.5
+chain = Array[StringName]([&"explosion_fighter", &"explosion_small", &"explosion_fighter"])
+chain_count = 14
+chain_time = 2.6
+chain_radius = 62.0
+finale = &"explosion_boss"

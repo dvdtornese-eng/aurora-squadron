@@ -1,0 +1,132 @@
+diff --git a/godot/project.godot b/godot/project.godot
+index ff31010..b6e86eb 100644
+--- a/godot/project.godot
++++ b/godot/project.godot
+@@ -6,6 +6,8 @@ config/name="Aurora Squadron"
+ config/description="Vertical arcade shooter: it starts over the Pacific, then a flash changes the world."
+ config/version="1.0.0"
+ run/main_scene="res://scenes/boot/main.tscn"
++run/flush_stdout_on_print=true
++run/flush_stdout_on_print.release=true
+ config/use_custom_user_dir=true
+ config/custom_user_dir_name="AuroraSquadron"
+ config/features=PackedStringArray("4.8", "GL Compatibility")
+diff --git a/godot/scripts/core/main.gd b/godot/scripts/core/main.gd
+index e7aa4bf..18e3839 100644
+--- a/godot/scripts/core/main.gd
++++ b/godot/scripts/core/main.gd
+@@ -43,6 +43,7 @@ func _ready() -> void:
+ 	Game.story_began.connect(ui.show_story)
+ 	ui.story_over.connect(Game.end_story)
+ 	_on_state(Game.State.MENU)
++	_sonda_avvio()
+ 
+ 
+ ## Un volo della campagna lunga. Il primo di ogni luogo comincia con la sua scena, una volta sola.
+@@ -91,11 +92,14 @@ func _prepare(stage: int) -> bool:
+ 		await get_tree().process_frame
+ 		if ui.top() != screen:
+ 			return false
++	_sonda("@@ ", Time.get_ticks_msec(), " caricato, apro la vista")
+ 	_open_view()
++	_sonda("@@ ", Time.get_ticks_msec(), " vista aperta")
+ 	if view.visible:      # si riprova un quadro: il mondo si vede e cambia tutto insieme
+ 		return true
+ 	view.show()
+ 	while view.prepare(data, pilot):
++		_sonda("@@ ", Time.get_ticks_msec(), " passo, ", snappedf(view.prepared(), 0.01))
+ 		await get_tree().process_frame
+ 		if ui.top() != screen:
+ 			view.forget_prepared()
+@@ -143,3 +147,91 @@ func _on_state(state: Game.State) -> void:
+ 			view.show()
+ 			ui.show_hud()
+ 		Game.State.PAUSE: ui.show_pause()
++
++
++## SONDA, solo per la prova sul telefono: non va in main.
++var _s_prima := 0
++var _s_tempi: Array[int] = []
++var _s_da := 0
++var _s_file := FileAccess.open("user://sonda.txt", FileAccess.WRITE)      # il registro di iOS non arriva alla console
++
++
++func _sonda(...parti: Array) -> void:
++	var riga := "".join(parti.map(func(p: Variant) -> String: return str(p)))
++	print(riga)
++	_s_file.store_line(riga)
++	_s_file.flush()
++
++
++var _s_visti: Dictionary[String, bool] = {}
++var _s_tetto := -1
++
++
++## Che cosa si disegna per la prima volta: nodo, shader e modo di fondere.
++func _s_nuovi(n: Node) -> void:
++	if n is CanvasItem:
++		if not (n as CanvasItem).visible:
++			return
++		var m := (n as CanvasItem).material
++		var k := n.get_class()
++		if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
++			k += " " + (m as ShaderMaterial).shader.resource_path.get_file()
++		elif m is CanvasItemMaterial:
++			k += " blend%d" % (m as CanvasItemMaterial).blend_mode
++		if not _s_visti.has(k):
++			_s_visti[k] = true
++			_sonda("@@ ", Time.get_ticks_msec(), " NUOVO ", k, " ", n.get_path())
++	for c in n.get_children():
++		_s_nuovi(c)
++
++
++func _s_shader() -> int:
++	var n := 0
++	for a in DirAccess.get_directories_at("user://shader_cache"):
++		for b in DirAccess.get_directories_at("user://shader_cache/" + a):
++			n += DirAccess.get_files_at("user://shader_cache/" + a + "/" + b).size()
++	return n
++
++
++func _sonda_avvio() -> void:
++	_sonda("@@ ", Time.get_ticks_msec(), " menu, ", OS.get_model_name(), ", ", OS.get_name(), " ", OS.get_version(), ", ",
++			RenderingServer.get_video_adapter_name(), ", ", DisplayServer.screen_get_size(), " a ", DisplayServer.screen_get_refresh_rate(), " Hz, area ", DisplayServer.get_display_safe_area())
++	for a in OS.get_cmdline_user_args():
++		if a.begins_with("tetto="):
++			_s_tetto = int(a.get_slice("=", 1))
++		if a == "piena":
++			Settings.auto_level = 0
++			view.auto_quality.level = 0
++			view.auto_quality.apply()
++		if a.begins_with("volo="):
++			await get_tree().create_timer(4.0).timeout
++			_sonda("@@ ", Time.get_ticks_msec(), " decollo chiesto")
++			_launch(int(a.get_slice("=", 1)), Game.start.bind(int(a.get_slice("=", 1))))
++
++
++func _notification(what: int) -> void:
++	if what == NOTIFICATION_OS_MEMORY_WARNING:
++		_sonda("@@ ", Time.get_ticks_msec(), " POCA MEMORIA")
++
++
++func _process(_dt: float) -> void:
++	var ora := Time.get_ticks_msec()
++	if _s_tetto >= 0:
++		Engine.max_fps = _s_tetto
++	if Game.state == Game.State.PLAY and view != null:
++		_s_nuovi(view)
++	if _s_prima > 0:
++		_s_tempi.append(ora - _s_prima)
++	if _s_prima > 0 and ora - _s_prima > 25 and view != null and Game.state == Game.State.PLAY:
++		_sonda("@@ %d SCATTO %d ms, script %.0f, fisica %.0f, disegni %d, nodi %d, risorse %d, immagini %.0f, shader %d, in ritardo %s" % [ora, ora - _s_prima, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
++				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
++				Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, _s_shader(), SpriteLibrary.late])
++	_s_prima = ora
++	if ora - _s_da < 2000 or _s_tempi.is_empty():
++		return
++	_s_tempi.sort()
++	_sonda("@@ %d %s fps %.0f, peggiore %d ms, oltre 25 ms: %d, memoria %.0f MB, immagini %.0f MB, qualita %d" % [ora, Game.State.keys()[Game.state],
++			_s_tempi.size() * 1000.0 / maxi(1, ora - _s_da), _s_tempi[-1], _s_tempi.filter(func(t: int) -> bool: return t > 25).size(),
++			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Settings.auto_level])
++	_s_tempi.clear()
++	_s_da = ora

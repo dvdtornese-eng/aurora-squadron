@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="VfxTracerStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_tracer_style.gd" id="1_iyldr"]
+
+[resource]
+script = ExtResource("1_iyldr")
+id = &"player_heavy"
+width = 5.4
+stretch = 6.2
+richness = 1.0
+color = Color(1, 0.7, 0.24, 1)

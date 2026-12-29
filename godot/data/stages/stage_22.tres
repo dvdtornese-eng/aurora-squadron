@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_place"]
+
+[resource]
+script = ExtResource("1_place")
+number = 22
+title = "WRECK STRAIT · THE GRAVEYARD"
+brief = "A hundred ships went down here. The glow is counting them, and putting them back together."
+world = 0
+scenery = &"ironbottom_sound"
+music = &"teatro_06"
+boss_type = &"queen"
+boss_name = "THE WASP QUEEN"
+boss_after = &"magnatoll"
+boss_after_name = "MAGNATOLL"

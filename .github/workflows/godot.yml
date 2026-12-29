@@ -1,0 +1,219 @@
+# Aurora Squadron in Godot: a ogni modifica prova il gioco ed esporta la versione web; su main la carica anche sul sito,
+# nella sola cartella del gioco (_privato/apps/aurora-squadron-2d/gioco/ di www.tornil.it).
+# Le credenziali stanno nei Secrets del repository (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD): non compaiono mai nel codice e
+# le pull request che arrivano da fork non le ricevono. Finché mancano, qui si controlla soltanto.
+# I file esportati (circa 85 MB) non stanno nel repository: si rifanno qui.
+name: Aurora 2D, Godot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'godot/**'
+      - '!godot/**/*.md'
+      - '.github/workflows/godot.yml'
+  pull_request:
+    paths:
+      - 'godot/**'
+      - '.github/workflows/godot.yml'
+  workflow_dispatch: {}
+
+concurrency:
+  group: godot-${{ github.ref }}
+  # su una pull request conta l'ultima versione; su main un caricamento FTP non si interrompe a metà
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  gioco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v5
+      - name: Godot 4.8 già scaricato
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-web
+      - name: Prepara Godot
+        run: |
+          godot/tools/installa_godot.sh ~/godot web_nothreads_release.zip
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+      - name: Importa le risorse
+        run: |
+          "$GODOT" --headless --path godot --import 2>&1 | tee /tmp/importa.txt | tail -5
+          if grep "SCRIPT ERROR" /tmp/importa.txt; then exit 1; fi
+          # un'immagine con valid=false non si importa più: nel gioco diventa un rettangolo bianco
+          if grep -rl --include='*.import' '^valid=false' godot; then exit 1; fi
+      - name: Prova una partita intera (addestramento, boss, sconfitta, ripresa, salvataggi)
+        run: |
+          timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/prova_partita.gd 2>&1 | tee /tmp/partita.txt | tail -40
+          grep -q "TUTTO BENE" /tmp/partita.txt
+      - name: Prova l'interfaccia (formati di schermo, tocco, tastiera, controller)
+        run: |
+          timeout 300 "$GODOT" --headless --path godot --fixed-fps 60 --script res://tests/ui/prova_interfaccia.gd 2>&1 | tee /tmp/interfaccia.txt | tail -40
+          grep "  NO  " /tmp/interfaccia.txt || true
+          grep -q "TUTTO BENE" /tmp/interfaccia.txt
+      - name: Prova che fuori dal volo i rumori continui tacciano
+        run: |
+          timeout 400 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_silenzio.gd 2>&1 | tee /tmp/silenzio.txt | tail -30
+          grep -q "TUTTO BENE" /tmp/silenzio.txt
+          if grep "SCRIPT ERROR" /tmp/silenzio.txt; then exit 1; fi
+      - name: Prova le scene fra un luogo e l'altro
+        run: |
+          timeout 200 "$GODOT" --headless --path godot --script res://tests/ui/prova_scene.gd 2>&1 | tee /tmp/scene.txt | tail -30
+          grep -q "TUTTO BENE" /tmp/scene.txt
+          if grep "SCRIPT ERROR" /tmp/scene.txt; then exit 1; fi
+      - name: Prova i personaggi che parlano (battute, bocche, riquadri)
+        run: |
+          timeout 200 "$GODOT" --headless --path godot --script res://tests/ui/prova_voci.gd 2>&1 | tee /tmp/voci.txt | tail -30
+          grep -q "TUTTO BENE" /tmp/voci.txt
+          # una prova che si interrompe per un errore di script non conta come superata
+          if grep "SCRIPT ERROR" /tmp/voci.txt; then exit 1; fi
+      - name: Prova i comandi (l'aereo segue la mano) e l'effetto di ogni impostazione
+        run: |
+          for prova in comandi impostazioni; do
+            timeout 200 "$GODOT" --headless --audio-driver Dummy --path godot --fixed-fps 60 --script "res://tests/ui/prova_$prova.gd" 2>&1 | tee "/tmp/$prova.txt" | tail -60
+            grep -q "TUTTO BENE" "/tmp/$prova.txt"
+            if grep "SCRIPT ERROR" "/tmp/$prova.txt"; then exit 1; fi
+          done
+      - name: Prova la vibrazione
+        run: timeout 120 "$GODOT" --headless --path godot --script res://tests/ui/prova_vibrazione.gd
+      - name: Prova copioni, scenari ed effetti
+        shell: bash
+        run: |
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/prova_progressione.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_missioni.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_campagna.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_volume.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_prigionieri.gd
+          timeout 180 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_ondate.gd
+          timeout 300 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_ritmo.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_sortite.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_fuoco.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_duo.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_potenziamenti.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_scorte.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_arsenale.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_poteri.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_negozi.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_rete.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_salvataggi.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_icloud.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/ui/prova_eta.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_officina.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_boss.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/prova_specie.gd
+          timeout 60 "$GODOT" --headless --path godot --script res://tests/prova_piloti.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/regole_partita.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/collaudo/difficolta_e_ripresa.gd
+          timeout 120 "$GODOT" --headless --path godot --script res://tests/environments/test_environments.gd
+          for parte in bersagli eventi; do
+            timeout 300 "$GODOT" --headless --audio-driver Dummy --path godot --script "res://tests/collaudo/prova_vivi_$parte.gd"
+          done
+          timeout 120 "$GODOT" --headless --path godot res://tests/vfx/test_vfx.tscn
+          timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_versi.gd
+          timeout 120 "$GODOT" --headless --audio-driver Dummy --path godot --script res://tests/audio/prova_motore.gd
+          python3 godot/tests/platforms/prova_controlla_ios.py
+          python3 godot/tests/audio/controlla_crediti.py
+          python3 godot/tests/platforms/controlla_differenze.py
+          python3 godot/tests/platforms/controlla_rete.py
+      - name: Prova che il gioco resti leggero da disegnare (troppi disegni a fotogramma e Safari perde la grafica)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          timeout 420 xvfb-run -a "$GODOT" --path godot --resolution 197x330 --audio-driver Dummy --fixed-fps 60 \
+            --script res://tests/platforms/prova_disegni.gd -- quadri=1,10 voli=11 massimo=240 2>&1 | tee /tmp/disegni.txt | tail -12
+          grep -q "TUTTO BENE" /tmp/disegni.txt
+          if grep "SCRIPT ERROR" /tmp/disegni.txt; then exit 1; fi
+      - name: Prova ogni quadro con i soli pacchi della versione web
+        run: godot/tests/platforms/prova_pacchi.sh
+      - name: Immagini già alleggerite
+        uses: actions/cache@v4
+        with:
+          path: godot/.godot/leggere
+          key: immagini-leggere-${{ hashFiles('godot/tools/alleggerisci_web.py', 'godot/assets/**') }}
+          restore-keys: immagini-leggere-
+      - name: Esporta per il web
+        run: |
+          python3 -m pip install --quiet --break-system-packages -r godot/tools/requisiti_web.txt
+          godot/tools/esporta_web.sh "$GITHUB_WORKSPACE/gioco-web"
+
+      - name: Prova nel browser che il suono esca davvero (menu, volo, iPhone in silenzioso)
+        run: |
+          npm install --prefix /tmp/playwright --no-audit --no-fund playwright@1.63.0
+          /tmp/playwright/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_suono.cjs "$GITHUB_WORKSPACE/gioco-web"
+
+      - name: Prova il secondo telefono del gioco installato, con un browser vero
+        run: NODE_PATH=/tmp/playwright/node_modules timeout 120 node godot/tests/web/prova_rete.cjs "$GITHUB_WORKSPACE/godot"
+
+      - name: Prova che un telefono con la versione vecchia prenda da solo quella nuova
+        run: NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_aggiornamento.cjs "$GITHUB_WORKSPACE/gioco-web"
+
+      - name: Prova che computer e iPhone abbiano gli stessi progressi
+        run: NODE_PATH=/tmp/playwright/node_modules timeout 480 node godot/tests/web/prova_progressi.cjs "$GITHUB_WORKSPACE/gioco-web"
+
+      - name: Controlla i Secrets e la cartella sul server
+        id: dove
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PROTOCOLLO: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          FTP_CARTELLA: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "pronto=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Mancano i Secrets FTP_SERVER, FTP_USERNAME o FTP_PASSWORD: provato ed esportato ma NON pubblicato."
+            exit 0
+          fi
+          CARTELLA="${FTP_CARTELLA%/}/_privato/apps/aurora-squadron-2d/gioco/"
+          SSL=(); [ "$FTP_PROTOCOLLO" = "ftp" ] || SSL=(--ssl-reqd -k)
+          # Il gioco deve già esserci: se la cartella è sbagliata non si carica niente altrove.
+          ELENCO=$(curl -sS "${SSL[@]}" --list-only --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER$CARTELLA" || true)
+          if ! printf '%s\n' "$ELENCO" | tr -d '\r' | grep -qx 'index\.html'; then
+            echo "::error::Sul server non trovo $CARTELLA con dentro la pagina del gioco: controlla FTP_CARTELLA."
+            exit 1
+          fi
+          echo "cartella=$CARTELLA" >> "$GITHUB_OUTPUT"
+          echo "pronto=si" >> "$GITHUB_OUTPUT"
+      - name: Segna la versione pubblicata
+        if: steps.dove.outputs.pronto == 'si'
+        run: git rev-parse HEAD > gioco-web/versione.txt
+      - name: Carica sul sito via FTP
+        if: steps.dove.outputs.pronto == 'si'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          # il certificato FTP di Aruba è intestato ad aruba.it, non a tornil.it
+          security: loose
+          local-dir: ./gioco-web/
+          server-dir: ${{ steps.dove.outputs.cartella }}
+      - name: Controlla che sul server ci sia questa versione
+        if: steps.dove.outputs.pronto == 'si'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PROTOCOLLO: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+        run: |
+          SSL=(); [ "$FTP_PROTOCOLLO" = "ftp" ] || SSL=(--ssl-reqd -k)
+          LETTA=$(curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}versione.txt" | tr -d '\r\n ')
+          ATTESA=$(git rev-parse HEAD)
+          [ "$LETTA" = "$ATTESA" ] || { echo "::error::Sul server c'è la versione «$LETTA», attesa $ATTESA"; exit 1; }
+          # anche la pagina, che dice al telefono quali pezzi prendere, deve essere quella appena costruita
+          curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER${{ steps.dove.outputs.cartella }}index.html" -o /tmp/pagina-sul-server.html
+          cmp gioco-web/index.html /tmp/pagina-sul-server.html || { echo "::error::Sul server c'è una pagina del gioco diversa da quella costruita"; exit 1; }
+          # il gioco resta dietro l'accesso: senza sessione il sito non deve aprirlo
+          CODICE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://www.tornil.it/apps/aurora-squadron-2d/gioco/)
+          echo "Versione sul server: $LETTA. Gioco senza sessione: HTTP $CODICE."
+          case "$CODICE" in 301|302|303|401|403|404) ;; *) echo "::error::Il gioco senza accesso risponde $CODICE"; exit 1 ;; esac

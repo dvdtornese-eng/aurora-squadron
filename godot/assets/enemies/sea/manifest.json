@@ -1,0 +1,261 @@
+{
+ "torpedo_boat": {
+  "file": "torpedo_boat.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "tubes": [
+   [
+    -3.3,
+    -4
+   ],
+   [
+    3.3,
+    -4
+   ]
+  ],
+  "note": "motosilurante circa 9x28; siluri a (-3.3,-4) e (3.3,-4)",
+  "piatto": 0.255
+ },
+ "destroyer": {
+  "file": "destroyer.png",
+  "w": 92,
+  "h": 92,
+  "scale": 4,
+  "frames": 1,
+  "turrets": [
+   [
+    0,
+    -25
+   ],
+   [
+    0,
+    26
+   ]
+  ],
+  "note": "cacciatorpediniere, circa 14x86; small_turret nei punti turrets (quella dietro guarda verso poppa), la terza torre e gia nel disegno",
+  "piatto": 0.301
+ },
+ "small_turret": {
+  "file": "small_turret.png",
+  "w": 22,
+  "h": 22,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    -1.55,
+    -10.5
+   ],
+   [
+    1.55,
+    -10.5
+   ]
+  ],
+  "note": "torre binata da 127: perno al centro, bocche a (-1.55,-10.5) e (1.55,-10.5)",
+  "piatto": 0.199
+ },
+ "submarine": {
+  "file": "submarine.png",
+  "w": 60,
+  "h": 60,
+  "scale": 4,
+  "frames": 1,
+  "note": "sommergibile in superficie, circa 8x54",
+  "piatto": 0.092
+ },
+ "submarine_under": {
+  "file": "submarine_under.png",
+  "w": 60,
+  "h": 60,
+  "scale": 4,
+  "frames": 1,
+  "note": "lo stesso immerso: sagoma scura semitrasparente, da sfumare con submarine"
+ },
+ "torpedo_boat_dead": {
+  "file": "torpedo_boat_dead.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "note": "motosilurante spezzata"
+ },
+ "destroyer_dead": {
+  "file": "destroyer_dead.png",
+  "w": 92,
+  "h": 92,
+  "scale": 4,
+  "frames": 1,
+  "fires": [
+   [
+    0,
+    -9
+   ],
+   [
+    1,
+    14
+   ]
+  ],
+  "note": "cacciatorpediniere spezzato in due che affonda"
+ },
+ "gunboat": {
+  "file": "gunboat.png",
+  "w": 38,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "turret": "small_gun",
+  "turrets": [
+   [
+    0,
+    -9.4
+   ],
+   [
+    0,
+    10.6
+   ]
+  ],
+  "note": "cacciasommergibili circa 11x35, prua in su; la torretta indicata nei punti turrets",
+  "piatto": 0.302
+ },
+ "gunboat_dead": {
+  "file": "gunboat_dead.png",
+  "w": 38,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "note": "cacciasommergibili spezzato in due"
+ },
+ "gunboat_trawler": {
+  "file": "gunboat_trawler.png",
+  "w": 38,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "turret": "small_gun",
+  "turrets": [
+   [
+    0,
+    -10.4
+   ]
+  ],
+  "note": "peschereccio armato circa 12x34: stesso nemico, altro aspetto",
+  "piatto": 0.252
+ },
+ "gunboat_trawler_dead": {
+  "file": "gunboat_trawler_dead.png",
+  "w": 38,
+  "h": 38,
+  "scale": 4,
+  "frames": 1,
+  "note": "peschereccio bruciato e sbandato"
+ },
+ "torpedo_boat_verde": {
+  "file": "torpedo_boat_verde.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "tubes": [
+   [
+    -3.3,
+    -4
+   ],
+   [
+    3.3,
+    -4
+   ]
+  ],
+  "note": "motosilurante in verde, stesse misure",
+  "piatto": 0.255
+ },
+ "torpedo_boat_verde_dead": {
+  "file": "torpedo_boat_verde_dead.png",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "note": "motosilurante verde spezzata"
+ },
+ "destroyer_akizuki": {
+  "file": "destroyer_akizuki.png",
+  "w": 92,
+  "h": 92,
+  "scale": 4,
+  "frames": 1,
+  "turret": "small_turret_verde",
+  "turrets": [
+   [
+    0,
+    -28.6
+   ],
+   [
+    0,
+    -20.2
+   ],
+   [
+    0,
+    30.4
+   ],
+   [
+    0,
+    21.6
+   ]
+  ],
+  "note": "cacciatorpediniere mimetico circa 13x88: quattro torrette, le piu alte per ultime",
+  "piatto": 0.349
+ },
+ "destroyer_akizuki_dead": {
+  "file": "destroyer_akizuki_dead.png",
+  "w": 92,
+  "h": 92,
+  "scale": 4,
+  "frames": 1,
+  "fires": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    -14
+   ]
+  ],
+  "note": "lo stesso, spezzato in due che affonda"
+ },
+ "small_turret_verde": {
+  "file": "small_turret_verde.png",
+  "w": 22,
+  "h": 22,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    -1.55,
+    -10.5
+   ],
+   [
+    1.55,
+    -10.5
+   ]
+  ],
+  "note": "torre binata da 127 in verde",
+  "piatto": 0.199
+ },
+ "small_gun": {
+  "file": "small_gun.png",
+  "w": 22,
+  "h": 22,
+  "scale": 4,
+  "frames": 1,
+  "muzzles": [
+   [
+    0,
+    -7.7
+   ]
+  ],
+  "note": "pezzo singolo con scudo e serventi: perno al centro, bocca a (0,-7.7)",
+  "piatto": 0.296
+ }
+}

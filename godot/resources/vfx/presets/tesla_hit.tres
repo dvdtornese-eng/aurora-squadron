@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2"]
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("1")
+field = 3
+life = Vector2(0.1, 0.13)
+can_thin = false
+size = Vector2(13, 16)
+growth = 1.2
+color = Color(0.3, 0.65, 1, 1)
+color_b = Color(0.3, 0.65, 1, 1)
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("1")
+field = 3
+kind = 1
+life = Vector2(0.06, 0.08)
+min_quality = 1
+size = Vector2(8, 10)
+growth = 1.6
+color = Color(0.8, 0.95, 1, 1)
+spin = 3.1
+color_b = Color(0.8, 0.95, 1, 1)
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("1")
+field = 1
+count = 7
+life = Vector2(0.1, 0.28)
+size = Vector2(0.6, 1.1)
+speed = Vector2(110, 260)
+drag = 6
+color = Color(0.92, 0.98, 1, 1)
+color_b = Color(0.35, 0.7, 1, 1)
+param = 0.04
+
+[resource]
+script = ExtResource("2")
+id = &"tesla_hit"
+layers = Array[ExtResource("1")]([SubResource("l0"), SubResource("l1"), SubResource("l2")])
+priority = 0.25
+light_radius = 60
+light_energy = 0.8
+light_color = Color(0.45, 0.72, 1, 1)
+light_time = 0.12

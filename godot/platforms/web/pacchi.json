@@ -1,0 +1,356 @@
+{
+	"never": [
+		"assets/environments/levels/henderson_field/*",
+		"assets/environments/levels/buna_gona/*",
+		"assets/ui/icons/icon_1024.png",
+		"assets/audio/musica/*",
+		"assets/audio/effetti/*.ogg"
+	],
+	"paint_wildcat": [
+		"assets/paint/wildcat.webp",
+		"assets/paint/wildcat_*"
+	],
+	"paint_folgore": [
+		"assets/paint/folgore.webp",
+		"assets/paint/folgore_*"
+	],
+	"paint_dauntless": [
+		"assets/paint/dauntless.webp",
+		"assets/paint/dauntless_*"
+	],
+	"paint_lightning": [
+		"assets/paint/lightning.webp",
+		"assets/paint/lightning_*"
+	],
+	"paint_airacobra": [
+		"assets/paint/airacobra.webp",
+		"assets/paint/airacobra_*"
+	],
+	"paint_devastator": [
+		"assets/paint/devastator.webp",
+		"assets/paint/devastator_*"
+	],
+	"paint_spitfire": [
+		"assets/paint/spitfire.webp",
+		"assets/paint/spitfire_*"
+	],
+	"paint_shinden": [
+		"assets/paint/shinden.webp",
+		"assets/paint/shinden_*"
+	],
+	"paint_warhawk": [
+		"assets/paint/warhawk.webp",
+		"assets/paint/warhawk_*"
+	],
+	"paint_flyingfish": [
+		"assets/paint/flyingfish.webp",
+		"assets/paint/flyingfish_*"
+	],
+	"paint_crescent": [
+		"assets/paint/crescent.webp",
+		"assets/paint/crescent_*"
+	],
+	"paint_pfeil": [
+		"assets/paint/pfeil.webp",
+		"assets/paint/pfeil_*"
+	],
+	"paint_sturmovik": [
+		"assets/paint/sturmovik.webp",
+		"assets/paint/sturmovik_*"
+	],
+	"paint_hurricane": [
+		"assets/paint/hurricane.webp",
+		"assets/paint/hurricane_*"
+	],
+	"paint_dewoitine": [
+		"assets/paint/dewoitine.webp",
+		"assets/paint/dewoitine_*"
+	],
+	"spitfire": [
+		"assets/audio/effetti_web/arma_mossa_guard_*",
+		"assets/aircraft/spitfire*",
+		"assets/hangar/spitfire_*",
+		"assets/ui/art/flight/spitfire.*",
+		"assets/ui/art/portraits/archie.*"
+	],
+	"shinden": [
+		"assets/audio/effetti_web/arma_mossa_slash_*",
+		"assets/aircraft/shinden*",
+		"assets/hangar/shinden_*",
+		"assets/ui/art/flight/shinden.*",
+		"assets/ui/art/portraits/sora.*"
+	],
+	"warhawk": [
+		"assets/audio/effetti_web/arma_mossa_dragon_*",
+		"assets/effects/armory/dragon_*",
+		"assets/aircraft/warhawk*",
+		"assets/hangar/warhawk_*",
+		"assets/ui/art/flight/warhawk.*",
+		"assets/ui/art/portraits/mei.*"
+	],
+	"flyingfish": [
+		"assets/audio/effetti_web/arma_mossa_tide_*",
+		"assets/audio/effetti/arma_onde_*",
+		"assets/aircraft/flyingfish*",
+		"assets/hangar/flyingfish_*",
+		"assets/ui/art/flight/flyingfish.*",
+		"assets/ui/art/portraits/marsh.*"
+	],
+	"crescent": [
+		"assets/audio/effetti_web/arma_mossa_rift_*",
+		"assets/audio/effetti/arma_energia_*",
+		"assets/audio/effetti_web/motore_alieno_*",
+		"assets/aircraft/crescent*",
+		"assets/hangar/crescent_*",
+		"assets/ui/art/flight/crescent.*",
+		"assets/ui/art/portraits/ooma.*"
+	],
+	"pfeil": [
+		"assets/audio/effetti_web/arma_mossa_rain_*",
+		"assets/aircraft/pfeil*",
+		"assets/hangar/pfeil_*",
+		"assets/ui/art/flight/pfeil.*",
+		"assets/ui/art/portraits/greta.*"
+	],
+	"sturmovik": [
+		"assets/audio/effetti_web/arma_mossa_ice_*",
+		"assets/effects/armory/ice_block.*",
+		"assets/aircraft/sturmovik*",
+		"assets/hangar/sturmovik_*",
+		"assets/ui/art/flight/sturmovik.*",
+		"assets/ui/art/portraits/misha.*"
+	],
+	"hurricane": [
+		"assets/audio/effetti_web/arma_mossa_cyclone_*",
+		"assets/aircraft/hurricane*",
+		"assets/hangar/hurricane_*",
+		"assets/ui/art/flight/hurricane.*",
+		"assets/ui/art/portraits/arjan.*"
+	],
+	"dewoitine": [
+		"assets/audio/effetti_web/arma_mossa_bloom_*",
+		"assets/effects/armory/petal.*",
+		"assets/aircraft/dewoitine*",
+		"assets/hangar/dewoitine_*",
+		"assets/ui/art/flight/dewoitine.*",
+		"assets/ui/art/portraits/colette.*"
+	],
+	"menu": [
+		"assets/audio/musica_web/menu_*",
+		"assets/ui/art/flight/airacobra.*",
+		"assets/ui/art/flight/dauntless.*",
+		"assets/ui/art/flight/devastator.*",
+		"assets/ui/art/flight/folgore.*",
+		"assets/ui/art/flight/lightning.*"
+	],
+	"saga": [
+		"assets/ui/art/hangar_faces/*",
+		"assets/ui/art/chapter_1_*",
+		"assets/ui/saga/place_01.*",
+		"assets/ui/saga/place_21.*",
+		"assets/ui/saga/wing_*"
+	],
+	"gallery": [
+		"assets/hangar/airacobra_*",
+		"assets/hangar/dauntless_*",
+		"assets/hangar/devastator_*",
+		"assets/hangar/folgore_*",
+		"assets/hangar/lightning_*"
+	],
+	"hangar": [
+		"assets/hangar/*",
+		"assets/ui/art/hangar_faces/*",
+		"assets/ui/art/hangar_planes/*",
+		"assets/ui/art/hangar_h.*",
+		"assets/ui/art/hangar_v.*",
+		"assets/ui/art/portraits/*",
+		"assets/ui/art/powers/*"
+	],
+	"planes": [
+		"assets/aircraft/airacobra*",
+		"assets/aircraft/dauntless*",
+		"assets/aircraft/devastator*",
+		"assets/aircraft/folgore*",
+		"assets/aircraft/lightning*"
+	],
+	"music": [
+		"assets/audio/musica_web/teatro_01_*",
+		"assets/audio/musica_web/boss_predoni_*",
+		"assets/audio/musica_web/hangar_*",
+		"assets/audio/musica_web/allarme_*",
+		"assets/audio/musica_web/sconfitta_*",
+		"assets/audio/musica_web/vittoria_*"
+	],
+	"charts": [
+		"assets/ui/art/chapter_*",
+		"assets/ui/art/flash_*",
+		"assets/ui/art/defeat_*",
+		"assets/ui/art/victory_*",
+		"assets/ui/art/radio/bolt*",
+		"assets/ui/art/radio/octopus*"
+	],
+	"chapter_1": [
+		"assets/ui/saga/place_02.*",
+		"assets/ui/saga/place_03.*",
+		"assets/ui/saga/place_12.*",
+		"assets/ui/saga/place_26.*",
+		"assets/environments/levels/guadalcanal/*",
+		"assets/environments/levels/castle/*",
+		"assets/environments/props/japan/*",
+		"assets/bosses/transport*.png",
+		"assets/audio/effetti/impatto_roccia_*",
+		"assets/audio/effetti_web/roccia_*",
+		"assets/audio/effetti_web/lava_*",
+		"assets/environments/levels/port_moresby/*",
+		"assets/environments/levels/midway/*",
+		"assets/environments/levels/volcano/*",
+		"assets/environments/ground/ash.*",
+		"assets/environments/ground/basalt.*",
+		"assets/environments/ground/rock_dark.*",
+		"assets/environments/props/pacific_bonus/*",
+		"assets/audio/effetti_web/arma_siluro_*",
+		"assets/audio/effetti_web/bomba_sgancio_*",
+		"assets/audio/effetti_web/giungla_*",
+		"assets/audio/effetti_web/esplosione_grande_4*",
+		"assets/audio/effetti_web/esplosione_grande_5*",
+		"assets/audio/effetti_web/esplosione_media_5*",
+		"assets/audio/effetti_web/esplosione_media_6*",
+		"assets/audio/effetti_web/esplosione_boss_3*",
+		"assets/audio/effetti_web/esplosione_acqua_4*",
+		"assets/audio/effetti_web/passaggio_aereo_4*",
+		"assets/audio/effetti_web/passaggio_aereo_5*",
+		"assets/audio/effetti_web/passaggio_aereo_6*",
+		"assets/audio/effetti_web/picchiata_nemico_3*",
+		"assets/audio/effetti_web/nemico_cannone_3*",
+		"assets/environments/ground/mud.webp",
+		"assets/environments/ground/grass_dry.webp",
+		"assets/environments/ground/coral.webp",
+		"assets/enemies/raiders/land_cruiser*",
+		"assets/enemies/raiders/cruiser_gun*",
+		"assets/enemies/raiders/tread*",
+		"assets/enemies/raiders/tide_*",
+		"assets/enemies/raiders/gunship*",
+		"assets/enemies/raiders/wasp*",
+		"assets/enemies/raiders/flagship*",
+		"assets/enemies/rocks/rock_lava.webp"
+	],
+	"music_1": [
+		"assets/audio/musica_web/teatro_02_*",
+		"assets/audio/musica_web/teatro_03_*",
+		"assets/audio/musica_web/teatro_12_*"
+	],
+	"chapter_2": [
+		"assets/ui/saga/place_27.*",
+		"assets/environments/levels/ironbottom_sound/*",
+		"assets/environments/levels/eastern_solomons/*",
+		"assets/enemies/raiders/sloop*",
+		"assets/enemies/raiders/galleon*",
+		"assets/enemies/raiders/sucker*",
+		"assets/enemies/raiders/tentacle*",
+		"assets/ui/saga/place_04.*",
+		"assets/ui/saga/place_05.*",
+		"assets/ui/saga/place_06.*",
+		"assets/ui/saga/place_13.*",
+		"assets/ui/saga/place_22.*",
+		"assets/audio/effetti_web/sferzata_*",
+		"assets/audio/effetti/*_mutante_*",
+		"assets/audio/effetti_web/*_mutante_*",
+		"assets/audio/effetti_web/palude_*",
+		"assets/audio/effetti_web/relitti_*",
+		"assets/environments/levels/toxic_bay/*",
+		"assets/environments/levels/mutant_jungle/*",
+		"assets/environments/levels/dead_fleet/*",
+		"assets/environments/levels/glacier/*",
+		"assets/environments/ground/sand_grey.*",
+		"assets/environments/ground/tundra.*",
+		"assets/environments/ground/flesh.*",
+		"assets/environments/ground/ice.*",
+		"assets/environments/ground/snow.*",
+		"assets/environments/props/mutation/*",
+		"assets/environments/props/mutation_bonus/*",
+		"~assets/enemies/mutation/*.webp",
+		"~assets/enemies/mutation/*.png",
+		"assets/enemies/rocks/rock_ice.webp"
+	],
+	"music_2": [
+		"assets/audio/musica_web/teatro_04_*",
+		"assets/audio/musica_web/teatro_05_*",
+		"assets/audio/musica_web/teatro_06_*",
+		"assets/audio/musica_web/teatro_13_*",
+		"assets/audio/musica_web/boss_mutanti_*"
+	],
+	"chapter_3": [
+		"assets/environments/levels/aleutians/*",
+		"assets/ui/saga/place_07.*",
+		"assets/ui/saga/place_08.*",
+		"assets/ui/saga/place_09.*",
+		"assets/ui/saga/place_14.*",
+		"assets/ui/saga/place_23.*",
+		"assets/audio/effetti/*_macchina_*",
+		"assets/audio/effetti_web/*_macchina_*",
+		"assets/audio/effetti_web/fabbrica_*",
+		"assets/audio/effetti_web/vuoto_*",
+		"assets/environments/levels/scrap_desert/*",
+		"assets/environments/levels/ruined_city/*",
+		"assets/environments/levels/machine_core/*",
+		"assets/environments/levels/moon/*",
+		"assets/environments/ground/cracked.*",
+		"assets/environments/ground/desert.*",
+		"assets/environments/ground/rust.*",
+		"assets/environments/ground/rubble.*",
+		"assets/environments/ground/asphalt.*",
+		"assets/environments/ground/strip_asphalt.*",
+		"assets/environments/ground/steel.*",
+		"assets/environments/ground/regolith.*",
+		"assets/environments/props/machines/*",
+		"assets/environments/props/machines_bonus/*",
+		"~assets/enemies/machines/*.webp",
+		"~assets/enemies/machines/*.png",
+		"assets/enemies/rocks/rock_moon.webp"
+	],
+	"music_3": [
+		"assets/audio/musica_web/teatro_07_*",
+		"assets/audio/musica_web/teatro_08_*",
+		"assets/audio/musica_web/teatro_09_*",
+		"assets/audio/musica_web/teatro_14_*",
+		"assets/audio/musica_web/boss_macchine_*"
+	],
+	"chapter_4": [
+		"assets/environments/levels/santa_cruz/*",
+		"assets/environments/levels/cape_esperance/*",
+		"assets/ui/saga/place_10.*",
+		"assets/ui/saga/place_11.*",
+		"assets/ui/saga/place_15.*",
+		"assets/ui/saga/place_24.*",
+		"assets/ui/saga/place_25.*",
+		"assets/audio/effetti/impatto_scudo_*",
+		"assets/audio/effetti/*_alieno_*",
+		"assets/audio/effetti_web/*_alieno_*",
+		"assets/audio/effetti_web/pianeta_*",
+		"assets/environments/levels/alien_shore/*",
+		"assets/environments/levels/hive_world/*",
+		"assets/environments/levels/deep_space/*",
+		"assets/environments/props/invasion/*",
+		"assets/environments/props/invasion_bonus/*",
+		"~assets/enemies/invasion/*.webp",
+		"~assets/enemies/invasion/*.png",
+		"assets/enemies/rocks/rock_space.webp"
+	],
+	"music_4": [
+		"assets/audio/musica_web/teatro_10_*",
+		"assets/audio/musica_web/teatro_11_*",
+		"assets/audio/musica_web/teatro_15_*",
+		"assets/audio/musica_web/boss_alieni_*",
+		"assets/audio/musica_web/boss_octopus_*",
+		"assets/audio/musica_web/finale_*"
+	],
+	"zombies": [
+		"assets/audio/effetti/*_zombie_*",
+		"assets/audio/effetti_web/*_zombie_*",
+		"assets/audio/effetti_web/cimitero_*",
+		"assets/zombies/*"
+	],
+	"music_zombies": [
+		"assets/audio/musica_web/teatro_20_*"
+	]
+}

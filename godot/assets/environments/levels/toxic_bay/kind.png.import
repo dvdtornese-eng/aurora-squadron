@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bv00jm2qyaa61"
+path="res://.godot/imported/kind.png-ab0af9176f63eacdbd36253d4bf6bfd9.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/toxic_bay/kind.png"
+dest_files=["res://.godot/imported/kind.png-ab0af9176f63eacdbd36253d4bf6bfd9.image"]
+
+[params]
+

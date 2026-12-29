@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 2
+title = "MUTATION"
+tagline = "The flash left something alive."
+stages = PackedInt32Array(4, 5, 6)
+bonus = 13
+places = PackedInt32Array(4, 5, 13, 22, 27, 6)
+tint = Color(0.55, 0.75, 0.25, 1)
+opening = "Six months, and the cloud has not moved. Things grow under it. Some have wings. One is taller than a lighthouse. Fascinating! Please do not get eaten."
+opening_by = &"doc"
+turn_title = "NO PILOT"
+turn_text = "We pulled one of those planes out of the water. Black Tide paint, steel arms, glass eyes, and no seat for a pilot.
+
+Somebody is rebuilding them."
+turn_by = &"nova"
+turn_art = &"chapter_3"

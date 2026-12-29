@@ -1,0 +1,37 @@
+# Secondo giocatore: il punto d'incontro (un file solo) va sul sito in un minuto, senza aspettare il giro intero del gioco.
+# Stessa cartella e stessi Secrets di godot.yml, che poi lo ricarica identico insieme al resto.
+name: Aurora 2D, punto d'incontro
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'godot/platforms/web/incontro.php'
+      - '.github/workflows/due-veloce.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  carica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Carica e rileggi
+        if: github.ref == 'refs/heads/main'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PROTOCOLLO: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          FTP_CARTELLA: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}
+        run: |
+          SSL=(); [ "$FTP_PROTOCOLLO" = "ftp" ] || SSL=(--ssl-reqd -k)
+          CARTELLA="ftp://$FTP_SERVER${FTP_CARTELLA%/}/_privato/apps/aurora-squadron-2d/gioco/"
+          # la cartella deve essere già quella del gioco: altrimenti non si carica niente
+          curl -sS "${SSL[@]}" --list-only --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "$CARTELLA" | tr -d '\r' | grep -qx 'index\.html'
+          curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" -T godot/platforms/web/incontro.php "${CARTELLA}incontro.php"
+          curl -sS "${SSL[@]}" --max-time 60 -u "$FTP_USERNAME:$FTP_PASSWORD" "${CARTELLA}incontro.php" -o /tmp/letto.php
+          cmp godot/platforms/web/incontro.php /tmp/letto.php

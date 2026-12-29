@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dk8bwmoy4pcas"
+path="res://.godot/imported/kind.png-2aec0355cae26d0fb9413da1658fe01c.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/port_moresby/kind.png"
+dest_files=["res://.godot/imported/kind.png-2aec0355cae26d0fb9413da1658fe01c.image"]
+
+[params]
+

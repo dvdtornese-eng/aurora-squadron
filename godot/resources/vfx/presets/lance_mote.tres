@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2"]
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("1")
+field = 1
+count = 2
+life = Vector2(0.25, 0.45)
+size = Vector2(0.7, 1.4)
+speed = Vector2(260, 460)
+drag = 1
+cone = 6
+inherit = 0
+color = Color(1, 0.97, 0.85, 1)
+color_b = Color(1, 0.82, 0.45, 1)
+param = 0.06
+
+[resource]
+script = ExtResource("2")
+id = &"lance_mote"
+layers = Array[ExtResource("1")]([SubResource("l0")])
+priority = 0.2

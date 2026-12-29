@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="SceneryTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]
+
+[sub_resource type="Resource" id="later"]
+script = ExtResource("1")
+sun_tint = Color(0.78, 0.56, 0.5, 1)
+shade_tint = Color(0.2, 0.18, 0.3, 1)
+haze_color = Color(0.46, 0.28, 0.26, 1)
+haze = 0.07
+mist = 0.3
+saturation = 0.82
+shadow_strength = 0.58
+beach_width = 4.0
+sand_tint = Color(0.74, 0.76, 0.8, 1)
+grass_tint = Color(0.66, 0.68, 0.74, 1)
+grass_tint_b = Color(0.82, 0.8, 0.78, 1)
+rock_tint = Color(0.8, 0.8, 0.86, 1)
+clouds = 0.3
+cloud_alpha = 0.5
+high_clouds = 0.3
+cloud_lit = Color(0.7, 0.74, 0.82, 1)
+cloud_dark = Color(0.3, 0.34, 0.44, 1)
+cloud_shadow = 0.25
+veil = 0.12
+veil_color = Color(0.44, 0.48, 0.56, 1)
+night_lights = 1.4
+smoke_tint = Color(0.6, 0.58, 0.6, 1)
+weather = &"embers"
+actor_light = Color(1.0, 0.9, 0.88, 1)
+
+[resource]
+script = ExtResource("1")
+strange = false
+soils = PackedStringArray("rubble", "rubble", "rock_dark", "asphalt", "canopy", "reef")
+sun_tint = Color(0.8, 0.84, 0.92, 1)
+shade_tint = Color(0.24, 0.29, 0.42, 1)
+haze_color = Color(0.42, 0.48, 0.58, 1)
+haze = 0.07
+mist = 0.3
+saturation = 0.82
+shadow_strength = 0.58
+beach_width = 4.0
+sand_tint = Color(0.74, 0.76, 0.8, 1)
+grass_tint = Color(0.66, 0.68, 0.74, 1)
+grass_tint_b = Color(0.82, 0.8, 0.78, 1)
+rock_tint = Color(0.8, 0.8, 0.86, 1)
+clouds = 0.3
+cloud_alpha = 0.5
+high_clouds = 0.3
+cloud_lit = Color(0.7, 0.74, 0.82, 1)
+cloud_dark = Color(0.3, 0.34, 0.44, 1)
+cloud_shadow = 0.25
+veil = 0.12
+veil_color = Color(0.44, 0.48, 0.56, 1)
+night_lights = 1.0
+glow_tints = PackedColorArray(1.0, 0.56, 0.2, 0.8, 1.0, 0.8, 0.46, 0.0, 1.0, 0.2, 0.12, 0.5)
+smoke_tint = Color(0.6, 0.58, 0.6, 1)
+weather = &"ash"
+actor_light = Color(0.97, 0.98, 1.03, 1)
+atlas = &"machines"
+later = SubResource("later")

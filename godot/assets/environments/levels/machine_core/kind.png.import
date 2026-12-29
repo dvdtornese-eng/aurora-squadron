@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bk5pfwnpxvd8"
+path="res://.godot/imported/kind.png-ba83554b4491fd497c71d1ec3c0f9baf.image"
+
+[deps]
+
+source_file="res://assets/environments/levels/machine_core/kind.png"
+dest_files=["res://.godot/imported/kind.png-ba83554b4491fd497c71d1ec3c0f9baf.image"]
+
+[params]
+

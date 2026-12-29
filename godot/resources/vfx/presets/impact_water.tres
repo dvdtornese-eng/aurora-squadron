@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_hajb6"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2_6dhug"]
+
+[sub_resource type="Resource" id="Resource_aogo2"]
+script = ExtResource("1_hajb6")
+kind = 5
+life = Vector2(0.4, 0.55)
+can_thin = false
+size = Vector2(5, 7)
+growth = 1.5
+color = Color(0.34, 0.39, 0.42, 1)
+color_b = Color(0.34, 0.39, 0.42, 1)
+param = 0.0
+opacity = 0.85
+
+[sub_resource type="Resource" id="Resource_4n5y5"]
+script = ExtResource("1_hajb6")
+field = 4
+kind = 1
+life = Vector2(0.55, 0.75)
+min_quality = 1
+size = Vector2(2.4, 3)
+growth = 3.8
+color = Color(0.66, 0.74, 0.78, 0.7)
+color_b = Color(0.66, 0.74, 0.78, 0.7)
+param = 0.34
+
+[resource]
+script = ExtResource("2_6dhug")
+id = &"impact_water"
+layers = Array[ExtResource("1_hajb6")]([SubResource("Resource_aogo2"), SubResource("Resource_4n5y5")])
+on_ground = true
+priority = 0.0

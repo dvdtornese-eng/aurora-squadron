@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_15lu1"]
+[ext_resource type="Script" path="res://scripts/campaign/mission_data.gd" id="2_15lu1"]
+
+[sub_resource type="Resource" id="mission"]
+script = ExtResource("2_15lu1")
+kind = 1
+title = "DEFEND THE BASE"
+start = 4030.0
+length = 880.0
+speed = 22.0
+raids = "bomb:3 heavy:3 bomb:5 mini bomb:4 heavy:3 rest bomb:5 fighters bomb:4 heavy:3 bomb:6"
+sites = PackedVector2Array(168, 4702, 290, 4770, 250, 4870, 168, 4950, 290, 5030)
+site_ids = Array[StringName]([&"hangar", &"fuel", &"barracks", &"hangar", &"fuel"])
+
+[resource]
+script = ExtResource("1_15lu1")
+number = 10
+title = "ALIEN SHORE · FIRST CONTACT"
+brief = "Octopus called, and they came. Hold the last base on this side of the river."
+calls = PackedStringArray("start nova New colours on the coast. Nobody on Earth paints like that.", "mission nova Every bomber is heading for our base. Hold on!", "freed nova Everyone is out. Octopus has nobody left to hide behind.")
+world = 3
+scenery = &"alien_shore"
+boss_type = &"harvester"
+boss_name = "THE HARVESTER"
+screenplay = "convoy air:cross lull debut:wisp heli train lull debut:strider mission lull debut:saucer jets air:dloop flak lull debut:obelisk fighters darts bomber air:twin ground mix finale"
+mission = SubResource("mission")

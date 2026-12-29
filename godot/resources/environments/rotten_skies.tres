@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SceneryTheme" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/scenery_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+grass_tint = Color(0.62, 0.66, 0.52, 1)
+grass_tint_b = Color(0.78, 0.7, 0.5, 1)
+sand_tint = Color(0.7, 0.7, 0.62, 1)
+canopy_tint = Color(0.5, 0.55, 0.42, 1)
+plant_tint = Color(0.55, 0.58, 0.42, 1)
+sun_tint = Color(0.62, 0.78, 0.6, 1)
+shade_tint = Color(0.15, 0.24, 0.24, 1)
+haze_color = Color(0.2, 0.33, 0.22, 1)
+haze = 0.1
+mist = 0.34
+saturation = 0.62
+water_shallow = Color(0.26, 0.44, 0.16, 1)
+water_deep = Color(0.04, 0.12, 0.105, 1)
+water_absorb = Vector3(0.34, 0.09, 0.2)
+sky_tint = Color(0.38, 0.52, 0.36, 1)
+glint = 0.5
+glint_color = Color(0.78, 1.0, 0.6, 1)
+waves = 1.2
+whitecaps = 0.28
+caustics = 0.0
+foam_color = Color(0.8, 0.95, 0.66, 1)
+clouds = 0.7
+cloud_alpha = 0.7
+cloud_lit = Color(0.34, 0.46, 0.32, 1)
+cloud_dark = Color(0.1, 0.16, 0.14, 1)
+veil = 0.22
+veil_color = Color(0.24, 0.36, 0.24, 1)
+cloud_shadow = 0.35
+high_clouds = 0.35
+lightning = 0.5
+night_lights = 0.6
+weather = &"ash"
+actor_light = Color(0.86, 0.94, 0.84, 1)
+shadow_strength = 0.36

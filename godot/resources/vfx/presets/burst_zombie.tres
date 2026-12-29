@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2"]
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("1")
+field = 3
+life = Vector2(0.16, 0.2)
+can_thin = false
+size = Vector2(26, 30)
+growth = 1.2
+color = Color(0.62, 1.0, 0.22, 0.85)
+color_b = Color(0.62, 1.0, 0.22, 0.85)
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("1")
+field = 3
+kind = 3
+life = Vector2(0.05, 0.07)
+can_thin = false
+size = Vector2(6, 7)
+growth = 1.5
+color = Color(0.92, 1.0, 0.7, 1)
+color_b = Color(0.92, 1.0, 0.7, 1)
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("1")
+field = 0
+kind = 4
+life = Vector2(0.6, 0.72)
+can_thin = false
+size = Vector2(12, 13.5)
+growth = 1.5
+color = Color(0.14, 0.19, 0.1, 1)
+color_b = Color(0.1, 0.12, 0.09, 1)
+param = 0.0
+opacity = 0.85
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("1")
+field = 1
+count = 9
+life = Vector2(0.3, 0.6)
+size = Vector2(1.0, 2.1)
+speed = Vector2(40, 150)
+drag = 4.2
+color = Color(0.62, 1.0, 0.22, 1)
+color_b = Color(0.8, 0.92, 0.35, 1)
+param = 0.05
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("1")
+field = 1
+count = 5
+life = Vector2(0.35, 0.7)
+size = Vector2(1.0, 1.9)
+speed = Vector2(30, 110)
+drag = 4.2
+color = Color(0.42, 0.06, 0.07, 1)
+color_b = Color(0.3, 0.03, 0.05, 1)
+param = 0.05
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("1")
+field = 2
+count = 3
+life = Vector2(0.7, 1.2)
+size = Vector2(1.2, 2.8)
+speed = Vector2(30, 85)
+drag = 2.1
+spread = 3.0
+inherit = 0.6
+color = Color(0.55, 0.52, 0.42, 1)
+color_b = Color(0.24, 0.22, 0.18, 1)
+param = 2.2
+
+[resource]
+script = ExtResource("2")
+id = &"burst_zombie"
+layers = Array[ExtResource("1")]([SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")])
+priority = 0.3

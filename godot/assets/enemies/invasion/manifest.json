@@ -1,0 +1,1732 @@
+{
+ "harvester": {
+  "file": "harvester.webp",
+  "w": 140,
+  "h": 140,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 128.7,
+  "length": 128.7,
+  "debris": {
+   "file": "harvester_debris.webp",
+   "scale": 1.8,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      221,
+      86
+     ],
+     "x": 0.5,
+     "y": 41.17
+    },
+    {
+     "name": "mid",
+     "rect": [
+      227,
+      2,
+      91,
+      107
+     ],
+     "x": 0.17,
+     "y": -6.33
+    },
+    {
+     "name": "nose",
+     "rect": [
+      322,
+      2,
+      89,
+      62
+     ],
+     "x": 0.33,
+     "y": -47.83
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      415,
+      2,
+      83,
+      152
+     ],
+     "x": 41.83,
+     "y": -18.33
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      502,
+      2,
+      83,
+      153
+     ],
+     "x": -41.83,
+     "y": -18.83
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "harvester_ring",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "moto": "gira",
+    "ritmo": 0.06,
+    "sotto": true
+   },
+   {
+    "sprite": "harvester_eye",
+    "x": 0,
+    "y": 0,
+    "z": 18,
+    "moto": "fermo"
+   },
+   {
+    "sprite": "harvester_iris",
+    "x": 0,
+    "y": 0,
+    "z": 19,
+    "moto": "fermo",
+    "porta": true
+   }
+  ],
+  "parti": [
+   [
+    -86,
+    0,
+    13
+   ],
+   [
+    86,
+    0,
+    13
+   ],
+   [
+    0,
+    -86,
+    13
+   ],
+   [
+    0,
+    86,
+    13
+   ]
+  ],
+  "nucleo": [
+   0,
+   0,
+   22
+  ],
+  "piatto": 0.0
+ },
+ "harvester_beam": {
+  "file": "harvester_beam.webp",
+  "w": 60,
+  "h": 200,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 40.0,
+  "length": 166.7
+ },
+ "harvester_dead": {
+  "file": "harvester_dead.webp",
+  "w": 140,
+  "h": 140,
+  "scale": 3,
+  "frames": 1
+ },
+ "harvester_eye": {
+  "file": "harvester_eye.webp",
+  "w": 50,
+  "h": 50,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 47.3,
+  "length": 47.3,
+  "piatto": 0.012
+ },
+ "harvester_iris": {
+  "file": "harvester_iris.webp",
+  "w": 52,
+  "h": 52,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 50.7,
+  "length": 50.7,
+  "piatto": 0.061
+ },
+ "harvester_node": {
+  "file": "harvester_node.webp",
+  "w": 30,
+  "h": 30,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 25.3,
+  "length": 25.3,
+  "debris": {
+   "file": "harvester_node_debris.webp",
+   "scale": 3.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      74,
+      38
+     ],
+     "x": -1.0,
+     "y": 7.0
+    },
+    {
+     "name": "mid",
+     "rect": [
+      80,
+      2,
+      40,
+      44
+     ],
+     "x": 0.0,
+     "y": -1.33
+    },
+    {
+     "name": "nose",
+     "rect": [
+      124,
+      2,
+      30,
+      22
+     ],
+     "x": -0.33,
+     "y": -9.33
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      158,
+      2,
+      34,
+      45
+     ],
+     "x": 7.67,
+     "y": -3.83
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      196,
+      2,
+      34,
+      54
+     ],
+     "x": -7.33,
+     "y": -4.33
+    }
+   ]
+  },
+  "piatto": 0.025
+ },
+ "harvester_node_dead": {
+  "file": "harvester_node_dead.webp",
+  "w": 30,
+  "h": 30,
+  "scale": 3,
+  "frames": 1
+ },
+ "harvester_ring": {
+  "file": "harvester_ring.webp",
+  "w": 220,
+  "h": 220,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 219.3,
+  "length": 219.3,
+  "piatto": 0.111
+ },
+ "hive_arm": {
+  "file": "hive_arm.webp",
+  "w": 130,
+  "h": 22,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 129.0,
+  "length": 18.0,
+  "piatto": 0.158
+ },
+ "hive_eye": {
+  "file": "hive_eye.webp",
+  "w": 56,
+  "h": 56,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 52.7,
+  "length": 52.7,
+  "piatto": 0.0
+ },
+ "hive_mind": {
+  "file": "hive_mind.webp",
+  "w": 284,
+  "h": 214,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 279.3,
+  "length": 209.3,
+  "debris": {
+   "file": "hive_mind_debris.webp",
+   "scale": 1.8,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      355,
+      136
+     ],
+     "x": 1.33,
+     "y": 66.67
+    },
+    {
+     "name": "mid",
+     "rect": [
+      361,
+      2,
+      182,
+      169
+     ],
+     "x": -0.17,
+     "y": -11.17
+    },
+    {
+     "name": "nose",
+     "rect": [
+      547,
+      2,
+      181,
+      98
+     ],
+     "x": 0.67,
+     "y": -79.33
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      732,
+      2,
+      172,
+      245
+     ],
+     "x": 92.5,
+     "y": -33.83
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      908,
+      2,
+      173,
+      248
+     ],
+     "x": -92.33,
+     "y": -33.17
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "hive_arm",
+    "x": -58,
+    "y": 58,
+    "z": 0,
+    "angolo": 104,
+    "lungo": 92,
+    "moto": "frusta",
+    "fase": 0.0,
+    "ritmo": 0.45,
+    "ampiezza": 42,
+    "sotto": true
+   },
+   {
+    "sprite": "hive_arm",
+    "x": -22,
+    "y": 74,
+    "z": 0,
+    "angolo": 96,
+    "lungo": 78,
+    "moto": "frusta",
+    "fase": 0.35,
+    "ritmo": 0.45,
+    "ampiezza": 42,
+    "sotto": true
+   },
+   {
+    "sprite": "hive_arm",
+    "x": 22,
+    "y": 74,
+    "z": 0,
+    "angolo": 84,
+    "lungo": 78,
+    "moto": "frusta",
+    "fase": 0.6,
+    "ritmo": 0.45,
+    "ampiezza": 42,
+    "sotto": true
+   },
+   {
+    "sprite": "hive_arm",
+    "x": 58,
+    "y": 58,
+    "z": 0,
+    "angolo": 76,
+    "lungo": 92,
+    "moto": "frusta",
+    "fase": 0.85,
+    "ritmo": 0.45,
+    "ampiezza": 42,
+    "sotto": true
+   },
+   {
+    "sprite": "hive_node",
+    "x": -104,
+    "y": -10,
+    "z": 20,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "fase": 0.0,
+    "ampiezza": 0.07,
+    "parte": 0,
+    "morto": "hive_node_dead"
+   },
+   {
+    "sprite": "hive_node",
+    "x": 104,
+    "y": -10,
+    "z": 20,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "fase": 0.16666666666666666,
+    "ampiezza": 0.07,
+    "parte": 1,
+    "morto": "hive_node_dead"
+   },
+   {
+    "sprite": "hive_node",
+    "x": -74,
+    "y": 44,
+    "z": 20,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "fase": 0.3333333333333333,
+    "ampiezza": 0.07,
+    "parte": 2,
+    "morto": "hive_node_dead"
+   },
+   {
+    "sprite": "hive_node",
+    "x": 74,
+    "y": 44,
+    "z": 20,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "fase": 0.5,
+    "ampiezza": 0.07,
+    "parte": 3,
+    "morto": "hive_node_dead"
+   },
+   {
+    "sprite": "hive_node",
+    "x": -40,
+    "y": -62,
+    "z": 20,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "fase": 0.6666666666666666,
+    "ampiezza": 0.07,
+    "parte": 4,
+    "morto": "hive_node_dead"
+   },
+   {
+    "sprite": "hive_node",
+    "x": 40,
+    "y": -62,
+    "z": 20,
+    "moto": "pulsa",
+    "ritmo": 1.1,
+    "fase": 0.8333333333333334,
+    "ampiezza": 0.07,
+    "parte": 5,
+    "morto": "hive_node_dead"
+   },
+   {
+    "sprite": "hive_eye",
+    "x": 0,
+    "y": 18,
+    "z": 24,
+    "moto": "mira"
+   },
+   {
+    "sprite": "hive_shell",
+    "x": 31,
+    "y": 18,
+    "z": 26,
+    "moto": "fermo",
+    "porta": true
+   },
+   {
+    "sprite": "hive_shell",
+    "x": -31,
+    "y": 18,
+    "z": 26,
+    "moto": "fermo",
+    "porta": true,
+    "specchio": true
+   }
+  ],
+  "parti": [
+   [
+    -104,
+    -10,
+    14
+   ],
+   [
+    104,
+    -10,
+    14
+   ],
+   [
+    -74,
+    44,
+    14
+   ],
+   [
+    74,
+    44,
+    14
+   ],
+   [
+    -40,
+    -62,
+    13
+   ],
+   [
+    40,
+    -62,
+    13
+   ]
+  ],
+  "nucleo": [
+   0,
+   18,
+   24
+  ],
+  "piatto": 0.078
+ },
+ "hive_mind_dead": {
+  "file": "hive_mind_dead.webp",
+  "w": 284,
+  "h": 214,
+  "scale": 3,
+  "frames": 1
+ },
+ "hive_node": {
+  "file": "hive_node.webp",
+  "w": 37,
+  "h": 37,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 30.3,
+  "length": 31.3,
+  "debris": {
+   "file": "hive_node_debris.webp",
+   "scale": 3.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      95,
+      44
+     ],
+     "x": -1.33,
+     "y": 7.5
+    },
+    {
+     "name": "mid",
+     "rect": [
+      101,
+      2,
+      38,
+      50
+     ],
+     "x": 0.5,
+     "y": -2.83
+    },
+    {
+     "name": "nose",
+     "rect": [
+      143,
+      2,
+      32,
+      32
+     ],
+     "x": 1.17,
+     "y": -12.5
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      179,
+      2,
+      36,
+      62
+     ],
+     "x": 8.83,
+     "y": -3.83
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      219,
+      2,
+      44,
+      58
+     ],
+     "x": -9.17,
+     "y": -4.83
+    }
+   ]
+  },
+  "piatto": 0.002
+ },
+ "hive_node_dead": {
+  "file": "hive_node_dead.webp",
+  "w": 37,
+  "h": 37,
+  "scale": 3,
+  "frames": 1
+ },
+ "hive_shell": {
+  "file": "hive_shell.webp",
+  "w": 40,
+  "h": 68,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 34.3,
+  "length": 64.0,
+  "pivot": [
+   15.5,
+   0
+  ],
+  "piatto": 0.117
+ },
+ "lance": {
+  "file": "lance.webp",
+  "w": 36,
+  "h": 56,
+  "scale": 5,
+  "frames": 5,
+  "level": 2,
+  "span": 29.6,
+  "length": 49.8,
+  "roll_deg": [
+   -34,
+   -17,
+   0,
+   17,
+   34
+  ],
+  "debris": {
+   "file": "lance_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      152,
+      96
+     ],
+     "x": 0.0,
+     "y": 14.4
+    },
+    {
+     "name": "mid",
+     "rect": [
+      158,
+      2,
+      66,
+      118
+     ],
+     "x": 0.0,
+     "y": -3.2
+    },
+    {
+     "name": "nose",
+     "rect": [
+      228,
+      2,
+      63,
+      67
+     ],
+     "x": -0.3,
+     "y": -20.1
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      295,
+      2,
+      47,
+      155
+     ],
+     "x": 8.5,
+     "y": -7.3
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      346,
+      2,
+      51,
+      161
+     ],
+     "x": -7.9,
+     "y": -7.7
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "glow_violet",
+    "x": 0,
+    "y": 22,
+    "z": 0,
+    "scala": 1.0,
+    "moto": "pulsa",
+    "ritmo": 3.0,
+    "ampiezza": 0.28,
+    "somma": true
+   }
+  ],
+  "piatto": 0.119
+ },
+ "obelisk": {
+  "file": "obelisk.webp",
+  "w": 34,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 31.2,
+  "length": 37.2,
+  "debris": {
+   "file": "obelisk_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      154,
+      74
+     ],
+     "x": 0.0,
+     "y": 11.6
+    },
+    {
+     "name": "mid",
+     "rect": [
+      160,
+      2,
+      71,
+      91
+     ],
+     "x": -0.1,
+     "y": -2.1
+    },
+    {
+     "name": "nose",
+     "rect": [
+      235,
+      2,
+      54,
+      53
+     ],
+     "x": 0.0,
+     "y": -13.7
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      293,
+      2,
+      62,
+      135
+     ],
+     "x": 9.8,
+     "y": -5.5
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      359,
+      2,
+      60,
+      127
+     ],
+     "x": -10.0,
+     "y": -6.3
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "obelisk_head",
+    "x": 0,
+    "y": 0,
+    "z": 10,
+    "moto": "mira"
+   },
+   {
+    "sprite": "glow_violet",
+    "x": 0,
+    "y": 0,
+    "z": 13,
+    "scala": 1.15,
+    "moto": "spara",
+    "somma": true
+   }
+  ],
+  "ground": true,
+  "piatto": 0.207
+ },
+ "obelisk_dead": {
+  "file": "obelisk_dead.webp",
+  "w": 34,
+  "h": 40,
+  "scale": 5,
+  "frames": 1
+ },
+ "obelisk_head": {
+  "file": "obelisk_head.webp",
+  "w": 20,
+  "h": 28,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 18.4,
+  "length": 22.0,
+  "piatto": 0.066
+ },
+ "octopus": {
+  "file": "octopus.webp",
+  "w": 176,
+  "h": 176,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 139.3,
+  "length": 138.0,
+  "debris": {
+   "file": "octopus_debris.webp",
+   "scale": 1.8,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      253,
+      92
+     ],
+     "x": 0.0,
+     "y": 42.5
+    },
+    {
+     "name": "mid",
+     "rect": [
+      259,
+      2,
+      97,
+      115
+     ],
+     "x": 0.17,
+     "y": -8.67
+    },
+    {
+     "name": "nose",
+     "rect": [
+      360,
+      2,
+      95,
+      67
+     ],
+     "x": -0.33,
+     "y": -52.67
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      459,
+      2,
+      90,
+      160
+     ],
+     "x": 45.33,
+     "y": -21.67
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      553,
+      2,
+      91,
+      161
+     ],
+     "x": -45.17,
+     "y": -21.33
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "octopus_arm",
+    "x": 54,
+    "y": -10,
+    "angolo": -4,
+    "scala": 0.62,
+    "lungo": 128,
+    "moto": "frusta",
+    "ritmo": 0.38,
+    "fase": 0.25,
+    "ampiezza": 46,
+    "sotto": true
+   },
+   {
+    "sprite": "octopus_arm",
+    "x": -54,
+    "y": -10,
+    "angolo": 184,
+    "scala": 0.62,
+    "lungo": 128,
+    "moto": "frusta",
+    "ritmo": 0.38,
+    "fase": 0.65,
+    "ampiezza": 46,
+    "sotto": true
+   },
+   {
+    "sprite": "octopus_arm",
+    "x": 54,
+    "y": 12,
+    "angolo": 24,
+    "scala": 0.62,
+    "lungo": 128,
+    "moto": "frusta",
+    "ritmo": 0.38,
+    "fase": 0.5,
+    "ampiezza": 46,
+    "sotto": true
+   },
+   {
+    "sprite": "octopus_arm",
+    "x": -54,
+    "y": 12,
+    "angolo": 156,
+    "scala": 0.62,
+    "lungo": 128,
+    "moto": "frusta",
+    "ritmo": 0.38,
+    "fase": 0.9,
+    "ampiezza": 46,
+    "sotto": true
+   },
+   {
+    "sprite": "octopus_gear",
+    "x": 36,
+    "y": -36,
+    "z": 4,
+    "moto": "gira",
+    "ritmo": 0.16
+   },
+   {
+    "sprite": "octopus_gear",
+    "x": -36,
+    "y": -36,
+    "z": 4,
+    "moto": "gira",
+    "ritmo": -0.16,
+    "fase": 0.04
+   },
+   {
+    "sprite": "octopus_gear",
+    "x": 0,
+    "y": -56,
+    "z": 4,
+    "scala": 0.72,
+    "moto": "gira",
+    "ritmo": -0.22
+   },
+   {
+    "sprite": "glow_violet",
+    "x": 0,
+    "y": -4,
+    "z": -6,
+    "scala": 8.5,
+    "moto": "pulsa",
+    "ritmo": 0.5,
+    "ampiezza": 0.08,
+    "somma": true,
+    "sotto": true
+   },
+   {
+    "sprite": "octopus_visor",
+    "x": 1.2,
+    "y": 10,
+    "z": 20,
+    "moto": "fermo",
+    "porta": true
+   },
+   {
+    "sprite": "octopus_visor",
+    "x": -1.2,
+    "y": 10,
+    "z": 20,
+    "moto": "fermo",
+    "porta": true,
+    "specchio": true
+   },
+   {
+    "sprite": "octopus_ink",
+    "x": -14,
+    "y": 62,
+    "z": 30,
+    "parte": 4,
+    "morto": "octopus_ink_dead"
+   },
+   {
+    "sprite": "octopus_ink",
+    "x": 14,
+    "y": 62,
+    "z": 30,
+    "parte": 5,
+    "morto": "octopus_ink_dead"
+   }
+  ],
+  "parti": [],
+  "nucleo": [
+   0,
+   10,
+   24
+  ],
+  "piatto": 0.035
+ },
+ "octopus_arm": {
+  "file": "octopus_arm.webp",
+  "w": 30,
+  "h": 36,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 15.5,
+  "length": 24.5,
+  "anello": 9.0,
+  "gomito": "octopus_elbow",
+  "piatto": 0.037
+ },
+ "octopus_claw": {
+  "file": "octopus_claw.webp",
+  "w": 46,
+  "h": 50,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 43.3,
+  "length": 47.3,
+  "pivot": [
+   0,
+   17
+  ],
+  "piatto": 0.049
+ },
+ "octopus_claw_dead": {
+  "file": "octopus_claw_dead.webp",
+  "w": 46,
+  "h": 50,
+  "scale": 3,
+  "frames": 1
+ },
+ "octopus_elbow": {
+  "file": "octopus_elbow.webp",
+  "w": 34,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 26.0,
+  "length": 26.0,
+  "piatto": 0.0
+ },
+ "octopus_gear": {
+  "file": "octopus_gear.webp",
+  "w": 34,
+  "h": 34,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 32.0,
+  "length": 32.0,
+  "piatto": 0.0
+ },
+ "octopus_ink": {
+  "file": "octopus_ink.webp",
+  "w": 30,
+  "h": 34,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 22.5,
+  "length": 27.8,
+  "piatto": 0.02
+ },
+ "octopus_ink_dead": {
+  "file": "octopus_ink_dead.webp",
+  "w": 30,
+  "h": 34,
+  "scale": 4,
+  "frames": 1
+ },
+ "octopus_visor": {
+  "file": "octopus_visor.webp",
+  "w": 32,
+  "h": 58,
+  "scale": 3,
+  "frames": 1,
+  "level": 0,
+  "span": 25.3,
+  "length": 50.7,
+  "pivot": [
+   -14,
+   0
+  ],
+  "piatto": 0.0
+ },
+ "orbiter": {
+  "file": "orbiter.webp",
+  "w": 52,
+  "h": 52,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 25.5,
+  "length": 25.5,
+  "debris": {
+   "file": "orbiter_debris.webp",
+   "scale": 4.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      101,
+      47
+     ],
+     "x": 0.12,
+     "y": 7.38
+    },
+    {
+     "name": "mid",
+     "rect": [
+      107,
+      2,
+      48,
+      56
+     ],
+     "x": 0.5,
+     "y": -0.75
+    },
+    {
+     "name": "nose",
+     "rect": [
+      159,
+      2,
+      46,
+      37
+     ],
+     "x": 0.75,
+     "y": -8.62
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      209,
+      2,
+      39,
+      71
+     ],
+     "x": 8.38,
+     "y": -3.12
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      252,
+      2,
+      43,
+      72
+     ],
+     "x": -7.88,
+     "y": -3.25
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "orbiter_ring_a",
+    "x": 0,
+    "y": 0,
+    "z": 2,
+    "moto": "gira",
+    "ritmo": 0.4
+   },
+   {
+    "sprite": "orbiter_ring_b",
+    "x": 0,
+    "y": 0,
+    "z": 3,
+    "angolo": 90,
+    "moto": "gira",
+    "ritmo": -0.55
+   },
+   {
+    "sprite": "glow_violet",
+    "x": 0,
+    "y": 0,
+    "z": 12,
+    "scala": 0.85,
+    "moto": "pulsa",
+    "ritmo": 1.3,
+    "ampiezza": 0.3,
+    "somma": true
+   }
+  ],
+  "piatto": 0.0
+ },
+ "orbiter_ring_a": {
+  "file": "orbiter_ring_a.webp",
+  "w": 52,
+  "h": 52,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 50.0,
+  "length": 25.0,
+  "piatto": 0.155
+ },
+ "orbiter_ring_b": {
+  "file": "orbiter_ring_b.webp",
+  "w": 52,
+  "h": 52,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 43.5,
+  "length": 31.0,
+  "piatto": 0.128
+ },
+ "reaver": {
+  "file": "reaver.webp",
+  "w": 102,
+  "h": 88,
+  "scale": 4,
+  "frames": 5,
+  "level": 2,
+  "span": 95.5,
+  "length": 84.5,
+  "roll_deg": [
+   -20,
+   -10,
+   0,
+   10,
+   20
+  ],
+  "debris": {
+   "file": "reaver_debris.webp",
+   "scale": 2.4,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      160,
+      72
+     ],
+     "x": 0.0,
+     "y": 28.0
+    },
+    {
+     "name": "mid",
+     "rect": [
+      166,
+      2,
+      80,
+      65
+     ],
+     "x": 0.12,
+     "y": 4.0
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      250,
+      2,
+      84,
+      142
+     ],
+     "x": 31.0,
+     "y": -13.0
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      338,
+      2,
+      85,
+      142
+     ],
+     "x": -30.88,
+     "y": -12.88
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "reaver_blade",
+    "x": -13,
+    "y": -9,
+    "z": 4,
+    "angolo": -8,
+    "moto": "ondeggia",
+    "ritmo": 0.45,
+    "ampiezza": 11
+   },
+   {
+    "sprite": "reaver_blade",
+    "x": 13,
+    "y": -9,
+    "z": 4,
+    "angolo": -8,
+    "specchio": true,
+    "moto": "ondeggia",
+    "ritmo": 0.45,
+    "ampiezza": 11
+   },
+   {
+    "sprite": "glow_violet",
+    "x": 0,
+    "y": 37.5,
+    "z": 1,
+    "scala": 1.15,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "fase": 0,
+    "ampiezza": 0.25,
+    "somma": true
+   },
+   {
+    "sprite": "glow_violet",
+    "x": -17,
+    "y": 32.5,
+    "z": 1,
+    "scala": 0.9,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "fase": 0.3,
+    "ampiezza": 0.25,
+    "somma": true
+   },
+   {
+    "sprite": "glow_violet",
+    "x": 17,
+    "y": 32.5,
+    "z": 1,
+    "scala": 0.9,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "fase": 0.3,
+    "ampiezza": 0.25,
+    "somma": true
+   },
+   {
+    "sprite": "glow_violet",
+    "x": -31,
+    "y": 19,
+    "z": 1,
+    "scala": 0.7,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "fase": 0.6,
+    "ampiezza": 0.25,
+    "somma": true
+   },
+   {
+    "sprite": "glow_violet",
+    "x": 31,
+    "y": 19,
+    "z": 1,
+    "scala": 0.7,
+    "moto": "pulsa",
+    "ritmo": 1.6,
+    "fase": 0.6,
+    "ampiezza": 0.25,
+    "somma": true
+   }
+  ],
+  "piatto": 0.227
+ },
+ "reaver_blade": {
+  "file": "reaver_blade.webp",
+  "w": 16,
+  "h": 32,
+  "scale": 4,
+  "frames": 1,
+  "level": 0,
+  "span": 10.0,
+  "length": 29.0,
+  "pivot": [
+   1.5,
+   12
+  ],
+  "piatto": 0.183
+ },
+ "saucer": {
+  "file": "saucer.webp",
+  "w": 44,
+  "h": 44,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 27.6,
+  "length": 27.6,
+  "debris": {
+   "file": "saucer_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      132,
+      58
+     ],
+     "x": -0.2,
+     "y": 8.4
+    },
+    {
+     "name": "mid",
+     "rect": [
+      138,
+      2,
+      65,
+      69
+     ],
+     "x": 0.3,
+     "y": -1.7
+    },
+    {
+     "name": "nose",
+     "rect": [
+      207,
+      2,
+      55,
+      40
+     ],
+     "x": -0.1,
+     "y": -10.2
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      266,
+      2,
+      54,
+      95
+     ],
+     "x": 8.8,
+     "y": -3.9
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      324,
+      2,
+      56,
+      90
+     ],
+     "x": -8.6,
+     "y": -4.2
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "saucer_ring",
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "moto": "gira",
+    "ritmo": 0.45
+   }
+  ],
+  "piatto": 0.222
+ },
+ "saucer_ring": {
+  "file": "saucer_ring.webp",
+  "w": 46,
+  "h": 46,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 43.2,
+  "length": 41.6,
+  "piatto": 0.141
+ },
+ "strider": {
+  "file": "strider.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 24.0,
+  "length": 24.2,
+  "debris": {
+   "file": "strider_debris.webp",
+   "scale": 5.0,
+   "parts": [
+    {
+     "name": "tail",
+     "rect": [
+      2,
+      2,
+      93,
+      51
+     ],
+     "x": -0.1,
+     "y": 9.1
+    },
+    {
+     "name": "mid",
+     "rect": [
+      99,
+      2,
+      55,
+      61
+     ],
+     "x": 0.1,
+     "y": 0.3
+    },
+    {
+     "name": "nose",
+     "rect": [
+      158,
+      2,
+      51,
+      41
+     ],
+     "x": -0.1,
+     "y": -7.1
+    },
+    {
+     "name": "wing_r",
+     "rect": [
+      213,
+      2,
+      50,
+      83
+     ],
+     "x": 7.4,
+     "y": -1.9
+    },
+    {
+     "name": "wing_l",
+     "rect": [
+      267,
+      2,
+      52,
+      86
+     ],
+     "x": -7.2,
+     "y": -2.2
+    }
+   ]
+  },
+  "rig": [
+   {
+    "sprite": "strider_leg",
+    "x": 0.0,
+    "y": 8.6,
+    "z": 0,
+    "angolo": 90,
+    "scala": 0.84,
+    "moto": "passo",
+    "fase": 0.0,
+    "ampiezza": 11,
+    "sotto": true
+   },
+   {
+    "sprite": "strider_leg",
+    "x": -7.4,
+    "y": -4.3,
+    "z": 0,
+    "angolo": 210,
+    "scala": 0.84,
+    "moto": "passo",
+    "fase": 0.33,
+    "ampiezza": 11,
+    "sotto": true
+   },
+   {
+    "sprite": "strider_leg",
+    "x": 7.4,
+    "y": -4.3,
+    "z": 0,
+    "angolo": 330,
+    "scala": 0.84,
+    "moto": "passo",
+    "fase": 0.66,
+    "ampiezza": 11,
+    "sotto": true
+   },
+   {
+    "sprite": "strider_eye",
+    "x": 0,
+    "y": 0,
+    "z": 8,
+    "moto": "mira"
+   }
+  ],
+  "ground": true,
+  "piatto": 0.039
+ },
+ "strider_dead": {
+  "file": "strider_dead.webp",
+  "w": 40,
+  "h": 40,
+  "scale": 5,
+  "frames": 1
+ },
+ "strider_eye": {
+  "file": "strider_eye.webp",
+  "w": 18,
+  "h": 18,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 10.0,
+  "length": 13.0,
+  "piatto": 0.106
+ },
+ "strider_leg": {
+  "file": "strider_leg.webp",
+  "w": 32,
+  "h": 16,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 31.0,
+  "length": 13.4,
+  "pivot": [
+   -13,
+   0
+  ],
+  "piatto": 0.003
+ },
+ "wisp": {
+  "file": "wisp.webp",
+  "w": 26,
+  "h": 26,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 11.2,
+  "length": 12.2,
+  "rig": [
+   {
+    "sprite": "wisp_blade",
+    "x": 0,
+    "y": 0,
+    "z": 2,
+    "angolo": 0,
+    "moto": "gira",
+    "ritmo": 0.9
+   },
+   {
+    "sprite": "wisp_blade",
+    "x": 0,
+    "y": 0,
+    "z": 2,
+    "angolo": 120,
+    "moto": "gira",
+    "ritmo": 0.9
+   },
+   {
+    "sprite": "wisp_blade",
+    "x": 0,
+    "y": 0,
+    "z": 2,
+    "angolo": 240,
+    "moto": "gira",
+    "ritmo": 0.9
+   },
+   {
+    "sprite": "glow_cyan",
+    "x": 0,
+    "y": 0,
+    "z": 5,
+    "scala": 0.95,
+    "moto": "pulsa",
+    "ritmo": 2.2,
+    "ampiezza": 0.3,
+    "somma": true
+   }
+  ],
+  "piatto": 0.161
+ },
+ "wisp_blade": {
+  "file": "wisp_blade.webp",
+  "w": 18,
+  "h": 10,
+  "scale": 5,
+  "frames": 1,
+  "level": 0,
+  "span": 15.2,
+  "length": 5.8,
+  "pivot": [
+   0,
+   7.4
+  ],
+  "piatto": 0.273
+ }
+}

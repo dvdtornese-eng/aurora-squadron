@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_place"]
+
+[resource]
+script = ExtResource("1_place")
+number = 24
+title = "BURNING REEF · THE LAST BOATS"
+brief = "Everyone who can float is leaving, and the sky follows every boat."
+world = 2
+scenery = &"santa_cruz"
+music = &"teatro_11"
+boss_type = &"overseer"
+boss_name = "THE OVERSEER"
+boss_after = &"harvester"
+boss_after_name = "THE HARVESTER"

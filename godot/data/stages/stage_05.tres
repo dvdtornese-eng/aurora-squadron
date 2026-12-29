@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_tanw7"]
+[ext_resource type="Script" path="res://scripts/campaign/mission_data.gd" id="2_tanw7"]
+
+[sub_resource type="Resource" id="mission"]
+script = ExtResource("2_tanw7")
+title = "PROTECT THE CONVOY"
+start = 3650.0
+length = 1250.0
+speed = 30.0
+raids = "torpedo mini torpedo torpedo:2 rest bomb torpedo:2 mini torpedo:2"
+ships = 3
+
+[resource]
+script = ExtResource("1_tanw7")
+number = 5
+title = "MUTANT JUNGLE · THE LAST SHIPS"
+brief = "Three ships carry the survivors past a jungle that hunts. Bring them to open water."
+calls = PackedStringArray("mission nova Three ships, all survivors. Keep those torpedo planes away!", "rage doc Clip her wings and she slows down. Basic zoology!", "freed nova More of our people going home. Thank you!")
+scenery = &"mutant_jungle"
+boss_type = &"queen"
+boss_name = "THE WASP QUEEN"
+screenplay = "air:swoop naval lull debut:manta darts naval mission lull debut:crawler ground air:twin lull lull debut:bloom ground fighters heli mix finale"
+mission = SubResource("mission")

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="VfxPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_preset.gd" id="2"]
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("1")
+field = 3
+kind = 1
+life = Vector2(0.07, 0.09)
+can_thin = false
+size = Vector2(11, 15)
+growth = 1.4
+color = Color(1, 0.6, 0.55, 1)
+spin = 3.1
+color_b = Color(1, 0.6, 0.55, 1)
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("1")
+field = 1
+count = 6
+life = Vector2(0.16, 0.36)
+size = Vector2(0.7, 1.3)
+speed = Vector2(120, 290)
+drag = 5
+cone = 170
+color = Color(1, 0.92, 0.85, 1)
+color_b = Color(1, 0.3, 0.4, 1)
+param = 0.045
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("1")
+kind = 4
+delay = Vector2(0.02, 0.05)
+life = Vector2(0.35, 0.5)
+min_quality = 2
+size = Vector2(3, 4)
+growth = 2.8
+speed = Vector2(14, 34)
+cone = 90
+color = Color(0.3, 0.26, 0.26, 1)
+param = 0
+opacity = 0.5
+color_b = Color(0.3, 0.26, 0.26, 1)
+
+[resource]
+script = ExtResource("2")
+id = &"laser_burn"
+layers = Array[ExtResource("1")]([SubResource("l0"), SubResource("l1"), SubResource("l2")])
+priority = 0.3

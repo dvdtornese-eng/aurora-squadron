@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VfxEmitterPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_layer.gd" id="1_spqaf"]
+[ext_resource type="Script" path="res://scripts/vfx/vfx_emitter_preset.gd" id="2_i1yhn"]
+
+[resource]
+script = ExtResource("2_i1yhn")
+id = &"vapor"
+rates = PackedFloat32Array()
+ribbon_width = 1.7
+ribbon_time = 0.42
+ribbon_color = Color(0.95, 0.98, 1, 0.42)

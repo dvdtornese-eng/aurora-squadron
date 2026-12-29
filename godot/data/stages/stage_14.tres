@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/stage_data.gd" id="1_bonus"]
+
+[resource]
+script = ExtResource("1_bonus")
+number = 14
+title = "SEA OF DUST · THE MOON"
+brief = "Octopus was digging here long before the war. Grab what the machines left and get out."
+calls = PackedStringArray("start bolt The Moon! No air, no enemies, many coins. Beep!")
+world = 4
+scenery = &"moon"
+bonus = true
+rank = 9
+seconds = 75.0
+rocks = &"rock_moon"
+screenplay = "coins:arc rocks:big coins:wave rocks air:zig coins:line rocks:big coins:arc rocks coins:wall rocks:big"

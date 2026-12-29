@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxTracerStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/vfx_tracer_style.gd" id="1_3s3o7"]
+
+[resource]
+script = ExtResource("1_3s3o7")
+id = &"toxic"
+color = Color(0.55, 1, 0.1, 1)
+width = 7.2
+stretch = 1.0
