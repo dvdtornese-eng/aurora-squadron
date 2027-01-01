@@ -1,5 +1,6 @@
 // Serve il sito di prova e segue giro_browser.gd: una foto a ogni «GIRO foto», errore se il motore si lamenta. Vedi giro_browser.sh
-//     node giro_browser.cjs <cartella del sito> <cartella delle foto> chromium | safari | telefono | iphone
+//     node giro_browser.cjs <cartella del sito> <cartella delle foto> chromium | safari | telefono | iphone | edge | chrome | firefox
+// Gli ultimi tre sono i browser di un computer Windows: schermo largo ingrandito al 125% e gesti veri di tastiera e mouse («GIRO mano»).
 // Le righe della console arrivano qui dalla pagina stessa (/spia), perché Safari non le dà a chi lo comanda da fuori.
 const http = require('http');
 const fs = require('fs');
@@ -79,6 +80,7 @@ let finish;
 const done = new Promise((resolve) => { finish = resolve; });
 let work = Promise.resolve();
 let shoot = async () => {};
+let hand = async () => {};
 let losses = 0;
 let tried;
 const minimal = new Promise((resolve) => { tried = resolve; });
@@ -86,6 +88,8 @@ const minimal = new Promise((resolve) => { tried = resolve; });
 function heard(text) {
 	const shot = text.match(/GIRO foto (\w+)/);
 	if (/GIRO minima: (grafica persa|600)/.test(text)) tried(/: 600/.test(text));
+	const gesture = text.match(/GIRO mano (\w+)/);
+	if (gesture) hand(gesture[1]).catch((error) => errors.push('gesto ' + gesture[1] + ': ' + error.message));
 	if (shot) work = work.then(() => shoot(path.join(shots, shot[1]))).catch((error) => console.log('foto: ' + error.message));
 	else if (text.startsWith('GIRO') || text.startsWith('OpenGL')) console.log(text);
 	else if (text.startsWith('WebGL')) {
@@ -102,7 +106,7 @@ function heard(text) {
 }
 
 const server = http.createServer((request, response) => {
-	const name = request.url === '/' ? 'index.html' : path.basename(request.url.split('?')[0]);
+	const name = path.basename(request.url.split('?')[0]) || 'index.html';
 	if (name === 'spia') {
 		let body = '';
 		request.on('data', (piece) => { body += piece; });
@@ -151,7 +155,39 @@ function memory() {
 	});
 }
 
+// Un portatile Windows comune: 1920×1080 ingrandito al 125%, meno le barre del browser.
+const LAPTOP = { viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 };
+// Senza scheda grafica Windows disegna con WARP, che passa da Direct3D 11 come le schede vere: gli shader sono tradotti allo stesso modo.
+async function computer(url, engine, options) {
+	const app = await require('playwright')[engine].launch({ headless: false, ...options });
+	const page = await app.newPage(LAPTOP);
+	shoot = (name) => page.screenshot({ path: name + '.jpg', type: 'jpeg', quality: 80 });
+	const hold = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(1200); await page.keyboard.up(key); };
+	const click = async (button) => { await page.mouse.down({ button }); await page.waitForTimeout(150); await page.mouse.up({ button }); };
+	const press = (key) => page.keyboard.press(key, { delay: 150 });
+	const gestures = {
+		sinistra: () => hold('ArrowLeft'), d: () => hold('d'), su: () => hold('ArrowUp'),
+		mouse: async () => { await page.mouse.move(900, 400); await page.waitForTimeout(500); await page.mouse.move(700, 400, { steps: 20 }); },
+		bomba: () => press('Space'), missili: () => press('x'), destro: () => click('right'), clic: () => click('left'),
+		preciso: () => hold('z'), intero: () => press('F11'), finestra: () => press('f'), pausa: () => press('Escape'), riprendi: () => press('p'),
+	};
+	hand = (name) => gestures[name]();
+	page.on('crash', () => { errors.push('la pagina è caduta'); finish(false); });
+	await page.goto(url + '?computer');
+	// Con che cosa disegna il browser: se non è Direct3D la prova non dice niente su Windows.
+	console.log('disegna: ' + await page.evaluate(() => {
+		const gl = document.createElement('canvas').getContext('webgl2');
+		const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+		return gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'niente WebGL 2';
+	}));
+	return () => app.close();
+}
+const WARP = ['--use-gl=angle', '--use-angle=' + (process.platform === 'win32' ? 'd3d11-warp' : 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+
 const OPEN = {
+	edge: (url) => computer(url, 'chromium', { channel: 'msedge', args: WARP }),
+	chrome: (url) => computer(url, 'chromium', { channel: process.platform === 'win32' ? 'chrome' : undefined, args: WARP }),
+	firefox: (url) => computer(url, 'firefox', { firefoxUserPrefs: { 'webgl.angle.force-warp': true, 'webgl.force-enabled': true, 'webgl.allow-in-parent': true } }),
 	async chromium(url) {
 		const { chromium } = require('playwright');
 		const app = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

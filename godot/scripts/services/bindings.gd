@@ -16,6 +16,8 @@ const MENU := {&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B, &"ui_page
 ## L'ultimo controller usato.
 static var pad := 0
 static var _path := PATH
+## Windows, nel browser o installato: lì cinque colpi di Maiuscole aprono la finestra «Tasti permanenti» sopra il gioco.
+static var windows := OS.has_feature("web_windows") or OS.has_feature("windows")
 
 
 static func start(path := PATH) -> void:
@@ -41,6 +43,8 @@ static func reset() -> void:
 
 static func _defaults() -> void:
 	InputMap.load_from_project_settings()
+	if windows:
+		_put(&"precise", _key_event(KEY_Z))
 	for a: StringName in MENU:
 		InputMap.action_add_event(a, _pad_event(MENU[a]))
 

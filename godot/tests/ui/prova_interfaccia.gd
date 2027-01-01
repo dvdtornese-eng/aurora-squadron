@@ -605,6 +605,12 @@ func _rebind() -> void:
 	s._reset()
 	_check(Bindings.key(&"bomb") == KEY_SPACE and Bindings.button(&"bomb") == JOY_BUTTON_B, "RESET rimette i comandi di partenza")
 	_check(InputMap.action_has_event(&"ui_accept", Bindings._pad_event(JOY_BUTTON_A)), "e A conferma ancora nei menu")
+	Bindings.windows = true
+	Bindings.start()
+	_check(Bindings.key(&"precise") == KEY_Z and not InputMap.action_has_event(&"precise", Bindings._key_event(KEY_SHIFT)), "su Windows il volo di precisione è Z, non Maiuscole")
+	Bindings.windows = false
+	Bindings.start()
+	_check(Bindings.key(&"precise") == KEY_SHIFT, "altrove resta Maiuscole")
 	profile.stage_reached = 11
 	profile.save()
 	ui.show_menu()

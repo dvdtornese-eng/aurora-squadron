@@ -1,0 +1,77 @@
+# Gioca la versione web su un computer Windows, in Edge, Chrome e Firefox: tastiera e mouse veri, tutti i quadri e i boss, con foto.
+# Le macchine di GitHub non hanno una scheda grafica: Windows disegna con WARP, che passa da Direct3D 11 come le schede vere. Dice se
+# gli shader si compilano e se il gioco risponde, non quanto è fluido.
+name: Aurora 2D, Windows
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - '.github/workflows/aurora-2d-windows.yml'
+      - 'godot/platforms/web/**'
+      - 'godot/shaders/**'
+      - 'godot/tests/platforms/giro_browser.*'
+      - 'godot/tools/esporta_web.sh'
+
+concurrency:
+  group: aurora-2d-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-web
+      - name: Prepara Godot e il sito di prova
+        run: |
+          godot/tools/installa_godot.sh ~/godot web_nothreads_release.zip
+          export GODOT="$HOME/godot/godot"
+          "$GODOT" --headless --path godot --import > /tmp/importa.txt 2>&1
+          python3 -m pip install --quiet --break-system-packages -r godot/tools/requisiti_web.txt
+          godot/tests/platforms/giro_browser.sh prepara "$GITHUB_WORKSPACE/sito"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sito-per-windows
+          path: sito
+          retention-days: 1
+
+  windows:
+    name: windows (${{ matrix.browser }})
+    needs: sito
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [edge, chrome, firefox]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: godot/tests/platforms
+      - uses: actions/download-artifact@v4
+        with:
+          name: sito-per-windows
+          path: sito
+      - name: Playwright (Edge e Chrome sono già sulla macchina)
+        run: npm install --no-save --no-package-lock playwright@1.63.0
+      - name: Firefox
+        if: matrix.browser == 'firefox'
+        run: npx playwright install firefox
+      - name: Gioca tutti i quadri
+        run: node godot/tests/platforms/giro_browser.cjs sito foto ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-windows-${{ matrix.browser }}
+          path: foto
+          retention-days: 3

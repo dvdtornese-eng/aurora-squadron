@@ -47,6 +47,9 @@ non c'è, o se qui ne resta uno che non esiste più. Una riga nuova vuole un mot
 | `scripts/ui/haptics.gd` | `vibrat` | la vibrazione parte solo se la pagina dice che si può | vedi la riga sotto |
 | `platforms/web/shell.js` | `vibrat` | si vibra solo dove il browser lo permette | dove manca, la voce «Vibration» non compare |
 
+Il computer può essere un Mac o un PC Windows: il gioco è lo stesso, cambia solo il tasto del volo di precisione (Z su Windows, `docs/INTERFACCIA.md`).
+`.github/workflows/aurora-2d-windows.yml` gioca tutti i quadri e i boss su una macchina Windows in Edge, Chrome e Firefox, con tastiera e mouse veri.
+
 Progressi, aerei e preferenze sono gli stessi ovunque si apra il gioco con lo stesso accesso a tornil.it (`docs/SALVATAGGI.md`). Restano di ogni
 dispositivo volumi, qualità, schermo intero, contatore dei fotogrammi, sensibilità, vibrazione e tasti scelti: dipendono da ciò che si ha in mano.
 
