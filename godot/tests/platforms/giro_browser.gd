@@ -83,19 +83,17 @@ func _hands() -> void:
 	var sim: Sim = Game.sim
 	sim.bombs = 9
 	sim.missile_stock = 9
-	var at := Vector2(sim.player.x, sim.player.y)
-	var bombs := sim.bombs
-	var missiles := sim.missile_stock
+	var was := {}      # com'era prima del gesto: un dizionario, perché le funzioni qui sotto tengono una copia delle variabili semplici
 	var wide := DisplayServer.window_get_size()
 	var gestures := [
-		["sinistra", func() -> bool: return sim.player.x < at.x - 20.0],
-		["d", func() -> bool: return sim.player.x > at.x + 20.0],
-		["su", func() -> bool: return sim.player.y < at.y - 20.0],
-		["mouse", func() -> bool: return sim.player.x < at.x - 20.0],
-		["bomba", func() -> bool: return sim.bombs < bombs],
-		["missili", func() -> bool: return sim.missile_stock < missiles],
-		["destro", func() -> bool: return sim.bombs < bombs],
-		["clic", func() -> bool: return sim.missile_stock < missiles],
+		["sinistra", func() -> bool: return sim.player.x < was.at.x - 20.0],
+		["d", func() -> bool: return sim.player.x > was.at.x + 20.0],
+		["su", func() -> bool: return sim.player.y < was.at.y - 20.0],
+		["mouse", func() -> bool: return sim.player.x < was.at.x - 20.0],
+		["bomba", func() -> bool: return sim.bombs < was.bombs],
+		["missili", func() -> bool: return sim.missile_stock < was.missiles],
+		["destro", func() -> bool: return sim.bombs < was.bombs],
+		["clic", func() -> bool: return sim.missile_stock < was.missiles],
 		["preciso", func() -> bool: return Input.is_action_pressed(&"precise")],
 		["intero", func() -> bool: return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN],
 		["finestra", func() -> bool: return DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN],
@@ -103,9 +101,9 @@ func _hands() -> void:
 		["riprendi", func() -> bool: return Game.state == Game.State.PLAY],
 	]
 	for g: Array in gestures:
-		at = Vector2(sim.player.x, sim.player.y)
-		bombs = sim.bombs
-		missiles = sim.missile_stock
+		was.at = Vector2(sim.player.x, sim.player.y)
+		was.bombs = sim.bombs
+		was.missiles = sim.missile_stock
 		print("GIRO mano " + g[0])
 		var left := 15.0
 		while left > 0.0 and not g[1].call():
@@ -116,6 +114,6 @@ func _hands() -> void:
 		if left > 0.0:
 			print("GIRO risposta %s: sì" % g[0])
 		else:
-			push_error("il gioco non risponde a «%s»: aereo da %s a %s, diretto a %s" % [g[0], at, Vector2(sim.player.x, sim.player.y), sim.input_target])
+			push_error("il gioco non risponde a «%s»: aereo da %s a %s, diretto a %s" % [g[0], was.at, Vector2(sim.player.x, sim.player.y), sim.input_target])
 		await get_tree().create_timer(1.5).timeout
 	print("GIRO finestra %s, all'inizio %s" % [DisplayServer.window_get_size(), wide])

@@ -26,13 +26,6 @@ console.log = (...words) => {
 	console.warn('GIRO tela ' + [game.width, game.height, 'nella pagina', box.x, box.y, box.width, box.height, 'finestra', innerWidth, innerHeight, 'densità', devicePixelRatio, 'davanti', over && over.id].join(' '));
 };
 // Ogni dieci secondi: quanti fotogrammi, a che punto sono i pacchi, che cosa dice la pagina. Se il giro si ferma, si vede dove.
-// Da computer: dove il browser dice che sta il puntatore. Un movimento che il gioco non segue si capisce da qui.
-if (location.search === '?computer') {
-	let trail = [];
-	addEventListener('mousemove', (e) => trail.push(Math.round(performance.now()) + ':' + e.clientX + ',' + e.clientY), true);
-	for (const kind of ['mouseenter', 'mouseleave']) addEventListener(kind, (e) => { if (e.target.id === 'canvas') trail.push(kind); }, true);
-	setInterval(() => { if (trail.length) navigator.sendBeacon('/spia', 'GIRO puntatore ' + trail.splice(0).join(' ')); }, 1000);
-}
 let beats = 0;
 (function count() { beats++; requestAnimationFrame(count); })();
 setInterval(() => {
@@ -169,13 +162,12 @@ async function computer(url, engine, options) {
 	const app = await require('playwright')[engine].launch({ headless: false, ...options });
 	const page = await app.newPage(LAPTOP);
 	shoot = (name) => page.screenshot({ path: name + '.jpg', type: 'jpeg', quality: 80 });
-	const hold = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(1500); await page.keyboard.up(key); };
+	const hold = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(1200); await page.keyboard.up(key); };
 	const click = async (button) => { await page.mouse.down({ button }); await page.waitForTimeout(150); await page.mouse.up({ button }); };
 	const press = (key) => page.keyboard.press(key, { delay: 150 });
 	const gestures = {
 		sinistra: () => hold('ArrowLeft'), d: () => hold('d'), su: () => hold('ArrowUp'),
-		// Il browser consegna un movimento a fotogramma: senza scheda grafica sono pochi, e uno solo non dice da dove il mouse è partito.
-		mouse: async () => { await page.mouse.move(900, 400); await page.waitForTimeout(1000); await page.mouse.move(700, 400, { steps: 20 }); },
+		mouse: async () => { await page.mouse.move(900, 400); await page.waitForTimeout(500); await page.mouse.move(700, 400, { steps: 20 }); },
 		bomba: () => press('Space'), missili: () => press('x'), destro: () => click('right'), clic: () => click('left'),
 		preciso: () => hold('z'), intero: () => press('F11'), finestra: () => press('f'), pausa: () => press('Escape'), riprendi: () => press('p'),
 	};
