@@ -26,6 +26,13 @@ console.log = (...words) => {
 	console.warn('GIRO tela ' + [game.width, game.height, 'nella pagina', box.x, box.y, box.width, box.height, 'finestra', innerWidth, innerHeight, 'densità', devicePixelRatio, 'davanti', over && over.id].join(' '));
 };
 // Ogni dieci secondi: quanti fotogrammi, a che punto sono i pacchi, che cosa dice la pagina. Se il giro si ferma, si vede dove.
+// Da computer: dove il browser dice che sta il puntatore. Un movimento che il gioco non segue si capisce da qui.
+if (location.search === '?computer') {
+	let trail = [];
+	addEventListener('mousemove', (e) => trail.push(Math.round(performance.now()) + ':' + e.clientX + ',' + e.clientY), true);
+	for (const kind of ['mouseenter', 'mouseleave']) addEventListener(kind, (e) => { if (e.target.id === 'canvas') trail.push(kind); }, true);
+	setInterval(() => { if (trail.length) navigator.sendBeacon('/spia', 'GIRO puntatore ' + trail.splice(0).join(' ')); }, 1000);
+}
 let beats = 0;
 (function count() { beats++; requestAnimationFrame(count); })();
 setInterval(() => {

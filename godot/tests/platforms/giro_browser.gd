@@ -116,6 +116,6 @@ func _hands() -> void:
 		if left > 0.0:
 			print("GIRO risposta %s: sì" % g[0])
 		else:
-			push_error("il gioco non risponde a «%s»" % g[0])
+			push_error("il gioco non risponde a «%s»: aereo da %s a %s, diretto a %s" % [g[0], at, Vector2(sim.player.x, sim.player.y), sim.input_target])
 		await get_tree().create_timer(1.5).timeout
 	print("GIRO finestra %s, all'inizio %s" % [DisplayServer.window_get_size(), wide])
