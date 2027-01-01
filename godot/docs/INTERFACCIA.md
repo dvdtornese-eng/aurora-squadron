@@ -97,7 +97,8 @@ La stessa cosa ha un nome solo in tutto il gioco, e lo stesso posto fra i pulsan
 - Levetta, croce e tasti partono al 30% della velocità e in un quarto di secondo arrivano a `Player.STICK_SPEED` (`PlayerInput._push`): un colpetto di
   meno di un decimo di secondo sposta l'aereo di circa 19 unità, da un bordo all'altro ci vuole poco più di mezzo secondo. Cambiando verso si riparte
   piano, perché di solito è una correzione. Al centro la levetta è più fine che in fondo (`CURVE`).
-- Volo di precisione (azione `precise`): L1 o Maiuscole tenuti giù, 35% della velocità.
+- Volo di precisione (azione `precise`): L1 o Maiuscole tenuti giù, 35% della velocità. Su Windows il tasto è Z (`Bindings.windows`): lì cinque colpi di
+  Maiuscole aprono la finestra «Tasti permanenti» sopra il gioco, e in Firefox Maiuscole e tasto destro insieme aprono il menu della pagina.
 - «Aim assist» (solo levetta e tasti, `Combat.AIM_*`): un colpo che passerebbe entro 34 unità dal centro di un nemico si piega appena verso di lui.
   L'aereo non si muove mai da solo. Col dito e col mouse non c'è: lì la mano basta.
 - Dito e mouse lo trascinano: conta la strada della mano, non dov'è il puntatore, che in volo non si
