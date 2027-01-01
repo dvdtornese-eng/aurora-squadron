@@ -167,7 +167,8 @@ async function computer(url, engine, options) {
 	const press = (key) => page.keyboard.press(key, { delay: 150 });
 	const gestures = {
 		sinistra: () => hold('ArrowLeft'), d: () => hold('d'), su: () => hold('ArrowUp'),
-		mouse: async () => { await page.mouse.move(900, 400); await page.mouse.move(700, 400, { steps: 20 }); },
+		// Il browser consegna un movimento a fotogramma: senza scheda grafica sono pochi, e uno solo non dice da dove il mouse è partito.
+		mouse: async () => { await page.mouse.move(900, 400); await page.waitForTimeout(1000); await page.mouse.move(700, 400, { steps: 20 }); },
 		bomba: () => press('Space'), missili: () => press('x'), destro: () => click('right'), clic: () => click('left'),
 		preciso: () => hold('z'), intero: () => press('F11'), finestra: () => press('f'), pausa: () => press('Escape'), riprendi: () => press('p'),
 	};
